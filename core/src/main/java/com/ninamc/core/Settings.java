@@ -14,8 +14,8 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
     private static final int DEFAULT_CHAIN_LIMIT = 32;
     public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
     public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
-    private static final String DEFAULT_SORT_GAMEPAD = "LEFT_BUMPER+Y";
-    private static final String DEFAULT_CHAIN_GAMEPAD = "LEFT_BUMPER";
+    private static final String DEFAULT_SORT_GAMEPAD = "RIGHT_THUMB";
+    private static final String DEFAULT_CHAIN_GAMEPAD = "B";
 
     public Settings(int chainLimit, String sortKey, String chainKey, GamepadBinding sortGamepad,
                     GamepadBinding chainGamepad, boolean minimapEnabled) {
@@ -43,8 +43,8 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
             Math.clamp(chainLimit, 1, MAX_CHAIN_LIMIT),
             properties.getProperty("sortKey", DEFAULT_SORT_KEY).trim(),
             properties.getProperty("chainKey", DEFAULT_CHAIN_KEY).trim(),
-            GamepadBinding.parse(properties.getProperty("sortGamepad", DEFAULT_SORT_GAMEPAD), DEFAULT_SORT_GAMEPAD),
-            GamepadBinding.parse(properties.getProperty("chainGamepad", DEFAULT_CHAIN_GAMEPAD), DEFAULT_CHAIN_GAMEPAD),
+            GamepadControls.readBinding(properties, "sortGamepad", DEFAULT_SORT_GAMEPAD, "LEFT_BUMPER+Y"),
+            GamepadControls.readBinding(properties, "chainGamepad", DEFAULT_CHAIN_GAMEPAD, "LEFT_BUMPER"),
             !properties.getProperty("minimapEnabled", "true").strip().equalsIgnoreCase("false"),
             GamepadControls.from(properties)
         );

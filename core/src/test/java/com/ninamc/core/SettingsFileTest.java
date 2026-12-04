@@ -35,13 +35,13 @@ final class SettingsFileTest {
             chainLimit=10
             sortKey=key.keyboard.f
             chainKey=key.keyboard.left.alt
-            sortGamepad=LEFT_BUMPER+Y
+            sortGamepad=LEFT_BUMPER+X
             chainGamepad=NONE
             minimapFriends=Alex, Nina
             """);
 
         assertEquals(new Settings(10, "key.keyboard.f", "key.keyboard.left.alt",
-            GamepadBinding.parse("LEFT_BUMPER+Y"), GamepadBinding.parse("NONE"), true),
+            GamepadBinding.parse("LEFT_BUMPER+X"), GamepadBinding.parse("NONE"), true),
             SettingsFile.load(file));
 
         Settings updated = new Settings(128, "key.keyboard.g", "key.keyboard.v",

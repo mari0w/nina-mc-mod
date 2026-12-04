@@ -21,15 +21,50 @@ class GamepadControlsTest {
         assertTrue(controls.down(USE, Set.of(LEFT_TRIGGER)));
         assertTrue(controls.down(INVENTORY, Set.of(Y)));
         assertTrue(controls.down(PREVIOUS_SLOT, Set.of(LEFT_BUMPER)));
+        assertTrue(controls.down(NEXT_SLOT, Set.of(RIGHT_BUMPER)));
+        assertTrue(controls.down(DROP, Set.of(DPAD_DOWN)));
+        assertTrue(controls.down(CHAT, Set.of(DPAD_UP)));
+        assertTrue(controls.down(PERSPECTIVE, Set.of(BACK)));
+        assertFalse(controls.down(DROP, Set.of(B)));
+        assertFalse(controls.down(CHAT, Set.of(DPAD_RIGHT)));
         assertFalse(controls.down(JUMP, Set.of(B)));
     }
 
     @Test
-    void prefersThePerspectiveChordToOpeningInventory() {
-        var controls = Settings.from(new Properties()).gamepadControls();
-        assertTrue(controls.down(PERSPECTIVE, Set.of(DPAD_UP, Y)));
-        assertFalse(controls.down(INVENTORY, Set.of(DPAD_UP, Y)));
+    void prefersACustomPerspectiveChordToOpeningInventory() {
+        var properties = new Properties();
+        properties.setProperty("gamepad.perspective", "BACK+Y");
+        var controls = Settings.from(properties).gamepadControls();
+        assertTrue(controls.down(PERSPECTIVE, Set.of(BACK, Y)));
+        assertFalse(controls.down(INVENTORY, Set.of(BACK, Y)));
         assertTrue(controls.down(INVENTORY, Set.of(Y, B)));
+    }
+
+    @Test
+    void migratesTheOldDefaultsAndKeepsCustomOverrides() {
+        var properties = new Properties();
+        properties.setProperty("gamepad.drop", "B");
+        properties.setProperty("gamepad.chat", "DPAD_RIGHT");
+        properties.setProperty("gamepad.perspective", "Y + DPAD_UP");
+        properties.setProperty("gamepad.jump", "RIGHT_BUMPER+A");
+        properties.setProperty("sortGamepad", "Y+LEFT_BUMPER");
+        properties.setProperty("chainGamepad", "LEFT_BUMPER");
+        Settings migrated = Settings.from(properties);
+        assertTrue(migrated.gamepadControls().down(DROP, Set.of(DPAD_DOWN)));
+        assertTrue(migrated.gamepadControls().down(CHAT, Set.of(DPAD_UP)));
+        assertTrue(migrated.gamepadControls().down(PERSPECTIVE, Set.of(BACK)));
+        assertTrue(migrated.gamepadControls().down(JUMP, Set.of(RIGHT_BUMPER, A)));
+        assertEquals("RIGHT_THUMB", migrated.sortGamepad().propertyValue());
+        assertEquals("B", migrated.chainGamepad().propertyValue());
+
+        var edited = migrated.toProperties();
+        edited.setProperty("gamepad.drop", "B");
+        edited.setProperty("sortGamepad", "LEFT_BUMPER+Y");
+        edited.setProperty("chainGamepad", "NONE");
+        Settings reloaded = Settings.from(edited);
+        assertTrue(reloaded.gamepadControls().down(DROP, Set.of(B)));
+        assertEquals("Y+LEFT_BUMPER", reloaded.sortGamepad().propertyValue());
+        assertEquals("NONE", reloaded.chainGamepad().propertyValue());
     }
 
     @Test

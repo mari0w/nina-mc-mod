@@ -16,10 +16,10 @@ final class SettingsTest {
         assertEquals("key.keyboard.r", settings.sortKey());
         assertEquals("key.keyboard.grave.accent", settings.chainKey());
 
-        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.Y || button == GamepadButton.LEFT_BUMPER));
+        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_THUMB));
         assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
         assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.Y));
-        assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
+        assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.B));
     }
 
     @Test
@@ -53,8 +53,8 @@ final class SettingsTest {
 
         Settings settings = Settings.from(values);
         assertEquals(32, settings.chainLimit());
-        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.Y || button == GamepadButton.LEFT_BUMPER));
-        assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
+        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_THUMB));
+        assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.B));
     }
 
     @Test

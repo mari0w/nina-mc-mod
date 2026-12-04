@@ -124,9 +124,10 @@ final class ClientGamepads {
 
     static void moveCursor(Minecraft client, double dx, double dy) {
         var window = client.getWindow();
-        SDLMouse.SDL_WarpMouseInWindow(window.handle(),
-            (float) Math.clamp(client.mouseHandler.xpos() + dx, 0, window.getScreenWidth() - 1),
-            (float) Math.clamp(client.mouseHandler.ypos() + dy, 0, window.getScreenHeight() - 1));
+        float x = (float) Math.clamp(client.mouseHandler.xpos() + dx, 0, window.getScreenWidth() - 1);
+        float y = (float) Math.clamp(client.mouseHandler.ypos() + dy, 0, window.getScreenHeight() - 1);
+        SDLMouse.SDL_WarpMouseInWindow(window.handle(), x, y);
+        client.mouseHandler.onMove(window.handle(), x, y, 0, 0);
     }
 
     static int shortcutKey(int key) {

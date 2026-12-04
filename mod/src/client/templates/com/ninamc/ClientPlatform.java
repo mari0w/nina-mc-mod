@@ -2,8 +2,11 @@ package com.ninamc;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import com.ninamc.mixin.NinaContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.world.inventory.${containerClickType};
+import net.minecraft.world.inventory.Slot;
 ${keyEventImport}
 ${menuMouseImports}
 
@@ -33,6 +36,10 @@ final class ClientPlatform {
 
     static void menuClick(Screen screen, double x, double y, int button) {
         ${menuMouseClick}
+    }
+
+    static void quickMove(NinaContainerScreenAccessor screen, Slot slot) {
+        screen.ninaClickSlot(slot, slot.index, InputConstants.MOUSE_BUTTON_LEFT, ${containerClickType}.QUICK_MOVE);
     }
 
     static boolean isKeyboardKey(InputConstants.Key key) {

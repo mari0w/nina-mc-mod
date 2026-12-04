@@ -12,6 +12,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -46,7 +47,10 @@ public final class NinaClient implements ClientModInitializer {
         var screen = ClientPlatform.screen(client);
         var pad = focused && (current.gamepadControls().enabled() || screen instanceof NinaGamepadScreen)
             ? GAMEPADS.read() : GamepadInput.EMPTY;
-        CONTROLLER.tick(client, current, pad);
+        boolean sortPadDown = current.sortGamepad().matches(pad.buttons()::contains);
+        boolean sortingInventory = sortPadDown && client.player != null && sortContainer(client, screen) != null
+            && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE);
+        CONTROLLER.tick(client, current, pad, sortingInventory);
         if (client.player == null || !canRumble(client, current)) {
             GAMEPADS.stopRumble();
         }
@@ -69,13 +73,22 @@ public final class NinaClient implements ClientModInitializer {
             chainKey = ClientPlatform.keyboardKey(current.chainKey(), Settings.DEFAULT_CHAIN_KEY).getValue();
         }
 
-        boolean sortDown = focused && (ClientPlatform.isKeyDown(client, sortKey)
-            || current.sortGamepad().matches(pad.buttons()::contains));
+        boolean sortDown = focused && (ClientPlatform.isKeyDown(client, sortKey) || sortPadDown);
         boolean chainDown = focused && (ClientPlatform.isKeyDown(client, chainKey)
             || current.chainGamepad().matches(pad.buttons()::contains));
 
         screen = ClientPlatform.screen(client);
-        Integer sortContainer = switch (screen) {
+        InputState.Actions actions = input.update(sortDown, chainDown, sortContainer(client, screen), screen == null);
+        if (actions.sortContainer() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
+            ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortContainer()));
+        }
+        if (actions.chainChange() != null) {
+            ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));
+        }
+    }
+
+    private static Integer sortContainer(Minecraft client, Screen screen) {
+        return switch (screen) {
             case ContainerScreen chest when chest.getMenu().getCarried().isEmpty() -> chest.getMenu().containerId;
             case InventoryScreen inventory when inventory.getMenu().getCarried().isEmpty()
                 && !(inventory.getFocused() instanceof RecipeBookComponent<?> book && book.isVisible())
@@ -84,13 +97,6 @@ public final class NinaClient implements ClientModInitializer {
                 && creative.getMenu().getCarried().isEmpty() -> client.player.inventoryMenu.containerId;
             case null, default -> null;
         };
-        InputState.Actions actions = input.update(sortDown, chainDown, sortContainer, screen == null);
-        if (actions.sortContainer() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
-            ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortContainer()));
-        }
-        if (actions.chainChange() != null) {
-            ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));
-        }
     }
 
     public static boolean controllerHeld(KeyMapping mapping) {

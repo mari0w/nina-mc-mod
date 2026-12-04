@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.4'
+version = '0.10.5'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -63,6 +63,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             ? 'screen.keyPressed(key, 0, 0)' : 'screen.keyPressed(new KeyEvent(key, ClientGamepads.shortcutKey(key), 0))',
         menuMouseImports: minecraftVersion == '1.21.8' ? ''
             : 'import net.minecraft.client.input.MouseButtonEvent;\nimport net.minecraft.client.input.MouseButtonInfo;',
+        containerClickType: remapped ? 'ClickType' : 'ContainerInput',
         menuMouseClick: minecraftVersion == '1.21.8'
             ? 'screen.mouseClicked(x, y, button);\n        screen.mouseReleased(x, y, button);'
             : 'var event = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));\n        screen.mouseClicked(event, false);\n        screen.mouseReleased(event);',

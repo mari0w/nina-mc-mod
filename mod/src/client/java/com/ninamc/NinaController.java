@@ -15,6 +15,8 @@ import net.minecraft.client.InputType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -28,9 +30,10 @@ final class NinaController {
     private Set<Action> previousActions = Set.of();
     private Screen previousScreen;
     private int menuDirection;
+    private int scrollDirection;
     private long frameTime;
 
-    void tick(Minecraft client, Settings settings, GamepadInput input) {
+    void tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
         Screen screen = ClientPlatform.screen(client);
         held.clear();
         sample = input;
@@ -40,6 +43,7 @@ final class NinaController {
             previousButtons = input.buttons();
             previousActions = Set.of();
             menuDirection = 0;
+            scrollDirection = 0;
             previousSlot.reset();
             nextSlot.reset();
             return;
@@ -50,6 +54,9 @@ final class NinaController {
         pressed.addAll(buttons);
         pressed.removeAll(previousButtons);
         previousButtons = buttons;
+        if (sortingInventory) {
+            pressed.removeAll(settings.sortGamepad().buttons());
+        }
         if (screen != null) {
             menu(client, screen, pressed);
         } else if (client.player != null && settings.gamepadControls().enabled()) {
@@ -122,12 +129,14 @@ final class NinaController {
             ClientPlatform.menuKey(screen, InputConstants.KEY_ESCAPE);
             return;
         }
-        if (screen instanceof AbstractContainerScreen<?>) {
-            if (pressed.contains(GamepadButton.A) || pressed.contains(GamepadButton.X)) {
-                click(client, screen, pressed.contains(GamepadButton.A)
-                    ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT);
-            }
+        if (screen instanceof AbstractContainerScreen<?> container) {
+            containerMenu(client, container, pressed);
             return;
+        }
+        if (pressed.contains(GamepadButton.LEFT_BUMPER) || pressed.contains(GamepadButton.RIGHT_BUMPER)) {
+            if (switchTab(screen, pressed.contains(GamepadButton.RIGHT_BUMPER) ? 1 : -1)) {
+                return;
+            }
         }
 
         int direction = direction(sample);
@@ -143,6 +152,53 @@ final class NinaController {
             }
             ClientPlatform.menuKey(screen, InputConstants.KEY_RETURN);
         }
+    }
+
+    private void containerMenu(Minecraft client, AbstractContainerScreen<?> container, Set<GamepadButton> pressed) {
+        if (pressed.contains(GamepadButton.Y)) {
+            NinaContainerControls.quickMove(container);
+            return;
+        }
+        if (pressed.contains(GamepadButton.A) || pressed.contains(GamepadButton.X)) {
+            click(client, container, pressed.contains(GamepadButton.A)
+                ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT);
+            return;
+        }
+        int dx = pressed.contains(GamepadButton.DPAD_RIGHT) ? 1 : pressed.contains(GamepadButton.DPAD_LEFT) ? -1 : 0;
+        int dy = pressed.contains(GamepadButton.DPAD_DOWN) ? 1 : pressed.contains(GamepadButton.DPAD_UP) ? -1 : 0;
+        if (dx != 0 || dy != 0) {
+            NinaContainerControls.snap(client, container, dx, dy);
+        }
+        float stickY = sample.look().y();
+        int scroll = Math.abs(stickY) > 0.55 ? (stickY < 0 ? 1 : -1) : 0;
+        if (scroll != 0 && scroll != scrollDirection) {
+            var window = client.getWindow();
+            container.mouseScrolled(client.mouseHandler.getScaledXPos(window),
+                client.mouseHandler.getScaledYPos(window), 0, scroll);
+        }
+        scrollDirection = scroll;
+    }
+
+    private static boolean switchTab(Screen screen, int step) {
+        for (var widget : screen.children()) {
+            if (!(widget instanceof TabNavigationBar bar)) {
+                continue;
+            }
+            var tabs = bar.children();
+            for (int current = 0; current < tabs.size(); current++) {
+                if (!(tabs.get(current) instanceof TabButton selected) || !selected.isSelected()) {
+                    continue;
+                }
+                for (int distance = 1; distance < tabs.size(); distance++) {
+                    int index = Math.floorMod(current + step * distance, tabs.size());
+                    if (tabs.get(index) instanceof TabButton tab && tab.active) {
+                        bar.selectTab(index, true);
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static int direction(GamepadInput input) {
@@ -180,7 +236,7 @@ final class NinaController {
         var look = sample.look();
         var screen = ClientPlatform.screen(client);
         if (screen instanceof AbstractContainerScreen<?>) {
-            var cursor = look.x() == 0 && look.y() == 0 ? sample.move() : look;
+            var cursor = sample.move();
             if (cursor.x() != 0 || cursor.y() != 0) {
                 ClientGamepads.moveCursor(client, cursor.x() * 650 * seconds, cursor.y() * 650 * seconds);
             }
