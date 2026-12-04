@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "nina_mc_mod",
+  "version": "${version}",
+  "name": "Nina MC Mod",
+  "description": "Chest sorting and bounded chain mining for Minecraft: Java Edition.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.ninamc.NinaMod"],
+    "client": ["com.ninamc.NinaClient"]
+  },
+  "depends": {
+    "fabricloader": ">=${loaderVersion}",
+    "fabric-api": ">=${fabricApiVersion}",
+    "minecraft": "=${minecraftVersion}",
+    "java": ">=${javaRelease}"
+  }
+}

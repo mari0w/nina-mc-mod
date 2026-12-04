@@ -1,0 +1,45 @@
+# nina-mc-mod
+
+Minecraft **Java 版**个人模组，使用 Fabric。
+
+## 使用
+
+游戏使用 Fabric Loader 0.20.1 或以上。把与游戏版本对应的 Nina MC Mod 和 Fabric API 放进 `mods`。单人游戏装在客户端即可。联机时，客户端和服务器都要安装。
+
+| 功能 | 键盘默认键 | 手柄默认键 |
+| --- | --- | --- |
+| 一键整理 | 打开箱子后按 `R` | `LB + Y`，PlayStation 手柄为 `L1 + △` |
+| 连锁采集 | 按住数字 `1` 左边的波浪线键，再正常挖掘或砍伐 | 按住 `LB`（`L1`），再用已绑定的挖掘键 |
+
+整理只处理箱式菜单内的容器格，包括单箱、双箱、陷阱箱、末影箱和木桶。相同物品且属性一致时会合并堆叠，再按物品 ID 排序。鼠标拿着物品时，先放回物品再按整理键。
+
+连锁只在生存模式生效。用斧头砍原木，或用能正常掉落矿物的镐挖矿。只会连锁到六个方向上接触、与第一格属于同种方块的方块。每次最多 32 格，包含第一格。工具用完或换掉时停止，掉落、经验、耐久按原版处理。
+
+手柄快捷键读取游戏输入库识别的标准手柄。26.3 使用 SDL3，其他构建目标使用 GLFW。需要用手柄打开箱子、挖掘或移动时，继续用已有的手柄控制模组或 Steam Input 绑定这些原版操作。
+
+## 配置
+
+首次加载时写入 `config/nina-mc-mod.properties`。改完后重启客户端或服务器。快捷键以客户端配置为准，连锁数量以服务器配置为准。单人游戏使用同一个配置文件。
+
+```properties
+chainLimit=32
+sortKey=key.keyboard.r
+chainKey=key.keyboard.grave.accent
+sortGamepad=LEFT_BUMPER+Y
+chainGamepad=LEFT_BUMPER
+```
+
+- `chainLimit` 范围为 1–128。设为 1 时，每次只处理手动破坏的那一格。
+- 键盘可改为 `key.keyboard.f`、`key.keyboard.left.alt` 等 Minecraft 键名。
+- 手柄可用 `A`、`B`、`X`、`Y`、`LEFT_BUMPER`、`RIGHT_BUMPER`、`BACK`、`START`、`GUIDE`、`LEFT_THUMB`、`RIGHT_THUMB` 和 `DPAD_UP`、`DPAD_DOWN`、`DPAD_LEFT`、`DPAD_RIGHT`。用 `+` 连接组合键，用 `NONE` 关闭对应的手柄快捷键。
+
+## 构建与测试
+
+使用 JDK 25 构建。当前构建目标为 `1.21.8`、`1.21.9`、`1.21.10`、`1.21.11`、`26.1`、`26.1.1`、`26.1.2`、`26.2`、`26.3`。每个版本单独打包，每个 JAR 的 Minecraft 版本要求为精确匹配。1.21.x 游戏运行时使用 Java 21 或以上，26.x 使用 Java 25 或以上。
+
+```sh
+./gradlew build
+./gradlew build -PmcVersion=26.3
+```
+
+产物在 `build/<Minecraft版本>/libs/`。单元测试覆盖整理、连锁上限、配置和输入状态。JaCoCo 检查核心模块的行覆盖率、分支覆盖率均达到 80%，报告在 `core/build/reports/jacoco/test/`。构建和单元测试无需启动游戏。

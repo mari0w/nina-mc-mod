@@ -1,0 +1,104 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.19.7' apply false
+    id 'net.fabricmc.fabric-loom-remap' version '1.19.7' apply false
+}
+
+def fabricApiVersions = [
+    '1.21.8': '0.136.1+1.21.8',
+    '1.21.9': '0.134.1+1.21.9',
+    '1.21.10': '0.138.4+1.21.10',
+    '1.21.11': '0.141.6+1.21.11',
+    '26.1': '0.145.1+26.1',
+    '26.1.1': '0.145.4+26.1.1',
+    '26.1.2': '0.155.3+26.1.2',
+    '26.2': '0.161.0+26.2',
+    '26.3': '0.168.0+26.3'
+]
+def minecraftVersion = providers.gradleProperty('mcVersion').getOrElse('1.21.8')
+def fabricApiVersion = fabricApiVersions[minecraftVersion]
+if (fabricApiVersion == null) {
+    throw new GradleException("Unsupported Minecraft version ${minecraftVersion}. Choose from ${fabricApiVersions.keySet()}.")
+}
+
+def remapped = minecraftVersion.startsWith('1.')
+def sdlInput = minecraftVersion == '26.3'
+def javaRelease = remapped ? 21 : 25
+def loaderVersion = '0.20.1'
+apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = '0.1.0'
+base.archivesName = "nina-mc-mod-mc${minecraftVersion}"
+layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        nina_mc_mod {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+def platformSources = tasks.register('generatePlatformSources', Sync) {
+    def names = [
+        identifier: minecraftVersion in ['1.21.8', '1.21.9', '1.21.10'] ? 'ResourceLocation' : 'Identifier',
+        serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
+        screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
+        keyDownArguments: sdlInput ? 'keyCode' : minecraftVersion == '1.21.8'
+            ? 'client.getWindow().getWindow(), keyCode' : 'client.getWindow(), keyCode',
+        keyboardType: sdlInput ? 'KEYBOARD' : 'KEYSYM',
+        keyboardCodeRange: sdlInput
+            ? 'key.getValue() > 0 && key.getValue() < org.lwjgl.sdl.SDLScancode.SDL_SCANCODE_COUNT'
+            : 'key.getValue() >= org.lwjgl.glfw.GLFW.GLFW_KEY_SPACE && key.getValue() <= org.lwjgl.glfw.GLFW.GLFW_KEY_LAST'
+    ]
+    inputs.properties(names)
+    into(layout.buildDirectory.dir('generated/sources/platform'))
+    ['main', 'client'].each { scope ->
+        from("src/${scope}/templates") {
+            into(scope)
+            expand(names)
+        }
+    }
+}
+['main', 'client'].each { scope ->
+    sourceSets[scope].java.srcDir(platformSources.map { it.destinationDir.toPath().resolve(scope).toFile() })
+}
+sourceSets.client.java.srcDir(sdlInput ? 'src/clientSdl/java' : 'src/clientGlfw/java')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraftVersion}"
+    def fabricDependency = remapped ? 'modImplementation' : 'implementation'
+    add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
+    ['fabric-events-interaction-v0', 'fabric-lifecycle-events-v1', 'fabric-networking-api-v1'].each { module ->
+        add(fabricDependency, fabricApi.module(module, fabricApiVersion))
+    }
+    if (remapped) {
+        mappings loom.officialMojangMappings()
+    }
+    implementation project(':core')
+}
+
+def modMetadata = [
+    version: project.version,
+    minecraftVersion: minecraftVersion,
+    javaRelease: javaRelease,
+    loaderVersion: loaderVersion,
+    fabricApiVersion: fabricApiVersion
+]
+tasks.named('processResources') {
+    inputs.properties(modMetadata)
+    filesMatching('fabric.mod.json') { expand(modMetadata) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = javaRelease
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+    from(project(':core').sourceSets.main.output)
+}
+tasks.named('check') {
+    dependsOn(':core:check')
+}
