@@ -38,6 +38,7 @@ public final class NinaMod implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> mining.disconnect(handler.player));
         PlayerBlockBreakEvents.AFTER.register(mining::afterBreak);
         ServerTickEvents.END_SERVER_TICK.register(server -> mining.breakPending());
+        ServerTickEvents.END_SERVER_TICK.register(HotbarRefill::refillPending);
     }
 
     static Settings settings() {

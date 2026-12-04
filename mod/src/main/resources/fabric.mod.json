@@ -3,7 +3,7 @@
   "id": "nina_mc_mod",
   "version": "${version}",
   "name": "Nina",
-  "description": "Inventory sorting, chest carrying, double doors, crop harvesting, chain mining, and a minimap for Minecraft: Java Edition.",
+  "description": "Inventory sorting, chest carrying, double doors, crop harvesting, hotbar refilling, chain mining, and a minimap for Minecraft: Java Edition.",
   "environment": "*",
   "entrypoints": {
     "main": ["com.ninamc.NinaMod"],
