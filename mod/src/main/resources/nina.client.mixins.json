@@ -1,0 +1,10 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ninamc.mixin",
+  "compatibilityLevel": "JAVA_${javaRelease}",
+  "client": ["NinaOptionsScreenMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

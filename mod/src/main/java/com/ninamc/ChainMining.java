@@ -30,11 +30,6 @@ final class ChainMining {
     private final Set<UUID> held = new HashSet<>();
     private final Set<ServerPlayer> chaining = new HashSet<>();
     private final Queue<PendingBreak> pending = new ArrayDeque<>();
-    private final int limit;
-
-    ChainMining(int limit) {
-        this.limit = limit;
-    }
 
     void updateHeld(ServerPlayer player, boolean pressed) {
         if (pressed) {
@@ -50,6 +45,7 @@ final class ChainMining {
     }
 
     void afterBreak(Level world, Player breaker, BlockPos origin, BlockState root, BlockEntity blockEntity) {
+        int limit = NinaMod.settings().chainLimit();
         if (limit <= 1 || !(world instanceof ServerLevel level) || !(breaker instanceof ServerPlayer player)
             || !held.contains(player.getUUID()) || chaining.contains(player)
             || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || blockEntity != null) {
@@ -61,7 +57,7 @@ final class ChainMining {
         if ((!canChop && !canMine) || !player.hasCorrectToolForDrops(root)) {
             return;
         }
-        pending.add(new PendingBreak(player, level, origin.immutable(), root.getBlock(), tool));
+        pending.add(new PendingBreak(player, level, origin.immutable(), root.getBlock(), tool, limit));
     }
 
     void breakPending() {
@@ -76,7 +72,7 @@ final class ChainMining {
             }
             chaining.add(player);
             try {
-                ChainBreaking.breakConnected(request.origin(), limit,
+                ChainBreaking.breakConnected(request.origin(), request.limit(),
                     pos -> Arrays.stream(SIDES).map(pos::relative).toList(),
                     () -> !request.tool().isEmpty() && player.getMainHandItem() == request.tool(),
                     candidate -> {
@@ -95,6 +91,7 @@ final class ChainMining {
         }
     }
 
-    private record PendingBreak(ServerPlayer player, ServerLevel level, BlockPos origin, Block block, ItemStack tool) {
+    private record PendingBreak(ServerPlayer player, ServerLevel level, BlockPos origin, Block block, ItemStack tool,
+                                int limit) {
     }
 }

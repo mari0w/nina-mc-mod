@@ -1,6 +1,5 @@
 package com.ninamc;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.ninamc.core.InputState;
 import com.ninamc.core.Settings;
 import net.fabricmc.api.ClientModInitializer;
@@ -12,12 +11,11 @@ import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 
 public final class NinaClient implements ClientModInitializer {
     private final InputState input = new InputState();
-    private final Settings settings = NinaMod.SETTINGS;
     private final ClientGamepads gamepads = new ClientGamepads();
-    private final int sortKey = readKey(settings.sortKey(), InputConstants.KEY_R);
-    private final int chainKey = readKey(settings.chainKey(), InputConstants.KEY_GRAVE);
-    private final boolean hasGamepadBindings = !settings.sortGamepad().buttons().isEmpty()
-        || !settings.chainGamepad().buttons().isEmpty();
+    private Settings settings;
+    private int sortKey;
+    private int chainKey;
+    private boolean hasGamepadBindings;
 
     @Override
     public void onInitializeClient() {
@@ -38,6 +36,14 @@ public final class NinaClient implements ClientModInitializer {
             return;
         }
 
+        Settings current = NinaMod.settings();
+        if (current != settings) {
+            settings = current;
+            sortKey = ClientPlatform.keyboardKey(current.sortKey(), Settings.DEFAULT_SORT_KEY).getValue();
+            chainKey = ClientPlatform.keyboardKey(current.chainKey(), Settings.DEFAULT_CHAIN_KEY).getValue();
+            hasGamepadBindings = !current.sortGamepad().buttons().isEmpty() || !current.chainGamepad().buttons().isEmpty();
+        }
+
         boolean focused = client.isWindowActive();
         boolean sortDown = focused && ClientPlatform.isKeyDown(client, sortKey);
         boolean chainDown = focused && ClientPlatform.isKeyDown(client, chainKey);
@@ -56,18 +62,6 @@ public final class NinaClient implements ClientModInitializer {
         if (actions.chainChange() != null) {
             ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));
         }
-    }
-
-    private static int readKey(String binding, int fallback) {
-        try {
-            InputConstants.Key key = InputConstants.getKey(binding);
-            if (ClientPlatform.isKeyboardKey(key)) {
-                return key.getValue();
-            }
-        } catch (IllegalArgumentException ignored) {
-        }
-        NinaMod.LOGGER.warn("Invalid keyboard binding '{}', using the default", binding);
-        return fallback;
     }
 
     record Buttons(boolean sort, boolean chain) {

@@ -12,11 +12,27 @@ final class ClientPlatform {
         return ${screenAccess};
     }
 
+    static void setScreen(Minecraft client, Screen screen) {
+        ${setScreen};
+    }
+
     static boolean isKeyDown(Minecraft client, int keyCode) {
         return InputConstants.isKeyDown(${keyDownArguments});
     }
 
     static boolean isKeyboardKey(InputConstants.Key key) {
         return key.getType() == InputConstants.Type.${keyboardType} && ${keyboardCodeRange};
+    }
+
+    static InputConstants.Key keyboardKey(String binding, String fallback) {
+        try {
+            InputConstants.Key key = InputConstants.getKey(binding);
+            if (isKeyboardKey(key)) {
+                return key;
+            }
+        } catch (IllegalArgumentException ignored) {
+        }
+        NinaMod.LOGGER.warn("Invalid keyboard binding '{}', using the default", binding);
+        return InputConstants.getKey(fallback);
     }
 }

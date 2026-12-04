@@ -26,8 +26,8 @@ def javaRelease = remapped ? 21 : 25
 def loaderVersion = '0.20.1'
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.1.0'
-base.archivesName = "nina-mc-mod-mc${minecraftVersion}"
+version = '0.2.0'
+base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
 loom {
@@ -45,6 +45,11 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         identifier: minecraftVersion in ['1.21.8', '1.21.9', '1.21.10'] ? 'ResourceLocation' : 'Identifier',
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
+        setScreen: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.setScreen(screen)' : 'client.setScreen(screen)',
+        keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',
+        keyEventParameters: minecraftVersion == '1.21.8' ? 'int keyCode, int scanCode, int modifiers' : 'KeyEvent event',
+        keyEventArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode, modifiers' : 'event',
+        inputKeyArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode' : 'event',
         keyDownArguments: sdlInput ? 'keyCode' : minecraftVersion == '1.21.8'
             ? 'client.getWindow().getWindow(), keyCode' : 'client.getWindow(), keyCode',
         keyboardType: sdlInput ? 'KEYBOARD' : 'KEYSYM',
@@ -88,7 +93,7 @@ def modMetadata = [
 ]
 tasks.named('processResources') {
     inputs.properties(modMetadata)
-    filesMatching('fabric.mod.json') { expand(modMetadata) }
+    filesMatching(['fabric.mod.json', 'nina.client.mixins.json']) { expand(modMetadata) }
 }
 
 tasks.withType(JavaCompile).configureEach {

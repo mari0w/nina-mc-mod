@@ -1,11 +1,9 @@
 package com.ninamc;
 
 import com.ninamc.core.Settings;
+import com.ninamc.core.SettingsFile;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
-import java.util.Properties;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -22,14 +20,15 @@ import org.slf4j.LoggerFactory;
 public final class NinaMod implements ModInitializer {
     static final String MOD_ID = "nina_mc_mod";
     static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    static final Settings SETTINGS = loadSettings();
+    private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("nina-mc-mod.properties");
+    private static volatile Settings settings = loadSettings();
 
     @Override
     public void onInitialize() {
         Platform.serverboundPlay().register(SortChestPayload.TYPE, SortChestPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
-        ChainMining mining = new ChainMining(SETTINGS.chainLimit());
+        ChainMining mining = new ChainMining();
         ServerPlayNetworking.registerGlobalReceiver(SortChestPayload.TYPE,
             (payload, context) -> SortChest.run(context.player(), payload.containerId()));
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
@@ -39,26 +38,21 @@ public final class NinaMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> mining.breakPending());
     }
 
+    static Settings settings() {
+        return settings;
+    }
+
+    static void saveSettings(Settings updated) throws IOException {
+        SettingsFile.save(CONFIG_FILE, updated);
+        settings = updated;
+    }
+
     private static Settings loadSettings() {
-        Path directory = FabricLoader.getInstance().getConfigDir();
-        Path path = directory.resolve("nina-mc-mod.properties");
-        Properties defaults = Settings.defaults();
         try {
-            if (Files.notExists(path)) {
-                Files.createDirectories(directory);
-                try (var writer = Files.newBufferedWriter(path, StandardOpenOption.CREATE_NEW)) {
-                    defaults.store(writer, "Nina MC Mod");
-                }
-                return Settings.from(defaults);
-            }
-            Properties properties = new Properties(defaults);
-            try (var reader = Files.newBufferedReader(path)) {
-                properties.load(reader);
-            }
-            return Settings.from(properties);
+            return SettingsFile.load(CONFIG_FILE);
         } catch (IOException | IllegalArgumentException error) {
-            LOGGER.warn("Could not load {}, using the default settings", path, error);
-            return Settings.from(defaults);
+            LOGGER.warn("Could not load {}, using the default settings", CONFIG_FILE, error);
+            return Settings.from(Settings.defaults());
         }
     }
 

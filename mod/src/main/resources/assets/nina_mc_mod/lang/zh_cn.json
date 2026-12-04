@@ -1,0 +1,14 @@
+{
+  "nina_mc_mod.settings.title": "Nina配置",
+  "nina_mc_mod.settings.sort_key": "整理箱子",
+  "nina_mc_mod.settings.sort_gamepad": "整理箱子（手柄）",
+  "nina_mc_mod.settings.chain_key": "连锁采集",
+  "nina_mc_mod.settings.chain_gamepad": "连锁采集（手柄）",
+  "nina_mc_mod.settings.chain_limit": "每次最多破坏方块数",
+  "nina_mc_mod.settings.press_key": "请按一个键…",
+  "nina_mc_mod.settings.gamepad_help": "输入按钮名，例如 LEFT_BUMPER+Y。输入 NONE 可关闭这个快捷键。",
+  "nina_mc_mod.settings.limit_help": "可设为 1–128，包含第一格。适用于单人游戏和由本机主持的世界。",
+  "nina_mc_mod.settings.invalid_limit": "请输入 1–128 之间的整数。",
+  "nina_mc_mod.settings.invalid_gamepad": "请检查手柄按键，组合示例为 LEFT_BUMPER+Y。",
+  "nina_mc_mod.settings.save_failed": "无法保存 Nina 配置。"
+}

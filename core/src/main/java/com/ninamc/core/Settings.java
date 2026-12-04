@@ -5,13 +5,14 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public record Settings(int chainLimit, String sortKey, String chainKey,
                        GamepadBinding sortGamepad, GamepadBinding chainGamepad) {
     public static final int MAX_CHAIN_LIMIT = 128;
     private static final int DEFAULT_CHAIN_LIMIT = 32;
-    private static final String DEFAULT_SORT_KEY = "key.keyboard.r";
-    private static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
+    public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
+    public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
     private static final String DEFAULT_SORT_GAMEPAD = "LEFT_BUMPER+Y";
     private static final String DEFAULT_CHAIN_GAMEPAD = "LEFT_BUMPER";
 
@@ -40,6 +41,16 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         );
     }
 
+    public Properties toProperties() {
+        Properties values = new Properties();
+        values.setProperty("chainLimit", Integer.toString(chainLimit));
+        values.setProperty("sortKey", sortKey);
+        values.setProperty("chainKey", chainKey);
+        values.setProperty("sortGamepad", sortGamepad.propertyValue());
+        values.setProperty("chainGamepad", chainGamepad.propertyValue());
+        return values;
+    }
+
     public enum GamepadButton {
         A, B, X, Y, LEFT_BUMPER, RIGHT_BUMPER, BACK, START, GUIDE,
         LEFT_THUMB, RIGHT_THUMB, DPAD_UP, DPAD_RIGHT, DPAD_DOWN, DPAD_LEFT
@@ -52,13 +63,13 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
 
         static GamepadBinding parse(String value, String fallback) {
             try {
-                return read(value);
+                return parse(value);
             } catch (IllegalArgumentException invalidBinding) {
-                return read(fallback);
+                return parse(fallback);
             }
         }
 
-        private static GamepadBinding read(String value) {
+        public static GamepadBinding parse(String value) {
             String normalized = value.trim().toUpperCase(Locale.ROOT);
             EnumSet<GamepadButton> buttons = EnumSet.noneOf(GamepadButton.class);
             if (!normalized.equals("NONE")) {
@@ -67,6 +78,11 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
                 }
             }
             return new GamepadBinding(buttons);
+        }
+
+        public String propertyValue() {
+            return buttons.isEmpty() ? "NONE" : buttons.stream()
+                .sorted().map(GamepadButton::name).collect(Collectors.joining("+"));
         }
 
         public boolean matches(Predicate<GamepadButton> buttonDown) {
