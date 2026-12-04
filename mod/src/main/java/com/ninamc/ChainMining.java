@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -45,7 +46,9 @@ final class ChainMining {
     }
 
     void afterBreak(Level world, Player breaker, BlockPos origin, BlockState root, BlockEntity blockEntity) {
-        int limit = NinaMod.settings().chainLimit();
+        boolean tree = root.is(BlockTags.LOGS);
+        var settings = NinaMod.settings();
+        int limit = tree ? settings.treeLimit() : settings.chainLimit();
         if (limit <= 1 || !(world instanceof ServerLevel level) || !(breaker instanceof ServerPlayer player)
             || chaining.contains(player)) {
             return;
@@ -54,7 +57,7 @@ final class ChainMining {
         if (!canChain(player, root, blockEntity, tool) || !player.hasCorrectToolForDrops(root)) {
             return;
         }
-        pending.add(new PendingBreak(player, level, origin.immutable(), root.getBlock(), tool, limit));
+        pending.add(new PendingBreak(player, level, origin.immutable(), root.getBlock(), tool, limit, tree));
     }
 
     boolean collectsDrops(ServerPlayer player, ServerLevel level, BlockState state, BlockEntity blockEntity,
@@ -83,11 +86,13 @@ final class ChainMining {
             chaining.add(player);
             try {
                 ChainBreaking.breakConnected(request.origin(), request.limit(),
-                    pos -> Arrays.stream(SIDES).map(pos::relative).toList(),
+                    pos -> request.tree()
+                        ? TreeFelling.neighbors(pos, request.block(), neighbor -> canAccess(level, player, neighbor)
+                            ? level.getBlockState(neighbor) : Blocks.AIR.defaultBlockState())
+                        : Arrays.stream(SIDES).map(pos::relative).toList(),
                     () -> !request.tool().isEmpty() && player.getMainHandItem() == request.tool(),
                     candidate -> {
-                        if (!level.hasChunkAt(candidate) || !level.getWorldBorder().isWithinBounds(candidate)
-                            || !level.mayInteract(player, candidate)) {
+                        if (!canAccess(level, player, candidate)) {
                             return false;
                         }
                         BlockState state = level.getBlockState(candidate);
@@ -101,7 +106,12 @@ final class ChainMining {
         }
     }
 
+    private static boolean canAccess(ServerLevel level, ServerPlayer player, BlockPos position) {
+        return level.hasChunkAt(position) && level.getWorldBorder().isWithinBounds(position)
+            && level.mayInteract(player, position);
+    }
+
     private record PendingBreak(ServerPlayer player, ServerLevel level, BlockPos origin, Block block, ItemStack tool,
-                                int limit) {
+                                int limit, boolean tree) {
     }
 }

@@ -28,6 +28,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private String sortGamepad;
     private String chainGamepad;
     private String limit;
+    private String treeLimit;
     private boolean minimapEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
@@ -35,6 +36,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private EditBox sortGamepadBox;
     private EditBox chainGamepadBox;
     private EditBox limitBox;
+    private EditBox treeLimitBox;
     private Button minimapToggle;
     private StringWidget status;
 
@@ -51,7 +53,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     @Override
     protected void init() {
         int left = (width - PANEL_WIDTH) / 2;
-        int top = Math.max(24, (height - 157) / 2);
+        int top = Math.max(24, (height - 179) / 2);
         int inputX = left + PANEL_WIDTH - INPUT_WIDTH;
         capturing = null;
 
@@ -68,19 +70,22 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             inputX, top + ROW_HEIGHT * 3, 256);
         addLabel("chain_limit", left, top + ROW_HEIGHT * 4);
         limitBox = addField("chain_limit", limit, value -> limit = value, inputX, top + ROW_HEIGHT * 4, 3);
-        addLabel("minimap", left, top + ROW_HEIGHT * 5);
+        addLabel("tree_limit", left, top + ROW_HEIGHT * 5);
+        treeLimitBox = addField("tree_limit", treeLimit, value -> treeLimit = value, inputX, top + ROW_HEIGHT * 5, 3);
+        addLabel("minimap", left, top + ROW_HEIGHT * 6);
         minimapToggle = addRenderableWidget(Button.builder(minimapToggleText(), button -> {
             minimapEnabled = !minimapEnabled;
             button.setMessage(minimapToggleText());
-        }).bounds(inputX, top + ROW_HEIGHT * 5, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        }).bounds(inputX, top + ROW_HEIGHT * 6, INPUT_WIDTH, WIDGET_HEIGHT).build());
 
         Tooltip controllerHelp = Tooltip.create(Component.translatable("nina_mc_mod.settings.gamepad_help"));
         sortGamepadBox.setTooltip(controllerHelp);
         chainGamepadBox.setTooltip(controllerHelp);
         limitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.limit_help")));
+        treeLimitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.tree_limit_help")));
 
-        status = addRenderableWidget(new StringWidget(left, top + 133, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
-        int footer = top + 153;
+        status = addRenderableWidget(new StringWidget(left, top + 155, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
+        int footer = top + 175;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> resetDraft())
             .bounds(left, footer, 96, WIDGET_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
@@ -146,6 +151,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         sortGamepad = settings.sortGamepad().propertyValue();
         chainGamepad = settings.chainGamepad().propertyValue();
         limit = Integer.toString(settings.chainLimit());
+        treeLimit = Integer.toString(settings.treeLimit());
         minimapEnabled = settings.minimapEnabled();
     }
 
@@ -154,6 +160,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         sortGamepadBox.setValue(sortGamepad);
         chainGamepadBox.setValue(chainGamepad);
         limitBox.setValue(limit);
+        treeLimitBox.setValue(treeLimit);
         minimapToggle.setMessage(minimapToggleText());
         capturing = null;
         updateKeyLabels();
@@ -161,20 +168,19 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     }
 
     private void save() {
-        int chainLimit;
-        try {
-            chainLimit = Integer.parseInt(limit.trim());
-        } catch (NumberFormatException invalidNumber) {
-            showError("invalid_limit");
+        int chainLimit = parseLimit(limit, Settings.MAX_CHAIN_LIMIT);
+        if (chainLimit == 0) {
+            showError("invalid_limit", Settings.MAX_CHAIN_LIMIT);
             return;
         }
-        if (chainLimit < 1 || chainLimit > Settings.MAX_CHAIN_LIMIT) {
-            showError("invalid_limit");
+        int treeChainLimit = parseLimit(treeLimit, Settings.MAX_TREE_LIMIT);
+        if (treeChainLimit == 0) {
+            showError("invalid_limit", Settings.MAX_TREE_LIMIT);
             return;
         }
         Settings updated;
         try {
-            updated = new Settings(chainLimit, sortKey.getName(), chainKey.getName(),
+            updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
                 minimapEnabled, NinaMod.settings().gamepadControls());
         } catch (IllegalArgumentException invalidGamepad) {
@@ -191,8 +197,17 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         }
     }
 
-    private void showError(String name) {
-        status.setMessage(Component.translatable("nina_mc_mod.settings." + name).withStyle(ChatFormatting.RED));
+    private static int parseLimit(String value, int max) {
+        try {
+            int count = Integer.parseInt(value.trim());
+            return count >= 1 && count <= max ? count : 0;
+        } catch (NumberFormatException invalidNumber) {
+            return 0;
+        }
+    }
+
+    private void showError(String name, Object... arguments) {
+        status.setMessage(Component.translatable("nina_mc_mod.settings." + name, arguments).withStyle(ChatFormatting.RED));
     }
 
     @Override

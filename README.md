@@ -34,7 +34,7 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 原版普通船、竹筏、普通矿车和普通床每组最多可堆叠 64 个。物品种类、颜色、自定义名称和其他数据都相同才能合并。已经添加耐久属性的物品保留原有上限。
 
-连锁只在生存模式生效。用斧头砍原木，或用能正常掉落矿物的镐挖矿。只会连锁到六个方向上接触、与第一格属于同种方块的方块。每次最多 32 格，包含第一格。工具用完或换掉时停止。掉落物种类、数量、经验和耐久按原版计算。
+连锁只在生存模式生效。用斧头砍树时，会寻找同种原木，包括斜接的枝干，以及隔着一格自然树叶的原木。树叶留在原处自然消失。每次默认最多砍 256 格。用能正常掉落矿物的镐挖矿时，会连锁到六个方向上接触的同种矿石，每次默认最多 32 格。上限包含第一格，工具用完或换掉时停止。掉落物种类、数量、经验和耐久按原版计算。
 
 按住连锁键采集时，第一格和后续方块的物品会自动放进背包。放不下的物品会落在原处。
 
@@ -62,6 +62,7 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 ```properties
 chainLimit=32
+treeLimit=256
 sortKey=key.keyboard.r
 chainKey=key.keyboard.grave.accent
 sortGamepad=RIGHT_THUMB
@@ -69,7 +70,7 @@ chainGamepad=B
 minimapEnabled=true
 ```
 
-- `chainLimit` 范围为 1–128。设为 1 时，每次只处理手动破坏的那一格。
+- `chainLimit` 是挖矿上限，范围为 1–128。`treeLimit` 是砍树上限，范围为 1–256。设为 1 时，对应操作只处理手动破坏的那一格。旧配置中自定义的连锁上限会用作初始砍树上限。
 - 键盘可改为 `key.keyboard.f`、`key.keyboard.left.alt` 等 Minecraft 键名。
 - 手柄可用 `A`、`B`、`X`、`Y`、`LEFT_BUMPER`、`RIGHT_BUMPER`、`BACK`、`START`、`GUIDE`、`LEFT_THUMB`、`RIGHT_THUMB`、`LEFT_TRIGGER`、`RIGHT_TRIGGER` 和 `DPAD_UP`、`DPAD_DOWN`、`DPAD_LEFT`、`DPAD_RIGHT`。用 `+` 连接组合键，用 `NONE` 关闭对应的手柄快捷键。
 
