@@ -14,5 +14,8 @@
   "nina_mc_mod.settings.minimap": "小地图",
   "nina_mc_mod.minimap.player": "玩家",
   "nina_mc_mod.minimap.monster": "怪物",
-  "nina_mc_mod.minimap.animal": "动物"
+  "nina_mc_mod.minimap.animal": "动物",
+  "nina_mc_mod.chest.picked_up": "已抱起箱子。松开潜行键，右键点击方块放下。",
+  "nina_mc_mod.chest.placed": "已放下箱子。",
+  "nina_mc_mod.chest.place_blocked": "你还抱着箱子。请换个空位再放下。"
 }

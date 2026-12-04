@@ -14,5 +14,8 @@
   "nina_mc_mod.settings.minimap": "Minimap",
   "nina_mc_mod.minimap.player": "Players",
   "nina_mc_mod.minimap.monster": "Monsters",
-  "nina_mc_mod.minimap.animal": "Animals"
+  "nina_mc_mod.minimap.animal": "Animals",
+  "nina_mc_mod.chest.picked_up": "Carrying a chest. Release sneak and right-click a block to put it down.",
+  "nina_mc_mod.chest.placed": "Chest placed.",
+  "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot."
 }
