@@ -3,13 +3,14 @@
   "id": "nina_mc_mod",
   "version": "${version}",
   "name": "Nina",
-  "description": "Inventory sorting, chest carrying, bounded chain mining, and a minimap for Minecraft: Java Edition.",
+  "description": "Inventory sorting, chest carrying, double doors, bounded chain mining, and a minimap for Minecraft: Java Edition.",
   "environment": "*",
   "entrypoints": {
     "main": ["com.ninamc.NinaMod"],
     "client": ["com.ninamc.NinaClient"]
   },
   "mixins": [
+    "nina.mixins.json",
     { "config": "nina.client.mixins.json", "environment": "client" }
   ],
   "depends": {
