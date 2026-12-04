@@ -26,7 +26,7 @@ def javaRelease = remapped ? 21 : 25
 def loaderVersion = '0.20.1'
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.6.0'
+version = '0.7.0'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
