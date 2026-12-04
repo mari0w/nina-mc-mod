@@ -2,9 +2,17 @@ plugins {
     id 'base'
 }
 
+ext.defaultMinecraftVersion = '26.3'
+
 tasks.named('build') {
     dependsOn(':mod:build')
+    if (providers.gradleProperty('mcVersion').getOrElse(defaultMinecraftVersion) == defaultMinecraftVersion) {
+        dependsOn(':launcher:build')
+    }
 }
 tasks.named('check') {
     dependsOn(':mod:check')
+    if (providers.gradleProperty('mcVersion').getOrElse(defaultMinecraftVersion) == defaultMinecraftVersion) {
+        dependsOn(':launcher:check')
+    }
 }

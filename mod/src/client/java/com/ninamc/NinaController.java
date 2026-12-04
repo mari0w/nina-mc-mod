@@ -1,0 +1,199 @@
+package com.ninamc;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.ninamc.core.GamepadControls;
+import com.ninamc.core.GamepadControls.Action;
+import com.ninamc.core.GamepadInput;
+import com.ninamc.core.GamepadInput.SlotTap;
+import com.ninamc.core.Settings;
+import com.ninamc.core.Settings.GamepadButton;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.client.InputType;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+
+final class NinaController {
+    private final Set<KeyMapping> held = new HashSet<>();
+    private final SlotTap previousSlot = new SlotTap();
+    private final SlotTap nextSlot = new SlotTap();
+    private GamepadInput sample = GamepadInput.EMPTY;
+    private Set<GamepadButton> previousButtons = Set.of();
+    private Set<Action> previousActions = Set.of();
+    private Screen previousScreen;
+    private int menuDirection;
+    private long frameTime;
+
+    void tick(Minecraft client, Settings settings, GamepadInput input) {
+        Screen screen = ClientPlatform.screen(client);
+        held.clear();
+        sample = input;
+
+        if (!input.connected() || screen != previousScreen) {
+            previousScreen = screen;
+            previousButtons = input.buttons();
+            previousActions = Set.of();
+            menuDirection = 0;
+            previousSlot.reset();
+            nextSlot.reset();
+            return;
+        }
+
+        var buttons = input.buttons();
+        var pressed = EnumSet.noneOf(GamepadButton.class);
+        pressed.addAll(buttons);
+        pressed.removeAll(previousButtons);
+        previousButtons = buttons;
+        if (screen != null) {
+            menu(client, screen, pressed);
+        } else if (client.player != null && settings.gamepadControls().enabled()) {
+            gameplay(client, settings);
+        }
+    }
+
+    private void gameplay(Minecraft client, Settings settings) {
+        GamepadControls controls = settings.gamepadControls();
+        var actions = EnumSet.noneOf(Action.class);
+        for (Action action : Action.values()) {
+            if (controls.down(action, sample.buttons())) {
+                actions.add(action);
+            }
+        }
+
+        Options options = client.options;
+        for (Action action : actions) {
+            KeyMapping key = switch (action) {
+                case JUMP -> options.keyJump;
+                case ATTACK -> options.keyAttack;
+                case USE -> options.keyUse;
+                case SPRINT -> options.keySprint;
+                case SNEAK -> options.keyShift;
+                case INVENTORY -> options.keyInventory;
+                case SWAP_HANDS -> options.keySwapOffhand;
+                case DROP -> options.keyDrop;
+                case PICK_BLOCK -> options.keyPickItem;
+                case CHAT -> options.keyChat;
+                case PERSPECTIVE -> options.keyTogglePerspective;
+                default -> null;
+            };
+            if (key != null) {
+                held.add(key);
+                if (!previousActions.contains(action)) {
+                    ((ControllerKey) key).nina$click();
+                }
+            }
+        }
+
+        boolean interacting = actions.contains(Action.ATTACK) || actions.contains(Action.USE);
+        boolean previous = slot(controls, settings, actions, Action.PREVIOUS_SLOT, previousSlot, interacting);
+        boolean next = slot(controls, settings, actions, Action.NEXT_SLOT, nextSlot, interacting);
+        if (previous != next) {
+            int target = Math.floorMod(client.player.getInventory().getSelectedSlot() + (previous ? -1 : 1),
+                options.keyHotbarSlots.length);
+            ((ControllerKey) options.keyHotbarSlots[target]).nina$click();
+        }
+        if (actions.contains(Action.PAUSE) && !previousActions.contains(Action.PAUSE)) {
+            client.pauseGame(false);
+        }
+        previousActions = actions;
+    }
+
+    private boolean slot(GamepadControls controls, Settings settings, Set<Action> actions, Action action,
+                         SlotTap tap, boolean interacting) {
+        boolean down = actions.contains(action);
+        if (!Collections.disjoint(controls.binding(action).buttons(), settings.chainGamepad().buttons())) {
+            return tap.update(down, interacting);
+        }
+        tap.reset();
+        return down && !previousActions.contains(action);
+    }
+
+    private void menu(Minecraft client, Screen screen, Set<GamepadButton> pressed) {
+        if (screen instanceof NinaGamepadScreen settings && settings.capture(sample.buttons(), pressed)) {
+            return;
+        }
+        if (pressed.contains(GamepadButton.B) || screen instanceof PauseScreen && pressed.contains(GamepadButton.START)) {
+            ClientPlatform.menuKey(screen, InputConstants.KEY_ESCAPE);
+            return;
+        }
+        if (screen instanceof AbstractContainerScreen<?>) {
+            if (pressed.contains(GamepadButton.A) || pressed.contains(GamepadButton.X)) {
+                click(client, screen, pressed.contains(GamepadButton.A)
+                    ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT);
+            }
+            return;
+        }
+
+        int direction = direction(sample);
+        if (direction != 0 && direction != menuDirection) {
+            client.setLastInputType(InputType.KEYBOARD_ARROW);
+            ClientPlatform.menuKey(screen, direction);
+        }
+        menuDirection = direction;
+        if (pressed.contains(GamepadButton.A) && ClientPlatform.screen(client) == screen) {
+            client.setLastInputType(InputType.KEYBOARD_ARROW);
+            if (screen.getFocused() == null) {
+                ClientPlatform.menuKey(screen, InputConstants.KEY_DOWN);
+            }
+            ClientPlatform.menuKey(screen, InputConstants.KEY_RETURN);
+        }
+    }
+
+    private static int direction(GamepadInput input) {
+        var buttons = input.buttons();
+        var stick = input.move();
+        if (buttons.contains(GamepadButton.DPAD_UP) || stick.y() < -0.55f) {
+            return InputConstants.KEY_UP;
+        }
+        if (buttons.contains(GamepadButton.DPAD_DOWN) || stick.y() > 0.55f) {
+            return InputConstants.KEY_DOWN;
+        }
+        if (buttons.contains(GamepadButton.DPAD_LEFT) || stick.x() < -0.55f) {
+            return InputConstants.KEY_LEFT;
+        }
+        if (buttons.contains(GamepadButton.DPAD_RIGHT) || stick.x() > 0.55f) {
+            return InputConstants.KEY_RIGHT;
+        }
+        return 0;
+    }
+
+    private static void click(Minecraft client, Screen screen, int button) {
+        client.setLastInputType(InputType.MOUSE);
+        var window = client.getWindow();
+        ClientPlatform.menuClick(screen, client.mouseHandler.getScaledXPos(window),
+            client.mouseHandler.getScaledYPos(window), button);
+    }
+
+    void frame(Minecraft client) {
+        long now = System.nanoTime();
+        double seconds = frameTime == 0 ? 0 : Math.min((now - frameTime) / 1.0e9, 0.05);
+        frameTime = now;
+        if (!client.isWindowActive()) {
+            return;
+        }
+        var look = sample.look();
+        var screen = ClientPlatform.screen(client);
+        if (screen instanceof AbstractContainerScreen<?>) {
+            var cursor = look.x() == 0 && look.y() == 0 ? sample.move() : look;
+            if (cursor.x() != 0 || cursor.y() != 0) {
+                ClientGamepads.moveCursor(client, cursor.x() * 650 * seconds, cursor.y() * 650 * seconds);
+            }
+        } else if (screen == null && client.player != null && (look.x() != 0 || look.y() != 0)) {
+            client.player.turn(look.x() * 1350 * seconds, look.y() * 1350 * seconds);
+        }
+    }
+
+    boolean held(KeyMapping mapping) {
+        return held.contains(mapping);
+    }
+
+    GamepadInput.Stick movement() {
+        return sample.move();
+    }
+}

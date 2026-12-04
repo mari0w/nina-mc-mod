@@ -176,7 +176,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         try {
             updated = new Settings(chainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
-                minimapEnabled);
+                minimapEnabled, NinaMod.settings().gamepadControls());
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;

@@ -14,7 +14,7 @@ def fabricApiVersions = [
     '26.2': '0.161.0+26.2',
     '26.3': '0.168.0+26.3'
 ]
-def minecraftVersion = providers.gradleProperty('mcVersion').getOrElse('1.21.8')
+def minecraftVersion = providers.gradleProperty('mcVersion').getOrElse(rootProject.defaultMinecraftVersion)
 def fabricApiVersion = fabricApiVersions[minecraftVersion]
 if (fabricApiVersion == null) {
     throw new GradleException("Unsupported Minecraft version ${minecraftVersion}. Choose from ${fabricApiVersions.keySet()}.")
@@ -24,9 +24,14 @@ def remapped = minecraftVersion.startsWith('1.')
 def sdlInput = minecraftVersion == '26.3'
 def javaRelease = remapped ? 21 : 25
 def loaderVersion = '0.20.1'
+ext.launchVersions = [
+    minecraft: minecraftVersion,
+    fabricLoader: loaderVersion,
+    fabricApi: fabricApiVersion
+]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.9.0'
+version = '0.10.1'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -46,12 +51,22 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
+        playerFaceRenderer: remapped ? 'PlayerFaceRenderer' : 'PlayerFaceExtractor',
+        drawPlayerFace: remapped ? 'draw' : 'extractRenderState',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
         setScreen: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.setScreen(screen)' : 'client.setScreen(screen)',
         keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',
         keyEventParameters: minecraftVersion == '1.21.8' ? 'int keyCode, int scanCode, int modifiers' : 'KeyEvent event',
         keyEventArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode, modifiers' : 'event',
         inputKeyArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode' : 'event',
+        menuKeyPress: minecraftVersion == '1.21.8'
+            ? 'screen.keyPressed(key, 0, 0)' : 'screen.keyPressed(new KeyEvent(key, ClientGamepads.shortcutKey(key), 0))',
+        menuMouseImports: minecraftVersion == '1.21.8' ? ''
+            : 'import net.minecraft.client.input.MouseButtonEvent;\nimport net.minecraft.client.input.MouseButtonInfo;',
+        menuMouseClick: minecraftVersion == '1.21.8'
+            ? 'screen.mouseClicked(x, y, button);\n        screen.mouseReleased(x, y, button);'
+            : 'var event = new MouseButtonEvent(x, y, new MouseButtonInfo(button, 0));\n        screen.mouseClicked(event, false);\n        screen.mouseReleased(event);',
+        windowHandle: minecraftVersion == '1.21.8' ? 'window.getWindow()' : 'window.handle()',
         keyDownArguments: sdlInput ? 'keyCode' : minecraftVersion == '1.21.8'
             ? 'client.getWindow().getWindow(), keyCode' : 'client.getWindow(), keyCode',
         keyboardType: sdlInput ? 'KEYBOARD' : 'KEYSYM',

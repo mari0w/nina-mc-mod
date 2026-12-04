@@ -1,0 +1,111 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+}
+
+evaluationDependsOn(':mod')
+
+def modProject = project(':mod')
+def versions = modProject.launchVersions + [nina: modProject.version.toString()]
+def modJar = modProject.tasks.named('jar')
+def launchTarget = versions.minecraft == rootProject.defaultMinecraftVersion
+
+tasks.matching { it.name in ['processResources', 'jar', 'test', 'jacocoTestReport', 'jacocoTestCoverageVerification'] }
+        .configureEach {
+            onlyIf { launchTarget }
+        }
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://maven.fabricmc.net/'
+        content { includeModule('net.fabricmc.fabric-api', 'fabric-api') }
+    }
+}
+
+configurations {
+    bundledFabricApi {
+        transitive = false
+    }
+}
+
+dependencies {
+    bundledFabricApi "net.fabricmc.fabric-api:fabric-api:${versions.fabricApi}"
+    implementation 'com.google.code.gson:gson:2.14.0'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    inputs.properties(versions)
+    filesMatching('version.properties') {
+        expand(versions)
+    }
+    from(modJar.flatMap { it.archiveFile }) {
+        into('mods')
+        rename { 'Nina.jar' }
+    }
+    from(configurations.bundledFabricApi) {
+        into('mods')
+        rename { 'Fabric-API.jar' }
+    }
+}
+
+tasks.named('jar') {
+    archiveFileName = 'Nina.jar'
+    destinationDirectory = rootProject.layout.buildDirectory.dir('launcher')
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/versions/**', 'module-info.class'
+    manifest {
+        attributes 'Main-Class': 'com.ninamc.launcher.NinaLauncher'
+    }
+}
+
+jacoco {
+    toolVersion = '0.8.14'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+def testedClasses = sourceSets.main.output.classesDirs.asFileTree.matching {
+    exclude '**/NinaLauncher*.class'
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(testedClasses)
+    reports {
+        xml.required = true
+    }
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn(tasks.test)
+    classDirectories.setFrom(testedClasses)
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.80
+            }
+            limit {
+                counter = 'BRANCH'
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn(tasks.jacocoTestCoverageVerification)
+}

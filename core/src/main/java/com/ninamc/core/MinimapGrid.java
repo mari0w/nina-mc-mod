@@ -4,7 +4,7 @@ public record MinimapGrid(int west, int north) {
     public static final int SAMPLES = 64;
     public static final int BLOCKS_PER_SAMPLE = 2;
     public static final int WORLD_WIDTH = SAMPLES * BLOCKS_PER_SAMPLE;
-    public static final int DISPLAY_WIDTH = 112;
+    public static final int DISPLAY_WIDTH = 64;
 
     public static MinimapGrid centeredOn(int blockX, int blockZ) {
         int alignedX = Math.floorDiv(blockX, BLOCKS_PER_SAMPLE) * BLOCKS_PER_SAMPLE;
@@ -33,12 +33,30 @@ public record MinimapGrid(int west, int north) {
         return (int) Math.floor((worldZ - north) * DISPLAY_WIDTH / WORLD_WIDTH);
     }
 
-    public static int nameLeft(int markerX, int textWidth) {
-        return Math.clamp(markerX - textWidth / 2, 1, DISPLAY_WIDTH - textWidth - 1);
+    public static boolean insideCircle(int pixelX, int pixelZ, int inset) {
+        int x = pixelX * 2 + 1 - DISPLAY_WIDTH;
+        int z = pixelZ * 2 + 1 - DISPLAY_WIDTH;
+        int diameter = DISPLAY_WIDTH - inset * 2;
+        return x * x + z * z <= diameter * diameter;
+    }
+
+    public static MarkerPosition markerPosition(int centerX, int preferredTop, int width, int height) {
+        int center = DISPLAY_WIDTH / 2;
+        int radius = center - 2;
+        int halfWidth = (width + 1) / 2;
+        int halfHeight = (int) Math.sqrt(radius * radius - halfWidth * halfWidth);
+        int z = Math.clamp(preferredTop, center - halfHeight, center + halfHeight - height);
+        int farSide = Math.max(center - z, z + height - center);
+        int span = (int) Math.sqrt(radius * radius - farSide * farSide);
+        int x = Math.clamp(centerX - width / 2, center - span, center + span - width);
+        return new MarkerPosition(x, z);
     }
 
     public boolean isNearCenter(int blockX, int blockZ, int distance) {
         return Math.abs(blockX - west - WORLD_WIDTH / 2) < distance
             && Math.abs(blockZ - north - WORLD_WIDTH / 2) < distance;
+    }
+
+    public record MarkerPosition(int x, int z) {
     }
 }

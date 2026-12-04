@@ -1,6 +1,7 @@
 package com.ninamc;
 
 import com.ninamc.core.MinimapGrid;
+import com.ninamc.core.MinimapPalette;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -8,12 +9,11 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -23,7 +23,10 @@ import net.minecraft.world.phys.AABB;
 final class ClientMinimap {
     private static final int TERRAIN_INTERVAL = 10;
     private static final int MARKER_INTERVAL = 4;
-    private static final int UNKNOWN_TERRAIN = 0xff252b33;
+    private static final int UNKNOWN_TERRAIN = 0xff23282a;
+    private static final int OPEN_CAVERN = 0xff30282a;
+    private static final int TERRAIN_INTERIOR = -1;
+    private static final int[] TERRAIN_MASK = terrainMask();
     private static final int ENTITY_HEIGHT = 24;
     private static final int MARKER_CELL = 4;
 
@@ -95,24 +98,28 @@ final class ClientMinimap {
             int z = grid.sampleZ(row);
             LevelChunk[] chunks = loadedChunks[(z >> 4) - northChunk];
             for (int column = 0; column < MinimapGrid.SAMPLES; column++) {
+                int mask = TERRAIN_MASK[row * MinimapGrid.SAMPLES + column];
+                if (mask != TERRAIN_INTERIOR) {
+                    pixels.setPixel(column, row, mask);
+                    previousHeights[column] = Integer.MIN_VALUE;
+                    continue;
+                }
                 int x = grid.sampleX(column);
                 LevelChunk chunk = chunks[(x >> 4) - westChunk];
                 int rgb = UNKNOWN_TERRAIN;
                 int visibleY = Integer.MIN_VALUE;
                 if (chunk != null) {
                     int top = ceiling ? playerY - 1 : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
-                    int bottom = Math.max(chunk.getMinY(), top - (ceiling ? 12 : 4));
+                    int bottom = Math.max(chunk.getMinY(), top - (ceiling ? 24 : 4));
+                    if (ceiling) {
+                        rgb = OPEN_CAVERN;
+                    }
                     for (int y = top; y >= bottom; y--) {
                         pos.set(x, y, z);
                         MapColor color = chunk.getBlockState(pos).getMapColor(level, pos);
                         if (color != MapColor.NONE) {
-                            int previous = previousHeights[column];
-                            var brightness = MapColor.Brightness.NORMAL;
-                            if (previous != Integer.MIN_VALUE && color != MapColor.WATER) {
-                                brightness = y > previous ? MapColor.Brightness.HIGH
-                                    : y < previous ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
-                            }
-                            rgb = color.calculateARGBColor(brightness);
+                            rgb = MinimapPalette.terrain(terrainColor(color), y, previousHeights[column],
+                                color == MapColor.WATER || color == MapColor.FIRE, ceiling ? top - y : 0);
                             visibleY = y;
                             break;
                         }
@@ -123,6 +130,39 @@ final class ClientMinimap {
             }
         }
         texture.upload();
+    }
+
+    private static int terrainColor(MapColor color) {
+        if (color == MapColor.WATER) {
+            return 0x497e9c;
+        }
+        if (color == MapColor.FIRE) {
+            return 0xca7148;
+        }
+        if (color == MapColor.NETHER) {
+            return 0x784c47;
+        }
+        if (color == MapColor.GRASS) {
+            return 0x829457;
+        }
+        if (color == MapColor.PLANT) {
+            return 0x597445;
+        }
+        return color.calculateARGBColor(MapColor.Brightness.NORMAL);
+    }
+
+    private static int[] terrainMask() {
+        int width = MinimapGrid.SAMPLES;
+        double radius = width / 2.0;
+        int[] mask = new int[width * width];
+        for (int row = 0; row < width; row++) {
+            for (int column = 0; column < width; column++) {
+                double coverage = radius + 0.5 - Math.hypot(column + 0.5 - radius, row + 0.5 - radius);
+                int alpha = (int) Math.round(Math.clamp(coverage, 0, 1) * 255);
+                mask[row * width + column] = coverage >= 1.5 ? TERRAIN_INTERIOR : alpha << 24 | 0x696b60;
+            }
+        }
+        return mask;
     }
 
     private static View collectMarkers(ClientLevel level, LocalPlayer player, MinimapGrid grid) {
@@ -141,8 +181,11 @@ final class ClientMinimap {
             }
             int pixelX = grid.displayX(x);
             int pixelZ = grid.displayZ(z);
-            if (entity instanceof Player other) {
-                players.add(new PlayerMarker(pixelX, pixelZ, other.getScoreboardName()));
+            if (!MinimapGrid.insideCircle(pixelX, pixelZ, 2)) {
+                continue;
+            }
+            if (entity instanceof AbstractClientPlayer other) {
+                players.add(new PlayerMarker(pixelX, pixelZ, other));
                 continue;
             }
 
@@ -163,23 +206,20 @@ final class ClientMinimap {
     }
 
     enum Kind {
-        ANIMAL(0xff8fdb69, "animal"),
-        MONSTER(0xffff7575, "monster"),
-        PLAYER(0xffffd578, "player");
+        ANIMAL(0xffa9d47c),
+        MONSTER(0xffff8978);
 
         final int color;
-        final Component label;
 
-        Kind(int color, String label) {
+        Kind(int color) {
             this.color = color;
-            this.label = Component.translatable("nina_mc_mod.minimap." + label);
         }
     }
 
     record Marker(int x, int z, Kind kind) {
     }
 
-    record PlayerMarker(int x, int z, String name) {
+    record PlayerMarker(int x, int z, AbstractClientPlayer player) {
     }
 
     record View(ClientLevel level, MinimapGrid grid, List<Marker> markers, List<PlayerMarker> players) {

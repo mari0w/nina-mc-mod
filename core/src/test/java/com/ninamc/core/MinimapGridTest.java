@@ -15,10 +15,10 @@ final class MinimapGridTest {
         assertEquals(53, grid.sampleX(63));
         assertEquals(-39, grid.sampleZ(0));
         assertEquals(87, grid.sampleZ(63));
-        assertEquals(56, grid.displayX(-10));
-        assertEquals(56, grid.displayZ(24));
-        assertTrue(grid.displayX(2) > 56);
-        assertTrue(grid.displayZ(36) > 56);
+        assertEquals(32, grid.displayX(-10));
+        assertEquals(32, grid.displayZ(24));
+        assertTrue(grid.displayX(2) > 32);
+        assertTrue(grid.displayZ(36) > 32);
     }
 
     @Test
@@ -33,8 +33,8 @@ final class MinimapGridTest {
         assertTrue(grid.contains(61.99, 57.99));
         assertFalse(grid.contains(62, 57.99));
         assertFalse(grid.contains(61.99, 58));
-        assertEquals(111, grid.displayX(61.99));
-        assertEquals(111, grid.displayZ(57.99));
+        assertEquals(63, grid.displayX(61.99));
+        assertEquals(63, grid.displayZ(57.99));
     }
 
     @Test
@@ -48,10 +48,26 @@ final class MinimapGridTest {
     }
 
     @Test
-    void centersPlayerNamesAndKeepsNamesInsideBothMapEdges() {
-        assertEquals(46, MinimapGrid.nameLeft(56, 20));
-        assertEquals(1, MinimapGrid.nameLeft(0, 20));
-        assertEquals(91, MinimapGrid.nameLeft(111, 20));
-        assertEquals(1, MinimapGrid.nameLeft(111, 110));
+    void keepsMarkersOutOfTheCircleCornersAndClearOfTheRim() {
+        assertTrue(MinimapGrid.insideCircle(32, 32, 2));
+        assertTrue(MinimapGrid.insideCircle(32, 2, 2));
+        assertFalse(MinimapGrid.insideCircle(32, 1, 2));
+        assertFalse(MinimapGrid.insideCircle(1, 1, 0));
+        assertFalse(MinimapGrid.insideCircle(62, 62, 0));
+    }
+
+    @Test
+    void centersThePlayerPortraitAndFitsItsNameAndFrameInsideTheCircle() {
+        assertEquals(new MinimapGrid.MarkerPosition(21, 18), MinimapGrid.markerPosition(32, 18, 22, 21));
+        for (int[] marker : new int[][]{{4, 31}, {59, 31}, {32, 2}, {32, 61}}) {
+            for (int width : new int[]{12, 31, 46}) {
+                int height = 21;
+                var label = MinimapGrid.markerPosition(marker[0], marker[1] - 15, width, height);
+                assertTrue(MinimapGrid.insideCircle(label.x(), label.z(), 2));
+                assertTrue(MinimapGrid.insideCircle(label.x() + width - 1, label.z(), 2));
+                assertTrue(MinimapGrid.insideCircle(label.x(), label.z() + height - 1, 2));
+                assertTrue(MinimapGrid.insideCircle(label.x() + width - 1, label.z() + height - 1, 2));
+            }
+        }
     }
 }

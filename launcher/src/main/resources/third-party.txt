@@ -1,0 +1,2 @@
+Fabric API source and license: https://github.com/FabricMC/fabric
+Gson source and license: https://github.com/google/gson

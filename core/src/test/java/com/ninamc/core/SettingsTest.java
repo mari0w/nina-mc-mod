@@ -49,7 +49,7 @@ final class SettingsTest {
         assertEquals(1, Settings.from(values).chainLimit());
         values.setProperty("chainLimit", "many");
         values.setProperty("sortGamepad", "X+");
-        values.setProperty("chainGamepad", "LEFT_TRIGGER");
+        values.setProperty("chainGamepad", "UNKNOWN_BUTTON");
 
         Settings settings = Settings.from(values);
         assertEquals(32, settings.chainLimit());

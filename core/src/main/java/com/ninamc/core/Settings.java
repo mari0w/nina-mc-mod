@@ -9,13 +9,18 @@ import java.util.stream.Collectors;
 
 public record Settings(int chainLimit, String sortKey, String chainKey,
                        GamepadBinding sortGamepad, GamepadBinding chainGamepad,
-                       boolean minimapEnabled) {
+                       boolean minimapEnabled, GamepadControls gamepadControls) {
     public static final int MAX_CHAIN_LIMIT = 128;
     private static final int DEFAULT_CHAIN_LIMIT = 32;
     public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
     public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
     private static final String DEFAULT_SORT_GAMEPAD = "LEFT_BUMPER+Y";
     private static final String DEFAULT_CHAIN_GAMEPAD = "LEFT_BUMPER";
+
+    public Settings(int chainLimit, String sortKey, String chainKey, GamepadBinding sortGamepad,
+                    GamepadBinding chainGamepad, boolean minimapEnabled) {
+        this(chainLimit, sortKey, chainKey, sortGamepad, chainGamepad, minimapEnabled, GamepadControls.from(new Properties()));
+    }
 
     public static Properties defaults() {
         Properties defaults = new Properties();
@@ -40,7 +45,8 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
             properties.getProperty("chainKey", DEFAULT_CHAIN_KEY).trim(),
             GamepadBinding.parse(properties.getProperty("sortGamepad", DEFAULT_SORT_GAMEPAD), DEFAULT_SORT_GAMEPAD),
             GamepadBinding.parse(properties.getProperty("chainGamepad", DEFAULT_CHAIN_GAMEPAD), DEFAULT_CHAIN_GAMEPAD),
-            !properties.getProperty("minimapEnabled", "true").strip().equalsIgnoreCase("false")
+            !properties.getProperty("minimapEnabled", "true").strip().equalsIgnoreCase("false"),
+            GamepadControls.from(properties)
         );
     }
 
@@ -52,12 +58,13 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         values.setProperty("sortGamepad", sortGamepad.propertyValue());
         values.setProperty("chainGamepad", chainGamepad.propertyValue());
         values.setProperty("minimapEnabled", Boolean.toString(minimapEnabled));
+        gamepadControls.writeTo(values);
         return values;
     }
 
     public enum GamepadButton {
         A, B, X, Y, LEFT_BUMPER, RIGHT_BUMPER, BACK, START, GUIDE,
-        LEFT_THUMB, RIGHT_THUMB, DPAD_UP, DPAD_RIGHT, DPAD_DOWN, DPAD_LEFT
+        LEFT_THUMB, RIGHT_THUMB, DPAD_UP, DPAD_RIGHT, DPAD_DOWN, DPAD_LEFT, LEFT_TRIGGER, RIGHT_TRIGGER
     }
 
     public record GamepadBinding(Set<GamepadButton> buttons) {
