@@ -16,6 +16,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +29,7 @@ public final class NinaMod implements ModInitializer {
     static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("nina-mc-mod.properties");
     private static final ChainMining CHAIN_MINING = new ChainMining();
+    private static final MountParking MOUNT_PARKING = new MountParking();
     private static volatile Settings settings = loadSettings();
 
     @Override
@@ -54,6 +57,14 @@ public final class NinaMod implements ModInitializer {
     public static boolean collectsChainDrops(ServerPlayer player, ServerLevel level, BlockState state,
                                              BlockEntity blockEntity, ItemStack tool) {
         return CHAIN_MINING.collectsDrops(player, level, state, blockEntity, tool);
+    }
+
+    public static void onDismount(Entity mount, Entity passenger) {
+        MOUNT_PARKING.dismount(mount, passenger);
+    }
+
+    public static boolean stopMountWandering(Mob mount) {
+        return MOUNT_PARKING.stopWandering(mount);
     }
 
     static void saveSettings(Settings updated) throws IOException {

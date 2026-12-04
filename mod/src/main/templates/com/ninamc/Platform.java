@@ -4,6 +4,8 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.${identifier};
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.${horsePackage}.AbstractHorse;
 import net.minecraft.world.level.${gameRulesClass};
 
 final class Platform {
@@ -20,5 +22,9 @@ final class Platform {
 
     static boolean blockDropsEnabled(ServerLevel level) {
         return level.getGameRules().${blockDropsRule};
+    }
+
+    static boolean isTamedMount(Mob mob) {
+        return mob instanceof AbstractHorse mount && mount.isTamed();
     }
 }
