@@ -46,8 +46,11 @@ loom {
 }
 
 def platformSources = tasks.register('generatePlatformSources', Sync) {
+    def legacyGameRules = minecraftVersion in ['1.21.8', '1.21.9', '1.21.10']
     def names = [
         identifier: minecraftVersion in ['1.21.8', '1.21.9', '1.21.10'] ? 'ResourceLocation' : 'Identifier',
+        gameRulesClass: legacyGameRules ? 'GameRules' : 'gamerules.GameRules',
+        blockDropsRule: legacyGameRules ? 'getBoolean(GameRules.RULE_DOBLOCKDROPS)' : 'get(GameRules.BLOCK_DROPS)',
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',

@@ -47,17 +47,27 @@ final class ChainMining {
     void afterBreak(Level world, Player breaker, BlockPos origin, BlockState root, BlockEntity blockEntity) {
         int limit = NinaMod.settings().chainLimit();
         if (limit <= 1 || !(world instanceof ServerLevel level) || !(breaker instanceof ServerPlayer player)
-            || !held.contains(player.getUUID()) || chaining.contains(player)
-            || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL || blockEntity != null) {
+            || chaining.contains(player)) {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        boolean canChop = root.is(BlockTags.LOGS) && tool.is(ItemTags.AXES);
-        boolean canMine = root.is(ORES) && tool.is(ItemTags.PICKAXES);
-        if ((!canChop && !canMine) || !player.hasCorrectToolForDrops(root)) {
+        if (!canChain(player, root, blockEntity, tool) || !player.hasCorrectToolForDrops(root)) {
             return;
         }
         pending.add(new PendingBreak(player, level, origin.immutable(), root.getBlock(), tool, limit));
+    }
+
+    boolean collectsDrops(ServerPlayer player, ServerLevel level, BlockState state, BlockEntity blockEntity,
+                          ItemStack tool) {
+        return player.level() == level && player.isAlive() && canChain(player, state, blockEntity, tool)
+            && Platform.blockDropsEnabled(level);
+    }
+
+    private boolean canChain(ServerPlayer player, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+        return blockEntity == null && held.contains(player.getUUID())
+            && player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+            && ((state.is(BlockTags.LOGS) && tool.is(ItemTags.AXES))
+                || (state.is(ORES) && tool.is(ItemTags.PICKAXES)));
     }
 
     void breakPending() {

@@ -14,6 +14,11 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,6 +26,7 @@ public final class NinaMod implements ModInitializer {
     static final String MOD_ID = "nina_mc_mod";
     static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("nina-mc-mod.properties");
+    private static final ChainMining CHAIN_MINING = new ChainMining();
     private static volatile Settings settings = loadSettings();
 
     @Override
@@ -31,19 +37,23 @@ public final class NinaMod implements ModInitializer {
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
-        ChainMining mining = new ChainMining();
         ServerPlayNetworking.registerGlobalReceiver(SortItemsPayload.TYPE,
             (payload, context) -> SortInventory.run(context.player(), payload.containerId()));
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
-            (payload, context) -> mining.updateHeld(context.player(), payload.held()));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> mining.disconnect(handler.player));
-        PlayerBlockBreakEvents.AFTER.register(mining::afterBreak);
-        ServerTickEvents.END_SERVER_TICK.register(server -> mining.breakPending());
+            (payload, context) -> CHAIN_MINING.updateHeld(context.player(), payload.held()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CHAIN_MINING.disconnect(handler.player));
+        PlayerBlockBreakEvents.AFTER.register(CHAIN_MINING::afterBreak);
+        ServerTickEvents.END_SERVER_TICK.register(server -> CHAIN_MINING.breakPending());
         ServerTickEvents.END_SERVER_TICK.register(HotbarRefill::refillPending);
     }
 
     static Settings settings() {
         return settings;
+    }
+
+    public static boolean collectsChainDrops(ServerPlayer player, ServerLevel level, BlockState state,
+                                             BlockEntity blockEntity, ItemStack tool) {
+        return CHAIN_MINING.collectsDrops(player, level, state, blockEntity, tool);
     }
 
     static void saveSettings(Settings updated) throws IOException {
