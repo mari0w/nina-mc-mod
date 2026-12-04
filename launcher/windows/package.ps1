@@ -30,15 +30,11 @@ $iscc = if ($compiler) { $compiler.Source } else {
 }
 $work = [System.IO.Directory]::CreateTempSubdirectory('nina-package-').FullName
 try {
-    $inputDir = New-Item -Path (Join-Path $work 'input') -ItemType Directory
-    $runtime = Join-Path $work 'runtime'
-    $images = Join-Path $work 'images'
-    Copy-Item -LiteralPath $jar -Destination $inputDir.FullName
-    $modules = 'java.se,jdk.accessibility,jdk.charsets,jdk.crypto.ec,jdk.crypto.mscapi,jdk.jfr,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.net,jdk.unsupported,jdk.zipfs'
-    jlink --add-modules $modules --strip-debug --no-header-files --no-man-pages --compress zip-6 --output $runtime
-    jpackage --type app-image --name Nina --app-version $version --input $inputDir.FullName `
-        --main-jar Nina.jar --runtime-image $runtime --dest $images
-    & $iscc "/DNinaVersion=$version" "/DPackageDir=$output" "/DAppImage=$(Join-Path $images 'Nina')" `
+    $app = New-Item -Path (Join-Path $work 'app') -ItemType Directory
+    Copy-Item -LiteralPath $jar -Destination $app.FullName
+    g++.exe -std=c++20 -O2 -s -static -municode -mwindows -finput-charset=UTF-8 `
+        (Join-Path $PSScriptRoot 'NinaLauncher.cpp') -o (Join-Path $work 'Nina.exe') -lshell32 -luser32
+    & $iscc "/DNinaVersion=$version" "/DPackageDir=$output" "/DAppImage=$work" `
         (Join-Path $PSScriptRoot 'Nina.iss')
 } finally {
     Remove-Item -LiteralPath $work -Recurse -Force

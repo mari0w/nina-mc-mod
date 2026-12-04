@@ -47,9 +47,8 @@ jobs:
           $standalone = (Get-FileHash 'build/launcher/Nina.jar').Hash
           $bundled = (Get-FileHash (Join-Path $target 'app/Nina.jar')).Hash
           if ($standalone -ne $bundled) { throw 'The installer JAR differs from the standalone JAR.' }
-          & (Join-Path $target 'runtime/bin/java.exe') -version
-          if ($LASTEXITCODE -ne 0) { throw 'Bundled Java failed to start.' }
-          if (-not (Test-Path (Join-Path $target 'runtime/bin/javaw.exe'))) { throw 'Bundled javaw.exe is missing.' }
+          if (Test-Path (Join-Path $target 'runtime')) { throw 'The installer unexpectedly includes a Java runtime.' }
+          $expectedJavaHome = (Resolve-Path $env:JAVA_HOME).Path
           $classes = New-Item -Path (Join-Path $env:RUNNER_TEMP 'nina-probe-classes') -ItemType Directory
           $manifest = Join-Path $env:RUNNER_TEMP 'nina-probe.mf'
           $agent = Join-Path $env:RUNNER_TEMP 'nina-probe.jar'
@@ -61,23 +60,33 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not package the window probe.' }
           $env:JAVA_TOOL_OPTIONS = "-javaagent:`"$agent`""
           $env:NINA_LAUNCH_PROBE_RESULT = $result
-          $nina = Start-Process (Join-Path $target 'Nina.exe') -PassThru
+          $nina = Start-Process (Join-Path $target 'Nina.exe') -Environment @{ JAVA_HOME = $null } -PassThru
+          $launchedPid = $null
           try {
+            if (-not $nina.WaitForExit(10000) -or $nina.ExitCode -ne 0) {
+              throw 'Nina.exe failed to launch the Java installation on PATH.'
+            }
             for ($attempt = 0; $attempt -lt 60; $attempt++) {
               if (Test-Path $result) {
                 $opened = @(Get-Content $result)
-                if ($opened[0] -ne 'Nina' -or $opened[1] -ne (Join-Path $target 'runtime')) {
+                if ($opened[0] -like 'Dialog:*' -or $opened[0] -like 'Frame:*') {
                   throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
                 }
-                Write-Output 'Nina.exe opened the launcher using its bundled Java.'
-                exit 0
+                if ($opened.Count -eq 3 -and $opened[2] -match '^\d+$') {
+                  $launchedPid = [int] $opened[2]
+                  if ($opened[0] -ne 'Nina' -or $opened[1] -ne $expectedJavaHome) {
+                    throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                  }
+                  Write-Output 'Nina.exe opened the launcher using Java 25 found on the system PATH.'
+                  exit 0
+                }
               }
-              if ($nina.HasExited) { throw "Nina.exe exited early with code $($nina.ExitCode)." }
               Start-Sleep -Milliseconds 500
             }
             throw 'Nina.exe did not report opening the launcher window.'
           } finally {
             if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
+            if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
           }
       - name: Publish release
         env:
@@ -85,4 +94,4 @@ jobs:
         run: |
           gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
             --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
-            --notes 'Windows 64 位下载并双击 NinaSetup.exe，安装后双击桌面上的 Nina。安装包自带 Java。macOS 可以用 Java 25 打开 Nina.jar。'
+            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'

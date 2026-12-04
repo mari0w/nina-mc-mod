@@ -15,7 +15,8 @@ public final class LaunchProbe {
             if (event instanceof WindowEvent opened && opened.getID() == WindowEvent.WINDOW_OPENED) {
                 String report = switch (opened.getWindow()) {
                     case JFrame frame -> frame.getTitle().equals("Nina")
-                        ? "Nina\n" + System.getProperty("java.home") : "Frame: " + frame.getTitle();
+                        ? "Nina\n" + System.getProperty("java.home") + "\n" + ProcessHandle.current().pid()
+                        : "Frame: " + frame.getTitle();
                     case JDialog dialog -> "Dialog: " + dialog.getTitle()
                         + (dialog.getContentPane() instanceof JOptionPane pane ? ": " + pane.getMessage() : "");
                     default -> null;

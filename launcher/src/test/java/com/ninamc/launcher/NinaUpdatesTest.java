@@ -6,17 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.net.httpserver.HttpServer;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -43,6 +49,49 @@ class NinaUpdatesTest {
     }
 
     @Test
+    void automaticChecksOnlyRequestHeadersWhenTheInstalledVersionIsCurrent() throws Exception {
+        var requests = new ArrayList<String>();
+        var updates = new NinaUpdates((uri, method, accept) -> {
+            requests.add(method + " " + uri);
+            assertEquals("text/html", accept);
+            return response(302, "/mari0w/nina-mc-mod/releases/tag/v0.10.5", new byte[0]);
+        });
+
+        assertTrue(updates.checkAutomatically("0.10.5").isEmpty());
+        assertEquals(List.of("HEAD https://github.com/mari0w/nina-mc-mod/releases/latest"), requests);
+    }
+
+    @Test
+    void automaticChecksUseVerifiedReleaseMetadataWhenTheTagIsNewer() throws Exception {
+        var requests = new ArrayList<String>();
+        var updates = new NinaUpdates((uri, method, accept) -> {
+            requests.add(method + " " + uri);
+            if (method.equals("HEAD")) {
+                return response(302, "https://github.com/mari0w/nina-mc-mod/releases/tag/v0.10.6", new byte[0]);
+            }
+            return response(200, null, metadata("v0.10.6", 100, VALID_DIGEST).getBytes(StandardCharsets.UTF_8));
+        });
+
+        assertEquals("0.10.6", updates.checkAutomatically("0.10.5").orElseThrow().version());
+        assertEquals(List.of("HEAD https://github.com/mari0w/nina-mc-mod/releases/latest",
+            "GET https://api.github.com/repos/mari0w/nina-mc-mod/releases/latest"), requests);
+    }
+
+    @Test
+    void automaticChecksRejectRedirectsOutsideTheOfficialVersionTags() throws Exception {
+        var withoutRelease = new NinaUpdates((uri, method, accept) -> response(404, null, new byte[0]));
+        assertTrue(withoutRelease.checkAutomatically("0.10.5").isEmpty());
+        var unavailable = new NinaUpdates((uri, method, accept) -> response(429, null, new byte[0]));
+        assertThrows(IOException.class, () -> unavailable.checkAutomatically("0.10.5"));
+        for (String location : Arrays.asList(null, "[bad", "http://github.com/mari0w/nina-mc-mod/releases/tag/v0.10.6",
+                "https://other.example/mari0w/nina-mc-mod/releases/tag/v0.10.6",
+                "https://github.com/other/repo/releases/tag/v0.10.6", "/mari0w/nina-mc-mod/releases/tag/vbad")) {
+            var updates = new NinaUpdates((uri, method, accept) -> response(302, location, new byte[0]));
+            assertThrows(IOException.class, () -> updates.checkAutomatically("0.10.5"));
+        }
+    }
+
+    @Test
     void rejectsUnsupportedResponsesAndInvalidReleaseMetadata() {
         for (var invalid : List.of("[]", "null", "{}", "{\"tag_name\":\"release\"}",
             metadata("v0.010.0", 100, VALID_DIGEST), metadata("v0.10.0", 0, VALID_DIGEST),
@@ -66,7 +115,8 @@ class NinaUpdatesTest {
         byte[] replacement = jar("0.10.0", "com.ninamc.launcher.NinaLauncher", true);
         String digest = digest(replacement);
         var addresses = new ArrayList<URI>();
-        var updates = new NinaUpdates((uri, accept) -> {
+        var progress = new ArrayList<Long>();
+        var updates = new NinaUpdates((uri, method, accept) -> {
             addresses.add(uri);
             if (uri.getHost().equals("api.github.com")) {
                 return response(200, null, metadata("v0.10.0", replacement.length, digest).getBytes(StandardCharsets.UTF_8));
@@ -75,10 +125,18 @@ class NinaUpdatesTest {
             if (uri.getHost().equals("github.com")) {
                 return response(302, CDN, new byte[0]);
             }
-            return response(200, null, replacement);
+            return new NinaUpdates.Response(200, null, new ByteArrayInputStream(replacement) {
+                @Override
+                public int read(byte[] buffer, int offset, int length) {
+                    return super.read(buffer, offset, Math.min(length, 17));
+                }
+            });
         });
         var release = updates.check("0.9.9").orElseThrow();
-        var work = updates.download(installed, release);
+        var work = updates.download(installed, release, progress::add);
+        assertEquals(0L, progress.getFirst());
+        assertEquals((long) replacement.length, progress.getLast());
+        assertTrue(progress.subList(1, progress.size() - 1).stream().anyMatch(size -> size > 0 && size < replacement.length));
         assertEquals("old launcher", Files.readString(installed));
         assertEquals(List.of(
             URI.create("https://api.github.com/repos/mari0w/nina-mc-mod/releases/latest"),
@@ -124,11 +182,11 @@ class NinaUpdatesTest {
         Path installed = Files.writeString(temp.resolve("Nina.jar"), "original");
         var release = new NinaUpdates.Release("0.10.0", 3, VALID_DIGEST);
         for (int status : List.of(301, 302, 307, 308)) {
-            var redirects = new NinaUpdates((uri, accept) -> response(status, CDN, new byte[0]));
-            assertThrows(IOException.class, () -> redirects.download(installed, release));
+            var redirects = new NinaUpdates((uri, method, accept) -> response(status, CDN, new byte[0]));
+            assertThrows(IOException.class, () -> redirects.download(installed, release, bytes -> {}));
         }
-        var networkError = new NinaUpdates((uri, accept) -> response(403, null, new byte[0]));
-        assertThrows(IOException.class, () -> networkError.download(installed, release));
+        var networkError = new NinaUpdates((uri, method, accept) -> response(403, null, new byte[0]));
+        assertThrows(IOException.class, () -> networkError.download(installed, release, bytes -> {}));
         assertEquals("original", Files.readString(installed));
     }
 
@@ -146,14 +204,160 @@ class NinaUpdatesTest {
         assertEquals("original", Files.readString(installed));
     }
 
+    @Test
+    void aStalledResponseBodyTimesOutAndRemovesTheIncompleteDownload() throws Exception {
+        var finished = new CountDownLatch(1);
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/head", exchange -> {
+            try (exchange) {
+                exchange.sendResponseHeaders("HEAD".equals(exchange.getRequestMethod()) ? 200 : 405, -1);
+            }
+        });
+        server.createContext("/redirect", exchange -> {
+            try (exchange) {
+                exchange.getResponseHeaders().set("Location", "/stall");
+                exchange.sendResponseHeaders(302, -1);
+            }
+        });
+        server.createContext("/stall", exchange -> {
+            try (exchange) {
+                exchange.sendResponseHeaders(200, 2);
+                exchange.getResponseBody().write(1);
+                exchange.getResponseBody().flush();
+                try {
+                    finished.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        });
+        server.start();
+        try {
+            Path installed = Files.writeString(temp.resolve("Nina.jar"), "original");
+            var origin = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+            try (var response = NinaUpdates.fetch(origin.resolve("/head"), "HEAD", "text/html", 500)) {
+                assertEquals(200, response.status());
+                assertEquals(-1, response.body().read());
+            }
+            try (var response = NinaUpdates.fetch(origin.resolve("/redirect"), "GET", "application/octet-stream", 500)) {
+                assertEquals(302, response.status());
+                assertEquals("/stall", response.location());
+            }
+            var uri = origin.resolve("/stall");
+            var updates = new NinaUpdates((ignored, method, accept) -> NinaUpdates.fetch(uri, method, accept, 500));
+            var progress = new ArrayList<Long>();
+            var release = new NinaUpdates.Release("0.10.0", 2, VALID_DIGEST);
+            var failure = assertThrows(IOException.class, () -> updates.download(installed, release, progress::add));
+
+            assertTrue(failure.getCause() instanceof SocketTimeoutException);
+            assertEquals(List.of(0L, 1L), progress);
+            assertEquals("original", Files.readString(installed));
+            try (var entries = Files.list(temp)) {
+                assertEquals(List.of(installed), entries.toList());
+            }
+        } finally {
+            finished.countDown();
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void reopensTheNativeEntryPointOnlyWhenItWasTheRunningExecutable() throws IOException {
+        Path root = temp.toRealPath();
+        Path wrapper = Files.writeString(root.resolve("Nina.exe"), "test wrapper");
+        Path app = Files.createDirectory(root.resolve("app"));
+        Path installed = app.resolve("Nina.jar");
+        assertEquals(List.of(wrapper.toString()), NinaUpdateInstaller.restartCommand(installed, wrapper.toString()));
+        assertEquals(List.of(NinaUpdateInstaller.javaCommand(), "-jar", installed.toString()),
+            NinaUpdateInstaller.restartCommand(installed, ""));
+        Files.delete(wrapper);
+        assertEquals(List.of(NinaUpdateInstaller.javaCommand(), "-jar", installed.toString()),
+            NinaUpdateInstaller.restartCommand(installed, wrapper.toString()));
+    }
+
+    @Test
+    void appliesTheUpdateAndStartsTheReplacementWhenTheLaunchingProcessHasExited() throws Exception {
+        Path root = temp.toRealPath();
+        Path installed = Files.writeString(root.resolve("Nina.jar"), "original");
+        Path work = Files.createTempDirectory(root, NinaUpdateInstaller.WORK_PREFIX);
+        Path staged = work.resolve("Nina.jar");
+        writeRestartProbe(staged);
+        String digest = NinaUpdateInstaller.sha256(staged);
+
+        Path log = root.resolve("last-update.log");
+        NinaUpdateInstaller.main(new String[]{Long.toString(exitedProcess()), installed.toString(), work.toString(),
+            digest, log.toString(), ""});
+
+        assertEquals(digest, NinaUpdateInstaller.sha256(installed));
+        assertEquals("started", awaitRestart(root));
+        assertFalse(Files.exists(work));
+        assertFalse(Files.exists(log));
+    }
+
+    @Test
+    void rejectsACorruptedDownloadAndReopensTheCurrentVersionInRecoveryMode() throws Exception {
+        Path root = temp.toRealPath();
+        Path installed = root.resolve("Nina.jar");
+        writeRestartProbe(installed);
+        String original = NinaUpdateInstaller.sha256(installed);
+        Path work = Files.createTempDirectory(root, NinaUpdateInstaller.WORK_PREFIX);
+        Files.writeString(work.resolve("Nina.jar"), "corrupted");
+        Path log = root.resolve("last-update.log");
+
+        NinaUpdateInstaller.main(new String[]{Long.toString(exitedProcess()), installed.toString(), work.toString(),
+            VALID_DIGEST, log.toString(), ""});
+
+        assertEquals(original, NinaUpdateInstaller.sha256(installed));
+        assertEquals("started " + NinaUpdateInstaller.RECOVERY_ARGUMENT, awaitRestart(root));
+        assertFalse(Files.exists(work));
+        assertTrue(Files.readString(log).contains("SHA-256"));
+    }
+
+    private void writeRestartProbe(Path target) throws IOException {
+        var manifest = new Manifest();
+        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, RestartProbe.class.getName());
+        String entry = RestartProbe.class.getName().replace('.', '/') + ".class";
+        try (var jar = new JarOutputStream(Files.newOutputStream(target), manifest);
+             var probe = getClass().getResourceAsStream("/" + entry)) {
+            jar.putNextEntry(new JarEntry(entry));
+            probe.transferTo(jar);
+            jar.closeEntry();
+        }
+    }
+
+    private static long exitedProcess() throws IOException, InterruptedException {
+        var exited = new ProcessBuilder(NinaUpdateInstaller.javaCommand(), "-version")
+            .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        assertTrue(exited.waitFor(10, TimeUnit.SECONDS));
+        return exited.pid();
+    }
+
+    private static String awaitRestart(Path root) throws IOException, InterruptedException {
+        Path marker = root.resolve("new-launcher-started");
+        for (int attempt = 0; attempt < 80; attempt++) {
+            if (Files.exists(marker) && Files.size(marker) > 0) {
+                return Files.readString(marker);
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("Replacement launcher did not start");
+    }
+
+    public static final class RestartProbe {
+        public static void main(String[] args) throws IOException {
+            Files.writeString(Path.of("new-launcher-started"), args.length == 0 ? "started" : "started " + args[0]);
+        }
+    }
+
     private void assertBadDownload(Path installed, byte[] bytes, int size, String digest) {
-        var updates = new NinaUpdates((uri, accept) -> response(200, null, bytes));
+        var updates = new NinaUpdates((uri, method, accept) -> response(200, null, bytes));
         var release = new NinaUpdates.Release("0.10.0", size, digest);
-        assertThrows(IOException.class, () -> updates.download(installed, release));
+        assertThrows(IOException.class, () -> updates.download(installed, release, downloaded -> {}));
     }
 
     private static NinaUpdates checkResponse(int status, String json) {
-        return new NinaUpdates((uri, accept) -> {
+        return new NinaUpdates((uri, method, accept) -> {
             assertEquals("application/vnd.github+json", accept);
             return response(status, null, json.getBytes(StandardCharsets.UTF_8));
         });

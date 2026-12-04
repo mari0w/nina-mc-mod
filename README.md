@@ -4,14 +4,14 @@ Nina 是 Minecraft **Java 版**的个人启动器和内置模组，默认使用 
 
 ## 启动器
 
-- **Windows 64 位**：下载并双击 `NinaSetup.exe`。安装完成后可直接打开 Nina，以后双击桌面上的 Nina 图标即可。安装包自带 Java。
+- **Windows 64 位**：下载并双击 `NinaSetup.exe`。以后双击桌面的 Nina 图标即可。启动器使用已安装的 Java 25 或以上版本，缺少时可以从提示打开 [Java 25 官方下载页](https://adoptium.net/temurin/releases/?version=25&os=windows&arch=x64&package=jdk)。
 - **macOS 或已有 Java 的 Windows**：使用 64 位 Java 25 打开 `Nina.jar`，或运行 `java -jar Nina.jar`。
 
 打开启动器后点「开始游戏」，用本地玩家名进入游戏，无需登录。首次启动会复用本机已有的游戏文件，并从 Minecraft 和 Fabric 下载缺少的文件。游戏默认使用简体中文，进入「单人游戏」后选择自己的世界。
 
 Nina 和 Fabric API 随应用安装。通过首页的「打开存档目录」导入自己的世界，把旧存档的副本放进去即可。第一次打开旧世界前请保留原版备份，旧模组提供的方块、物品和实体可能在升级时丢失。
 
-从带「检查更新」按钮的 Nina 开始，可以在首页检查 GitHub Releases。发现新版后点「更新并重启」，启动器会校验发布包，再一起更新启动器和内置模组。
+Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检查一次，也可以点首页的「检查更新」。发现新版后在后台下载，首页显示进度。下载和校验完成后会自动更新启动器和内置模组。若正在游玩，会等游戏退出后再应用更新。更新失败的详情记录在 Nina 数据目录下的 `last-update.log`，恢复旧版后可手动重试。
 
 ## 单独安装模组
 
@@ -77,7 +77,7 @@ minimapEnabled=true
 
 发布时在主分支更新模组版本，提交后给该主分支提交推送同版本的 `v主版本.次版本.修订号` 标签。GitHub Actions 在 Windows 上构建并验证安装包和启动入口，再将 `NinaSetup.exe` 和 `Nina.jar` 上传到 Releases。
 
-在 Windows 本机构建后，可在装有 JDK 25 和 Inno Setup 6 的 PowerShell 7 中运行 `./launcher/windows/package.ps1`。让 `JAVA_HOME` 指向 JDK 25，安装包生成在 `build/launcher/NinaSetup.exe`。
+在 Windows 本机构建后，可在装有 MinGW-w64 和 Inno Setup 6 的 PowerShell 7 中运行 `./launcher/windows/package.ps1`。让 MinGW-w64 的 `bin` 目录位于 PATH，安装包生成在 `build/launcher/NinaSetup.exe`。
 
 ```sh
 ./gradlew build

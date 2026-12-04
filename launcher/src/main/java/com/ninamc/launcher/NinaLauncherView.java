@@ -20,6 +20,7 @@ import java.awt.geom.Path2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.AbstractButton;
@@ -28,11 +29,14 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JProgressBar;
 import javax.swing.JTextField;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.plaf.basic.BasicGraphicsUtils;
+import javax.swing.plaf.basic.BasicProgressBarUI;
 import javax.swing.plaf.basic.BasicTextFieldUI;
 
 final class NinaLauncherView extends JPanel {
@@ -49,9 +53,11 @@ final class NinaLauncherView extends JPanel {
     private final BufferedImage landscape;
     final JTextField player;
     final JLabel status;
+    final JLabel updateStatus;
     final JButton play;
     final JButton saves;
     final JButton updates;
+    private final JProgressBar downloadProgress = new JProgressBar();
 
     NinaLauncherView(NinaInstallation.Versions versions, String localName) throws IOException {
         try (var file = getClass().getResourceAsStream("/art/valley.jpg")) {
@@ -79,6 +85,9 @@ final class NinaLauncherView extends JPanel {
         playerLabel.setLabelFor(player);
         play = new ActionButton("开始游戏", Symbol.PLAY, ui.deriveFont(Font.BOLD, 16f), true);
         status = label("首次启动会下载缺少的游戏文件", ui.deriveFont(12f), SECONDARY);
+        updateStatus = label("", ui.deriveFont(12f), TEXT);
+        updateStatus.setBorder(BorderFactory.createEmptyBorder(10, 0, 6, 0));
+        updateStatus.setVisible(false);
         saves = new ActionButton("打开存档目录", Symbol.FOLDER, ui.deriveFont(13f), false);
         updates = new ActionButton("检查更新", null, ui.deriveFont(13f), false);
 
@@ -95,6 +104,27 @@ final class NinaLauncherView extends JPanel {
         form.add(play);
         form.add(Box.createVerticalStrut(12));
         form.add(status);
+        form.add(updateStatus);
+        downloadProgress.setUI(new BasicProgressBarUI() {
+            @Override
+            protected void paintDeterminate(Graphics graphics, JComponent component) {
+                var g = antialiased(graphics);
+                int width = component.getWidth();
+                int height = component.getHeight();
+                g.setColor(OUTLINE);
+                g.fillRoundRect(0, 0, width, height, height, height);
+                g.setColor(MINT);
+                g.fillRoundRect(0, 0, width * downloadProgress.getValue() / 100, height, height, height);
+                g.dispose();
+            }
+        });
+        downloadProgress.setAlignmentX(Component.LEFT_ALIGNMENT);
+        downloadProgress.setOpaque(false);
+        downloadProgress.setBorderPainted(false);
+        downloadProgress.setPreferredSize(new Dimension(FORM_WIDTH, 7));
+        downloadProgress.setMaximumSize(downloadProgress.getPreferredSize());
+        downloadProgress.setVisible(false);
+        form.add(downloadProgress);
 
         JPanel body = new JPanel(new GridBagLayout());
         body.setOpaque(false);
@@ -131,13 +161,32 @@ final class NinaLauncherView extends JPanel {
     void setLaunching(boolean launching) {
         play.setEnabled(!launching);
         player.setEnabled(!launching);
-        updates.setEnabled(!launching);
         play.setText(launching ? "正在启动…" : "开始游戏");
     }
 
     void setUpdating(boolean updating) {
-        play.setEnabled(!updating);
         updates.setEnabled(!updating);
+        if (!updating) {
+            downloadProgress.setVisible(false);
+        }
+    }
+
+    void showDownloadProgress(long downloaded, long total) {
+        int percent = (int) (downloaded * 100 / total);
+        downloadProgress.setValue(percent);
+        downloadProgress.setVisible(true);
+        showUpdateStatus(downloaded == total ? "下载完成，正在校验更新包…"
+                : "正在下载更新 " + sizeText(downloaded) + " / " + sizeText(total) + "  ·  " + percent + "%");
+    }
+
+    private static String sizeText(long bytes) {
+        return String.format(Locale.ROOT, "%.2f MB", bytes / 1_000_000.0);
+    }
+
+    void showUpdateStatus(String message) {
+        updateStatus.setText(message);
+        updateStatus.setToolTipText(null);
+        updateStatus.setVisible(true);
     }
 
     @Override

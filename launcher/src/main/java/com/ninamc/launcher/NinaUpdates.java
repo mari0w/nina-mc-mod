@@ -3,45 +3,77 @@ package com.ninamc.launcher;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.SerializedName;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.jar.JarFile;
+import java.util.function.LongConsumer;
 import java.util.regex.Pattern;
 
 final class NinaUpdates {
     private static final String REPOSITORY = "mari0w/nina-mc-mod";
     private static final URI LATEST = URI.create("https://api.github.com/repos/" + REPOSITORY + "/releases/latest");
+    private static final URI LATEST_PAGE = URI.create("https://github.com/" + REPOSITORY + "/releases/latest");
+    private static final String TAG_PATH = "/" + REPOSITORY + "/releases/tag/v";
     private static final Pattern VERSION = Pattern.compile("(?:0|[1-9][0-9]{0,8})(?:\\.(?:0|[1-9][0-9]{0,8})){2}");
     private static final Pattern SHA256 = Pattern.compile("sha256:[a-f0-9]{64}");
     private static final int METADATA_LIMIT = 512 * 1024;
     private static final int PACKAGE_LIMIT = 64 * 1024 * 1024;
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(12)).followRedirects(HttpClient.Redirect.NEVER).build();
+    private static final int READ_TIMEOUT_MILLIS = 20_000;
     private final Transport transport;
 
     NinaUpdates() {
-        this(NinaUpdates::fetch);
+        this((uri, method, accept) -> fetch(uri, method, accept, READ_TIMEOUT_MILLIS));
     }
 
     NinaUpdates(Transport transport) {
         this.transport = transport;
     }
 
+    Optional<Release> checkAutomatically(String installedVersion) throws IOException, InterruptedException {
+        try (var response = transport.request(LATEST_PAGE, "HEAD", "text/html")) {
+            if (response.status() == 404) {
+                return Optional.empty();
+            }
+            if (!redirect(response.status())) {
+                throw new IOException("无法读取 GitHub 最新发布标签，HTTP " + response.status() + "。");
+            }
+            String latest = versionFromRedirect(response.location());
+            if (Arrays.compare(versionParts(latest), versionParts(installedVersion)) <= 0) {
+                return Optional.empty();
+            }
+        }
+        return check(installedVersion);
+    }
+
+    private static String versionFromRedirect(String location) throws IOException {
+        URI target;
+        try {
+            target = LATEST_PAGE.resolve(location);
+        } catch (IllegalArgumentException | NullPointerException invalid) {
+            throw new IOException("GitHub 返回的最新发布地址无效。", invalid);
+        }
+        String path = target.getRawPath();
+        if (!"https".equals(target.getScheme()) || !LATEST_PAGE.getRawAuthority().equals(target.getRawAuthority())
+                || !path.startsWith(TAG_PATH)) {
+            throw new IOException("GitHub 返回的最新发布地址无效。");
+        }
+        return path.substring(TAG_PATH.length());
+    }
+
     Optional<Release> check(String installedVersion) throws IOException, InterruptedException {
-        try (var response = transport.get(LATEST, "application/vnd.github+json")) {
+        try (var response = transport.request(LATEST, "GET", "application/vnd.github+json")) {
             if (response.status() == 404) {
                 return Optional.empty();
             }
@@ -95,29 +127,35 @@ final class NinaUpdates {
         return Arrays.stream(version.split("\\.")).mapToInt(Integer::parseInt).toArray();
     }
 
-    Path download(Path installed, Release release) throws IOException, InterruptedException {
+    Path download(Path installed, Release release, LongConsumer progress) throws IOException, InterruptedException {
         Path work = Files.createTempDirectory(installed.getParent(), NinaUpdateInstaller.WORK_PREFIX);
         Path staged = work.resolve(NinaUpdateInstaller.PACKAGE_NAME);
         try {
             URI request = URI.create("https://github.com/" + REPOSITORY + "/releases/download/v"
                 + release.version() + "/" + NinaUpdateInstaller.PACKAGE_NAME);
             for (int redirects = 0; redirects <= 3; redirects++) {
-                try (var response = transport.get(request, "application/octet-stream")) {
-                    if (response.status() == 301 || response.status() == 302
-                        || response.status() == 307 || response.status() == 308) {
+                try (var response = transport.request(request, "GET", "application/octet-stream")) {
+                    if (redirect(response.status())) {
                         request = assetRedirect(response.location());
                         continue;
                     }
                     checkSuccess(response.status());
-                    saveVerified(response.body(), staged, release);
+                    saveVerified(response.body(), staged, release, progress);
                     return work;
                 }
             }
             throw new IOException("GitHub 的更新下载地址重定向次数太多。");
+        } catch (SocketTimeoutException timeout) {
+            NinaUpdateInstaller.discard(work);
+            throw new IOException("下载连接超时。请检查网络后点「检查更新」重试。", timeout);
         } catch (IOException | InterruptedException | RuntimeException failure) {
             NinaUpdateInstaller.discard(work);
             throw failure;
         }
+    }
+
+    private static boolean redirect(int status) {
+        return status == 301 || status == 302 || status == 307 || status == 308;
     }
 
     static URI assetRedirect(String location) throws IOException {
@@ -135,8 +173,10 @@ final class NinaUpdates {
         throw new IOException("更新下载地址不属于 GitHub Releases。");
     }
 
-    private static void saveVerified(InputStream input, Path file, Release release) throws IOException {
+    private static void saveVerified(InputStream input, Path file, Release release, LongConsumer progress) throws IOException {
         long written = 0;
+        int reportedPercent = 0;
+        progress.accept(0);
         try (var output = Files.newOutputStream(file)) {
             byte[] buffer = new byte[8192];
             for (int count; (count = input.read(buffer)) != -1;) {
@@ -145,6 +185,11 @@ final class NinaUpdates {
                     throw new IOException("更新包的大小与发布信息不符。");
                 }
                 output.write(buffer, 0, count);
+                int percent = (int) (100 * written / release.size());
+                if (percent != reportedPercent) {
+                    progress.accept(written);
+                    reportedPercent = percent;
+                }
             }
         }
         if (written != release.size()) {
@@ -184,7 +229,7 @@ final class NinaUpdates {
         throw new IOException("请从 Nina.jar 打开启动器后再安装更新。");
     }
 
-    static Process startInstaller(Path installed, Path work, String digest, long ownerPid) throws IOException {
+    static Process startInstaller(Path installed, Path work, String digest, long ownerPid, Path log) throws IOException {
         String type = NinaUpdateInstaller.class.getName();
         String resource = type.replace('.', '/') + ".class";
         Path helper = work.resolve(resource);
@@ -195,7 +240,8 @@ final class NinaUpdates {
             Files.createDirectories(helper.getParent());
             Files.copy(program, helper);
             return new ProcessBuilder(NinaUpdateInstaller.javaCommand(), "-cp", work.toString(), type,
-                Long.toString(ownerPid), installed.toString(), work.toString(), digest)
+                Long.toString(ownerPid), installed.toString(), work.toString(), digest, log.toString(),
+                ProcessHandle.current().info().command().orElse(""))
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start();
         } catch (IOException | RuntimeException failure) {
             NinaUpdateInstaller.discard(work);
@@ -209,15 +255,35 @@ final class NinaUpdates {
         }
     }
 
-    private static Response fetch(URI uri, String accept) throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(60)).header("Accept", accept)
-            .header("User-Agent", "Nina-Launcher").build();
-        var response = HTTP.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        return new Response(response.statusCode(), response.headers().firstValue("Location").orElse(null), response.body());
+    static Response fetch(URI uri, String method, String accept, int readTimeoutMillis) throws IOException {
+        var connection = (HttpURLConnection) uri.toURL().openConnection();
+        connection.setInstanceFollowRedirects(false);
+        connection.setConnectTimeout(12_000);
+        connection.setReadTimeout(readTimeoutMillis);
+        connection.setRequestMethod(method);
+        connection.setRequestProperty("Accept", accept);
+        connection.setRequestProperty("User-Agent", "Nina-Launcher");
+        try {
+            int status = connection.getResponseCode();
+            InputStream body = status == 200 && !"HEAD".equals(method) ? connection.getInputStream() : InputStream.nullInputStream();
+            return new Response(status, connection.getHeaderField("Location"), new FilterInputStream(body) {
+                @Override
+                public void close() throws IOException {
+                    try {
+                        super.close();
+                    } finally {
+                        connection.disconnect();
+                    }
+                }
+            });
+        } catch (IOException | RuntimeException failure) {
+            connection.disconnect();
+            throw failure;
+        }
     }
 
     interface Transport {
-        Response get(URI uri, String accept) throws IOException, InterruptedException;
+        Response request(URI uri, String method, String accept) throws IOException, InterruptedException;
     }
 
     record Response(int status, String location, InputStream body) implements AutoCloseable {
