@@ -1,9 +1,9 @@
-name: Publish Nina
+name: Publish Nina v0.10.9
 
 on:
   push:
-    tags:
-      - 'v[0-9]*'
+    branches:
+      - 'codex/publish-nina-v0.10.9'
 
 jobs:
   publish:
@@ -12,12 +12,14 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: v0.10.9
+      RELEASE_COMMIT: afc972cd53ff2e26e2d3ad2d7f872ac5a8d65caa
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          ref: ${{ env.RELEASE_COMMIT }}
           persist-credentials: false
       - name: Verify release source
         shell: bash
@@ -93,5 +95,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
-            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
+            --repo $env:GITHUB_REPOSITORY --target $env:RELEASE_COMMIT --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
             --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
