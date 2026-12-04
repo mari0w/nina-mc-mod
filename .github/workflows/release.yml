@@ -8,7 +8,7 @@ on:
 jobs:
   publish:
     if: github.repository == 'mari0w/nina-mc-mod'
-    runs-on: ubuntu-24.04
+    runs-on: windows-2025
     permissions:
       contents: write
     env:
@@ -20,6 +20,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release source
+        shell: bash
         run: |
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$DEFAULT_BRANCH")"
@@ -28,15 +29,45 @@ jobs:
           distribution: temurin
           java-version: '25'
       - name: Build and test
-        run: ./gradlew --no-daemon build
-      - name: Verify artifact version
+        run: .\gradlew.bat --no-daemon build
+      - name: Package Windows installer
+        run: .\launcher\windows\package.ps1 -ExpectedVersion ($env:RELEASE_TAG.Substring(1))
+      - name: Verify Windows installation and double-click entry point
         run: |
-          artifact_version=$(unzip -p build/launcher/Nina.jar version.properties | sed -n 's/^nina=//p')
-          test "v$artifact_version" = "$RELEASE_TAG"
-          sha256sum build/launcher/Nina.jar
+          $installer = (Resolve-Path 'build/launcher/NinaSetup.exe').Path
+          $target = Join-Path $env:RUNNER_TEMP 'Nina Install Test'
+          $log = Join-Path $env:RUNNER_TEMP 'nina-install.log'
+          $setup = Start-Process $installer -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"", "/LOG=`"$log`""
+          ) -PassThru
+          if (-not $setup.WaitForExit(120000) -or $setup.ExitCode -ne 0) {
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
+            throw 'NinaSetup.exe did not install successfully.'
+          }
+          $standalone = (Get-FileHash 'build/launcher/Nina.jar').Hash
+          $bundled = (Get-FileHash (Join-Path $target 'app/Nina.jar')).Hash
+          if ($standalone -ne $bundled) { throw 'The installer JAR differs from the standalone JAR.' }
+          & (Join-Path $target 'runtime/bin/java.exe') -version
+          if ($LASTEXITCODE -ne 0) { throw 'Bundled Java failed to start.' }
+          if (-not (Test-Path (Join-Path $target 'runtime/bin/javaw.exe'))) { throw 'Bundled javaw.exe is missing.' }
+          $nina = Start-Process (Join-Path $target 'Nina.exe') -PassThru
+          try {
+            for ($attempt = 0; $attempt -lt 60; $attempt++) {
+              $nina.Refresh()
+              if ($nina.HasExited) { throw "Nina.exe exited early with code $($nina.ExitCode)." }
+              if ($nina.MainWindowTitle -eq 'Nina') {
+                Write-Output 'Nina.exe opened the launcher using its bundled Java.'
+                exit 0
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            throw "Nina.exe did not open the launcher window. Window title: $($nina.MainWindowTitle)"
+          } finally {
+            if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
+          }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$RELEASE_TAG" build/launcher/Nina.jar \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Nina $RELEASE_TAG" --latest
+          gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
+            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest

@@ -4,7 +4,10 @@ Nina 是 Minecraft **Java 版**的个人启动器和内置模组，默认使用 
 
 ## 启动器
 
-Windows 和 macOS 使用同一个 `Nina.jar`。使用 64 位 Java 25 打开 JAR，或运行 `java -jar Nina.jar`，然后点击「开始游戏」。用本地玩家名进入游戏，无需登录。首次启动会复用本机已有的游戏文件，并从 Minecraft 和 Fabric 下载缺少的文件。游戏默认使用简体中文，进入「单人游戏」后选择自己的世界。
+- **Windows 64 位**：下载并双击 `NinaSetup.exe`。安装完成后可直接打开 Nina，以后双击桌面上的 Nina 图标即可。安装包自带 Java。
+- **macOS 或已有 Java 的 Windows**：使用 64 位 Java 25 打开 `Nina.jar`，或运行 `java -jar Nina.jar`。
+
+打开启动器后点「开始游戏」，用本地玩家名进入游戏，无需登录。首次启动会复用本机已有的游戏文件，并从 Minecraft 和 Fabric 下载缺少的文件。游戏默认使用简体中文，进入「单人游戏」后选择自己的世界。
 
 Nina 和 Fabric API 随应用安装。通过首页的「打开存档目录」导入自己的世界，把旧存档的副本放进去即可。第一次打开旧世界前请保留原版备份，旧模组提供的方块、物品和实体可能在升级时丢失。
 
@@ -72,7 +75,9 @@ minimapEnabled=true
 
 使用 JDK 25 构建。默认构建生成可以直接分享的 `build/launcher/Nina.jar`。
 
-发布时在主分支更新模组版本，提交后给该主分支提交推送同版本的 `v主版本.次版本.修订号` 标签。GitHub Actions 通过构建和测试后自动把 `Nina.jar` 上传到 Releases。
+发布时在主分支更新模组版本，提交后给该主分支提交推送同版本的 `v主版本.次版本.修订号` 标签。GitHub Actions 在 Windows 上构建并验证安装包和启动入口，再将 `NinaSetup.exe` 和 `Nina.jar` 上传到 Releases。
+
+在 Windows 本机构建后，可在装有 JDK 25 和 Inno Setup 6 的 PowerShell 7 中运行 `./launcher/windows/package.ps1`。让 `JAVA_HOME` 指向 JDK 25，安装包生成在 `build/launcher/NinaSetup.exe`。
 
 ```sh
 ./gradlew build
