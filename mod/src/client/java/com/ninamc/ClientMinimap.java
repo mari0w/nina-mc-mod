@@ -1,7 +1,7 @@
 package com.ninamc;
 
 import com.ninamc.core.MinimapGrid;
-import com.ninamc.core.Settings;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -29,15 +29,13 @@ final class ClientMinimap {
 
     private DynamicTexture texture;
     private View view;
-    private Settings markerSettings;
     private int terrainTicks;
     private int markerTicks;
 
     void tick(Minecraft client) {
-        Settings settings = NinaMod.settings();
         ClientLevel level = client.level;
         LocalPlayer player = client.player;
-        if (!settings.minimapEnabled() || level == null || player == null) {
+        if (!NinaMod.settings().minimapEnabled() || level == null || player == null) {
             close(client);
             return;
         }
@@ -55,9 +53,8 @@ final class ClientMinimap {
             paintTerrain(level, grid, position.getY());
             terrainTicks = TERRAIN_INTERVAL;
         }
-        if (refreshTerrain || settings != markerSettings || --markerTicks <= 0) {
-            view = new View(level, grid, collectMarkers(client, level, player, grid, settings));
-            markerSettings = settings;
+        if (refreshTerrain || --markerTicks <= 0) {
+            view = collectMarkers(level, player, grid);
             markerTicks = MARKER_INTERVAL;
         }
     }
@@ -71,7 +68,6 @@ final class ClientMinimap {
             client.getTextureManager().release(MinimapHud.TERRAIN_TEXTURE);
             texture = null;
             view = null;
-            markerSettings = null;
         }
     }
 
@@ -129,12 +125,12 @@ final class ClientMinimap {
         texture.upload();
     }
 
-    private static List<Marker> collectMarkers(Minecraft client, ClientLevel level, LocalPlayer player, MinimapGrid grid,
-                                               Settings settings) {
+    private static View collectMarkers(ClientLevel level, LocalPlayer player, MinimapGrid grid) {
         double height = player.getY();
         AABB range = new AABB(grid.west(), height - ENTITY_HEIGHT, grid.north(),
             grid.west() + MinimapGrid.WORLD_WIDTH, height + ENTITY_HEIGHT, grid.north() + MinimapGrid.WORLD_WIDTH);
         Map<Integer, Marker> markers = new HashMap<>();
+        List<PlayerMarker> players = new ArrayList<>();
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, range,
                 candidate -> candidate != player && candidate.isAlive() && !candidate.isSpectator()
                     && !candidate.isInvisibleTo(player))) {
@@ -143,10 +139,19 @@ final class ClientMinimap {
             if (!grid.contains(x, z) || Math.abs(entity.getY() - height) > ENTITY_HEIGHT) {
                 continue;
             }
-            Kind kind = classify(client, player, entity, settings);
+            int pixelX = grid.displayX(x);
+            int pixelZ = grid.displayZ(z);
+            if (entity instanceof Player other) {
+                players.add(new PlayerMarker(pixelX, pixelZ, other.getScoreboardName()));
+                continue;
+            }
+
+            Kind kind = switch (entity.getType().getCategory()) {
+                case MONSTER -> Kind.MONSTER;
+                case CREATURE, AMBIENT, AXOLOTLS, UNDERGROUND_WATER_CREATURE, WATER_CREATURE, WATER_AMBIENT -> Kind.ANIMAL;
+                default -> null;
+            };
             if (kind != null) {
-                int pixelX = grid.displayX(x);
-                int pixelZ = grid.displayZ(z);
                 int cell = (pixelZ / MARKER_CELL) * (MinimapGrid.DISPLAY_WIDTH / MARKER_CELL) + pixelX / MARKER_CELL;
                 Marker previous = markers.get(cell);
                 if (previous == null || kind.compareTo(previous.kind()) > 0) {
@@ -154,26 +159,13 @@ final class ClientMinimap {
                 }
             }
         }
-        return List.copyOf(markers.values());
-    }
-
-    private static Kind classify(Minecraft client, LocalPlayer observer, LivingEntity entity, Settings settings) {
-        if (entity instanceof Player player) {
-            return observer.isAlliedTo(player) || settings.isMinimapFriend(player.getScoreboardName())
-                || ClientPlatform.isVanillaFriend(client, player) ? Kind.FRIEND : Kind.PLAYER;
-        }
-        return switch (entity.getType().getCategory()) {
-            case MONSTER -> Kind.MONSTER;
-            case CREATURE, AMBIENT, AXOLOTLS, UNDERGROUND_WATER_CREATURE, WATER_CREATURE, WATER_AMBIENT -> Kind.ANIMAL;
-            default -> null;
-        };
+        return new View(level, grid, List.copyOf(markers.values()), List.copyOf(players));
     }
 
     enum Kind {
         ANIMAL(0xff8fdb69, "animal"),
         MONSTER(0xffff7575, "monster"),
-        PLAYER(0xffffd578, "player"),
-        FRIEND(0xff64dff0, "friend");
+        PLAYER(0xffffd578, "player");
 
         final int color;
         final Component label;
@@ -187,6 +179,9 @@ final class ClientMinimap {
     record Marker(int x, int z, Kind kind) {
     }
 
-    record View(ClientLevel level, MinimapGrid grid, List<Marker> markers) {
+    record PlayerMarker(int x, int z, String name) {
+    }
+
+    record View(ClientLevel level, MinimapGrid grid, List<Marker> markers, List<PlayerMarker> players) {
     }
 }

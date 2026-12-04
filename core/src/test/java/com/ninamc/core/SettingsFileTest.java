@@ -1,6 +1,7 @@
 package com.ninamc.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.ninamc.core.Settings.GamepadBinding;
@@ -8,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -37,18 +37,20 @@ final class SettingsFileTest {
             chainKey=key.keyboard.left.alt
             sortGamepad=LEFT_BUMPER+Y
             chainGamepad=NONE
+            minimapFriends=Alex, Nina
             """);
 
         assertEquals(new Settings(10, "key.keyboard.f", "key.keyboard.left.alt",
-            GamepadBinding.parse("LEFT_BUMPER+Y"), GamepadBinding.parse("NONE"), true, Set.of()),
+            GamepadBinding.parse("LEFT_BUMPER+Y"), GamepadBinding.parse("NONE"), true),
             SettingsFile.load(file));
 
         Settings updated = new Settings(128, "key.keyboard.g", "key.keyboard.v",
-            GamepadBinding.parse("NONE"), GamepadBinding.parse("DPad_Up+RIGHT_BUMPER"), false, Set.of("alex", "nina"));
+            GamepadBinding.parse("NONE"), GamepadBinding.parse("DPad_Up+RIGHT_BUMPER"), false);
         SettingsFile.save(file, updated);
 
         assertEquals(updated, SettingsFile.load(file));
         assertEquals("RIGHT_BUMPER+DPAD_UP", updated.chainGamepad().propertyValue());
+        assertFalse(Files.readString(file).contains("minimapFriends"));
     }
 
     @Test

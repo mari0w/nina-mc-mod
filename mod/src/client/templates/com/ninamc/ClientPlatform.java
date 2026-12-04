@@ -3,7 +3,6 @@ package com.ninamc;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.world.entity.player.Player;
 
 final class ClientPlatform {
     private ClientPlatform() {
@@ -15,10 +14,6 @@ final class ClientPlatform {
 
     static void setScreen(Minecraft client, Screen screen) {
         ${setScreen};
-    }
-
-    static boolean isVanillaFriend(Minecraft client, Player player) {
-        return ${vanillaFriendCheck};
     }
 
     static boolean isKeyDown(Minecraft client, int keyCode) {

@@ -12,9 +12,6 @@
   "nina_mc_mod.settings.invalid_gamepad": "Check the gamepad bindings. Example: LEFT_BUMPER+Y.",
   "nina_mc_mod.settings.save_failed": "Nina could not save these settings.",
   "nina_mc_mod.settings.minimap": "Minimap",
-  "nina_mc_mod.settings.minimap_friends": "Minimap Friends",
-  "nina_mc_mod.settings.minimap_friends_help": "Enter player names separated by commas. Teammates and vanilla friends, when supported, are recognized automatically.",
-  "nina_mc_mod.minimap.friend": "Friends",
   "nina_mc_mod.minimap.player": "Players",
   "nina_mc_mod.minimap.monster": "Monsters",
   "nina_mc_mod.minimap.animal": "Animals"

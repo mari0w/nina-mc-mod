@@ -33,6 +33,10 @@ public record MinimapGrid(int west, int north) {
         return (int) Math.floor((worldZ - north) * DISPLAY_WIDTH / WORLD_WIDTH);
     }
 
+    public static int nameLeft(int markerX, int textWidth) {
+        return Math.clamp(markerX - textWidth / 2, 1, DISPLAY_WIDTH - textWidth - 1);
+    }
+
     public boolean isNearCenter(int blockX, int blockZ, int distance) {
         return Math.abs(blockX - west - WORLD_WIDTH / 2) < distance
             && Math.abs(blockZ - north - WORLD_WIDTH / 2) < distance;

@@ -46,4 +46,12 @@ final class MinimapGridTest {
         assertFalse(grid.isNearCenter(300, 192, 8));
         assertFalse(grid.isNearCenter(0, 0, 8));
     }
+
+    @Test
+    void centersPlayerNamesAndKeepsNamesInsideBothMapEdges() {
+        assertEquals(46, MinimapGrid.nameLeft(56, 20));
+        assertEquals(1, MinimapGrid.nameLeft(0, 20));
+        assertEquals(91, MinimapGrid.nameLeft(111, 20));
+        assertEquals(1, MinimapGrid.nameLeft(111, 110));
+    }
 }

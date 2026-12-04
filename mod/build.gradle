@@ -26,7 +26,7 @@ def javaRelease = remapped ? 21 : 25
 def loaderVersion = '0.20.1'
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.4.0'
+version = '0.4.1'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -46,8 +46,6 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
-        vanillaFriendCheck: minecraftVersion in ['26.2', '26.3']
-            ? 'client.getPlayerSocialManager().isFriend(player.getUUID())' : 'false',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
         setScreen: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.setScreen(screen)' : 'client.setScreen(screen)',
         keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',
