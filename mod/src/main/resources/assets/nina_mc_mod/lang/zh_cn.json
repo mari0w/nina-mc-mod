@@ -10,5 +10,12 @@
   "nina_mc_mod.settings.limit_help": "可设为 1–128，包含第一格。适用于单人游戏和由本机主持的世界。",
   "nina_mc_mod.settings.invalid_limit": "请输入 1–128 之间的整数。",
   "nina_mc_mod.settings.invalid_gamepad": "请检查手柄按键，组合示例为 LEFT_BUMPER+Y。",
-  "nina_mc_mod.settings.save_failed": "无法保存 Nina 配置。"
+  "nina_mc_mod.settings.save_failed": "无法保存 Nina 配置。",
+  "nina_mc_mod.settings.minimap": "小地图",
+  "nina_mc_mod.settings.minimap_friends": "小地图好友",
+  "nina_mc_mod.settings.minimap_friends_help": "输入玩家名，用逗号分隔。游戏也会识别同队玩家，支持原版好友的版本还会读取原版好友列表。",
+  "nina_mc_mod.minimap.friend": "好友",
+  "nina_mc_mod.minimap.player": "玩家",
+  "nina_mc_mod.minimap.monster": "怪物",
+  "nina_mc_mod.minimap.animal": "动物"
 }

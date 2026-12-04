@@ -6,6 +6,8 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 
@@ -21,6 +23,12 @@ public final class NinaClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientTickEvents.START_CLIENT_TICK.register(this::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> gamepads.close());
+        ClientMinimap minimap = new ClientMinimap();
+        MinimapHud hud = new MinimapHud(minimap);
+        ClientTickEvents.END_CLIENT_TICK.register(minimap::tick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(minimap::close);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Platform.id("minimap"),
+            (graphics, tickDelta) -> hud.render(graphics));
     }
 
     private void tick(Minecraft client) {

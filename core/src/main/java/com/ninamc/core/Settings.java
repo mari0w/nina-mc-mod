@@ -1,5 +1,6 @@
 package com.ninamc.core;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Properties;
@@ -8,13 +9,18 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 public record Settings(int chainLimit, String sortKey, String chainKey,
-                       GamepadBinding sortGamepad, GamepadBinding chainGamepad) {
+                       GamepadBinding sortGamepad, GamepadBinding chainGamepad,
+                       boolean minimapEnabled, Set<String> minimapFriends) {
     public static final int MAX_CHAIN_LIMIT = 128;
     private static final int DEFAULT_CHAIN_LIMIT = 32;
     public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
     public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
     private static final String DEFAULT_SORT_GAMEPAD = "LEFT_BUMPER+Y";
     private static final String DEFAULT_CHAIN_GAMEPAD = "LEFT_BUMPER";
+
+    public Settings {
+        minimapFriends = Set.copyOf(minimapFriends);
+    }
 
     public static Properties defaults() {
         Properties defaults = new Properties();
@@ -23,6 +29,8 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         defaults.setProperty("chainKey", DEFAULT_CHAIN_KEY);
         defaults.setProperty("sortGamepad", DEFAULT_SORT_GAMEPAD);
         defaults.setProperty("chainGamepad", DEFAULT_CHAIN_GAMEPAD);
+        defaults.setProperty("minimapEnabled", "true");
+        defaults.setProperty("minimapFriends", "");
         return defaults;
     }
 
@@ -37,7 +45,9 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
             properties.getProperty("sortKey", DEFAULT_SORT_KEY).trim(),
             properties.getProperty("chainKey", DEFAULT_CHAIN_KEY).trim(),
             GamepadBinding.parse(properties.getProperty("sortGamepad", DEFAULT_SORT_GAMEPAD), DEFAULT_SORT_GAMEPAD),
-            GamepadBinding.parse(properties.getProperty("chainGamepad", DEFAULT_CHAIN_GAMEPAD), DEFAULT_CHAIN_GAMEPAD)
+            GamepadBinding.parse(properties.getProperty("chainGamepad", DEFAULT_CHAIN_GAMEPAD), DEFAULT_CHAIN_GAMEPAD),
+            !properties.getProperty("minimapEnabled", "true").strip().equalsIgnoreCase("false"),
+            parseFriendNames(properties.getProperty("minimapFriends", ""))
         );
     }
 
@@ -48,7 +58,24 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         values.setProperty("chainKey", chainKey);
         values.setProperty("sortGamepad", sortGamepad.propertyValue());
         values.setProperty("chainGamepad", chainGamepad.propertyValue());
+        values.setProperty("minimapEnabled", Boolean.toString(minimapEnabled));
+        values.setProperty("minimapFriends", minimapFriendsText());
         return values;
+    }
+
+    public static Set<String> parseFriendNames(String value) {
+        return Arrays.stream(value.split(","))
+            .map(name -> name.strip().toLowerCase(Locale.ROOT))
+            .filter(name -> !name.isEmpty())
+            .collect(Collectors.toSet());
+    }
+
+    public String minimapFriendsText() {
+        return minimapFriends.stream().sorted().collect(Collectors.joining(", "));
+    }
+
+    public boolean isMinimapFriend(String playerName) {
+        return minimapFriends.contains(playerName.toLowerCase(Locale.ROOT));
     }
 
     public enum GamepadButton {

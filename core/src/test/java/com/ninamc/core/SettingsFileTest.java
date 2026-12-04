@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -39,10 +40,11 @@ final class SettingsFileTest {
             """);
 
         assertEquals(new Settings(10, "key.keyboard.f", "key.keyboard.left.alt",
-            GamepadBinding.parse("LEFT_BUMPER+Y"), GamepadBinding.parse("NONE")), SettingsFile.load(file));
+            GamepadBinding.parse("LEFT_BUMPER+Y"), GamepadBinding.parse("NONE"), true, Set.of()),
+            SettingsFile.load(file));
 
         Settings updated = new Settings(128, "key.keyboard.g", "key.keyboard.v",
-            GamepadBinding.parse("NONE"), GamepadBinding.parse("DPad_Up+RIGHT_BUMPER"));
+            GamepadBinding.parse("NONE"), GamepadBinding.parse("DPad_Up+RIGHT_BUMPER"), false, Set.of("alex", "nina"));
         SettingsFile.save(file, updated);
 
         assertEquals(updated, SettingsFile.load(file));

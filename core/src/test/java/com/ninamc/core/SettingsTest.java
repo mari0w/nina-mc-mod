@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ninamc.core.Settings.GamepadButton;
 import java.util.Properties;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 final class SettingsTest {
@@ -55,5 +56,20 @@ final class SettingsTest {
         assertEquals(32, settings.chainLimit());
         assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.Y || button == GamepadButton.LEFT_BUMPER));
         assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
+    }
+
+    @Test
+    void readsMinimapOptionsAndMatchesFriendsByUniqueCaseInsensitivePlayerName() {
+        var values = new Properties();
+        values.setProperty("minimapEnabled", " FALSE ");
+        values.setProperty("minimapFriends", " Alex, Nina, alex, , STEVE ");
+        Settings settings = Settings.from(values);
+
+        assertFalse(settings.minimapEnabled());
+        assertEquals(Set.of("alex", "nina", "steve"), settings.minimapFriends());
+        assertEquals("alex, nina, steve", settings.minimapFriendsText());
+        assertTrue(settings.isMinimapFriend("NINA"));
+        assertFalse(settings.isMinimapFriend("Nina_2"));
+        assertTrue(Settings.from(new Properties()).minimapEnabled());
     }
 }

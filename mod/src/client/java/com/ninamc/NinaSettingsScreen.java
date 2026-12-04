@@ -19,7 +19,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     public static final Component TITLE = Component.translatable("nina_mc_mod.settings.title");
     private static final int PANEL_WIDTH = 300;
     private static final int INPUT_WIDTH = 150;
-    private static final int ROW_HEIGHT = 24;
+    private static final int ROW_HEIGHT = 22;
     private static final int WIDGET_HEIGHT = 20;
 
     private final Screen parent;
@@ -28,12 +28,16 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private String sortGamepad;
     private String chainGamepad;
     private String limit;
+    private String minimapFriends;
+    private boolean minimapEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
     private Button capturing;
     private EditBox sortGamepadBox;
     private EditBox chainGamepadBox;
     private EditBox limitBox;
+    private EditBox minimapFriendsBox;
+    private Button minimapToggle;
     private StringWidget status;
 
     private NinaSettingsScreen(Screen parent) {
@@ -49,7 +53,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     @Override
     protected void init() {
         int left = (width - PANEL_WIDTH) / 2;
-        int top = Math.max(26, (height - 164) / 2);
+        int top = Math.max(24, (height - 179) / 2);
         int inputX = left + PANEL_WIDTH - INPUT_WIDTH;
         capturing = null;
 
@@ -66,20 +70,33 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             inputX, top + ROW_HEIGHT * 3, 256);
         addLabel("chain_limit", left, top + ROW_HEIGHT * 4);
         limitBox = addField("chain_limit", limit, value -> limit = value, inputX, top + ROW_HEIGHT * 4, 3);
+        addLabel("minimap", left, top + ROW_HEIGHT * 5);
+        minimapToggle = addRenderableWidget(Button.builder(minimapToggleText(), button -> {
+            minimapEnabled = !minimapEnabled;
+            button.setMessage(minimapToggleText());
+        }).bounds(inputX, top + ROW_HEIGHT * 5, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        addLabel("minimap_friends", left, top + ROW_HEIGHT * 6);
+        minimapFriendsBox = addField("minimap_friends", minimapFriends, value -> minimapFriends = value,
+            inputX, top + ROW_HEIGHT * 6, 1024);
+        minimapFriendsBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.minimap_friends_help")));
 
         Tooltip controllerHelp = Tooltip.create(Component.translatable("nina_mc_mod.settings.gamepad_help"));
         sortGamepadBox.setTooltip(controllerHelp);
         chainGamepadBox.setTooltip(controllerHelp);
         limitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.limit_help")));
 
-        status = addRenderableWidget(new StringWidget(left, top + 120, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
-        int footer = top + 140;
+        status = addRenderableWidget(new StringWidget(left, top + 155, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
+        int footer = top + 175;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> resetDraft())
             .bounds(left, footer, 96, WIDGET_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
             .bounds(left + 102, footer, 96, WIDGET_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> save())
             .bounds(left + 204, footer, 96, WIDGET_HEIGHT).build());
+    }
+
+    private Component minimapToggleText() {
+        return Component.translatable(minimapEnabled ? "options.on" : "options.off");
     }
 
     private void addLabel(String name, int left, int y) {
@@ -135,6 +152,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         sortGamepad = settings.sortGamepad().propertyValue();
         chainGamepad = settings.chainGamepad().propertyValue();
         limit = Integer.toString(settings.chainLimit());
+        minimapEnabled = settings.minimapEnabled();
+        minimapFriends = settings.minimapFriendsText();
     }
 
     private void resetDraft() {
@@ -142,6 +161,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         sortGamepadBox.setValue(sortGamepad);
         chainGamepadBox.setValue(chainGamepad);
         limitBox.setValue(limit);
+        minimapFriendsBox.setValue(minimapFriends);
+        minimapToggle.setMessage(minimapToggleText());
         capturing = null;
         updateKeyLabels();
         status.setMessage(CommonComponents.EMPTY);
@@ -162,7 +183,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         Settings updated;
         try {
             updated = new Settings(chainLimit, sortKey.getName(), chainKey.getName(),
-                GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad));
+                GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
+                minimapEnabled, Settings.parseFriendNames(minimapFriends));
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;

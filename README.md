@@ -17,6 +17,12 @@ Minecraft **Java 版**个人模组，使用 Fabric。
 
 手柄快捷键读取游戏输入库识别的标准手柄。26.3 使用 SDL3，其他构建目标使用 GLFW。需要用手柄打开箱子、挖掘或移动时，继续用已有的手柄控制模组或 Steam Input 绑定这些原版操作。
 
+## 小地图
+
+右上角默认显示朝北的地形小地图，覆盖玩家周围 128 × 128 格，并显示当前的 X、Y、Z 方块坐标。青色代表好友，金色代表其他玩家，红色代表怪物，绿色代表动物。只显示客户端已加载的区域和实体，实体的高度差范围为上下各 24 格。主世界和末地显示地表，下界显示当前高度附近的地面。
+
+同队玩家自动标为好友。26.2、26.3 也识别原版好友。其他好友可在「Nina配置」的「小地图好友」填入玩家名，用逗号分隔。可以在同一页关闭小地图。
+
 ## 配置
 
 在原版「选项」底部打开「Nina配置」。点击键盘按键的按钮后，按下要绑定的键。手柄组合键和连锁数量可直接编辑。点「完成」保存并生效，点「取消」放弃本次修改，也可以恢复默认值。
@@ -29,6 +35,8 @@ sortKey=key.keyboard.r
 chainKey=key.keyboard.grave.accent
 sortGamepad=LEFT_BUMPER+Y
 chainGamepad=LEFT_BUMPER
+minimapEnabled=true
+minimapFriends=
 ```
 
 - `chainLimit` 范围为 1–128。设为 1 时，每次只处理手动破坏的那一格。
@@ -44,4 +52,4 @@ chainGamepad=LEFT_BUMPER
 ./gradlew build -PmcVersion=26.3
 ```
 
-产物在 `build/<Minecraft版本>/libs/`。单元测试覆盖整理、连锁上限、配置和输入状态。JaCoCo 检查核心模块的行覆盖率、分支覆盖率均达到 80%，报告在 `core/build/reports/jacoco/test/`。构建和单元测试无需启动游戏。
+产物在 `build/<Minecraft版本>/libs/`。单元测试覆盖整理、连锁上限、配置、输入状态和小地图坐标换算。JaCoCo 检查核心模块的行覆盖率、分支覆盖率均达到 80%，报告在 `core/build/reports/jacoco/test/`。构建和单元测试无需启动游戏。
