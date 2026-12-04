@@ -50,18 +50,32 @@ jobs:
           & (Join-Path $target 'runtime/bin/java.exe') -version
           if ($LASTEXITCODE -ne 0) { throw 'Bundled Java failed to start.' }
           if (-not (Test-Path (Join-Path $target 'runtime/bin/javaw.exe'))) { throw 'Bundled javaw.exe is missing.' }
+          $classes = New-Item -Path (Join-Path $env:RUNNER_TEMP 'nina-probe-classes') -ItemType Directory
+          $manifest = Join-Path $env:RUNNER_TEMP 'nina-probe.mf'
+          $agent = Join-Path $env:RUNNER_TEMP 'nina-probe.jar'
+          $result = Join-Path $env:RUNNER_TEMP 'nina-window.txt'
+          javac -d $classes.FullName 'launcher/windows/LaunchProbe.java'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not compile the window probe.' }
+          Set-Content $manifest 'Premain-Class: LaunchProbe' -Encoding ascii
+          jar --create --file $agent --manifest $manifest -C $classes.FullName .
+          if ($LASTEXITCODE -ne 0) { throw 'Could not package the window probe.' }
+          $env:JAVA_TOOL_OPTIONS = "-javaagent:`"$agent`""
+          $env:NINA_LAUNCH_PROBE_RESULT = $result
           $nina = Start-Process (Join-Path $target 'Nina.exe') -PassThru
           try {
             for ($attempt = 0; $attempt -lt 60; $attempt++) {
-              $nina.Refresh()
-              if ($nina.HasExited) { throw "Nina.exe exited early with code $($nina.ExitCode)." }
-              if ($nina.MainWindowTitle -eq 'Nina') {
+              if (Test-Path $result) {
+                $opened = @(Get-Content $result)
+                if ($opened[0] -ne 'Nina' -or $opened[1] -ne (Join-Path $target 'runtime')) {
+                  throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                }
                 Write-Output 'Nina.exe opened the launcher using its bundled Java.'
                 exit 0
               }
+              if ($nina.HasExited) { throw "Nina.exe exited early with code $($nina.ExitCode)." }
               Start-Sleep -Milliseconds 500
             }
-            throw "Nina.exe did not open the launcher window. Window title: $($nina.MainWindowTitle)"
+            throw 'Nina.exe did not report opening the launcher window.'
           } finally {
             if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
           }
