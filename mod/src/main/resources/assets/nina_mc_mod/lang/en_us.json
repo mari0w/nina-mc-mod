@@ -1,7 +1,7 @@
 {
   "nina_mc_mod.settings.title": "Nina Settings",
-  "nina_mc_mod.settings.sort_key": "Sort Chest",
-  "nina_mc_mod.settings.sort_gamepad": "Sort Chest (Gamepad)",
+  "nina_mc_mod.settings.sort_key": "Sort Items",
+  "nina_mc_mod.settings.sort_gamepad": "Sort Items (Gamepad)",
   "nina_mc_mod.settings.chain_key": "Chain Mining",
   "nina_mc_mod.settings.chain_gamepad": "Chain Mining (Gamepad)",
   "nina_mc_mod.settings.chain_limit": "Max Blocks per Chain",

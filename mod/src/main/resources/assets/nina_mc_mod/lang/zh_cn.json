@@ -1,7 +1,7 @@
 {
   "nina_mc_mod.settings.title": "Nina配置",
-  "nina_mc_mod.settings.sort_key": "整理箱子",
-  "nina_mc_mod.settings.sort_gamepad": "整理箱子（手柄）",
+  "nina_mc_mod.settings.sort_key": "整理箱子或背包",
+  "nina_mc_mod.settings.sort_gamepad": "整理箱子或背包（手柄）",
   "nina_mc_mod.settings.chain_key": "连锁采集",
   "nina_mc_mod.settings.chain_gamepad": "连锁采集（手柄）",
   "nina_mc_mod.settings.chain_limit": "每次最多破坏方块数",

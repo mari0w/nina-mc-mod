@@ -23,6 +23,16 @@ final class InputStateTest {
     }
 
     @Test
+    void sortsTheBackpackWithContainerZeroOncePerPress() {
+        var input = new InputState();
+        assertEquals(new Actions(null, null), input.update(true, false, null, true));
+        assertEquals(new Actions(null, null), input.update(true, false, 0, false));
+        assertEquals(new Actions(null, null), input.update(false, false, 0, false));
+        assertEquals(new Actions(0, null), input.update(true, false, 0, false));
+        assertEquals(new Actions(null, null), input.update(true, false, 0, false));
+    }
+
+    @Test
     void reportsHoldAndReleaseTransitionsOnlyWhilePlaying() {
         var input = new InputState();
         assertEquals(new Actions(null, null), input.update(false, true, null, false));

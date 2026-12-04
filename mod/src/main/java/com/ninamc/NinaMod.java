@@ -25,12 +25,12 @@ public final class NinaMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        Platform.serverboundPlay().register(SortChestPayload.TYPE, SortChestPayload.CODEC);
+        Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
         ChainMining mining = new ChainMining();
-        ServerPlayNetworking.registerGlobalReceiver(SortChestPayload.TYPE,
-            (payload, context) -> SortChest.run(context.player(), payload.containerId()));
+        ServerPlayNetworking.registerGlobalReceiver(SortItemsPayload.TYPE,
+            (payload, context) -> SortInventory.run(context.player(), payload.containerId()));
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
             (payload, context) -> mining.updateHeld(context.player(), payload.held()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> mining.disconnect(handler.player));
@@ -56,13 +56,13 @@ public final class NinaMod implements ModInitializer {
         }
     }
 
-    record SortChestPayload(int containerId) implements CustomPacketPayload {
-        static final Type<SortChestPayload> TYPE = new Type<>(Platform.id("sort_chest"));
-        static final StreamCodec<RegistryFriendlyByteBuf, SortChestPayload> CODEC =
-            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortChestPayload::containerId, SortChestPayload::new);
+    record SortItemsPayload(int containerId) implements CustomPacketPayload {
+        static final Type<SortItemsPayload> TYPE = new Type<>(Platform.id("sort_chest"));
+        static final StreamCodec<RegistryFriendlyByteBuf, SortItemsPayload> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortItemsPayload::containerId, SortItemsPayload::new);
 
         @Override
-        public Type<SortChestPayload> type() {
+        public Type<SortItemsPayload> type() {
             return TYPE;
         }
     }

@@ -10,6 +10,9 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 
 public final class NinaClient implements ClientModInitializer {
     private final InputState input = new InputState();
@@ -62,10 +65,18 @@ public final class NinaClient implements ClientModInitializer {
         }
 
         var screen = ClientPlatform.screen(client);
-        Integer chestId = screen instanceof ContainerScreen chest ? chest.getMenu().containerId : null;
-        InputState.Actions actions = input.update(sortDown, chainDown, chestId, screen == null);
-        if (actions.sortChest() != null && ClientPlayNetworking.canSend(NinaMod.SortChestPayload.TYPE)) {
-            ClientPlayNetworking.send(new NinaMod.SortChestPayload(actions.sortChest()));
+        Integer sortContainer = switch (screen) {
+            case ContainerScreen chest when chest.getMenu().getCarried().isEmpty() -> chest.getMenu().containerId;
+            case InventoryScreen inventory when inventory.getMenu().getCarried().isEmpty()
+                && !(inventory.getFocused() instanceof RecipeBookComponent<?> book && book.isVisible())
+                -> inventory.getMenu().containerId;
+            case CreativeModeInventoryScreen creative when creative.isInventoryOpen()
+                && creative.getMenu().getCarried().isEmpty() -> client.player.inventoryMenu.containerId;
+            case null, default -> null;
+        };
+        InputState.Actions actions = input.update(sortDown, chainDown, sortContainer, screen == null);
+        if (actions.sortContainer() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
+            ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortContainer()));
         }
         if (actions.chainChange() != null) {
             ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));

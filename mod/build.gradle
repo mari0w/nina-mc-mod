@@ -26,7 +26,7 @@ def javaRelease = remapped ? 21 : 25
 def loaderVersion = '0.20.1'
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.3.0'
+version = '0.4.0'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -86,6 +86,9 @@ dependencies {
         mappings loom.officialMojangMappings()
     }
     implementation project(':core')
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 def modMetadata = [
@@ -110,4 +113,9 @@ tasks.named('jar') {
 }
 tasks.named('check') {
     dependsOn(':core:check')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    systemProperty 'nina.externalItemComponents', !remapped
 }
