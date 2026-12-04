@@ -8,20 +8,22 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
 
 final class SortInventory {
     private SortInventory() {
     }
 
-    static void run(ServerPlayer player, int containerId) {
+    static void run(ServerPlayer player, int containerId, boolean backpack) {
         var menu = player.containerMenu;
         if (player.isSpectator() || menu.containerId != containerId
             || !menu.getCarried().isEmpty() || !menu.stillValid(player)) {
             return;
         }
 
-        if (menu == player.inventoryMenu) {
+        if (menu == player.inventoryMenu
+            || (backpack && (menu.getClass() == ChestMenu.class || menu.getClass() == CraftingMenu.class))) {
             sortBackpack(player.getInventory());
         } else if (menu instanceof ChestMenu chest && chest.getClass() == ChestMenu.class) {
             var container = chest.getContainer();

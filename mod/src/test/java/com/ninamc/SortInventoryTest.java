@@ -33,6 +33,17 @@ final class SortInventoryTest {
     }
 
     @Test
+    void distinguishesChestAndBackpackRequestsForTheSameOpenMenu() {
+        var chest = new NinaMod.SortItemsPayload(17);
+        var backpack = new NinaMod.SortItemsPayload(NinaMod.SortItemsPayload.backpackIn(17));
+
+        assertEquals(17, chest.containerId());
+        assertEquals(17, chest.request());
+        assertEquals(17, backpack.containerId());
+        assertTrue(backpack.sortsBackpack());
+    }
+
+    @Test
     void sortsAndMergesOnlyTheBackpackSlots() {
         var inventory = new SimpleContainer(41);
         var hotbar = new ItemStack(Items.APPLE, 7);

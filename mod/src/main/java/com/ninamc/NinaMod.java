@@ -41,7 +41,7 @@ public final class NinaMod implements ModInitializer {
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SortItemsPayload.TYPE,
-            (payload, context) -> SortInventory.run(context.player(), payload.containerId()));
+            (payload, context) -> SortInventory.run(context.player(), payload.containerId(), payload.sortsBackpack()));
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
             (payload, context) -> CHAIN_MINING.updateHeld(context.player(), payload.held()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CHAIN_MINING.disconnect(handler.player));
@@ -81,10 +81,23 @@ public final class NinaMod implements ModInitializer {
         }
     }
 
-    record SortItemsPayload(int containerId) implements CustomPacketPayload {
+    record SortItemsPayload(int request) implements CustomPacketPayload {
         static final Type<SortItemsPayload> TYPE = new Type<>(Platform.id("sort_chest"));
         static final StreamCodec<RegistryFriendlyByteBuf, SortItemsPayload> CODEC =
-            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortItemsPayload::containerId, SortItemsPayload::new);
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortItemsPayload::request, SortItemsPayload::new);
+
+        static int backpackIn(int containerId) {
+            // Keep existing menu requests unchanged and encode backpack requests as negative values.
+            return ~containerId;
+        }
+
+        int containerId() {
+            return sortsBackpack() ? ~request : request;
+        }
+
+        boolean sortsBackpack() {
+            return request < 0;
+        }
 
         @Override
         public Type<SortItemsPayload> type() {
