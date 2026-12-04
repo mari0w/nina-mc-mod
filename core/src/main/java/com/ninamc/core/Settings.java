@@ -7,10 +7,11 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-public record Settings(int chainLimit, String sortKey, String chainKey,
+public record Settings(int chainLimit, int treeLimit, String sortKey, String chainKey,
                        GamepadBinding sortGamepad, GamepadBinding chainGamepad,
                        boolean minimapEnabled, GamepadControls gamepadControls) {
     public static final int MAX_CHAIN_LIMIT = 128;
+    public static final int MAX_TREE_LIMIT = 256;
     private static final int DEFAULT_CHAIN_LIMIT = 32;
     public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
     public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
@@ -22,9 +23,16 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         this(chainLimit, sortKey, chainKey, sortGamepad, chainGamepad, minimapEnabled, GamepadControls.from(new Properties()));
     }
 
+    public Settings(int chainLimit, String sortKey, String chainKey, GamepadBinding sortGamepad,
+                    GamepadBinding chainGamepad, boolean minimapEnabled, GamepadControls gamepadControls) {
+        this(chainLimit, legacyTreeLimit(chainLimit), sortKey, chainKey, sortGamepad, chainGamepad,
+            minimapEnabled, gamepadControls);
+    }
+
     public static Properties defaults() {
         Properties defaults = new Properties();
         defaults.setProperty("chainLimit", Integer.toString(DEFAULT_CHAIN_LIMIT));
+        defaults.setProperty("treeLimit", Integer.toString(MAX_TREE_LIMIT));
         defaults.setProperty("sortKey", DEFAULT_SORT_KEY);
         defaults.setProperty("chainKey", DEFAULT_CHAIN_KEY);
         defaults.setProperty("sortGamepad", DEFAULT_SORT_GAMEPAD);
@@ -34,13 +42,10 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
     }
 
     public static Settings from(Properties properties) {
-        int chainLimit = DEFAULT_CHAIN_LIMIT;
-        try {
-            chainLimit = Integer.parseInt(properties.getProperty("chainLimit", Integer.toString(DEFAULT_CHAIN_LIMIT)).trim());
-        } catch (NumberFormatException ignored) {
-        }
+        int chainLimit = readLimit(properties, "chainLimit", DEFAULT_CHAIN_LIMIT, MAX_CHAIN_LIMIT);
+        int treeLimit = readLimit(properties, "treeLimit", legacyTreeLimit(chainLimit), MAX_TREE_LIMIT);
         return new Settings(
-            Math.clamp(chainLimit, 1, MAX_CHAIN_LIMIT),
+            chainLimit, treeLimit,
             properties.getProperty("sortKey", DEFAULT_SORT_KEY).trim(),
             properties.getProperty("chainKey", DEFAULT_CHAIN_KEY).trim(),
             GamepadControls.readBinding(properties, "sortGamepad", DEFAULT_SORT_GAMEPAD, "LEFT_BUMPER+Y"),
@@ -50,9 +55,22 @@ public record Settings(int chainLimit, String sortKey, String chainKey,
         );
     }
 
+    private static int legacyTreeLimit(int chainLimit) {
+        return chainLimit == DEFAULT_CHAIN_LIMIT ? MAX_TREE_LIMIT : chainLimit;
+    }
+
+    private static int readLimit(Properties properties, String key, int fallback, int max) {
+        try {
+            return Math.clamp(Integer.parseInt(properties.getProperty(key, Integer.toString(fallback)).trim()), 1, max);
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
     public Properties toProperties() {
         Properties values = new Properties();
         values.setProperty("chainLimit", Integer.toString(chainLimit));
+        values.setProperty("treeLimit", Integer.toString(treeLimit));
         values.setProperty("sortKey", sortKey);
         values.setProperty("chainKey", chainKey);
         values.setProperty("sortGamepad", sortGamepad.propertyValue());

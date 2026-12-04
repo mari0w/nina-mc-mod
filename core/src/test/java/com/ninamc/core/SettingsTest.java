@@ -13,6 +13,7 @@ final class SettingsTest {
     void defaultsMatchBothKeyboardAndGamepadControls() {
         Settings settings = Settings.from(Settings.defaults());
         assertEquals(32, settings.chainLimit());
+        assertEquals(256, settings.treeLimit());
         assertEquals("key.keyboard.r", settings.sortKey());
         assertEquals("key.keyboard.grave.accent", settings.chainKey());
 
@@ -20,6 +21,24 @@ final class SettingsTest {
         assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
         assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.Y));
         assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.B));
+    }
+
+    @Test
+    void readsTheNewTreeLimitIndependentlyAndKeepsLegacyCustomLimits() {
+        var values = new Properties();
+        values.setProperty("chainLimit", "1");
+        assertEquals(1, Settings.from(values).treeLimit());
+
+        values.setProperty("treeLimit", " 190 ");
+        Settings settings = Settings.from(values);
+        assertEquals(1, settings.chainLimit());
+        assertEquals(190, settings.treeLimit());
+        assertEquals(settings, Settings.from(settings.toProperties()));
+
+        values.setProperty("treeLimit", "400");
+        assertEquals(256, Settings.from(values).treeLimit());
+        values.setProperty("treeLimit", "0");
+        assertEquals(1, Settings.from(values).treeLimit());
     }
 
     @Test

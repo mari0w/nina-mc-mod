@@ -12,13 +12,13 @@ public final class SettingsFile {
     }
 
     public static Settings load(Path file) throws IOException {
-        Properties values = Settings.defaults();
         if (Files.notExists(file)) {
-            Settings defaults = Settings.from(values);
+            Settings defaults = Settings.from(Settings.defaults());
             save(file, defaults);
             return defaults;
         }
 
+        Properties values = new Properties();
         try (var reader = Files.newBufferedReader(file)) {
             values.load(reader);
         }
