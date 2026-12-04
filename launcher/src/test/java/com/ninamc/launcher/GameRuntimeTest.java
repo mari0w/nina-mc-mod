@@ -14,10 +14,14 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
 import org.junit.jupiter.api.Test;
@@ -144,26 +148,127 @@ class GameRuntimeTest {
         write(files.root(), "empty", "");
         assertThrows(IOException.class, () -> files.install(
                 new GameFiles.Download("empty", "https://unknown.example/file", null)));
+    }
+
+    @Test
+    void reportsDownloadFailureAfterThreeAttemptsAndDoesNotFollowRedirects() throws Exception {
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var attempts = new AtomicInteger();
+        var redirected = new AtomicInteger();
         server.createContext("/", exchange -> {
-            if (exchange.getRequestURI().getPath().equals("/ok")) {
-                exchange.sendResponseHeaders(200, 4);
-                exchange.getResponseBody().write(new byte[]{1, 2, 3, 4});
-            } else {
-                exchange.sendResponseHeaders(503, -1);
-            }
+            attempts.incrementAndGet();
+            exchange.getResponseHeaders().set("Location", "/other");
+            exchange.sendResponseHeaders(302, -1);
+            exchange.close();
+        });
+        server.createContext("/other", exchange -> {
+            redirected.incrementAndGet();
+            exchange.sendResponseHeaders(200, -1);
             exchange.close();
         });
         server.start();
         try {
-            String url = "http://127.0.0.1:" + server.getAddress().getPort();
             Path target = temporary.resolve("download");
-            GameFiles.download(URI.create(url + "/ok"), target);
-            assertEquals(4, Files.size(target));
-            assertThrows(IOException.class, () -> GameFiles.download(URI.create(url + "/bad"), target));
+            URI source = localDownload(server);
+            var download = new GameFiles.Download("assets/objects/example", source.toString(), null);
+            var failure = assertThrows(IOException.class, () -> GameFiles.download(source, target, download, 2_000));
+            assertTrue(failure.getMessage().contains(download.path()));
+            assertTrue(failure.getMessage().contains("已校验通过的文件会保留"));
+            assertTrue(failure.getCause().getMessage().contains("HTTP 302"));
+            assertEquals(3, attempts.get());
+            assertEquals(0, redirected.get());
+            assertFalse(Files.exists(target));
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test
+    void retriesAnIncompleteBodyAndADigestMismatch() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var attempts = new AtomicInteger();
+        server.createContext("/", exchange -> {
+            try (exchange) {
+                exchange.sendResponseHeaders(200, 4);
+                exchange.getResponseBody().write(switch (attempts.incrementAndGet()) {
+                    case 1 -> new byte[]{1, 2};
+                    case 2 -> new byte[]{9, 8, 7, 6};
+                    default -> new byte[]{1, 2, 3, 4};
+                });
+            }
+        });
+        server.start();
+        try {
+            Path expected = temporary.resolve("expected");
+            Files.write(expected, new byte[]{1, 2, 3, 4});
+            Path target = temporary.resolve("download");
+            URI source = localDownload(server);
+            var download = new GameFiles.Download("assets/objects/example", source.toString(), sha1(expected));
+            GameFiles.download(source, target, download, 2_000);
+            assertEquals(3, attempts.get());
+            assertEquals(-1, Files.mismatch(expected, target));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void retriesWhenAnOpenResponseStopsSendingData() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var attempts = new AtomicInteger();
+        var finishFirstResponse = new CountDownLatch(1);
+        try (var handlers = Executors.newVirtualThreadPerTaskExecutor()) {
+            server.setExecutor(handlers);
+            server.createContext("/", exchange -> {
+                try (exchange) {
+                    exchange.sendResponseHeaders(200, 4);
+                    if (attempts.incrementAndGet() == 1) {
+                        exchange.getResponseBody().write(9);
+                        exchange.getResponseBody().flush();
+                        try {
+                            finishFirstResponse.await(5, TimeUnit.SECONDS);
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                        }
+                    } else {
+                        exchange.getResponseBody().write(new byte[]{1, 2, 3, 4});
+                    }
+                }
+            });
+            server.start();
+            try {
+                URI source = localDownload(server);
+                Path target = temporary.resolve("download");
+                var download = new GameFiles.Download("metadata/example", source.toString(), null);
+                GameFiles.download(source, target, download, 1_000);
+                assertEquals(2, attempts.get());
+                assertEquals(4, Files.size(target));
+                assertEquals(1, Files.readAllBytes(target)[0]);
+            } finally {
+                finishFirstResponse.countDown();
+                server.stop(0);
+            }
+        }
+    }
+
+    @Test
+    void reportsProgressDownToZeroWhileReusingCachedFiles() throws Exception {
+        var files = new GameFiles(temporary.resolve("runtime"), List.of());
+        var downloads = new ArrayList<GameFiles.Download>();
+        for (int index = 0; index < 30; index++) {
+            String path = "assets/" + index;
+            Path cached = write(files.root(), path, "cached");
+            downloads.add(new GameFiles.Download(path, "unused", sha1(cached)));
+        }
+        var progress = new ArrayList<String>();
+        files.installAll(downloads, progress::add);
+        assertTrue(progress.getFirst().contains("共 30 项"));
+        assertTrue(progress.get(1).contains("剩余 25 项"));
+        assertTrue(progress.getLast().contains("剩余 0 项"));
+    }
+
+    private static URI localDownload(HttpServer server) {
+        return URI.create("http://127.0.0.1:" + server.getAddress().getPort());
     }
 
     private static Path write(Path base, String relative, String text) throws IOException {
