@@ -26,6 +26,7 @@ public final class NinaMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ChestCarrying.register();
+        CropHarvesting.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
