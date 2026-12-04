@@ -28,6 +28,14 @@ public final class HotbarRefill {
         PENDING.put(new RefillSlot(player, slot), new PendingRefill(item, ItemStack.EMPTY));
     }
 
+    public static void refillBrokenToolBeforePickup(ServerPlayer player) {
+        var target = new RefillSlot(player, player.getInventory().getSelectedSlot());
+        var request = PENDING.get(target);
+        if (request != null && request.block().isEmpty() && refill(target, request)) {
+            PENDING.remove(target);
+        }
+    }
+
     static void refillPending(MinecraftServer server) {
         if (PENDING.isEmpty()) {
             return;
@@ -42,24 +50,29 @@ public final class HotbarRefill {
                 continue;
             }
 
-            Inventory inventory = player.getInventory();
-            int slot = target.slot();
-            if (!inventory.getItem(slot).isEmpty()) {
-                continue;
-            }
-            int sourceSlot = findReplacement(inventory, entry.getValue());
-            if (sourceSlot < 0) {
-                continue;
-            }
-
-            ItemStack refill = inventory.removeItemNoUpdate(sourceSlot);
-            inventory.setItem(slot, refill);
-            inventory.setChanged();
-            if (refill.getCount() == 1 && player.connection != null) {
-                // A one-item refill can look unchanged to the server's inventory sync.
-                player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, refill.copy()));
-            }
+            refill(target, entry.getValue());
         }
+    }
+
+    private static boolean refill(RefillSlot target, PendingRefill request) {
+        ServerPlayer player = target.player();
+        Inventory inventory = player.getInventory();
+        int slot = target.slot();
+        if (!inventory.getItem(slot).isEmpty()) {
+            return false;
+        }
+        int sourceSlot = findReplacement(inventory, request);
+        if (sourceSlot < 0) {
+            return false;
+        }
+
+        ItemStack refill = inventory.removeItemNoUpdate(sourceSlot);
+        inventory.setItem(slot, refill);
+        inventory.setChanged();
+        if (refill.getCount() == 1 && player.connection != null) {
+            player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, refill.copy()));
+        }
+        return true;
     }
 
     private static int findReplacement(Inventory inventory, PendingRefill request) {
