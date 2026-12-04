@@ -34,8 +34,8 @@ try {
     $runtime = Join-Path $work 'runtime'
     $images = Join-Path $work 'images'
     Copy-Item -LiteralPath $jar -Destination $inputDir.FullName
-    jlink --module-path (Join-Path $env:JAVA_HOME 'jmods') --add-modules ALL-MODULE-PATH `
-        --strip-debug --no-header-files --no-man-pages --compress zip-6 --output $runtime
+    $modules = 'java.se,jdk.accessibility,jdk.charsets,jdk.crypto.ec,jdk.crypto.mscapi,jdk.jfr,jdk.management,jdk.management.jfr,jdk.naming.dns,jdk.net,jdk.unsupported,jdk.zipfs'
+    jlink --add-modules $modules --strip-debug --no-header-files --no-man-pages --compress zip-6 --output $runtime
     jpackage --type app-image --name Nina --app-version $version --input $inputDir.FullName `
         --main-jar Nina.jar --runtime-image $runtime --dest $images
     & $iscc "/DNinaVersion=$version" "/DPackageDir=$output" "/DAppImage=$(Join-Path $images 'Nina')" `

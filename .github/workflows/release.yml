@@ -70,4 +70,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
-            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest
+            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
+            --notes 'Windows 64 位下载并双击 NinaSetup.exe，安装后双击桌面上的 Nina。安装包自带 Java。macOS 可以用 Java 25 打开 Nina.jar。'
