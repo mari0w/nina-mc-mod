@@ -3,7 +3,18 @@
   "minVersion": "0.8",
   "package": "com.ninamc.mixin",
   "compatibilityLevel": "JAVA_${javaRelease}",
-  "client": ["NinaOptionsScreenMixin", "NinaControllerKeyMixin", "NinaControllerMovementMixin", "NinaControllerFrameMixin", "NinaGamepadDamageMixin", "NinaContainerScreenAccessor", "NinaTorchLightMixin"],
+  "client": [
+    "NinaOptionsScreenMixin",
+    "NinaControllerKeyMixin",
+    "NinaControllerMovementMixin",
+    "NinaControllerFrameMixin",
+    "NinaGamepadDamageMixin",
+    "NinaContainerScreenAccessor",
+    "NinaTorchLightMixin",
+    "NinaPortraitStateMixin",
+    "NinaRenderPipelinesAccessor",
+    "NinaPortraitBlitMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
