@@ -38,6 +38,11 @@
   "nina_mc_mod.gamepad.pick_block": "Pick block",
   "nina_mc_mod.gamepad.chat": "Open chat",
   "nina_mc_mod.gamepad.perspective": "Change perspective",
+  "nina_mc_mod.gamepad.toggle_light_levels": "Toggle ground light levels",
+  "nina_mc_mod.settings.light_levels": "Ground light levels",
+  "nina_mc_mod.settings.light_levels_help": "Show block light from sources like placed torches (0–15).",
+  "nina_mc_mod.light_levels.enabled": "Ground light levels on",
+  "nina_mc_mod.light_levels.disabled": "Ground light levels off",
   "nina_mc_mod.chest.picked_up": "Carrying a chest. Release sneak and right-click a block to put it down.",
   "nina_mc_mod.chest.placed": "Chest placed.",
   "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot."

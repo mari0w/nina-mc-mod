@@ -6,6 +6,7 @@ import com.ninamc.mixin.NinaContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.${containerClickType};
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +24,10 @@ final class ClientPlatform {
 
     static void setScreen(Minecraft client, Screen screen) {
         ${setScreen};
+    }
+
+    static void actionBar(Minecraft client, Component message) {
+        ${actionBar};
     }
 
     static int lightDampening(BlockState from, BlockState to, Direction direction) {

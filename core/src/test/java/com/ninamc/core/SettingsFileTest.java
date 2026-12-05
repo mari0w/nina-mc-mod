@@ -3,6 +3,7 @@ package com.ninamc.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ninamc.core.Settings.GamepadBinding;
 import java.io.IOException;
@@ -64,5 +65,22 @@ final class SettingsFileTest {
         try (var files = Files.list(directory)) {
             assertEquals(List.of(destination), files.toList());
         }
+    }
+
+    @Test
+    void defaultsTheLightOverlayOffAndPersistsItsToggleAndKey() throws IOException {
+        Path file = directory.resolve("nina-mc-mod.properties");
+        Files.writeString(file, "minimapEnabled=false\n");
+        Settings existing = SettingsFile.load(file);
+        assertFalse(existing.lightLevelsEnabled());
+        assertEquals("key.keyboard.f7", existing.lightLevelsKey());
+
+        var values = existing.toProperties();
+        values.setProperty("lightLevelsKey", "key.keyboard.f6");
+        SettingsFile.save(file, Settings.from(values).withLightLevelsEnabled(true));
+        Settings updated = SettingsFile.load(file);
+        assertTrue(updated.lightLevelsEnabled());
+        assertFalse(updated.minimapEnabled());
+        assertEquals("key.keyboard.f6", updated.lightLevelsKey());
     }
 }

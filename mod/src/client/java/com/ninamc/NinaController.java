@@ -33,7 +33,7 @@ final class NinaController {
     private int scrollDirection;
     private long frameTime;
 
-    void tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
+    boolean tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
         Screen screen = ClientPlatform.screen(client);
         held.clear();
         sample = input;
@@ -46,13 +46,16 @@ final class NinaController {
             scrollDirection = 0;
             previousSlot.reset();
             nextSlot.reset();
-            return;
+            return false;
         }
 
         var buttons = input.buttons();
         var pressed = EnumSet.noneOf(GamepadButton.class);
         pressed.addAll(buttons);
         pressed.removeAll(previousButtons);
+        var controls = settings.gamepadControls();
+        boolean lightToggle = controls.down(Action.TOGGLE_LIGHT_LEVELS, buttons)
+            && !controls.down(Action.TOGGLE_LIGHT_LEVELS, previousButtons);
         previousButtons = buttons;
         if (sortingInventory) {
             pressed.removeAll(settings.sortGamepad().buttons());
@@ -61,7 +64,9 @@ final class NinaController {
             menu(client, screen, pressed);
         } else if (client.player != null && settings.gamepadControls().enabled()) {
             gameplay(client, settings);
+            return lightToggle;
         }
+        return false;
     }
 
     private void gameplay(Minecraft client, Settings settings) {

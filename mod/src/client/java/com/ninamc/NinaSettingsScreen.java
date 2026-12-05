@@ -19,25 +19,29 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     public static final Component TITLE = Component.translatable("nina_mc_mod.settings.title");
     private static final int PANEL_WIDTH = 300;
     private static final int INPUT_WIDTH = 150;
-    private static final int ROW_HEIGHT = 22;
+    private static final int ROW_HEIGHT = 21;
     private static final int WIDGET_HEIGHT = 20;
 
     private final Screen parent;
     private InputConstants.Key sortKey;
     private InputConstants.Key chainKey;
+    private InputConstants.Key lightLevelsKey;
     private String sortGamepad;
     private String chainGamepad;
     private String limit;
     private String treeLimit;
     private boolean minimapEnabled;
+    private boolean lightLevelsEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
+    private Button lightLevelsKeyButton;
     private Button capturing;
     private EditBox sortGamepadBox;
     private EditBox chainGamepadBox;
     private EditBox limitBox;
     private EditBox treeLimitBox;
     private Button minimapToggle;
+    private Button lightLevelsToggle;
     private StringWidget status;
 
     private NinaSettingsScreen(Screen parent) {
@@ -53,18 +57,18 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     @Override
     protected void init() {
         int left = (width - PANEL_WIDTH) / 2;
-        int top = Math.max(24, (height - 179) / 2);
+        int top = Math.max(24, (height - 208) / 2);
         int inputX = left + PANEL_WIDTH - INPUT_WIDTH;
         capturing = null;
 
         addRenderableWidget(new StringWidget(left, top - 23, PANEL_WIDTH, 18, TITLE, font));
         addLabel("sort_key", left, top);
-        sortKeyButton = addKeyButton(sortKey, inputX, top);
+        sortKeyButton = addKeyButton(sortKey, inputX, top, INPUT_WIDTH);
         addLabel("sort_gamepad", left, top + ROW_HEIGHT);
         sortGamepadBox = addField("sort_gamepad", sortGamepad, value -> sortGamepad = value,
             inputX, top + ROW_HEIGHT, 256);
         addLabel("chain_key", left, top + ROW_HEIGHT * 2);
-        chainKeyButton = addKeyButton(chainKey, inputX, top + ROW_HEIGHT * 2);
+        chainKeyButton = addKeyButton(chainKey, inputX, top + ROW_HEIGHT * 2, INPUT_WIDTH);
         addLabel("chain_gamepad", left, top + ROW_HEIGHT * 3);
         chainGamepadBox = addField("chain_gamepad", chainGamepad, value -> chainGamepad = value,
             inputX, top + ROW_HEIGHT * 3, 256);
@@ -77,6 +81,14 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             minimapEnabled = !minimapEnabled;
             button.setMessage(minimapToggleText());
         }).bounds(inputX, top + ROW_HEIGHT * 6, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        int lightRow = top + ROW_HEIGHT * 7;
+        addLabel("light_levels", left, lightRow);
+        lightLevelsKeyButton = addKeyButton(lightLevelsKey, inputX, lightRow, 72);
+        lightLevelsToggle = addRenderableWidget(Button.builder(lightLevelsToggleText(), button -> {
+            lightLevelsEnabled = !lightLevelsEnabled;
+            button.setMessage(lightLevelsToggleText());
+        }).bounds(inputX + 78, lightRow, INPUT_WIDTH - 78, WIDGET_HEIGHT).build());
+        lightLevelsToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.light_levels_help")));
 
         Tooltip controllerHelp = Tooltip.create(Component.translatable("nina_mc_mod.settings.gamepad_help"));
         sortGamepadBox.setTooltip(controllerHelp);
@@ -84,8 +96,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         limitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.limit_help")));
         treeLimitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.tree_limit_help")));
 
-        status = addRenderableWidget(new StringWidget(left, top + 155, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
-        int footer = top + 175;
+        status = addRenderableWidget(new StringWidget(left, top + 170, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
+        int footer = top + 188;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> resetDraft())
             .bounds(left, footer, 96, WIDGET_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
@@ -98,16 +110,20 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         return Component.translatable(minimapEnabled ? "options.on" : "options.off");
     }
 
+    private Component lightLevelsToggleText() {
+        return Component.translatable(lightLevelsEnabled ? "options.on" : "options.off");
+    }
+
     private void addLabel(String name, int left, int y) {
         Component label = Component.translatable("nina_mc_mod.settings." + name);
         addRenderableWidget(new StringWidget(left, y, font.width(label), WIDGET_HEIGHT, label, font));
     }
 
-    private Button addKeyButton(InputConstants.Key key, int x, int y) {
+    private Button addKeyButton(InputConstants.Key key, int x, int y, int width) {
         return addRenderableWidget(Button.builder(key.getDisplayName(), button -> {
             capturing = button;
             updateKeyLabels();
-        }).bounds(x, y, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        }).bounds(x, y, width, WIDGET_HEIGHT).build());
     }
 
     private EditBox addField(String name, String value, Consumer<String> onChange, int x, int y, int maxLength) {
@@ -130,8 +146,10 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             }
             if (capturing == sortKeyButton) {
                 sortKey = key;
-            } else {
+            } else if (capturing == chainKeyButton) {
                 chainKey = key;
+            } else {
+                lightLevelsKey = key;
             }
         }
         capturing = null;
@@ -143,16 +161,19 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         Component prompt = Component.translatable("nina_mc_mod.settings.press_key");
         sortKeyButton.setMessage(capturing == sortKeyButton ? prompt : sortKey.getDisplayName());
         chainKeyButton.setMessage(capturing == chainKeyButton ? prompt : chainKey.getDisplayName());
+        lightLevelsKeyButton.setMessage(capturing == lightLevelsKeyButton ? prompt : lightLevelsKey.getDisplayName());
     }
 
     private void setDraft(Settings settings) {
         sortKey = ClientPlatform.keyboardKey(settings.sortKey(), Settings.DEFAULT_SORT_KEY);
         chainKey = ClientPlatform.keyboardKey(settings.chainKey(), Settings.DEFAULT_CHAIN_KEY);
+        lightLevelsKey = ClientPlatform.keyboardKey(settings.lightLevelsKey(), Settings.DEFAULT_LIGHT_LEVELS_KEY);
         sortGamepad = settings.sortGamepad().propertyValue();
         chainGamepad = settings.chainGamepad().propertyValue();
         limit = Integer.toString(settings.chainLimit());
         treeLimit = Integer.toString(settings.treeLimit());
         minimapEnabled = settings.minimapEnabled();
+        lightLevelsEnabled = settings.lightLevelsEnabled();
     }
 
     private void resetDraft() {
@@ -162,6 +183,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         limitBox.setValue(limit);
         treeLimitBox.setValue(treeLimit);
         minimapToggle.setMessage(minimapToggleText());
+        lightLevelsToggle.setMessage(lightLevelsToggleText());
         capturing = null;
         updateKeyLabels();
         status.setMessage(CommonComponents.EMPTY);
@@ -182,7 +204,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         try {
             updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
-                minimapEnabled, NinaMod.settings().gamepadControls());
+                minimapEnabled, NinaMod.settings().gamepadControls(), lightLevelsKey.getName(), lightLevelsEnabled);
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;
