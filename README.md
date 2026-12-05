@@ -21,7 +21,7 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 | 功能 | 键盘默认键 | 手柄默认键 |
 | --- | --- | --- |
-| 一键整理 | 打开箱子、合成台或背包后按 `R` | 按下右摇杆 `R3` |
+| 一键整理 | 打开箱子、合成台或背包后按 `R` | 同时按 `LB + RB`（PlayStation 的 `L1 + R1`） |
 | 连锁采集 | 按住数字 `1` 左边的波浪线键，再正常挖掘或砍伐 | 游戏中按住 `B`（PlayStation 的 `○`），再用已绑定的挖掘键 |
 | 地面光照数字 | 游戏中按 `F7` 开关 | 按住 `B`（PlayStation 的 `○`），再按十字键右 |
 
@@ -90,7 +90,7 @@ chainLimit=32
 treeLimit=256
 sortKey=key.keyboard.r
 chainKey=key.keyboard.grave.accent
-sortGamepad=RIGHT_THUMB
+sortGamepad=LEFT_BUMPER+RIGHT_BUMPER
 chainGamepad=B
 minimapEnabled=true
 lightLevelsKey=key.keyboard.f7

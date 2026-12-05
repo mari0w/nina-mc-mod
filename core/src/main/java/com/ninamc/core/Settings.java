@@ -17,7 +17,7 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
     public static final String DEFAULT_SORT_KEY = "key.keyboard.r";
     public static final String DEFAULT_CHAIN_KEY = "key.keyboard.grave.accent";
     public static final String DEFAULT_LIGHT_LEVELS_KEY = "key.keyboard.f7";
-    private static final String DEFAULT_SORT_GAMEPAD = "RIGHT_THUMB";
+    private static final String DEFAULT_SORT_GAMEPAD = "LEFT_BUMPER+RIGHT_BUMPER";
     private static final String DEFAULT_CHAIN_GAMEPAD = "B";
 
     public Settings(int chainLimit, String sortKey, String chainKey, GamepadBinding sortGamepad,
@@ -48,14 +48,20 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
     public static Settings from(Properties properties) {
         int chainLimit = readLimit(properties, "chainLimit", DEFAULT_CHAIN_LIMIT, MAX_CHAIN_LIMIT);
         int treeLimit = readLimit(properties, "treeLimit", legacyTreeLimit(chainLimit), MAX_TREE_LIMIT);
+        GamepadControls controls = GamepadControls.from(properties);
+        var sortBinding = GamepadControls.readBinding(properties, "sortGamepad", DEFAULT_SORT_GAMEPAD, "LEFT_BUMPER+Y");
+        if (GamepadControls.hasLegacyLayout(properties) && sortBinding.buttons().equals(Set.of(GamepadButton.RIGHT_THUMB))
+                && sortBinding.equals(controls.binding(GamepadControls.Action.SNEAK))) {
+            sortBinding = GamepadBinding.parse(DEFAULT_SORT_GAMEPAD);
+        }
         return new Settings(
             chainLimit, treeLimit,
             properties.getProperty("sortKey", DEFAULT_SORT_KEY).trim(),
             properties.getProperty("chainKey", DEFAULT_CHAIN_KEY).trim(),
-            GamepadControls.readBinding(properties, "sortGamepad", DEFAULT_SORT_GAMEPAD, "LEFT_BUMPER+Y"),
+            sortBinding,
             GamepadControls.readBinding(properties, "chainGamepad", DEFAULT_CHAIN_GAMEPAD, "LEFT_BUMPER"),
             !properties.getProperty("minimapEnabled", "true").strip().equalsIgnoreCase("false"),
-            GamepadControls.from(properties),
+            controls,
             properties.getProperty("lightLevelsKey", DEFAULT_LIGHT_LEVELS_KEY).trim(),
             "true".equalsIgnoreCase(properties.getProperty("lightLevelsEnabled", "false").strip())
         );
