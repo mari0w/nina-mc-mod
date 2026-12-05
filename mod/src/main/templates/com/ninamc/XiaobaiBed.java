@@ -1,6 +1,7 @@
 package com.ninamc;
 
 import java.util.Map;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -10,7 +11,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -18,12 +18,9 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.portal.TeleportTransition;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -60,6 +57,19 @@ final class XiaobaiBed extends HorizontalDirectionalBlock {
         var item = new BlockItem(BLOCK, new Item.Properties().setId(key).useBlockDescriptionPrefix());
         Registry.register(BuiltInRegistries.ITEM, key, item);
         item.registerBlocks(Item.BY_BLOCK, item);
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            BlockPos pos = hit.getBlockPos();
+            if (!player.isAlive() || player.isSpectator() || !player.mayBuild() || !level.getBlockState(pos).is(BLOCK)) {
+                return InteractionResult.PASS;
+            }
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer resident) {
+                if (world.dimension() == Level.OVERWORLD && world.mayInteract(resident, pos)) {
+                    XiaobaiCompanion.chooseHome(resident, world, pos);
+                }
+                return InteractionResult.SUCCESS_SERVER;
+            }
+            return InteractionResult.SUCCESS;
+        });
     }
 
     static Vec3 cushion(BlockPos pos) {
@@ -72,27 +82,6 @@ final class XiaobaiBed extends HorizontalDirectionalBlock {
 
     static BlockPos opening(BlockPos pos, BlockState state) {
         return pos.relative(state.getValue(FACING));
-    }
-
-    static TeleportTransition findRespawn(ServerPlayer player, TeleportTransition.PostTeleportTransition post) {
-        var config = player.getRespawnConfig();
-        if (config == null || !(player.level() instanceof ServerLevel current)) {
-            return null;
-        }
-        var location = ${dogBedRespawnData};
-        ServerLevel level = current.getServer().getLevel(location.dimension());
-        BlockPos pos = location.pos();
-        if (level == null || !level.getWorldBorder().isWithinBounds(pos)) {
-            return null;
-        }
-        BlockState state = level.getBlockState(pos);
-        if (!state.is(BLOCK)) {
-            return null;
-        }
-        return RespawnAnchorBlock.findStandUpPosition(player.getType(), level, pos)
-            .filter(level.getWorldBorder()::isWithinBounds)
-            .map(feet -> new TeleportTransition(level, feet, Vec3.ZERO, facing(state), 0.0F, post))
-            .orElse(null);
     }
 
     ${blockCodec}
@@ -115,22 +104,5 @@ final class XiaobaiBed extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return PAD;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
-                                               Player player, BlockHitResult hit) {
-        if (player.isSpectator()) {
-            return InteractionResult.PASS;
-        }
-        if (player instanceof ServerPlayer resident && level instanceof ServerLevel world) {
-            resident.setRespawnPosition(${dogBedRespawnConfig}, true);
-            if (world.dimension() == Level.OVERWORLD && player.mayBuild() && world.mayInteract(player, pos)) {
-                boolean movingHome = player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
-                    && player.getOffhandItem().isEmpty();
-                XiaobaiCompanion.chooseHome(resident, world, pos, movingHome);
-            }
-        }
-        return InteractionResult.SUCCESS;
     }
 }

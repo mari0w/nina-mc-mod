@@ -55,12 +55,9 @@ final class XiaobaiCompanion {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> INSTANCE.reset());
     }
 
-    static void chooseHome(ServerPlayer resident, ServerLevel world, BlockPos bedPosition, boolean movingHome) {
+    static void chooseHome(ServerPlayer resident, ServerLevel world, BlockPos bedPosition) {
         AttachmentTarget data = (AttachmentTarget) world;
         Home previous = data.getAttached(HOME);
-        if (previous != null && !movingHome) {
-            return;
-        }
         XiaobaiDog local = INSTANCE.dogIn(world);
         if (!XiaobaiLanding.cushionIsSafe(world, bedPosition, local)
             && XiaobaiLanding.nearHome(world, bedPosition, local) == null) {
