@@ -59,7 +59,7 @@
   "nina_mc_mod.gamepad.use": "Use / Place",
   "nina_mc_mod.gamepad.inventory": "Inventory",
   "nina_mc_mod.gamepad.sprint": "Sprint",
-  "nina_mc_mod.gamepad.sneak": "Sneak",
+  "nina_mc_mod.gamepad.sneak": "Toggle Sneak",
   "nina_mc_mod.gamepad.previous_slot": "Previous hotbar slot",
   "nina_mc_mod.gamepad.next_slot": "Next hotbar slot",
   "nina_mc_mod.gamepad.swap_hands": "Swap hands",
@@ -73,7 +73,7 @@
   "nina_mc_mod.settings.light_levels_help": "Show block light from sources like placed torches (0–15).",
   "nina_mc_mod.light_levels.enabled": "Ground light levels on",
   "nina_mc_mod.light_levels.disabled": "Ground light levels off",
-  "nina_mc_mod.chest.picked_up": "Carrying a chest. Release sneak and right-click a block to put it down.",
+  "nina_mc_mod.chest.picked_up": "Carrying a chest. Stop sneaking and right-click a block to put it down.",
   "nina_mc_mod.chest.placed": "Chest placed.",
   "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot."
 }
