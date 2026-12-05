@@ -42,6 +42,8 @@
   "nina_mc_mod.settings.invalid_gamepad": "请检查手柄按键，组合示例为 LEFT_BUMPER+Y。",
   "nina_mc_mod.settings.save_failed": "无法保存 Nina 配置。",
   "nina_mc_mod.settings.minimap": "小地图",
+  "nina_mc_mod.settings.friendly_fire": "队友伤害",
+  "nina_mc_mod.settings.friendly_fire_help": "控制本机主持的世界是否允许玩家互相伤害。默认关闭。",
   "nina_mc_mod.gamepad.title": "手柄设置",
   "nina_mc_mod.gamepad.automatic": "手柄输入 · 自动",
   "nina_mc_mod.gamepad.off": "手柄输入 · 关闭",

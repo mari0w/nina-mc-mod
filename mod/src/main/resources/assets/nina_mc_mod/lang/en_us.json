@@ -42,6 +42,8 @@
   "nina_mc_mod.settings.invalid_gamepad": "Check the gamepad bindings. Example: LEFT_BUMPER+Y.",
   "nina_mc_mod.settings.save_failed": "Nina could not save these settings.",
   "nina_mc_mod.settings.minimap": "Minimap",
+  "nina_mc_mod.settings.friendly_fire": "Friendly Fire",
+  "nina_mc_mod.settings.friendly_fire_help": "Allow players to harm each other in worlds hosted on this computer. Off by default.",
   "nina_mc_mod.gamepad.title": "Controller",
   "nina_mc_mod.gamepad.automatic": "Controller input · Automatic",
   "nina_mc_mod.gamepad.off": "Controller input · Off",

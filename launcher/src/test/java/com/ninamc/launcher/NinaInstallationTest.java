@@ -27,7 +27,7 @@ class NinaInstallationTest {
         assertEquals("0.20.1", installation.versions().fabricLoader());
         assertEquals("0.168.0+26.3", installation.versions().fabricApi());
         assertTrue(Files.isDirectory(installation.saves()));
-        assertEquals("lang:zh_cn\n", Files.readString(installation.game().resolve("options.txt")));
+        assertEquals("lang:zh_cn\ngamma:1.0\n", Files.readString(installation.game().resolve("options.txt")));
         Path mods = installation.game().resolve("mods");
         try (var installed = Files.list(mods)) {
             assertEquals(Set.of("Nina.jar", "Fabric-API.jar"),
@@ -49,7 +49,7 @@ class NinaInstallationTest {
         Path mod = temporary.resolve("instances/nina/minecraft/mods/Nina.jar");
         Files.createDirectories(world.getParent());
         Files.writeString(world, "world-data");
-        String settings = "lang:ja_jp\nmusic:0.2\n";
+        String settings = "lang:ja_jp\nmusic:0.2\ngamma:0.35\n";
         Files.writeString(config, settings);
         Files.writeString(mod, "invalid");
 
@@ -63,7 +63,7 @@ class NinaInstallationTest {
     }
 
     @Test
-    void addsAChineseDefaultWhenAnExistingOptionsFileHasNoLanguage() throws Exception {
+    void addsDefaultsWhenAnExistingOptionsFileHasNeitherSetting() throws Exception {
         var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
         Files.createDirectories(installation.game());
         Path options = installation.game().resolve("options.txt");
@@ -72,7 +72,20 @@ class NinaInstallationTest {
         installation.prepare();
         installation.prepare();
 
-        assertEquals("soundCategory_music:0.25\r\nfullscreen:false\r\nlang:zh_cn\r\n", Files.readString(options));
+        assertEquals("soundCategory_music:0.25\r\nfullscreen:false\r\nlang:zh_cn\r\ngamma:1.0\r\n",
+                Files.readString(options));
+    }
+
+    @Test
+    void addsMaximumBrightnessWhenAnExistingOptionsFileOnlyHasLanguage() throws Exception {
+        var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
+        Files.createDirectories(installation.game());
+        Path options = installation.game().resolve("options.txt");
+        Files.writeString(options, "lang:ja_jp\n");
+
+        installation.prepare();
+
+        assertEquals("lang:ja_jp\ngamma:1.0\n", Files.readString(options));
     }
 
     @Test

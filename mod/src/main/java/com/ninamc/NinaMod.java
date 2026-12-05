@@ -60,6 +60,10 @@ public final class NinaMod implements ModInitializer {
         return settings;
     }
 
+    public static boolean friendlyFireEnabled() {
+        return settings.friendlyFireEnabled();
+    }
+
     public static TeleportTransition findDogBedRespawn(ServerPlayer player, TeleportTransition.PostTeleportTransition post) {
         return XiaobaiBed.findRespawn(player, post);
     }

@@ -70,10 +70,17 @@ record NinaInstallation(Path root, Versions versions) {
 
         Path options = game().resolve("options.txt");
         String settings = Files.notExists(options) ? "" : Files.readString(options);
+        List<String> defaults = new ArrayList<>();
         if (settings.lines().noneMatch(line -> line.startsWith("lang:"))) {
+            defaults.add("lang:zh_cn");
+        }
+        if (settings.lines().noneMatch(line -> line.startsWith("gamma:"))) {
+            defaults.add("gamma:1.0");
+        }
+        if (!defaults.isEmpty()) {
             String separator = settings.contains("\r\n") ? "\r\n" : "\n";
             boolean endsOnNewLine = settings.isEmpty() || settings.endsWith("\n") || settings.endsWith("\r");
-            Files.writeString(options, (endsOnNewLine ? "" : separator) + "lang:zh_cn" + separator,
+            Files.writeString(options, (endsOnNewLine ? "" : separator) + String.join(separator, defaults) + separator,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
         }
     }
