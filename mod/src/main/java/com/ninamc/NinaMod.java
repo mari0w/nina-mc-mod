@@ -34,6 +34,7 @@ public final class NinaMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        PrismheartOre.register();
         ItemStackLimits.register();
         ChestCarrying.register();
         CropHarvesting.register();

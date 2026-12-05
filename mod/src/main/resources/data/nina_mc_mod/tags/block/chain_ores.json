@@ -9,6 +9,7 @@
     "#minecraft:lapis_ores",
     "#minecraft:redstone_ores",
     "minecraft:nether_quartz_ore",
-    "minecraft:ancient_debris"
+    "minecraft:ancient_debris",
+    "nina_mc_mod:prismheart_ore"
   ]
 }

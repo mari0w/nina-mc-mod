@@ -97,7 +97,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
     def fabricDependency = remapped ? 'modImplementation' : 'implementation'
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
-    ['fabric-data-attachment-api-v1', 'fabric-events-interaction-v0', 'fabric-item-api-v1', 'fabric-lifecycle-events-v1',
+    ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-events-interaction-v0', 'fabric-item-api-v1', 'fabric-lifecycle-events-v1',
         'fabric-networking-api-v1', 'fabric-rendering-v1'].each { module ->
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
@@ -120,6 +120,14 @@ def modMetadata = [
 tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
+    def oreDirectory = minecraftVersion == '26.3' ? 'feature' : 'configured_feature'
+    [ore_prismheart: 9, ore_prismheart_small: 4].each { name, veinSize ->
+        from("src/main/worldgen/${oreDirectory}.json.template") {
+            into("data/nina_mc_mod/worldgen/${oreDirectory}")
+            rename { "${name}.json" }
+            expand(size: veinSize)
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

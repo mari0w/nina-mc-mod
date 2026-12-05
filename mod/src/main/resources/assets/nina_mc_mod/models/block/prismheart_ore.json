@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "nina_mc_mod:block/prismheart_ore"
+  }
+}
