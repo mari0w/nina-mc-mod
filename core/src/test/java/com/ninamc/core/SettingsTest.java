@@ -123,4 +123,16 @@ final class SettingsTest {
         assertFalse(settings.minimapEnabled());
         assertTrue(Settings.from(new Properties()).minimapEnabled());
     }
+
+    @Test
+    void friendlyFireDefaultsToOffAndKeepsAnExplicitOptIn() {
+        assertFalse(Settings.from(Settings.defaults()).friendlyFireEnabled());
+        assertFalse(Settings.from(new Properties()).friendlyFireEnabled());
+
+        var values = new Properties();
+        values.setProperty("friendlyFireEnabled", " TRUE ");
+        var settings = Settings.from(values).withLightLevelsEnabled(true);
+        assertTrue(settings.friendlyFireEnabled());
+        assertTrue(Settings.from(settings.toProperties()).friendlyFireEnabled());
+    }
 }

@@ -32,6 +32,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private String treeLimit;
     private boolean minimapEnabled;
     private boolean lightLevelsEnabled;
+    private boolean friendlyFireEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
     private Button lightLevelsKeyButton;
@@ -42,6 +43,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private EditBox treeLimitBox;
     private Button minimapToggle;
     private Button lightLevelsToggle;
+    private Button friendlyFireToggle;
     private StringWidget status;
 
     private NinaSettingsScreen(Screen parent) {
@@ -76,11 +78,18 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         limitBox = addField("chain_limit", limit, value -> limit = value, inputX, top + ROW_HEIGHT * 4, 3);
         addLabel("tree_limit", left, top + ROW_HEIGHT * 5);
         treeLimitBox = addField("tree_limit", treeLimit, value -> treeLimit = value, inputX, top + ROW_HEIGHT * 5, 3);
-        addLabel("minimap", left, top + ROW_HEIGHT * 6);
+        int worldOptionsRow = top + ROW_HEIGHT * 6;
+        addLabel("minimap", left, worldOptionsRow);
         minimapToggle = addRenderableWidget(Button.builder(minimapToggleText(), button -> {
             minimapEnabled = !minimapEnabled;
             button.setMessage(minimapToggleText());
-        }).bounds(inputX, top + ROW_HEIGHT * 6, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        }).bounds(left + 91, worldOptionsRow, 52, WIDGET_HEIGHT).build());
+        addLabel("friendly_fire", inputX, worldOptionsRow);
+        friendlyFireToggle = addRenderableWidget(Button.builder(friendlyFireToggleText(), button -> {
+            friendlyFireEnabled = !friendlyFireEnabled;
+            button.setMessage(friendlyFireToggleText());
+        }).bounds(inputX + 94, worldOptionsRow, 56, WIDGET_HEIGHT).build());
+        friendlyFireToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.friendly_fire_help")));
         int lightRow = top + ROW_HEIGHT * 7;
         addLabel("light_levels", left, lightRow);
         lightLevelsKeyButton = addKeyButton(lightLevelsKey, inputX, lightRow, 72);
@@ -112,6 +121,10 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
 
     private Component lightLevelsToggleText() {
         return Component.translatable(lightLevelsEnabled ? "options.on" : "options.off");
+    }
+
+    private Component friendlyFireToggleText() {
+        return Component.translatable(friendlyFireEnabled ? "options.on" : "options.off");
     }
 
     private void addLabel(String name, int left, int y) {
@@ -174,6 +187,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         treeLimit = Integer.toString(settings.treeLimit());
         minimapEnabled = settings.minimapEnabled();
         lightLevelsEnabled = settings.lightLevelsEnabled();
+        friendlyFireEnabled = settings.friendlyFireEnabled();
     }
 
     private void resetDraft() {
@@ -184,6 +198,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         treeLimitBox.setValue(treeLimit);
         minimapToggle.setMessage(minimapToggleText());
         lightLevelsToggle.setMessage(lightLevelsToggleText());
+        friendlyFireToggle.setMessage(friendlyFireToggleText());
         capturing = null;
         updateKeyLabels();
         status.setMessage(CommonComponents.EMPTY);
@@ -204,7 +219,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         try {
             updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
-                minimapEnabled, NinaMod.settings().gamepadControls(), lightLevelsKey.getName(), lightLevelsEnabled);
+                minimapEnabled, NinaMod.settings().gamepadControls(), lightLevelsKey.getName(),
+                lightLevelsEnabled, friendlyFireEnabled);
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;

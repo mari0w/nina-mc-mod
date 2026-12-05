@@ -7,7 +7,7 @@ Nina 是 Minecraft **Java 版**的个人启动器和内置模组，默认使用 
 - **Windows 64 位**：下载并双击 `NinaSetup.exe`。以后双击桌面的 Nina 图标即可。启动器使用已安装的 Java 25 或以上版本，缺少时可以从提示打开 [Java 25 官方下载页](https://adoptium.net/temurin/releases/?version=25&os=windows&arch=x64&package=jdk)。
 - **macOS 或已有 Java 的 Windows**：使用 64 位 Java 25 打开 `Nina.jar`，或运行 `java -jar Nina.jar`。
 
-打开启动器后点「开始游戏」，用本地玩家名进入游戏，无需登录。首次启动会复用本机已有的游戏文件，并从 Minecraft 和 Fabric 下载缺少的文件。游戏默认使用简体中文，进入「单人游戏」后选择自己的世界。
+打开启动器后点「开始游戏」，用本地玩家名进入游戏，无需登录。首次启动会复用本机已有的游戏文件，并从 Minecraft 和 Fabric 下载缺少的文件。游戏默认使用简体中文和原版最高亮度，已保存的亮度偏好会保留。进入「单人游戏」后选择自己的世界。
 
 Nina 和 Fabric API 随应用安装。通过首页的「打开存档目录」导入自己的世界，把旧存档的副本放进去即可。第一次打开旧世界前请保留原版备份，旧模组提供的方块、物品和实体可能在升级时丢失。
 
@@ -97,9 +97,11 @@ chainGamepad=B
 minimapEnabled=true
 lightLevelsKey=key.keyboard.f7
 lightLevelsEnabled=false
+friendlyFireEnabled=false
 ```
 
 - `chainLimit` 是挖矿上限，范围为 1–128。`treeLimit` 是砍树上限，范围为 1–256。设为 1 时，对应操作只处理手动破坏的那一格。旧配置中自定义的连锁上限会用作初始砍树上限。
+- 玩家互伤默认关闭。本机主持的世界可在「Nina配置」切换「队友伤害」，独立服务器可设置 `friendlyFireEnabled=true`。开启后由原版世界和队伍规则决定能否互相伤害。
 - 键盘可改为 `key.keyboard.f`、`key.keyboard.left.alt` 等 Minecraft 键名。
 - 手柄可用 `A`、`B`、`X`、`Y`、`LEFT_BUMPER`、`RIGHT_BUMPER`、`BACK`、`START`、`GUIDE`、`LEFT_THUMB`、`RIGHT_THUMB`、`LEFT_TRIGGER`、`RIGHT_TRIGGER` 和 `DPAD_UP`、`DPAD_DOWN`、`DPAD_LEFT`、`DPAD_RIGHT`。用 `+` 连接组合键，用 `NONE` 关闭对应的手柄快捷键。
 

@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.ninamc.mixin",
   "compatibilityLevel": "JAVA_${javaRelease}",
-  "mixins": ["BlockDropsMixin", "BlockItemMixin", "DoorBlockMixin", "EntityDismountMixin", "ItemStackMixin", "MobAiMixin", "ServerPlayerRespawnMixin"],
+  "mixins": ["BlockDropsMixin", "BlockItemMixin", "DoorBlockMixin", "EntityDismountMixin", "ItemStackMixin", "MobAiMixin", "ServerPlayerFriendlyFireMixin", "ServerPlayerRespawnMixin"],
   "injectors": {
     "defaultRequire": 1
   }
