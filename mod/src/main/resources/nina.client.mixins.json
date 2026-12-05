@@ -8,6 +8,7 @@
     "NinaControllerKeyMixin",
     "NinaControllerMovementMixin",
     "NinaControllerFrameMixin",
+    "NinaFriendlyAttackMixin",
     "NinaGamepadDamageMixin",
     "NinaContainerScreenAccessor",
     "NinaTorchLightMixin",

@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nina_mc_mod:prismheart_ore"
+          "name": "nina_mc_mod:${blockName}"
         }
       ],
       ${explosionCondition}
