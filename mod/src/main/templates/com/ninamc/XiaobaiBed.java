@@ -95,7 +95,7 @@ final class XiaobaiBed extends HorizontalDirectionalBlock {
             .orElse(null);
     }
 
-    ${xiaobaiBedCodecMethod}
+    ${blockCodec}
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

@@ -130,7 +130,7 @@ final class XiaobaiLanding {
             && level.getEntities(dog, box, entity -> entity instanceof LivingEntity && !entity.isSpectator()).isEmpty();
     }
 
-    private static boolean hazard(BlockState state) {
+    static boolean hazard(BlockState state) {
         return !state.getFluidState().isEmpty() || state.is(BlockTags.FIRE) || state.is(Blocks.MAGMA_BLOCK)
             || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE)
             || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)

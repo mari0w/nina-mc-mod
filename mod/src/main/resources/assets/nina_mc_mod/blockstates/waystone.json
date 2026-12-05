@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nina_mc_mod:block/waystone" },
+    "facing=east": { "model": "nina_mc_mod:block/waystone", "y": 90 },
+    "facing=south": { "model": "nina_mc_mod:block/waystone", "y": 180 },
+    "facing=west": { "model": "nina_mc_mod:block/waystone", "y": 270 }
+  }
+}

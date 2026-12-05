@@ -10,28 +10,39 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
-final class XiaobaiSoundsTest {
+final class NinaSoundsTest {
     private static final String ASSETS = "/assets/nina_mc_mod/";
 
     @Test
     void allXiaobaiSoundsUseLocalMonoClipsWithBothSubtitles() throws IOException {
+        assertSounds("xiaobai", Set.of("xiaobai.greet", "xiaobai.pet", "xiaobai.guard", "xiaobai.bite", "xiaobai.hurt",
+            "xiaobai.settle", "xiaobai.breath", "xiaobai.wake", "xiaobai.sniff"));
+    }
+
+    @Test
+    void waystoneChargeAndArrivalUseLocalMonoClipsWithBothSubtitles() throws IOException {
+        assertSounds("waystone", Set.of("waystone.charge", "waystone.arrive"));
+    }
+
+    private void assertSounds(String group, Set<String> expected) throws IOException {
         var sounds = json("sounds.json");
-        assertEquals(Set.of("xiaobai.greet", "xiaobai.pet", "xiaobai.guard", "xiaobai.bite", "xiaobai.hurt",
-            "xiaobai.settle", "xiaobai.breath", "xiaobai.wake", "xiaobai.sniff"), sounds.keySet());
+        var keys = sounds.keySet().stream().filter(key -> key.startsWith(group + ".")).collect(Collectors.toSet());
+        assertEquals(expected, keys);
         var chinese = json("lang/zh_cn.json");
         var english = json("lang/en_us.json");
-        for (var entry : sounds.entrySet()) {
-            var definition = entry.getValue().getAsJsonObject();
+        for (String key : keys) {
+            var definition = sounds.getAsJsonObject(key);
             String subtitle = definition.get("subtitle").getAsString();
             assertTrue(chinese.has(subtitle), subtitle);
             assertTrue(english.has(subtitle), subtitle);
             var clips = definition.getAsJsonArray("sounds");
-            assertTrue(!clips.isEmpty(), entry.getKey());
+            assertTrue(!clips.isEmpty(), key);
             for (var clip : clips) {
                 String id = clip.getAsString();
-                assertTrue(id.startsWith("nina_mc_mod:xiaobai/"), id);
+                assertTrue(id.startsWith("nina_mc_mod:" + group + "/"), id);
                 assertMonoOgg(id.substring("nina_mc_mod:".length()));
             }
         }

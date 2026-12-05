@@ -24,6 +24,10 @@ final class Platform {
         return PayloadTypeRegistry.${serverboundPlay}();
     }
 
+    static PayloadTypeRegistry<RegistryFriendlyByteBuf> clientboundPlay() {
+        return PayloadTypeRegistry.${clientboundPlay}();
+    }
+
     static boolean blockDropsEnabled(ServerLevel level) {
         return level.getGameRules().${blockDropsRule};
     }
