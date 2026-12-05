@@ -75,7 +75,7 @@ final class WaystoneBlock extends HorizontalDirectionalBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        if (level instanceof ServerLevel world && world.dimension().equals(Level.OVERWORLD)) {
+        if (level instanceof ServerLevel world) {
             Waystones.place(world, pos);
         }
     }
@@ -83,7 +83,7 @@ final class WaystoneBlock extends HorizontalDirectionalBlock {
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        if (level.dimension().equals(Level.OVERWORLD) && !level.getBlockState(pos).is(this)) {
+        if (!level.getBlockState(pos).is(this)) {
             Waystones.remove(level, pos);
         }
     }
