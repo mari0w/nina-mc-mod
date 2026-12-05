@@ -8,9 +8,11 @@ import com.ninamc.mixin.NinaContainerScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,20 +21,37 @@ import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 
 public final class NinaClient implements ClientModInitializer {
     private static final NinaController CONTROLLER = new NinaController();
     private static final ClientGamepads GAMEPADS = new ClientGamepads();
     private final InputState input = new InputState();
+    private ClientPacketListener harvestConnection;
     private Settings settings;
     private int sortKey;
     private int chainKey;
 
     @Override
     public void onInitializeClient() {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> harvestConnection = null);
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!level.isClientSide() || !ClientPlayNetworking.canSend(CropHarvesting.HeldItemsPayload.TYPE)
+                || !CropHarvesting.predictsHarvest(player, level, hand, hit.getBlockPos())) {
+                return InteractionResult.PASS;
+            }
+
+            var connection = Minecraft.getInstance().getConnection();
+            if (connection != harvestConnection) {
+                ClientPlayNetworking.send(new CropHarvesting.HeldItemsPayload());
+                harvestConnection = connection;
+            }
+            return InteractionResult.SUCCESS;
+        });
         ClientTickEvents.START_CLIENT_TICK.register(this::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> GAMEPADS.close());
         ClientMinimap minimap = new ClientMinimap();
