@@ -1,6 +1,7 @@
 package com.ninamc;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.google.gson.JsonObject;
@@ -65,6 +66,21 @@ final class PrismheartOreResourcesTest {
             assertEquals(32, texture.getWidth());
             assertEquals(32, texture.getHeight());
         }
+    }
+
+    @Test
+    void dropsOnlyTheDecorativeBlockAndDoesNotJoinChainMining() throws IOException {
+        var pools = json(NINA + "/loot_table/blocks/prismheart_ore.json").getAsJsonArray("pools");
+        assertEquals(1, pools.size());
+        var pool = pools.get(0).getAsJsonObject();
+        assertEquals(1, pool.get("rolls").getAsInt());
+        var entries = pool.getAsJsonArray("entries");
+        assertEquals(1, entries.size());
+        var item = entries.get(0).getAsJsonObject();
+        assertEquals("minecraft:item", item.get("type").getAsString());
+        assertEquals(ORE, item.get("name").getAsString());
+        var chainOres = json(NINA + "/tags/block/chain_ores.json").getAsJsonArray("values");
+        assertFalse(chainOres.asList().stream().anyMatch(value -> ORE.equals(value.getAsString())));
     }
 
     private JsonObject json(String path) throws IOException {
