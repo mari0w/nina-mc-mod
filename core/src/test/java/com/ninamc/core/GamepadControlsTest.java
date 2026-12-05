@@ -57,7 +57,7 @@ class GamepadControlsTest {
         assertTrue(migrated.gamepadControls().down(CHAT, Set.of(DPAD_UP)));
         assertTrue(migrated.gamepadControls().down(PERSPECTIVE, Set.of(BACK)));
         assertTrue(migrated.gamepadControls().down(JUMP, Set.of(RIGHT_BUMPER, A)));
-        assertEquals("RIGHT_THUMB", migrated.sortGamepad().propertyValue());
+        assertEquals("LEFT_BUMPER+RIGHT_BUMPER", migrated.sortGamepad().propertyValue());
         assertEquals("B", migrated.chainGamepad().propertyValue());
 
         var edited = migrated.toProperties();

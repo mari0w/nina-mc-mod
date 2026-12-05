@@ -9,6 +9,7 @@ import java.util.Set;
 
 public record GamepadControls(boolean enabled, boolean rumbleEnabled, Map<Action, GamepadBinding> bindings) {
     private static final String LAYOUT_PROPERTY = "gamepad.layout";
+    private static final String CURRENT_LAYOUT = "controlify-v2";
 
     public GamepadControls {
         bindings = Map.copyOf(bindings);
@@ -28,7 +29,7 @@ public record GamepadControls(boolean enabled, boolean rumbleEnabled, Map<Action
     }
 
     public void writeTo(Properties properties) {
-        properties.setProperty(LAYOUT_PROPERTY, "controlify");
+        properties.setProperty(LAYOUT_PROPERTY, CURRENT_LAYOUT);
         properties.setProperty("gamepad.enabled", Boolean.toString(enabled));
         properties.setProperty("gamepad.rumble", Boolean.toString(rumbleEnabled));
         for (Action action : Action.values()) {
@@ -38,6 +39,11 @@ public record GamepadControls(boolean enabled, boolean rumbleEnabled, Map<Action
 
     public GamepadBinding binding(Action action) {
         return bindings.get(action);
+    }
+
+    static boolean hasLegacyLayout(Properties properties) {
+        String layout = properties.getProperty(LAYOUT_PROPERTY);
+        return layout == null || layout.equals("controlify");
     }
 
     static GamepadBinding readBinding(Properties properties, String key, String standard, String legacy) {

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ninamc.core.Settings.GamepadButton;
 import java.util.Properties;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 final class SettingsTest {
@@ -17,10 +18,47 @@ final class SettingsTest {
         assertEquals("key.keyboard.r", settings.sortKey());
         assertEquals("key.keyboard.grave.accent", settings.chainKey());
 
-        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_THUMB));
+        assertTrue(settings.sortGamepad().matches(Set.of(GamepadButton.LEFT_BUMPER, GamepadButton.RIGHT_BUMPER)::contains));
         assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.LEFT_BUMPER));
-        assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.Y));
+        assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_BUMPER));
+        assertFalse(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_THUMB));
+        assertTrue(settings.gamepadControls().down(GamepadControls.Action.SNEAK, Set.of(GamepadButton.RIGHT_THUMB)));
         assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.B));
+    }
+
+    @Test
+    void migratesExistingR3SortWhenItSharesTheSneakButton() {
+        var values = new Properties();
+        values.setProperty("sortGamepad", " right_thumb ");
+        values.setProperty("gamepad.sneak", "RIGHT_THUMB");
+        values.setProperty("sortKey", "key.keyboard.f");
+        values.setProperty("chainGamepad", "X");
+
+        assertEquals("LEFT_BUMPER+RIGHT_BUMPER", Settings.from(values).sortGamepad().propertyValue());
+        values.setProperty("gamepad.layout", "controlify");
+        Settings settings = Settings.from(values);
+        assertEquals("LEFT_BUMPER+RIGHT_BUMPER", settings.sortGamepad().propertyValue());
+        assertEquals("RIGHT_THUMB", settings.gamepadControls().binding(GamepadControls.Action.SNEAK).propertyValue());
+        assertEquals("key.keyboard.f", settings.sortKey());
+        assertEquals("X", settings.chainGamepad().propertyValue());
+        assertEquals(settings, Settings.from(settings.toProperties()));
+    }
+
+    @Test
+    void retainsNonconflictingBindingsAndChangesSavedAfterTheUpgrade() {
+        var values = new Properties();
+        values.setProperty("gamepad.layout", "controlify");
+        values.setProperty("sortGamepad", "RIGHT_THUMB");
+        values.setProperty("gamepad.sneak", "LEFT_THUMB");
+        assertEquals("RIGHT_THUMB", Settings.from(values).sortGamepad().propertyValue());
+
+        values.setProperty("gamepad.sneak", "RIGHT_THUMB");
+        values.setProperty("sortGamepad", "NONE");
+        assertEquals("NONE", Settings.from(values).sortGamepad().propertyValue());
+
+        var saved = Settings.from(values).toProperties();
+        saved.setProperty("sortGamepad", "RIGHT_THUMB");
+        assertEquals("RIGHT_THUMB", Settings.from(saved).sortGamepad().propertyValue());
     }
 
     @Test
@@ -72,7 +110,7 @@ final class SettingsTest {
 
         Settings settings = Settings.from(values);
         assertEquals(32, settings.chainLimit());
-        assertTrue(settings.sortGamepad().matches(button -> button == GamepadButton.RIGHT_THUMB));
+        assertEquals("LEFT_BUMPER+RIGHT_BUMPER", settings.sortGamepad().propertyValue());
         assertTrue(settings.chainGamepad().matches(button -> button == GamepadButton.B));
     }
 
