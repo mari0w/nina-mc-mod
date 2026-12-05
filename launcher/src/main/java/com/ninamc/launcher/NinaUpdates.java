@@ -10,6 +10,7 @@ import java.net.HttpURLConnection;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,6 +21,7 @@ import java.util.Properties;
 import java.util.jar.JarFile;
 import java.util.function.LongConsumer;
 import java.util.regex.Pattern;
+import javax.net.ssl.SSLHandshakeException;
 
 final class NinaUpdates {
     private static final String REPOSITORY = "mari0w/nina-mc-mod";
@@ -30,11 +32,17 @@ final class NinaUpdates {
     private static final Pattern SHA256 = Pattern.compile("sha256:[a-f0-9]{64}");
     private static final int METADATA_LIMIT = 512 * 1024;
     private static final int PACKAGE_LIMIT = 64 * 1024 * 1024;
-    private static final int READ_TIMEOUT_MILLIS = 20_000;
+    private static final int CONNECT_TIMEOUT_MILLIS = 7_000;
+    private static final int CHECK_READ_TIMEOUT_MILLIS = 8_000;
+    private static final int DOWNLOAD_READ_TIMEOUT_MILLIS = 20_000;
+    private static final String VERSION_PAGE = "读取发布页";
+    private static final String RELEASE_METADATA = "查询版本";
+    private static final String DOWNLOAD = "下载更新包";
     private final Transport transport;
 
     NinaUpdates() {
-        this((uri, method, accept) -> fetch(uri, method, accept, READ_TIMEOUT_MILLIS));
+        this((uri, method, accept) -> fetch(uri, method, accept,
+                "application/octet-stream".equals(accept) ? DOWNLOAD_READ_TIMEOUT_MILLIS : CHECK_READ_TIMEOUT_MILLIS));
     }
 
     NinaUpdates(Transport transport) {
@@ -42,16 +50,23 @@ final class NinaUpdates {
     }
 
     Optional<Release> checkAutomatically(String installedVersion) throws IOException, InterruptedException {
-        try (var response = transport.request(LATEST_PAGE, "HEAD", "text/html")) {
+        try (var response = request(LATEST_PAGE, "HEAD", "text/html", VERSION_PAGE)) {
             if (response.status() == 404) {
                 return Optional.empty();
             }
             if (!redirect(response.status())) {
-                throw new IOException("无法读取 GitHub 最新发布标签，HTTP " + response.status() + "。");
+                throw httpFailure(VERSION_PAGE, LATEST_PAGE.getHost(), response.status());
             }
             String latest = versionFromRedirect(response.location());
             if (Arrays.compare(versionParts(latest), versionParts(installedVersion)) <= 0) {
                 return Optional.empty();
+            }
+        } catch (NetworkFailure pageFailure) {
+            try {
+                return check(installedVersion);
+            } catch (IOException failed) {
+                failed.addSuppressed(pageFailure);
+                throw failed;
             }
         }
         return check(installedVersion);
@@ -73,12 +88,21 @@ final class NinaUpdates {
     }
 
     Optional<Release> check(String installedVersion) throws IOException, InterruptedException {
-        try (var response = transport.request(LATEST, "GET", "application/vnd.github+json")) {
+        return retryNetwork(() -> checkMetadata(installedVersion));
+    }
+
+    private Optional<Release> checkMetadata(String installedVersion) throws IOException, InterruptedException {
+        try (var response = request(LATEST, "GET", "application/vnd.github+json", RELEASE_METADATA)) {
             if (response.status() == 404) {
                 return Optional.empty();
             }
-            checkSuccess(response.status());
-            byte[] json = response.body().readNBytes(METADATA_LIMIT + 1);
+            checkSuccess(RELEASE_METADATA, LATEST.getHost(), response.status());
+            byte[] json;
+            try {
+                json = response.body().readNBytes(METADATA_LIMIT + 1);
+            } catch (IOException failure) {
+                throw networkFailure(RELEASE_METADATA, LATEST.getHost(), failure);
+            }
             if (json.length > METADATA_LIMIT) {
                 throw new IOException("GitHub 返回的更新信息太大。");
             }
@@ -129,29 +153,30 @@ final class NinaUpdates {
 
     Path download(Path installed, Release release, LongConsumer progress) throws IOException, InterruptedException {
         Path work = Files.createTempDirectory(installed.getParent(), NinaUpdateInstaller.WORK_PREFIX);
-        Path staged = work.resolve(NinaUpdateInstaller.PACKAGE_NAME);
         try {
-            URI request = URI.create("https://github.com/" + REPOSITORY + "/releases/download/v"
-                + release.version() + "/" + NinaUpdateInstaller.PACKAGE_NAME);
-            for (int redirects = 0; redirects <= 3; redirects++) {
-                try (var response = transport.request(request, "GET", "application/octet-stream")) {
-                    if (redirect(response.status())) {
-                        request = assetRedirect(response.location());
-                        continue;
-                    }
-                    checkSuccess(response.status());
-                    saveVerified(response.body(), staged, release, progress);
-                    return work;
-                }
-            }
-            throw new IOException("GitHub 的更新下载地址重定向次数太多。");
-        } catch (SocketTimeoutException timeout) {
-            NinaUpdateInstaller.discard(work);
-            throw new IOException("下载连接超时。请检查网络后点「检查更新」重试。", timeout);
+            return retryNetwork(() -> downloadTo(work, release, progress));
         } catch (IOException | InterruptedException | RuntimeException failure) {
             NinaUpdateInstaller.discard(work);
             throw failure;
         }
+    }
+
+    private Path downloadTo(Path work, Release release, LongConsumer progress) throws IOException, InterruptedException {
+        Path staged = work.resolve(NinaUpdateInstaller.PACKAGE_NAME);
+        URI address = URI.create("https://github.com/" + REPOSITORY + "/releases/download/v"
+                + release.version() + "/" + NinaUpdateInstaller.PACKAGE_NAME);
+        for (int redirects = 0; redirects <= 3; redirects++) {
+            try (var response = request(address, "GET", "application/octet-stream", DOWNLOAD)) {
+                if (redirect(response.status())) {
+                    address = assetRedirect(response.location());
+                    continue;
+                }
+                checkSuccess(DOWNLOAD, address.getHost(), response.status());
+                saveVerified(response.body(), staged, release, progress, address.getHost());
+                return work;
+            }
+        }
+        throw new IOException("GitHub 的更新下载地址重定向次数太多。");
     }
 
     private static boolean redirect(int status) {
@@ -173,13 +198,14 @@ final class NinaUpdates {
         throw new IOException("更新下载地址不属于 GitHub Releases。");
     }
 
-    private static void saveVerified(InputStream input, Path file, Release release, LongConsumer progress) throws IOException {
+    private static void saveVerified(InputStream input, Path file, Release release, LongConsumer progress, String host)
+            throws IOException {
         long written = 0;
         int reportedPercent = 0;
         progress.accept(0);
         try (var output = Files.newOutputStream(file)) {
             byte[] buffer = new byte[8192];
-            for (int count; (count = input.read(buffer)) != -1;) {
+            for (int count; (count = readPackage(input, buffer, host)) != -1;) {
                 written += count;
                 if (written > release.size()) {
                     throw new IOException("更新包的大小与发布信息不符。");
@@ -193,7 +219,7 @@ final class NinaUpdates {
             }
         }
         if (written != release.size()) {
-            throw new IOException("更新包的大小与发布信息不符。");
+            throw new NetworkFailure("更新包提前中断（" + host + "）。", true);
         }
         if (!NinaUpdateInstaller.sha256(file).equals(release.sha256())) {
             throw new IOException("更新包的 SHA-256 校验失败。");
@@ -214,6 +240,14 @@ final class NinaUpdates {
             if (!release.version().equals(properties.getProperty("nina"))) {
                 throw new IOException("更新包版本跟 GitHub 的版本标签不一致。");
             }
+        }
+    }
+
+    private static int readPackage(InputStream input, byte[] buffer, String host) throws IOException {
+        try {
+            return input.read(buffer);
+        } catch (IOException failure) {
+            throw networkFailure(DOWNLOAD, host, failure);
         }
     }
 
@@ -249,16 +283,54 @@ final class NinaUpdates {
         }
     }
 
-    private static void checkSuccess(int status) throws IOException {
-        if (status != 200) {
-            throw new IOException("GitHub 请求失败，HTTP " + status + "。");
+    private Response request(URI uri, String method, String accept, String stage) throws IOException, InterruptedException {
+        try {
+            return transport.request(uri, method, accept);
+        } catch (IOException failure) {
+            throw networkFailure(stage, uri.getHost(), failure);
         }
+    }
+
+    private static <T> T retryNetwork(NetworkOperation<T> operation) throws IOException, InterruptedException {
+        try {
+            return operation.run();
+        } catch (NetworkFailure first) {
+            if (!first.retryable) {
+                throw first;
+            }
+            try {
+                return operation.run();
+            } catch (IOException failed) {
+                failed.addSuppressed(first);
+                throw failed;
+            }
+        }
+    }
+
+    private static void checkSuccess(String stage, String host, int status) throws IOException {
+        if (status != 200) {
+            throw httpFailure(stage, host, status);
+        }
+    }
+
+    private static NetworkFailure httpFailure(String stage, String host, int status) {
+        return new NetworkFailure(stage + "失败（" + host + "，HTTP " + status + "）。", status >= 500 && status < 600);
+    }
+
+    private static NetworkFailure networkFailure(String stage, String host, IOException failure) {
+        return switch (failure) {
+            case SocketTimeoutException timeout -> new NetworkFailure(stage + "超时（" + host + "）。", true);
+            case UnknownHostException dns -> new NetworkFailure(stage + "时无法解析域名（" + host + "）。", true);
+            case SSLHandshakeException tls -> new NetworkFailure(stage + "时 TLS 握手失败（" + host + "）。", false);
+            default -> new NetworkFailure(stage + "时连接中断（" + host + "，"
+                    + failure.getClass().getSimpleName() + "）。", true);
+        };
     }
 
     static Response fetch(URI uri, String method, String accept, int readTimeoutMillis) throws IOException {
         var connection = (HttpURLConnection) uri.toURL().openConnection();
         connection.setInstanceFollowRedirects(false);
-        connection.setConnectTimeout(12_000);
+        connection.setConnectTimeout(CONNECT_TIMEOUT_MILLIS);
         connection.setReadTimeout(readTimeoutMillis);
         connection.setRequestMethod(method);
         connection.setRequestProperty("Accept", accept);
@@ -284,6 +356,20 @@ final class NinaUpdates {
 
     interface Transport {
         Response request(URI uri, String method, String accept) throws IOException, InterruptedException;
+    }
+
+    private interface NetworkOperation<T> {
+        T run() throws IOException, InterruptedException;
+    }
+
+    static final class NetworkFailure extends IOException {
+        private static final long serialVersionUID = 1L;
+        private final boolean retryable;
+
+        private NetworkFailure(String message, boolean retryable) {
+            super(message);
+            this.retryable = retryable;
+        }
     }
 
     record Response(int status, String location, InputStream body) implements AutoCloseable {

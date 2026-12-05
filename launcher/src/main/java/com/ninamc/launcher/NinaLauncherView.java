@@ -164,11 +164,8 @@ final class NinaLauncherView extends JPanel {
         play.setText(launching ? "正在启动…" : "开始游戏");
     }
 
-    void setUpdating(boolean updating) {
-        updates.setEnabled(!updating);
-        if (!updating) {
-            downloadProgress.setVisible(false);
-        }
+    void hideDownloadProgress() {
+        downloadProgress.setVisible(false);
     }
 
     void showDownloadProgress(long downloaded, long total) {

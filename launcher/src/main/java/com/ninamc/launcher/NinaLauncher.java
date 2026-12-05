@@ -5,7 +5,6 @@ import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
-import java.net.SocketTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -21,8 +20,10 @@ import javax.swing.WindowConstants;
 
 public final class NinaLauncher {
     private static final int UPDATE_INTERVAL_MILLIS = 60_000;
+    private static final String CHECKING_UPDATE = "正在检查更新…";
     private final NinaUpdates updates;
-    private boolean updating;
+    private UpdatePhase updatePhase = UpdatePhase.IDLE;
+    private boolean showCheckResult;
     private boolean gameRunning;
     private PendingUpdate pendingUpdate;
 
@@ -31,6 +32,7 @@ public final class NinaLauncher {
     }
 
     public static void main(String[] args) {
+        System.setProperty("java.net.useSystemProxies", System.getProperty("java.net.useSystemProxies", "true"));
         SwingUtilities.invokeLater(() -> {
             UIManager.put("OptionPane.okButtonText", "确定");
             try {
@@ -138,13 +140,20 @@ public final class NinaLauncher {
     }
 
     private void checkUpdate(JFrame window, NinaLauncherView view, String installedVersion, Path log, boolean interactive) {
-        if (updating || !window.isDisplayable()) {
+        if (!window.isDisplayable()) {
             return;
         }
-        updating = true;
-        view.setUpdating(true);
+        if (updatePhase != UpdatePhase.IDLE) {
+            if (interactive && updatePhase == UpdatePhase.CHECKING) {
+                showCheckResult = true;
+                view.showUpdateStatus(CHECKING_UPDATE);
+            }
+            return;
+        }
+        showCheckResult = interactive;
+        setUpdatePhase(view, UpdatePhase.CHECKING);
         if (interactive) {
-            view.showUpdateStatus("正在检查更新…");
+            view.showUpdateStatus(CHECKING_UPDATE);
         }
         new SwingWorker<Optional<NinaUpdates.Release>, Void>() {
             @Override
@@ -160,8 +169,8 @@ public final class NinaLauncher {
                 try {
                     var available = get();
                     if (available.isEmpty()) {
-                        endUpdate(view);
-                        if (interactive) {
+                        setUpdatePhase(view, UpdatePhase.IDLE);
+                        if (showCheckResult) {
                             view.showUpdateStatus("已是最新版本。");
                         }
                         return;
@@ -169,15 +178,16 @@ public final class NinaLauncher {
                     downloadUpdate(window, view, available.get(), log);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    endUpdate(view);
-                    if (interactive) {
+                    setUpdatePhase(view, UpdatePhase.IDLE);
+                    if (showCheckResult) {
                         view.showUpdateStatus("检查更新已中断。");
                     }
                 } catch (ExecutionException failed) {
-                    if (interactive) {
+                    if (showCheckResult) {
                         showUpdateError(view, log, "检查更新失败，可以重试。", failed.getCause());
                     } else {
-                        endUpdate(view);
+                        setUpdatePhase(view, UpdatePhase.IDLE);
+                        NinaUpdateInstaller.logFailure(log, "自动检查更新失败。", failed.getCause());
                     }
                 }
             }
@@ -185,6 +195,7 @@ public final class NinaLauncher {
     }
 
     private void downloadUpdate(JFrame window, NinaLauncherView view, NinaUpdates.Release release, Path log) {
+        setUpdatePhase(view, UpdatePhase.DOWNLOADING);
         view.showDownloadProgress(0, release.size());
         new SwingWorker<PendingUpdate, Long>() {
             @Override
@@ -209,18 +220,16 @@ public final class NinaLauncher {
                     }
                     pendingUpdate = downloaded;
                     if (gameRunning) {
+                        setUpdatePhase(view, UpdatePhase.WAITING_FOR_GAME);
                         view.showUpdateStatus("更新已就绪，退出游戏后会自动应用。");
                     }
                     applyPendingUpdate(window, view, log);
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
-                    endUpdate(view);
+                    setUpdatePhase(view, UpdatePhase.IDLE);
                     view.showUpdateStatus("更新下载已中断。");
                 } catch (ExecutionException failed) {
-                    var failure = failed.getCause();
-                    String message = failure.getCause() instanceof SocketTimeoutException
-                            ? "下载超时，点「检查更新」重试。" : "下载更新失败，点「检查更新」重试。";
-                    showUpdateError(view, log, message, failure);
+                    showUpdateError(view, log, "下载更新失败，点「检查更新」重试。", failed.getCause());
                 }
             }
         }.execute();
@@ -232,6 +241,7 @@ public final class NinaLauncher {
         }
         var update = pendingUpdate;
         pendingUpdate = null;
+        setUpdatePhase(view, UpdatePhase.APPLYING);
         view.play.setEnabled(false);
         view.showUpdateStatus("正在应用更新，Nina 会自动重启…");
         new SwingWorker<Void, Void>() {
@@ -260,18 +270,35 @@ public final class NinaLauncher {
         }.execute();
     }
 
-    private void endUpdate(NinaLauncherView view) {
-        updating = false;
-        view.setUpdating(false);
+    private void setUpdatePhase(NinaLauncherView view, UpdatePhase phase) {
+        updatePhase = phase;
+        view.updates.setText(phase.buttonText);
+        if (phase != UpdatePhase.DOWNLOADING) {
+            view.hideDownloadProgress();
+        }
     }
 
     private void showUpdateError(NinaLauncherView view, Path log, String message, Throwable failure) {
-        endUpdate(view);
+        setUpdatePhase(view, UpdatePhase.IDLE);
         NinaUpdateInstaller.logFailure(log, message, failure);
-        view.showUpdateStatus(message);
+        view.showUpdateStatus(failure instanceof NinaUpdates.NetworkFailure ? failure.getMessage() : message);
         view.updateStatus.setToolTipText(failure.getMessage());
     }
 
     private record PendingUpdate(Path installed, Path work, NinaUpdates.Release release) {
+    }
+
+    private enum UpdatePhase {
+        IDLE("检查更新"),
+        CHECKING("检查中…"),
+        DOWNLOADING("下载中…"),
+        WAITING_FOR_GAME("更新就绪"),
+        APPLYING("应用中…");
+
+        private final String buttonText;
+
+        UpdatePhase(String buttonText) {
+            this.buttonText = buttonText;
+        }
     }
 }
