@@ -47,6 +47,8 @@ loom {
 
 def platformSources = tasks.register('generatePlatformSources', Sync) {
     def legacyNames = minecraftVersion in ['1.21.8', '1.21.9', '1.21.10']
+    def texturePackage = sdlInput ? 'com.mojang.renderpearl.api.textures' : 'com.mojang.blaze3d.textures'
+    def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
         identifier: legacyNames ? 'ResourceLocation' : 'Identifier',
         gameRulesClass: legacyNames ? 'GameRules' : 'gamerules.GameRules',
@@ -55,8 +57,17 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
-        playerFaceRenderer: remapped ? 'PlayerFaceRenderer' : 'PlayerFaceExtractor',
-        drawPlayerFace: remapped ? 'draw' : 'extractRenderState',
+        submitPortraitEntity: remapped ? 'submitEntityRenderState' : 'entity',
+        guiStatePackage: remapped ? 'net.minecraft.client.gui.render.state' : 'net.minecraft.client.renderer.state.gui',
+        submitPortraitBlit: remapped ? 'submitBlitToCurrentLayer' : 'addBlitToCurrentLayer',
+        texturePackage: texturePackage,
+        pipelinePackage: pipelinePackage,
+        portraitTextureSetup: legacyNames ? 'TextureSetup.singleTexture(textureView)'
+            : "TextureSetup.singleTexture(textureView, com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(${texturePackage}.FilterMode.LINEAR))",
+        portraitStateLighting: minecraftVersion == '1.21.8' ? ''
+            : 'state.lightCoords = 0x00f000f0;\n        state.outlineColor = 0;\n        state.shadowPieces.clear();',
+        minimapTextureFilter: legacyNames ? 'setFilter(true, false);'
+            : "sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(${texturePackage}.FilterMode.LINEAR);",
         lightDampening: remapped ? 'getLightBlock' : 'getLightDampening',
         lightDampeningInto: minecraftVersion in ['26.2', '26.3'] ? 'getLightDampeningInto' : 'getLightBlockInto',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
@@ -123,6 +134,14 @@ tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
     def modernDataFormat = minecraftVersion == '26.3'
+    filesMatching('assets/nina_mc_mod/shaders/core/minimap_portrait.fsh') {
+        expand(
+            portraitGlslVersion: minecraftVersion == '1.21.8' ? '150' : '330',
+            portraitInterfaceExtension: modernDataFormat ? '#extension GL_ARB_separate_shader_objects : require' : '',
+            portraitLocationZero: modernDataFormat ? 'layout(location = 0) ' : '',
+            portraitLocationOne: modernDataFormat ? 'layout(location = 1) ' : ''
+        )
+    }
     def oreDirectory = modernDataFormat ? 'feature' : 'configured_feature'
     [ore_prismheart: 9, ore_prismheart_small: 4].each { name, veinSize ->
         from("src/main/worldgen/${oreDirectory}.json.template") {

@@ -11,57 +11,59 @@ final class MinimapGridTest {
     void projectsEastRightAndSouthDownFromTheSameSamplesAsTheTerrain() {
         MinimapGrid grid = MinimapGrid.centeredOn(-10, 24);
 
-        assertEquals(-73, grid.sampleX(0));
-        assertEquals(53, grid.sampleX(63));
-        assertEquals(-39, grid.sampleZ(0));
-        assertEquals(87, grid.sampleZ(63));
-        assertEquals(32, grid.displayX(-10));
-        assertEquals(32, grid.displayZ(24));
-        assertTrue(grid.displayX(2) > 32);
-        assertTrue(grid.displayZ(36) > 32);
+        assertEquals(-106, grid.sampleX(0));
+        assertEquals(-105, grid.sampleX(1));
+        assertEquals(-104, grid.sampleX(2));
+        assertEquals(85, grid.sampleX(191));
+        assertEquals(-72, grid.sampleZ(0));
+        assertEquals(119, grid.sampleZ(191));
+        assertEquals(28, grid.displayX(-10));
+        assertEquals(28, grid.displayZ(24));
+        assertTrue(grid.displayX(2) > 28);
+        assertTrue(grid.displayZ(36) > 28);
     }
 
     @Test
     void includesTheWestAndNorthEdgesAndExcludesTheEastAndSouthEdges() {
         MinimapGrid grid = MinimapGrid.centeredOn(-1, -5);
 
-        assertEquals(-66, grid.west());
-        assertEquals(-70, grid.north());
-        assertTrue(grid.contains(-66, -70));
-        assertFalse(grid.contains(-66.01, -70));
-        assertFalse(grid.contains(-66, -70.01));
-        assertTrue(grid.contains(61.99, 57.99));
-        assertFalse(grid.contains(62, 57.99));
-        assertFalse(grid.contains(61.99, 58));
-        assertEquals(63, grid.displayX(61.99));
-        assertEquals(63, grid.displayZ(57.99));
+        assertEquals(-97, grid.west());
+        assertEquals(-101, grid.north());
+        assertTrue(grid.contains(-97, -101));
+        assertFalse(grid.contains(-97.01, -101));
+        assertFalse(grid.contains(-97, -101.01));
+        assertTrue(grid.contains(94.99, 90.99));
+        assertFalse(grid.contains(95, 90.99));
+        assertFalse(grid.contains(94.99, 91));
+        assertEquals(55, grid.displayX(94.99));
+        assertEquals(55, grid.displayZ(90.99));
     }
 
     @Test
     void recentersAfterLeavingTheMovementWindowOrTeleporting() {
-        MinimapGrid grid = MinimapGrid.centeredOn(300, 200);
+        MinimapGrid grid = MinimapGrid.centeredOn(300, 201);
 
-        assertTrue(grid.isNearCenter(307, 193, 8));
-        assertFalse(grid.isNearCenter(308, 193, 8));
-        assertFalse(grid.isNearCenter(300, 192, 8));
+        assertTrue(grid.isNearCenter(307, 194, 8));
+        assertFalse(grid.isNearCenter(308, 194, 8));
+        assertFalse(grid.isNearCenter(300, 193, 8));
         assertFalse(grid.isNearCenter(0, 0, 8));
     }
 
     @Test
     void keepsMarkersOutOfTheCircleCornersAndClearOfTheRim() {
-        assertTrue(MinimapGrid.insideCircle(32, 32, 2));
-        assertTrue(MinimapGrid.insideCircle(32, 2, 2));
-        assertFalse(MinimapGrid.insideCircle(32, 1, 2));
+        assertTrue(MinimapGrid.insideCircle(28, 28, 2));
+        assertTrue(MinimapGrid.insideCircle(28, 2, 2));
+        assertFalse(MinimapGrid.insideCircle(28, 1, 2));
         assertFalse(MinimapGrid.insideCircle(1, 1, 0));
-        assertFalse(MinimapGrid.insideCircle(62, 62, 0));
+        assertFalse(MinimapGrid.insideCircle(54, 54, 0));
     }
 
     @Test
     void centersThePlayerPortraitAndFitsItsNameAndFrameInsideTheCircle() {
-        assertEquals(new MinimapGrid.MarkerPosition(21, 18), MinimapGrid.markerPosition(32, 18, 22, 21));
-        for (int[] marker : new int[][]{{4, 31}, {59, 31}, {32, 2}, {32, 61}}) {
-            for (int width : new int[]{12, 31, 46}) {
-                int height = 21;
+        assertEquals(new MinimapGrid.MarkerPosition(17, 16), MinimapGrid.markerPosition(28, 16, 22, 19));
+        for (int[] marker : new int[][]{{4, 27}, {51, 27}, {28, 2}, {28, 53}}) {
+            for (int width : new int[]{12, 28, 40}) {
+                int height = 19;
                 var label = MinimapGrid.markerPosition(marker[0], marker[1] - 15, width, height);
                 assertTrue(MinimapGrid.insideCircle(label.x(), label.z(), 2));
                 assertTrue(MinimapGrid.insideCircle(label.x() + width - 1, label.z(), 2));

@@ -1,23 +1,20 @@
 package com.ninamc.core;
 
 public record MinimapGrid(int west, int north) {
-    public static final int SAMPLES = 64;
-    public static final int BLOCKS_PER_SAMPLE = 2;
-    public static final int WORLD_WIDTH = SAMPLES * BLOCKS_PER_SAMPLE;
-    public static final int DISPLAY_WIDTH = 64;
+    public static final int WORLD_WIDTH = 192;
+    public static final int SAMPLES = WORLD_WIDTH;
+    public static final int DISPLAY_WIDTH = 56;
 
     public static MinimapGrid centeredOn(int blockX, int blockZ) {
-        int alignedX = Math.floorDiv(blockX, BLOCKS_PER_SAMPLE) * BLOCKS_PER_SAMPLE;
-        int alignedZ = Math.floorDiv(blockZ, BLOCKS_PER_SAMPLE) * BLOCKS_PER_SAMPLE;
-        return new MinimapGrid(alignedX - WORLD_WIDTH / 2, alignedZ - WORLD_WIDTH / 2);
+        return new MinimapGrid(blockX - WORLD_WIDTH / 2, blockZ - WORLD_WIDTH / 2);
     }
 
     public int sampleX(int column) {
-        return west + column * BLOCKS_PER_SAMPLE + BLOCKS_PER_SAMPLE / 2;
+        return west + column;
     }
 
     public int sampleZ(int row) {
-        return north + row * BLOCKS_PER_SAMPLE + BLOCKS_PER_SAMPLE / 2;
+        return north + row;
     }
 
     public boolean contains(double worldX, double worldZ) {

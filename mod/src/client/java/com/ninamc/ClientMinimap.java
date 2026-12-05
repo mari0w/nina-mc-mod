@@ -1,9 +1,11 @@
 package com.ninamc;
 
 import com.ninamc.core.MinimapGrid;
+import com.ninamc.core.MinimapIcon;
 import com.ninamc.core.MinimapPalette;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,8 +13,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -25,12 +28,20 @@ final class ClientMinimap {
     private static final int MARKER_INTERVAL = 4;
     private static final int UNKNOWN_TERRAIN = 0xff23282a;
     private static final int OPEN_CAVERN = 0xff30282a;
+    private static final byte NO_SURFACE = 0;
+    private static final byte LAND = 1;
+    private static final byte WATER = 2;
+    private static final byte LAVA = 3;
     private static final int TERRAIN_INTERIOR = -1;
     private static final int[] TERRAIN_MASK = terrainMask();
     private static final int ENTITY_HEIGHT = 24;
     private static final int MARKER_CELL = 4;
+    private static final int ICON_RADIUS = (MinimapIcon.DISPLAY_SIZE + 1) / 2;
+    private static final int ICON_SPACING = MinimapIcon.DISPLAY_SIZE + 1;
 
-    private DynamicTexture texture;
+    private final int[] terrainColors = new int[TERRAIN_MASK.length];
+    private final byte[] terrainMaterials = new byte[TERRAIN_MASK.length];
+    private MinimapTerrainTexture texture;
     private View view;
     private int terrainTicks;
     private int markerTicks;
@@ -50,7 +61,7 @@ final class ClientMinimap {
         if (refreshTerrain) {
             grid = MinimapGrid.centeredOn(position.getX(), position.getZ());
             if (texture == null) {
-                texture = new DynamicTexture("Nina minimap", MinimapGrid.SAMPLES, MinimapGrid.SAMPLES, false);
+                texture = new MinimapTerrainTexture();
                 client.getTextureManager().register(MinimapHud.TERRAIN_TEXTURE, texture);
             }
             paintTerrain(level, grid, position.getY());
@@ -90,7 +101,6 @@ final class ClientMinimap {
             }
         }
 
-        var pixels = texture.getPixels();
         var pos = new BlockPos.MutableBlockPos();
         int[] previousHeights = new int[MinimapGrid.SAMPLES];
         Arrays.fill(previousHeights, Integer.MIN_VALUE);
@@ -98,9 +108,8 @@ final class ClientMinimap {
             int z = grid.sampleZ(row);
             LevelChunk[] chunks = loadedChunks[(z >> 4) - northChunk];
             for (int column = 0; column < MinimapGrid.SAMPLES; column++) {
-                int mask = TERRAIN_MASK[row * MinimapGrid.SAMPLES + column];
-                if (mask != TERRAIN_INTERIOR) {
-                    pixels.setPixel(column, row, mask);
+                int index = row * MinimapGrid.SAMPLES + column;
+                if (TERRAIN_MASK[index] != TERRAIN_INTERIOR) {
                     previousHeights[column] = Integer.MIN_VALUE;
                     continue;
                 }
@@ -108,6 +117,7 @@ final class ClientMinimap {
                 LevelChunk chunk = chunks[(x >> 4) - westChunk];
                 int rgb = UNKNOWN_TERRAIN;
                 int visibleY = Integer.MIN_VALUE;
+                byte material = NO_SURFACE;
                 if (chunk != null) {
                     int top = ceiling ? playerY - 1 : chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
                     int bottom = Math.max(chunk.getMinY(), top - (ceiling ? 24 : 4));
@@ -118,23 +128,59 @@ final class ClientMinimap {
                         pos.set(x, y, z);
                         MapColor color = chunk.getBlockState(pos).getMapColor(level, pos);
                         if (color != MapColor.NONE) {
-                            rgb = MinimapPalette.terrain(terrainColor(color), y, previousHeights[column],
-                                color == MapColor.WATER || color == MapColor.FIRE, ceiling ? top - y : 0);
+                            material = terrainMaterial(color);
+                            int base = material == WATER && !ceiling
+                                ? MinimapPalette.water(waterDepth(chunk, pos, y)) : terrainColor(color);
+                            rgb = MinimapPalette.terrain(base, y, previousHeights[column],
+                                material != LAND, ceiling ? top - y : 0);
                             visibleY = y;
                             break;
                         }
                     }
                 }
-                pixels.setPixel(column, row, rgb);
+                terrainColors[index] = rgb;
+                terrainMaterials[index] = material;
                 previousHeights[column] = visibleY;
+            }
+        }
+
+        var pixels = texture.getPixels();
+        for (int row = 0; row < MinimapGrid.SAMPLES; row++) {
+            for (int column = 0; column < MinimapGrid.SAMPLES; column++) {
+                int mask = TERRAIN_MASK[row * MinimapGrid.SAMPLES + column];
+                int color = mask == TERRAIN_INTERIOR
+                    ? MinimapPalette.smooth(terrainColors, terrainMaterials, MinimapGrid.SAMPLES, column, row) : mask;
+                pixels.setPixel(column, row, color);
             }
         }
         texture.upload();
     }
 
+    private static byte terrainMaterial(MapColor color) {
+        if (color == MapColor.WATER) {
+            return WATER;
+        }
+        if (color == MapColor.FIRE) {
+            return LAVA;
+        }
+        return LAND;
+    }
+
+    private static int waterDepth(LevelChunk chunk, BlockPos.MutableBlockPos position, int surfaceY) {
+        int depth = 1;
+        for (int below = 2; below < 12 && surfaceY - below >= chunk.getMinY(); below += 2) {
+            position.setY(surfaceY - below);
+            if (!chunk.getFluidState(position).is(FluidTags.WATER)) {
+                break;
+            }
+            depth = below + 1;
+        }
+        return depth;
+    }
+
     private static int terrainColor(MapColor color) {
         if (color == MapColor.WATER) {
-            return 0x497e9c;
+            return MinimapPalette.water(6);
         }
         if (color == MapColor.FIRE) {
             return 0xca7148;
@@ -143,10 +189,10 @@ final class ClientMinimap {
             return 0x784c47;
         }
         if (color == MapColor.GRASS) {
-            return 0x829457;
+            return 0x809160;
         }
         if (color == MapColor.PLANT) {
-            return 0x597445;
+            return 0x6c8258;
         }
         return color.calculateARGBColor(MapColor.Brightness.NORMAL);
     }
@@ -159,7 +205,7 @@ final class ClientMinimap {
             for (int column = 0; column < width; column++) {
                 double coverage = radius + 0.5 - Math.hypot(column + 0.5 - radius, row + 0.5 - radius);
                 int alpha = (int) Math.round(Math.clamp(coverage, 0, 1) * 255);
-                mask[row * width + column] = coverage >= 1.5 ? TERRAIN_INTERIOR : alpha << 24 | 0x696b60;
+                mask[row * width + column] = coverage >= 2.3 ? TERRAIN_INTERIOR : alpha << 24 | 0x485f64;
             }
         }
         return mask;
@@ -198,16 +244,57 @@ final class ClientMinimap {
                 int cell = (pixelZ / MARKER_CELL) * (MinimapGrid.DISPLAY_WIDTH / MARKER_CELL) + pixelX / MARKER_CELL;
                 Marker previous = markers.get(cell);
                 if (previous == null || kind.compareTo(previous.kind()) > 0) {
-                    markers.put(cell, new Marker(pixelX, pixelZ, kind));
+                    var id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+                    var icon = MinimapIcon.forEntity(id.getNamespace(), id.getPath(), kind == Kind.MONSTER);
+                    markers.put(cell, new Marker(pixelX, pixelZ, kind, icon, entity));
                 }
             }
         }
-        return new View(level, grid, List.copyOf(markers.values()), List.copyOf(players));
+        int selfX = grid.displayX(player.getX());
+        int selfZ = grid.displayZ(player.getZ());
+        var icons = new ArrayList<Marker>();
+        var dots = new ArrayList<Marker>();
+        var candidates = new ArrayList<>(markers.values());
+        candidates.sort(Comparator.comparing(Marker::kind).reversed().thenComparingInt(Marker::z)
+            .thenComparingInt(Marker::x));
+        for (Marker marker : candidates) {
+            if (hasRoomForIcon(marker, selfX, selfZ, players, icons)) {
+                icons.add(marker);
+            } else {
+                dots.add(marker);
+            }
+        }
+        return new View(level, grid, List.copyOf(icons), List.copyOf(dots), List.copyOf(players));
+    }
+
+    private static boolean hasRoomForIcon(Marker marker, int selfX, int selfZ, List<PlayerMarker> players,
+                                          List<Marker> icons) {
+        int x = marker.x();
+        int z = marker.z();
+        if (!MinimapGrid.insideCircle(x, z, ICON_RADIUS + 3) || overlaps(x, z, selfX, selfZ, ICON_RADIUS + 4)
+            || overlaps(x, z, MinimapGrid.DISPLAY_WIDTH / 2, 5, ICON_RADIUS + 3)) {
+            return false;
+        }
+        for (var other : players) {
+            if (overlaps(x, z, other.x(), other.z(), ICON_RADIUS + 6)) {
+                return false;
+            }
+        }
+        for (var other : icons) {
+            if (overlaps(x, z, other.x(), other.z(), ICON_SPACING)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean overlaps(int x, int z, int otherX, int otherZ, int spacing) {
+        return Math.abs(x - otherX) < spacing && Math.abs(z - otherZ) < spacing;
     }
 
     enum Kind {
-        ANIMAL(0xffa9d47c),
-        MONSTER(0xffff8978);
+        ANIMAL(0xff9bcbb4),
+        MONSTER(0xffff4969);
 
         final int color;
 
@@ -216,12 +303,12 @@ final class ClientMinimap {
         }
     }
 
-    record Marker(int x, int z, Kind kind) {
+    record Marker(int x, int z, Kind kind, MinimapIcon icon, LivingEntity entity) {
     }
 
     record PlayerMarker(int x, int z, AbstractClientPlayer player) {
     }
 
-    record View(ClientLevel level, MinimapGrid grid, List<Marker> markers, List<PlayerMarker> players) {
+    record View(ClientLevel level, MinimapGrid grid, List<Marker> icons, List<Marker> dots, List<PlayerMarker> players) {
     }
 }
