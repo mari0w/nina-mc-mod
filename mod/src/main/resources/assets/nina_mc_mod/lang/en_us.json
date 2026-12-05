@@ -16,7 +16,6 @@
   "nina_mc_mod.storage.empty": "No matching items",
   "nina_mc_mod.storage.no_chests": "No available chests within 20 blocks",
   "nina_mc_mod.storage.quantity": "%s in stock",
-  "nina_mc_mod.storage.take_help": "Left-click for a stack, right-click for one, Shift-click into inventory",
   "nina_mc_mod.storage.pad_tabs": "LB/RB tabs",
   "nina_mc_mod.storage.pad_pages": "LT/RT page",
   "nina_mc_mod.storage.pad_take_help": "A/× stack · X/□ one item · Y/△ to inventory",

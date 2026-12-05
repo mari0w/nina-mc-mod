@@ -253,11 +253,12 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             }
             if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16
                 && menu.getCarried().isEmpty()) {
+                var name = entry.item().getHoverName();
                 var quantity = Component.translatable(PREFIX + "quantity", entry.count()).withColor(ACCENT & 0xffffff);
-                var help = label(controllerHints ? "pad_take_help" : "take_help");
+                var lines = controllerHints ? List.of(name, quantity, label("pad_take_help")) : List.of(name, quantity);
                 int tooltipX = controllerHints ? leftPos + imageWidth - 10 : mouseX;
                 int tooltipY = controllerHints ? topPos + 170 : mouseY;
-                graphics.setTooltipForNextFrame(font, List.of(entry.item().getHoverName(), quantity, help),
+                graphics.setTooltipForNextFrame(font, lines,
                     Optional.empty(), tooltipX, tooltipY);
             }
         }
