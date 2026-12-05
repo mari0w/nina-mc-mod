@@ -22,7 +22,9 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -75,6 +77,47 @@ class NinaUpdatesTest {
         assertEquals("0.10.6", updates.checkAutomatically("0.10.5").orElseThrow().version());
         assertEquals(List.of("HEAD https://github.com/mari0w/nina-mc-mod/releases/latest",
             "GET https://api.github.com/repos/mari0w/nina-mc-mod/releases/latest"), requests);
+    }
+
+    @Test
+    void automaticCheckFallsBackToTheApiAndRetriesItsTimedOutResponse() throws Exception {
+        var requests = new ArrayList<String>();
+        var updates = new NinaUpdates((uri, method, accept) -> {
+            requests.add(method + " " + uri.getHost());
+            if (requests.size() == 1) {
+                throw new SocketTimeoutException("release page timed out");
+            }
+            if (requests.size() == 2) {
+                return new NinaUpdates.Response(200, null, new java.io.InputStream() {
+                    @Override
+                    public int read() throws IOException {
+                        throw new SocketTimeoutException("metadata body timed out");
+                    }
+                });
+            }
+            return response(200, null, metadata("v0.10.6", 100, VALID_DIGEST).getBytes(StandardCharsets.UTF_8));
+        });
+
+        assertEquals("0.10.6", updates.checkAutomatically("0.10.5").orElseThrow().version());
+        assertEquals(List.of("HEAD github.com", "GET api.github.com", "GET api.github.com"), requests);
+    }
+
+    @Test
+    void persistentFailuresNameTheStageAndDoNotRepeatARejectedApiRequest() {
+        var count = new AtomicInteger();
+        var updates = new NinaUpdates((uri, method, accept) -> {
+            count.incrementAndGet();
+            if ("HEAD".equals(method)) {
+                throw new java.net.UnknownHostException("underlying proxy address");
+            }
+            return response(429, null, new byte[0]);
+        });
+
+        var failed = assertThrows(IOException.class, () -> updates.checkAutomatically("0.10.5"));
+        assertEquals(2, count.get());
+        assertTrue(failed.getMessage().contains("查询版本失败（api.github.com，HTTP 429）"));
+        assertTrue(failed.getSuppressed()[0].getMessage().contains("无法解析域名（github.com）"));
+        assertFalse(failed.getSuppressed()[0].getMessage().contains("underlying proxy address"));
     }
 
     @Test
@@ -168,6 +211,30 @@ class NinaUpdatesTest {
     }
 
     @Test
+    void retriesAnInterruptedDownloadWithAFreshRedirectWithoutInstallingAPartialJar() throws Exception {
+        Path installed = Files.writeString(temp.resolve("Nina.jar"), "original");
+        byte[] replacement = jar("0.10.0", "com.ninamc.launcher.NinaLauncher", true);
+        var release = new NinaUpdates.Release("0.10.0", replacement.length, digest(replacement));
+        var requests = new ArrayList<String>();
+        var updates = new NinaUpdates((uri, method, accept) -> {
+            requests.add(uri.toString());
+            if (uri.getHost().equals("github.com")) {
+                return response(302, CDN + "?attempt=" + requests.size(), new byte[0]);
+            }
+            return response(200, null, requests.size() == 2 ? Arrays.copyOf(replacement, 24) : replacement);
+        });
+
+        var progress = new ArrayList<Long>();
+        Path work = updates.download(installed, release, progress::add);
+        assertArrayEquals(replacement, Files.readAllBytes(work.resolve("Nina.jar")));
+        assertEquals("original", Files.readString(installed));
+        assertEquals(List.of(0L, 24L, 0L, (long) replacement.length), progress);
+        assertEquals(List.of("https://github.com/mari0w/nina-mc-mod/releases/download/v0.10.0/Nina.jar",
+            CDN + "?attempt=1", "https://github.com/mari0w/nina-mc-mod/releases/download/v0.10.0/Nina.jar",
+            CDN + "?attempt=3"), requests);
+    }
+
+    @Test
     void onlyFollowsGitHubAssetRedirectsAndLimitsTheirCount() throws Exception {
         assertEquals(URI.create(CDN), NinaUpdates.assetRedirect(CDN));
         assertEquals("objects.githubusercontent.com",
@@ -208,6 +275,8 @@ class NinaUpdatesTest {
     void aStalledResponseBodyTimesOutAndRemovesTheIncompleteDownload() throws Exception {
         var finished = new CountDownLatch(1);
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var requests = Executors.newVirtualThreadPerTaskExecutor();
+        server.setExecutor(requests);
         server.createContext("/head", exchange -> {
             try (exchange) {
                 exchange.sendResponseHeaders("HEAD".equals(exchange.getRequestMethod()) ? 200 : 405, -1);
@@ -247,10 +316,12 @@ class NinaUpdatesTest {
             var updates = new NinaUpdates((ignored, method, accept) -> NinaUpdates.fetch(uri, method, accept, 500));
             var progress = new ArrayList<Long>();
             var release = new NinaUpdates.Release("0.10.0", 2, VALID_DIGEST);
-            var failure = assertThrows(IOException.class, () -> updates.download(installed, release, progress::add));
+            var failure = assertThrows(NinaUpdates.NetworkFailure.class,
+                () -> updates.download(installed, release, progress::add));
 
-            assertTrue(failure.getCause() instanceof SocketTimeoutException);
-            assertEquals(List.of(0L, 1L), progress);
+            assertTrue(failure.getMessage().contains("下载更新包超时（github.com）"));
+            assertEquals(1, failure.getSuppressed().length);
+            assertEquals(List.of(0L, 1L, 0L, 1L), progress);
             assertEquals("original", Files.readString(installed));
             try (var entries = Files.list(temp)) {
                 assertEquals(List.of(installed), entries.toList());
@@ -258,6 +329,7 @@ class NinaUpdatesTest {
         } finally {
             finished.countDown();
             server.stop(0);
+            requests.close();
         }
     }
 
