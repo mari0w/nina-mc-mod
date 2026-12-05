@@ -1,4 +1,5 @@
 {
+  "nina_mc_mod.inventory.trash": "垃圾桶 · 放入即永久删除整组",
   "block.nina_mc_mod.prismheart_ore": "虹芯矿石",
   "block.nina_mc_mod.waystone": "传送石",
   "nina_mc_mod.waystone.depart": "从 %s 出发",

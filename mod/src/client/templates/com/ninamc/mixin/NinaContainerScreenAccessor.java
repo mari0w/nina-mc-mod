@@ -18,6 +18,15 @@ public interface NinaContainerScreenAccessor {
     @Accessor("topPos")
     int ninaTopPos();
 
+    @Accessor("imageWidth")
+    int ninaImageWidth();
+
+    @Accessor("imageHeight")
+    int ninaImageHeight();
+
+    @Accessor("skipNextRelease")
+    void ninaSkipNextRelease(boolean skip);
+
     @Invoker("getHoveredSlot")
     Slot ninaFindSlot(double x, double y);
 
