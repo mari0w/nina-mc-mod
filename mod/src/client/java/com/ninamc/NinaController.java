@@ -20,6 +20,7 @@ import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.player.LocalPlayer;
 
 final class NinaController {
     private final Set<KeyMapping> held = new HashSet<>();
@@ -29,13 +30,22 @@ final class NinaController {
     private Set<GamepadButton> previousButtons = Set.of();
     private Set<Action> previousActions = Set.of();
     private Screen previousScreen;
+    private LocalPlayer previousPlayer;
+    private boolean sneaking;
     private int menuDirection;
     private int scrollDirection;
     private long frameTime;
 
     boolean tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
         Screen screen = ClientPlatform.screen(client);
+        var controls = settings.gamepadControls();
         held.clear();
+        boolean resetSneak = !sample.connected() || !input.connected() || client.player != previousPlayer
+            || !controls.enabled();
+        if (resetSneak) {
+            sneaking = false;
+        }
+        previousPlayer = client.player;
         sample = input;
 
         if (!input.connected() || screen != previousScreen) {
@@ -53,16 +63,20 @@ final class NinaController {
         var pressed = EnumSet.noneOf(GamepadButton.class);
         pressed.addAll(buttons);
         pressed.removeAll(previousButtons);
-        var controls = settings.gamepadControls();
         boolean lightToggle = controls.down(Action.TOGGLE_LIGHT_LEVELS, buttons)
             && !controls.down(Action.TOGGLE_LIGHT_LEVELS, previousButtons);
+        boolean sneakPressed = !resetSneak && controls.down(Action.SNEAK, buttons)
+            && !controls.down(Action.SNEAK, previousButtons);
         previousButtons = buttons;
         if (sortingInventory) {
             pressed.removeAll(settings.sortGamepad().buttons());
         }
         if (screen != null) {
             menu(client, screen, pressed);
-        } else if (client.player != null && settings.gamepadControls().enabled()) {
+        } else if (client.player != null && controls.enabled()) {
+            if (sneakPressed) {
+                sneaking = !sneaking;
+            }
             gameplay(client, settings);
             return lightToggle;
         }
@@ -85,7 +99,6 @@ final class NinaController {
                 case ATTACK -> options.keyAttack;
                 case USE -> options.keyUse;
                 case SPRINT -> options.keySprint;
-                case SNEAK -> options.keyShift;
                 case INVENTORY -> options.keyInventory;
                 case SWAP_HANDS -> options.keySwapOffhand;
                 case DROP -> options.keyDrop;
@@ -252,6 +265,10 @@ final class NinaController {
 
     boolean held(KeyMapping mapping) {
         return held.contains(mapping);
+    }
+
+    boolean sneaking() {
+        return sneaking;
     }
 
     GamepadInput.Stick movement() {

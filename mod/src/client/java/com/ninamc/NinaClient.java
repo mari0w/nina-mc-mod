@@ -165,6 +165,11 @@ public final class NinaClient implements ClientModInitializer {
             && ClientPlatform.screen(Minecraft.getInstance()) == null;
     }
 
+    public static boolean controllerSneaking() {
+        Minecraft client = Minecraft.getInstance();
+        return CONTROLLER.sneaking() && client.isWindowActive() && ClientPlatform.screen(client) == null;
+    }
+
     public static GamepadInput.Stick controllerMovement() {
         Minecraft client = Minecraft.getInstance();
         return client.isWindowActive() && ClientPlatform.screen(client) == null
