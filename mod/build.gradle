@@ -63,10 +63,6 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         waystoneRenderLayer: remapped
             ? 'net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(WaystoneBlock.BLOCK, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);'
             : '',
-        dogBedRespawnConfig: minecraftVersion == '1.21.8'
-            ? 'new ServerPlayer.RespawnConfig(world.dimension(), pos, facing(state), false)'
-            : 'new ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(world.dimension(), pos, facing(state), 0.0F), false)',
-        dogBedRespawnData: minecraftVersion == '1.21.8' ? 'config' : 'config.respawnData()',
         gameRulesClass: legacyNames ? 'GameRules' : 'gamerules.GameRules',
         blockDropsRule: legacyNames ? 'getBoolean(GameRules.RULE_DOBLOCKDROPS)' : 'get(GameRules.BLOCK_DROPS)',
         horsePackage: legacyNames ? 'horse' : 'equine',
