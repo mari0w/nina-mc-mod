@@ -16,7 +16,6 @@
   "nina_mc_mod.storage.empty": "没有符合条件的物品",
   "nina_mc_mod.storage.no_chests": "20 格内没有可用的箱子",
   "nina_mc_mod.storage.quantity": "库存 %s",
-  "nina_mc_mod.storage.take_help": "左键取一组，右键取一个，Shift 点击取到背包",
   "nina_mc_mod.storage.pad_tabs": "LB/RB 分类",
   "nina_mc_mod.storage.pad_pages": "LT/RT 翻页",
   "nina_mc_mod.storage.pad_take_help": "A/× 拿一组 · X/□ 拿一个 · Y/△ 取到背包",
