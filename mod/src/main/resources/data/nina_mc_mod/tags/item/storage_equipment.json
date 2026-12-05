@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:bow",
+    "minecraft:crossbow",
+    "minecraft:fishing_rod",
+    "minecraft:shield",
+    "minecraft:trident",
+    "minecraft:mace",
+    "minecraft:flint_and_steel",
+    "minecraft:shears",
+    "minecraft:spyglass",
+    "minecraft:brush",
+    "minecraft:arrow",
+    "minecraft:spectral_arrow",
+    "minecraft:tipped_arrow"
+  ]
+}

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -41,6 +42,7 @@ public final class NinaMod implements ModInitializer {
         CropHarvesting.register();
         XiaobaiCompanion.register();
         Waystones.register();
+        StorageHub.register();
         InventoryTrash.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
@@ -63,6 +65,10 @@ public final class NinaMod implements ModInitializer {
 
     public static boolean friendlyFireEnabled() {
         return settings.friendlyFireEnabled();
+    }
+
+    public static void storageChestChanged(ServerLevel level, BlockPos pos) {
+        StorageMenu.chestChanged(level, pos);
     }
 
     public static TeleportTransition findDogBedRespawn(ServerPlayer player, TeleportTransition.PostTeleportTransition post) {
