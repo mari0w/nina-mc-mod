@@ -83,6 +83,16 @@ final class PrismheartOreResourcesTest {
         assertFalse(chainOres.asList().stream().anyMatch(value -> ORE.equals(value.getAsString())));
     }
 
+    @Test
+    void usesTheCurrentGameVersionsExplosionDropCondition() throws IOException {
+        var vanilla = json(VANILLA + "/loot_table/blocks/cobblestone.json").getAsJsonArray("pools").get(0)
+            .getAsJsonObject();
+        var decorative = json(NINA + "/loot_table/blocks/prismheart_ore.json").getAsJsonArray("pools").get(0)
+            .getAsJsonObject();
+        String condition = vanilla.has("condition") ? "condition" : "conditions";
+        assertEquals(vanilla.get(condition), decorative.get(condition));
+    }
+
     private JsonObject json(String path) throws IOException {
         var input = getClass().getResourceAsStream(path);
         assertNotNull(input, path);

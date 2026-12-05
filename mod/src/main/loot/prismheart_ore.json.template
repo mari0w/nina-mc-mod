@@ -9,11 +9,7 @@
           "name": "nina_mc_mod:prismheart_ore"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      ${explosionCondition}
     }
   ]
 }

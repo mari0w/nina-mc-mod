@@ -120,13 +120,21 @@ def modMetadata = [
 tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
-    def oreDirectory = minecraftVersion == '26.3' ? 'feature' : 'configured_feature'
+    def modernDataFormat = minecraftVersion == '26.3'
+    def oreDirectory = modernDataFormat ? 'feature' : 'configured_feature'
     [ore_prismheart: 9, ore_prismheart_small: 4].each { name, veinSize ->
         from("src/main/worldgen/${oreDirectory}.json.template") {
             into("data/nina_mc_mod/worldgen/${oreDirectory}")
             rename { "${name}.json" }
             expand(size: veinSize)
         }
+    }
+    from('src/main/loot/prismheart_ore.json.template') {
+        into('data/nina_mc_mod/loot_table/blocks')
+        rename { 'prismheart_ore.json' }
+        expand(explosionCondition: modernDataFormat
+            ? '"condition": { "type": "minecraft:survives_explosion" }'
+            : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')
     }
 }
 
