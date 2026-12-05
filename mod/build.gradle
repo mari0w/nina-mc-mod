@@ -57,6 +57,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         hudText: remapped ? 'drawString' : 'text',
         playerFaceRenderer: remapped ? 'PlayerFaceRenderer' : 'PlayerFaceExtractor',
         drawPlayerFace: remapped ? 'draw' : 'extractRenderState',
+        lightDampening: remapped ? 'getLightBlock' : 'getLightDampening',
+        lightDampeningInto: minecraftVersion in ['26.2', '26.3'] ? 'getLightDampeningInto' : 'getLightBlockInto',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
         setScreen: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.setScreen(screen)' : 'client.setScreen(screen)',
         keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',
