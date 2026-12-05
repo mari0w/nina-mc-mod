@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.21'
+version = '0.10.22'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -51,6 +51,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
         identifier: legacyNames ? 'ResourceLocation' : 'Identifier',
+        resourceKeyIdentifier: legacyNames ? 'location' : 'identifier',
         blockCodec: sdlInput ? '' :
             '@Override\n    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {\n        return CODEC;\n    }',
         xiaobaiBedCodecField: sdlInput ? '' :

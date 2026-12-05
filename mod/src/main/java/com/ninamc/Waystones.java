@@ -22,7 +22,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -63,31 +62,28 @@ final class Waystones {
 
     static void place(ServerLevel level, BlockPos pos) {
         var stones = stones(level);
-        if (stones.size() < WaystoneData.MAX_STONES && at(stones, pos) == null) {
+        if (stones.size() < WaystoneData.MAX_STONES && at(stones, level, pos) == null) {
             var updated = new ArrayList<>(stones);
-            updated.add(new WaystoneData(UUID.randomUUID(), pos.immutable(), ""));
-            ((AttachmentTarget) level).setAttached(STONES, List.copyOf(updated));
+            updated.add(new WaystoneData(UUID.randomUUID(), level.dimension(), pos.immutable(), ""));
+            stoneStorage(level).setAttached(STONES, List.copyOf(updated));
         }
     }
 
     static void remove(ServerLevel level, BlockPos pos) {
         var stones = stones(level);
-        if (at(stones, pos) != null) {
-            ((AttachmentTarget) level).setAttached(STONES,
-                stones.stream().filter(stone -> !stone.pos().equals(pos)).toList());
+        var removed = at(stones, level, pos);
+        if (removed != null) {
+            stoneStorage(level).setAttached(STONES,
+                stones.stream().filter(stone -> !stone.id().equals(removed.id())).toList());
         }
     }
 
     static void open(ServerPlayer player, ServerLevel level, BlockPos pos) {
-        if (!level.dimension().equals(Level.OVERWORLD)) {
-            notice(player, "overworld_only");
-            return;
-        }
         boolean canRename = canRename(player, level, pos);
-        WaystoneData origin = at(stones(level), pos);
+        WaystoneData origin = at(stones(level), level, pos);
         if (origin == null && canRename) {
             place(level, pos);
-            origin = at(stones(level), pos);
+            origin = at(stones(level), level, pos);
         }
         if (origin == null) {
             if (canRename) {
@@ -102,12 +98,17 @@ final class Waystones {
     }
 
     static List<WaystoneData> destinations(ServerPlayer player, ServerLevel level, UUID origin) {
-        return WaystoneData.ordered(stones(level), origin, visits(player));
+        var available = stones(level).stream().filter(stone -> level.getServer().getLevel(stone.dimension()) != null).toList();
+        return WaystoneData.ordered(available, origin, visits(player));
     }
 
     static List<WaystoneData> stones(ServerLevel level) {
-        var stones = ((AttachmentTarget) level).getAttached(STONES);
+        var stones = stoneStorage(level).getAttached(STONES);
         return stones == null ? List.of() : stones;
+    }
+
+    private static AttachmentTarget stoneStorage(ServerLevel level) {
+        return (AttachmentTarget) level.getServer().overworld();
     }
 
     private static Map<UUID, Integer> visits(ServerPlayer player) {
@@ -115,8 +116,9 @@ final class Waystones {
         return visits == null ? Map.of() : visits;
     }
 
-    private static WaystoneData at(List<WaystoneData> stones, BlockPos pos) {
-        return stones.stream().filter(stone -> stone.pos().equals(pos)).findFirst().orElse(null);
+    private static WaystoneData at(List<WaystoneData> stones, ServerLevel level, BlockPos pos) {
+        return stones.stream().filter(stone -> stone.dimension().equals(level.dimension()) && stone.pos().equals(pos))
+            .findFirst().orElse(null);
     }
 
     private static WaystoneData find(List<WaystoneData> stones, UUID id) {
@@ -128,8 +130,7 @@ final class Waystones {
     }
 
     private static boolean validOrigin(ServerPlayer player, ServerLevel level, WaystoneData origin) {
-        if (!player.isAlive() || player.isSpectator() || !level.dimension().equals(Level.OVERWORLD)
-            || origin == null) {
+        if (!player.isAlive() || player.isSpectator() || origin == null || !level.dimension().equals(origin.dimension())) {
             return false;
         }
         var pos = origin.pos();
@@ -148,8 +149,8 @@ final class Waystones {
             notice(player, "unavailable");
             return;
         }
-        var updated = new WaystoneData(origin.id(), origin.pos(), WaystoneData.cleanName(message.name()));
-        ((AttachmentTarget) level).setAttached(STONES,
+        var updated = new WaystoneData(origin.id(), origin.dimension(), origin.pos(), WaystoneData.cleanName(message.name()));
+        stoneStorage(level).setAttached(STONES,
             stones.stream().map(stone -> stone.id().equals(origin.id()) ? updated : stone).toList());
         open(player, level, origin.pos());
     }
@@ -160,8 +161,9 @@ final class Waystones {
         }
         var stones = stones(level);
         var origin = find(stones, message.origin());
+        var target = find(stones, message.destination());
         if (!validOrigin(player, level, origin) || message.origin().equals(message.destination())
-            || find(stones, message.destination()) == null) {
+            || target == null || level.getServer().getLevel(target.dimension()) == null) {
             notice(player, "unavailable");
             return;
         }
@@ -193,27 +195,28 @@ final class Waystones {
         }
     }
 
-    private static void arrive(ServerPlayer player, ServerLevel level, BlockPos origin, UUID destination) {
-        var stones = stones(level);
+    private static void arrive(ServerPlayer player, ServerLevel sourceLevel, BlockPos origin, UUID destination) {
+        var stones = stones(sourceLevel);
         var target = find(stones, destination);
-        if (target == null) {
+        var targetLevel = target == null ? null : sourceLevel.getServer().getLevel(target.dimension());
+        if (targetLevel == null) {
             notice(player, "unavailable");
             return;
         }
-        BlockState state = level.getBlockState(target.pos());
+        BlockState state = targetLevel.getBlockState(target.pos());
         if (!state.is(WaystoneBlock.BLOCK)) {
-            remove(level, target.pos());
+            remove(targetLevel, target.pos());
             notice(player, "unavailable");
             return;
         }
         Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
-        Vec3 landing = findLanding(level, player, target.pos(), facing);
+        Vec3 landing = findLanding(targetLevel, player, target.pos(), facing);
         if (landing == null) {
             notice(player, "blocked");
             return;
         }
-        var transition = new TeleportTransition(level, landing, Vec3.ZERO, player.getYRot(), player.getXRot(),
-            TeleportTransition.DO_NOTHING);
+        var post = sourceLevel == targetLevel ? TeleportTransition.DO_NOTHING : TeleportTransition.PLACE_PORTAL_TICKET;
+        var transition = new TeleportTransition(targetLevel, landing, Vec3.ZERO, player.getYRot(), player.getXRot(), post);
         if (player.teleport(transition) != null) {
             player.resetFallDistance();
             var visits = new HashMap<UUID, Integer>();
@@ -226,8 +229,8 @@ final class Waystones {
             }
             visits.merge(destination, 1, Integer::sum);
             ((AttachmentTarget) player).setAttached(VISITS, Map.copyOf(visits));
-            WaystoneEffects.depart(level, Vec3.atBottomCenterOf(origin));
-            WaystoneEffects.arrive(level, landing);
+            WaystoneEffects.depart(sourceLevel, Vec3.atBottomCenterOf(origin));
+            WaystoneEffects.arrive(targetLevel, landing);
             player.sendSystemMessage(Component.translatable("nina_mc_mod.waystone.arrived", target.title()), true);
         }
     }

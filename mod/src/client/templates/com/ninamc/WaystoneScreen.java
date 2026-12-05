@@ -12,6 +12,8 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 ${keyEventImport}
 
 final class WaystoneScreen extends Screen {
@@ -54,8 +56,9 @@ final class WaystoneScreen extends Screen {
         for (int index = first; index < first + visible; index++) {
             var stone = menu.destinations().get(index);
             var pos = stone.pos();
-            var location = Component.literal("  ·  " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ())
-                .withStyle(ChatFormatting.GRAY);
+            var details = Component.literal("  ·  ").append(dimensionName(stone.dimension()))
+                .append("  ·  " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
+            var location = fit(details, Math.max(0, panelWidth - 64)).copy().withStyle(ChatFormatting.GRAY);
             var message = Component.empty().append(fit(stone.title(), panelWidth - 18 - font.width(location)))
                 .append(location);
             var button = Button.builder(message, clicked -> travel(stone))
@@ -141,6 +144,19 @@ final class WaystoneScreen extends Screen {
             return value;
         }
         return Component.literal(font.plainSubstrByWidth(value.getString(), Math.max(0, maxWidth - font.width("…"))) + "…");
+    }
+
+    private static Component dimensionName(ResourceKey<Level> dimension) {
+        if (dimension.equals(Level.OVERWORLD)) {
+            return Component.translatable("nina_mc_mod.waystone.overworld");
+        }
+        if (dimension.equals(Level.NETHER)) {
+            return Component.translatable("nina_mc_mod.waystone.nether");
+        }
+        if (dimension.equals(Level.END)) {
+            return Component.translatable("nina_mc_mod.waystone.end");
+        }
+        return Component.literal(dimension.${resourceKeyIdentifier}().toString());
     }
 
     private void travel(WaystoneData target) {
