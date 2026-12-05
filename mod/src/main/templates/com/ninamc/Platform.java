@@ -16,6 +16,10 @@ final class Platform {
         return ${identifier}.fromNamespaceAndPath(NinaMod.MOD_ID, path);
     }
 
+    static ${identifier} minecraftId(String path) {
+        return ${identifier}.withDefaultNamespace(path);
+    }
+
     static PayloadTypeRegistry<RegistryFriendlyByteBuf> serverboundPlay() {
         return PayloadTypeRegistry.${serverboundPlay}();
     }
