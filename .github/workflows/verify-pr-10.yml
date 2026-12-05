@@ -13,12 +13,13 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
+      max-parallel: 4
       matrix:
         minecraft: ['1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 'd8db99f3cec0b8380cf3970ce616b91999e4b229'
+          ref: '441dfbe6d75fb8f2423be8917c2c6a6949b1c24b'
           persist-credentials: false
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
         with:
@@ -27,4 +28,15 @@ jobs:
       - name: Build and test
         env:
           MINECRAFT_VERSION: ${{ matrix.minecraft }}
-        run: ./gradlew --no-daemon build -PmcVersion="$MINECRAFT_VERSION"
+        run: |
+          set -o pipefail
+          build_log="$RUNNER_TEMP/nina-gradle.log"
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon build -PmcVersion="$MINECRAFT_VERSION" 2>&1 | tee "$build_log"; then
+              exit 0
+            fi
+            if (( attempt == 3 )) || ! grep -Eq "Received status code (429|502|503|504)|Read timed out|Connection reset" "$build_log"; then
+              exit 1
+            fi
+            sleep $((10 * attempt))
+          done
