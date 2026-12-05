@@ -248,8 +248,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             int sy = y + slot.y;
             graphics.${storageItem}(entry.item(), sx, sy);
             if (entry.count() > 1) {
-                String count = shortCount(entry.count());
-                graphics.${hudText}(font, count, sx + 16 - font.width(count), sy + 9, TEXT, true);
+                drawCount(graphics, entry.count(), sx, sy);
             }
             if (mouseX >= sx && mouseX < sx + 16 && mouseY >= sy && mouseY < sy + 16
                 && menu.getCarried().isEmpty()) {
@@ -266,6 +265,17 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     @Override
     protected void ${storageLabels}(${hudGraphics} graphics, int mouseX, int mouseY) {
+    }
+
+    private void drawCount(${hudGraphics} graphics, int count, int x, int y) {
+        String label = shortCount(count);
+        int width = font.width(label) + 1;
+        float scale = Math.min(1.0F, 15.0F / width);
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x + 16, y + 16).scale(scale);
+        graphics.${hudText}(font, label, -width, -font.lineHeight, TEXT, true);
+        pose.popMatrix();
     }
 
     private void centered(${hudGraphics} graphics, Component value, int y) {
