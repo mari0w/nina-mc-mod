@@ -28,7 +28,7 @@ final class XiaobaiCompanion {
     private static final int GUARD_DURATION = 180;
     private static final int REQUEST_DURATION = GUARD_DURATION + 40;
     private static final int STAY_DURATION = 60;
-    private static final int REST_DURATION = 160;
+    private static final int REST_DURATION = 200;
     private static final int GUARD_RANGE = 24;
     private static final int HOME_RANGE = 12;
     private static final int ROAM_RANGE = 7;
@@ -168,7 +168,7 @@ final class XiaobaiCompanion {
             restUntil = 0;
             return;
         }
-        if (local != null && restUntil != 0 && local.isResting() && canLieDown(world, bed, local)) {
+        if (local != null && restUntil != 0 && local.isResting() && isOnCushion(world, bed, local)) {
             if (now >= restUntil) {
                 restUntil = 0;
                 returning = false;
@@ -189,7 +189,7 @@ final class XiaobaiCompanion {
                 return;
             }
         }
-        if (canLieDown(world, bed, local)) {
+        if (isOnCushion(world, bed, local)) {
             local.getNavigation().stop();
             local.restToHeal();
             restUntil = now + REST_DURATION;
