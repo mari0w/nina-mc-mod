@@ -95,7 +95,6 @@ final class CropHarvesting {
         return youngCrop.canSurvive(level, pos) ? youngCrop : null;
     }
 
-    // A client that sends this can suppress its held-item action on a mature crop.
     record HeldItemsPayload() implements CustomPacketPayload {
         static final Type<HeldItemsPayload> TYPE = new Type<>(Platform.id("harvest_with_held_items"));
         static final StreamCodec<RegistryFriendlyByteBuf, HeldItemsPayload> CODEC =
