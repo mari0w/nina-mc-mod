@@ -18,6 +18,9 @@ public interface NinaContainerScreenAccessor {
     @Accessor("topPos")
     int ninaTopPos();
 
+    @Invoker("getHoveredSlot")
+    Slot ninaFindSlot(double x, double y);
+
     @Invoker("slotClicked")
     void ninaClickSlot(Slot slot, int slotIndex, int button, ${containerClickType} type);
 }

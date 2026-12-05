@@ -102,6 +102,15 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             ? 'screen.keyPressed(key, 0, 0)' : 'screen.keyPressed(new KeyEvent(key, ClientGamepads.shortcutKey(key), 0))',
         menuMouseImports: minecraftVersion == '1.21.8' ? ''
             : 'import net.minecraft.client.input.MouseButtonEvent;\nimport net.minecraft.client.input.MouseButtonInfo;',
+        mouseButtonEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.MouseButtonEvent;',
+        containerPressParameters: minecraftVersion == '1.21.8' ? 'double x, double y, int button'
+            : 'MouseButtonEvent event, boolean doubleClick',
+        containerDragParameters: minecraftVersion == '1.21.8' ? 'double x, double y, int button, double dx, double dy'
+            : 'MouseButtonEvent event, double dx, double dy',
+        containerReleaseParameters: minecraftVersion == '1.21.8' ? 'double x, double y, int button'
+            : 'MouseButtonEvent event',
+        mouseButtonCode: minecraftVersion == '1.21.8' ? 'button' : 'event.button()',
+        mousePosition: minecraftVersion == '1.21.8' ? 'x, y' : 'event.x(), event.y()',
         containerClickType: remapped ? 'ClickType' : 'ContainerInput',
         menuMouseClick: minecraftVersion == '1.21.8'
             ? 'screen.mouseClicked(x, y, button);\n        screen.mouseReleased(x, y, button);'

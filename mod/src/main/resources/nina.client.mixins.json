@@ -11,6 +11,7 @@
     "NinaFriendlyAttackMixin",
     "NinaGamepadDamageMixin",
     "NinaContainerScreenAccessor",
+    "NinaShiftDragMixin",
     "NinaTorchLightMixin",
     "NinaPortraitStateMixin",
     "NinaRenderPipelinesAccessor",
