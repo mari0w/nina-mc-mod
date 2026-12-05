@@ -57,6 +57,11 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
+        mainCamera: minecraftVersion in ['26.2', '26.3'] ? 'mainCamera' : 'getMainCamera',
+        cameraPosition: legacyNames ? 'getPosition' : 'position',
+        cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
+        actionBar: minecraftVersion in ['26.2', '26.3'] ? 'client.player.sendOverlayMessage(message)'
+            : 'client.gui.setOverlayMessage(message, false)',
         submitPortraitEntity: remapped ? 'submitEntityRenderState' : 'entity',
         guiStatePackage: remapped ? 'net.minecraft.client.gui.render.state' : 'net.minecraft.client.renderer.state.gui',
         submitPortraitBlit: remapped ? 'submitBlitToCurrentLayer' : 'addBlitToCurrentLayer',

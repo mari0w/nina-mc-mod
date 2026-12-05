@@ -28,6 +28,9 @@ class GamepadControlsTest {
         assertFalse(controls.down(DROP, Set.of(B)));
         assertFalse(controls.down(CHAT, Set.of(DPAD_RIGHT)));
         assertFalse(controls.down(JUMP, Set.of(B)));
+        assertFalse(controls.down(TOGGLE_LIGHT_LEVELS, Set.of(B)));
+        assertFalse(controls.down(TOGGLE_LIGHT_LEVELS, Set.of(DPAD_RIGHT)));
+        assertTrue(controls.down(TOGGLE_LIGHT_LEVELS, Set.of(B, DPAD_RIGHT)));
     }
 
     @Test

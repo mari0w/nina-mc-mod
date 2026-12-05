@@ -1,10 +1,12 @@
 package com.ninamc;
 
+import com.ninamc.core.GamepadControls.Action;
 import com.ninamc.core.GamepadImpact;
 import com.ninamc.core.GamepadInput;
 import com.ninamc.core.InputState;
 import com.ninamc.core.Settings;
 import com.ninamc.mixin.NinaContainerScreenAccessor;
+import java.io.IOException;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +24,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +38,7 @@ public final class NinaClient implements ClientModInitializer {
     private Settings settings;
     private int sortKey;
     private int chainKey;
+    private int lightLevelsKey;
 
     @Override
     public void onInitializeClient() {
@@ -61,6 +65,10 @@ public final class NinaClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(minimap::close);
         HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, Platform.id("minimap"),
             (graphics, tickDelta) -> hud.render(graphics));
+        var lightLevels = new LightLevelsHud();
+        ClientTickEvents.END_CLIENT_TICK.register(lightLevels::tick);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Platform.id("light_levels"),
+            (graphics, tickDelta) -> lightLevels.render(graphics));
     }
 
     private void tick(Minecraft client) {
@@ -72,9 +80,21 @@ public final class NinaClient implements ClientModInitializer {
         boolean sortPadDown = current.sortGamepad().matches(pad.buttons()::contains);
         boolean sortingInventory = sortPadDown && client.player != null && sortRequest(client, screen) != null
             && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE);
-        CONTROLLER.tick(client, current, pad, sortingInventory);
+        boolean lightPadPressed = CONTROLLER.tick(client, current, pad, sortingInventory);
         if (client.player == null || !canRumble(client, current)) {
             GAMEPADS.stopRumble();
+        }
+        if (current != settings) {
+            settings = current;
+            sortKey = ClientPlatform.keyboardKey(current.sortKey(), Settings.DEFAULT_SORT_KEY).getValue();
+            chainKey = ClientPlatform.keyboardKey(current.chainKey(), Settings.DEFAULT_CHAIN_KEY).getValue();
+            lightLevelsKey = ClientPlatform.keyboardKey(current.lightLevelsKey(), Settings.DEFAULT_LIGHT_LEVELS_KEY).getValue();
+        }
+        screen = ClientPlatform.screen(client);
+        boolean lightDown = focused && ClientPlatform.isKeyDown(client, lightLevelsKey);
+        boolean inWorld = focused && client.player != null && screen == null;
+        if (input.updateLightToggle(lightDown, lightPadPressed, inWorld)) {
+            toggleLightLevels(client, current);
         }
 
         if (!ClientPlayNetworking.canSend(NinaMod.ChainHeldPayload.TYPE)) {
@@ -89,23 +109,30 @@ public final class NinaClient implements ClientModInitializer {
             return;
         }
 
-        if (current != settings) {
-            settings = current;
-            sortKey = ClientPlatform.keyboardKey(current.sortKey(), Settings.DEFAULT_SORT_KEY).getValue();
-            chainKey = ClientPlatform.keyboardKey(current.chainKey(), Settings.DEFAULT_CHAIN_KEY).getValue();
-        }
-
         boolean sortDown = focused && (ClientPlatform.isKeyDown(client, sortKey) || sortPadDown);
+        boolean chainPadDown = current.chainGamepad().matches(pad.buttons()::contains)
+            && !current.gamepadControls().down(Action.TOGGLE_LIGHT_LEVELS, pad.buttons());
         boolean chainDown = focused && (ClientPlatform.isKeyDown(client, chainKey)
-            || current.chainGamepad().matches(pad.buttons()::contains));
+            || chainPadDown);
 
-        screen = ClientPlatform.screen(client);
         InputState.Actions actions = input.update(sortDown, chainDown, sortRequest(client, screen), screen == null);
         if (actions.sortRequest() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
             ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortRequest()));
         }
         if (actions.chainChange() != null) {
             ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));
+        }
+    }
+
+    private static void toggleLightLevels(Minecraft client, Settings current) {
+        boolean enabled = !current.lightLevelsEnabled();
+        try {
+            NinaMod.saveSettings(current.withLightLevelsEnabled(enabled));
+            String message = enabled ? "nina_mc_mod.light_levels.enabled" : "nina_mc_mod.light_levels.disabled";
+            ClientPlatform.actionBar(client, Component.translatable(message));
+        } catch (IOException error) {
+            NinaMod.LOGGER.warn("Could not save light levels settings", error);
+            ClientPlatform.actionBar(client, Component.translatable("nina_mc_mod.settings.save_failed"));
         }
     }
 

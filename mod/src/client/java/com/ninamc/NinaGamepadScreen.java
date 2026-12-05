@@ -47,8 +47,12 @@ public final class NinaGamepadScreen extends KeyboardBindingScreen {
     protected void init() {
         int panel = Math.min(width - 16, 388);
         int left = (width - panel) / 2;
-        int top = Math.max(7, (height - 222) / 2);
         int column = (panel - 6) / 2;
+        Action[] actions = Action.values();
+        int rowCount = (actions.length + 1) / 2;
+        int rowHeight = Math.clamp((height - 90) / rowCount, 15, 21);
+        int rowsEnd = 44 + rowCount * rowHeight;
+        int top = Math.max(7, (height - rowsEnd - 34) / 2);
         boolean supportsRumble = ClientGamepads.supportsRumble();
         addRenderableWidget(new StringWidget(left, top, panel, 16, TITLE, font));
         mode = addRenderableWidget(Button.builder(modeText(), button -> {
@@ -62,22 +66,21 @@ public final class NinaGamepadScreen extends KeyboardBindingScreen {
             }).bounds(left + column + 6, top + 20, column, 20).build());
         }
 
-        Action[] actions = Action.values();
         rows.clear();
         for (int index = 0; index < actions.length; index++) {
             Action action = actions[index];
             int x = left + index % 2 * (column + 6);
-            int y = top + 44 + index / 2 * 21;
+            int y = top + 44 + index / 2 * rowHeight;
             rows.put(action, addRenderableWidget(Button.builder(bindingText(action), button -> {
                 capturing = capturing == action ? null : action;
                 chord.clear();
                 refresh();
-            }).bounds(x, y, column, 20).build()));
+            }).bounds(x, y, column, rowHeight - 1).build()));
         }
 
-        status = addRenderableWidget(new StringWidget(left, top + 191, panel, 13, text("help"), font));
+        status = addRenderableWidget(new StringWidget(left, top + rowsEnd, panel, 13, text("help"), font));
         int buttonWidth = (panel - 12) / 3;
-        int footer = top + 205;
+        int footer = top + rowsEnd + 14;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> {
             load(GamepadControls.from(new Properties()));
             refresh();
@@ -174,7 +177,7 @@ public final class NinaGamepadScreen extends KeyboardBindingScreen {
         Settings current = NinaMod.settings();
         var updated = new Settings(current.chainLimit(), current.treeLimit(), current.sortKey(), current.chainKey(),
             current.sortGamepad(), current.chainGamepad(), current.minimapEnabled(),
-            new GamepadControls(enabled, rumbleEnabled, draft));
+            new GamepadControls(enabled, rumbleEnabled, draft), current.lightLevelsKey(), current.lightLevelsEnabled());
         try {
             NinaMod.saveSettings(updated);
             onClose();
