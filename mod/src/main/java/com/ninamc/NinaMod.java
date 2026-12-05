@@ -16,6 +16,8 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,6 +29,7 @@ public final class NinaMod implements ModInitializer {
     static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("nina-mc-mod.properties");
     private static final ChainMining CHAIN_MINING = new ChainMining();
+    private static final MountParking MOUNT_PARKING = new MountParking();
     private static volatile Settings settings = loadSettings();
 
     @Override
@@ -38,11 +41,13 @@ public final class NinaMod implements ModInitializer {
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
         ServerPlayNetworking.registerGlobalReceiver(SortItemsPayload.TYPE,
-            (payload, context) -> SortInventory.run(context.player(), payload.containerId()));
+            (payload, context) -> SortInventory.run(context.player(), payload.containerId(), payload.sortsBackpack()));
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
             (payload, context) -> CHAIN_MINING.updateHeld(context.player(), payload.held()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CHAIN_MINING.disconnect(handler.player));
+        PlayerBlockBreakEvents.BEFORE.register(CHAIN_MINING::beforeBreak);
         PlayerBlockBreakEvents.AFTER.register(CHAIN_MINING::afterBreak);
+        PlayerBlockBreakEvents.CANCELED.register(CHAIN_MINING::cancelBreak);
         ServerTickEvents.END_SERVER_TICK.register(server -> CHAIN_MINING.breakPending());
         ServerTickEvents.END_SERVER_TICK.register(HotbarRefill::refillPending);
     }
@@ -54,6 +59,14 @@ public final class NinaMod implements ModInitializer {
     public static boolean collectsChainDrops(ServerPlayer player, ServerLevel level, BlockState state,
                                              BlockEntity blockEntity, ItemStack tool) {
         return CHAIN_MINING.collectsDrops(player, level, state, blockEntity, tool);
+    }
+
+    public static void onDismount(Entity mount, Entity passenger) {
+        MOUNT_PARKING.dismount(mount, passenger);
+    }
+
+    public static boolean stopMountWandering(Mob mount) {
+        return MOUNT_PARKING.stopWandering(mount);
     }
 
     static void saveSettings(Settings updated) throws IOException {
@@ -70,10 +83,23 @@ public final class NinaMod implements ModInitializer {
         }
     }
 
-    record SortItemsPayload(int containerId) implements CustomPacketPayload {
+    record SortItemsPayload(int request) implements CustomPacketPayload {
         static final Type<SortItemsPayload> TYPE = new Type<>(Platform.id("sort_chest"));
         static final StreamCodec<RegistryFriendlyByteBuf, SortItemsPayload> CODEC =
-            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortItemsPayload::containerId, SortItemsPayload::new);
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, SortItemsPayload::request, SortItemsPayload::new);
+
+        static int backpackIn(int containerId) {
+            // Keep existing menu requests unchanged and encode backpack requests as negative values.
+            return ~containerId;
+        }
+
+        int containerId() {
+            return sortsBackpack() ? ~request : request;
+        }
+
+        boolean sortsBackpack() {
+            return request < 0;
+        }
 
         @Override
         public Type<SortItemsPayload> type() {

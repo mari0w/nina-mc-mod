@@ -4,6 +4,7 @@ import com.ninamc.core.GamepadImpact;
 import com.ninamc.core.GamepadInput;
 import com.ninamc.core.InputState;
 import com.ninamc.core.Settings;
+import com.ninamc.mixin.NinaContainerScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -14,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
@@ -48,7 +50,7 @@ public final class NinaClient implements ClientModInitializer {
         var pad = focused && (current.gamepadControls().enabled() || screen instanceof NinaGamepadScreen)
             ? GAMEPADS.read() : GamepadInput.EMPTY;
         boolean sortPadDown = current.sortGamepad().matches(pad.buttons()::contains);
-        boolean sortingInventory = sortPadDown && client.player != null && sortContainer(client, screen) != null
+        boolean sortingInventory = sortPadDown && client.player != null && sortRequest(client, screen) != null
             && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE);
         CONTROLLER.tick(client, current, pad, sortingInventory);
         if (client.player == null || !canRumble(client, current)) {
@@ -78,18 +80,26 @@ public final class NinaClient implements ClientModInitializer {
             || current.chainGamepad().matches(pad.buttons()::contains));
 
         screen = ClientPlatform.screen(client);
-        InputState.Actions actions = input.update(sortDown, chainDown, sortContainer(client, screen), screen == null);
-        if (actions.sortContainer() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
-            ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortContainer()));
+        InputState.Actions actions = input.update(sortDown, chainDown, sortRequest(client, screen), screen == null);
+        if (actions.sortRequest() != null && ClientPlayNetworking.canSend(NinaMod.SortItemsPayload.TYPE)) {
+            ClientPlayNetworking.send(new NinaMod.SortItemsPayload(actions.sortRequest()));
         }
         if (actions.chainChange() != null) {
             ClientPlayNetworking.send(new NinaMod.ChainHeldPayload(actions.chainChange()));
         }
     }
 
-    private static Integer sortContainer(Minecraft client, Screen screen) {
+    private static Integer sortRequest(Minecraft client, Screen screen) {
         return switch (screen) {
-            case ContainerScreen chest when chest.getMenu().getCarried().isEmpty() -> chest.getMenu().containerId;
+            case ContainerScreen chest when chest.getMenu().getCarried().isEmpty() -> {
+                var hovered = ((NinaContainerScreenAccessor) chest).ninaHoveredSlot();
+                int containerId = chest.getMenu().containerId;
+                yield hovered != null && hovered.container == client.player.getInventory()
+                    ? NinaMod.SortItemsPayload.backpackIn(containerId) : containerId;
+            }
+            case CraftingScreen crafting when crafting.getMenu().getCarried().isEmpty()
+                && !(crafting.getFocused() instanceof RecipeBookComponent<?> book && book.isVisible())
+                -> NinaMod.SortItemsPayload.backpackIn(crafting.getMenu().containerId);
             case InventoryScreen inventory when inventory.getMenu().getCarried().isEmpty()
                 && !(inventory.getFocused() instanceof RecipeBookComponent<?> book && book.isVisible())
                 -> inventory.getMenu().containerId;
