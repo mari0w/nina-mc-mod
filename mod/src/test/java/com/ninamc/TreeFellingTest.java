@@ -113,15 +113,15 @@ final class TreeFellingTest {
     void keepsAllFourColumnsOfAThickTrunkAndLeavesTheAdjacentTrunk() {
         for (int x = 0; x < 2; x++) {
             for (int z = 0; z < 2; z++) {
-                rootedColumn(x, z, Blocks.SPRUCE_LOG);
+                rootedColumn(x, z, Blocks.SPRUCE_LOG, 12);
             }
         }
-        rootedColumn(2, 0, Blocks.SPRUCE_LOG);
+        rootedColumn(2, 0, Blocks.SPRUCE_LOG, 6);
 
         var tree = TreeFelling.findTree(BlockPos.ZERO, Blocks.SPRUCE_LOG, this::stateAt,
             pos -> stateAt(pos).is(Blocks.DIRT));
-        assertEquals(24, tree.logs().size());
-        assertTrue(tree.logs().contains(new BlockPos(1, 5, 1)));
+        assertEquals(48, tree.logs().size());
+        assertTrue(tree.logs().contains(new BlockPos(1, 11, 1)));
         assertFalse(tree.logs().contains(new BlockPos(2, 5, 0)));
     }
 
@@ -129,7 +129,7 @@ final class TreeFellingTest {
     void fourOrdinaryOaksNextToEachOtherAreStillSeparateTrees() {
         for (int x = 0; x < 2; x++) {
             for (int z = 0; z < 2; z++) {
-                rootedColumn(x, z, Blocks.OAK_LOG);
+                rootedColumn(x, z, Blocks.OAK_LOG, 6);
             }
         }
 
@@ -137,6 +137,20 @@ final class TreeFellingTest {
         assertEquals(6, tree.logs().size());
         assertTrue(tree.logs().contains(new BlockPos(0, 5, 0)));
         assertFalse(tree.logs().contains(new BlockPos(1, 5, 1)));
+    }
+
+    @Test
+    void fourShortSprucesDoNotFormOneThickTrunk() {
+        for (int x = 0; x < 2; x++) {
+            for (int z = 0; z < 2; z++) {
+                rootedColumn(x, z, Blocks.SPRUCE_LOG, 6);
+            }
+        }
+
+        var tree = TreeFelling.findTree(BlockPos.ZERO, Blocks.SPRUCE_LOG, this::stateAt,
+            pos -> stateAt(pos).is(Blocks.DIRT));
+        assertEquals(6, tree.logs().size());
+        assertTrue(tree.logs().contains(new BlockPos(0, 5, 0)));
     }
 
     @Test
@@ -156,9 +170,9 @@ final class TreeFellingTest {
         return TreeFelling.findTree(origin, Blocks.OAK_LOG, this::stateAt, pos -> stateAt(pos).is(Blocks.DIRT));
     }
 
-    private void rootedColumn(int x, int z, Block log) {
+    private void rootedColumn(int x, int z, Block log, int height) {
         blocks.put(new BlockPos(x, -1, z), Blocks.DIRT.defaultBlockState());
-        for (int y = 0; y < 6; y++) {
+        for (int y = 0; y < height; y++) {
             blocks.put(new BlockPos(x, y, z), log.defaultBlockState());
         }
     }

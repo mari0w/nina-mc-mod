@@ -54,10 +54,9 @@ final class TreeFelling {
                 columns.put(position, column);
             }
         }
-        boolean canHaveThickTrunk = log == Blocks.SPRUCE_LOG || log == Blocks.JUNGLE_LOG
-            || log == Blocks.DARK_OAK_LOG || log == Blocks.PALE_OAK_LOG;
-        List<Set<BlockPos>> trunks = canHaveThickTrunk
-            ? groupThickTrunks(columns) : columns.values().stream().map(Set::copyOf).toList();
+        int minimumSquareHeight = minimumSquareHeight(log);
+        List<Set<BlockPos>> trunks = minimumSquareHeight > 0
+            ? groupThickTrunks(columns, minimumSquareHeight) : columns.values().stream().map(Set::copyOf).toList();
         if (trunks.size() <= 1) {
             return new Tree(connected);
         }
@@ -92,13 +91,24 @@ final class TreeFelling {
         return new Tree(connected);
     }
 
-    private static List<Set<BlockPos>> groupThickTrunks(Map<BlockPos, List<BlockPos>> columns) {
-        // A naturally grown thick trunk has four vertical columns on a square of the same height.
+    private static int minimumSquareHeight(Block log) {
+        // Vanilla mega spruce and jungle trunks keep four columns up to one block below the top.
+        if (log == Blocks.SPRUCE_LOG) {
+            return 12;
+        }
+        if (log == Blocks.JUNGLE_LOG) {
+            return 9;
+        }
+        // Dark and pale oak can bend above the first three levels.
+        return log == Blocks.DARK_OAK_LOG || log == Blocks.PALE_OAK_LOG ? 3 : 0;
+    }
+
+    private static List<Set<BlockPos>> groupThickTrunks(Map<BlockPos, List<BlockPos>> columns, int minimumSquareHeight) {
         Map<BlockPos, List<BlockPos>> squares = new HashMap<>();
         var memberships = new HashMap<BlockPos, Integer>();
         for (BlockPos base : columns.keySet()) {
             var square = List.of(base, base.east(), base.south(), base.east().south());
-            if (square.stream().allMatch(pos -> columns.getOrDefault(pos, List.of()).size() >= 3)) {
+            if (square.stream().allMatch(pos -> columns.getOrDefault(pos, List.of()).size() >= minimumSquareHeight)) {
                 squares.put(base, square);
                 square.forEach(pos -> memberships.merge(pos, 1, Integer::sum));
             }
