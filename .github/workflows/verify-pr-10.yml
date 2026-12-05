@@ -1,0 +1,30 @@
+name: Verify Nina PR 10
+on:
+  push:
+    branches:
+      - 'codex/verify-pr-10-d8db99f'
+permissions:
+  contents: read
+jobs:
+  build:
+    name: Minecraft ${{ matrix.minecraft }}
+    if: github.repository == 'mari0w/nina-mc-mod'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        minecraft: ['1.21.8', '1.21.9', '1.21.10', '1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 'd8db99f3cec0b8380cf3970ce616b91999e4b229'
+          persist-credentials: false
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build and test
+        env:
+          MINECRAFT_VERSION: ${{ matrix.minecraft }}
+        run: ./gradlew --no-daemon build -PmcVersion="$MINECRAFT_VERSION"
