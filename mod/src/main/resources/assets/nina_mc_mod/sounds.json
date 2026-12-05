@@ -1,4 +1,12 @@
 {
+  "waystone.charge": {
+    "subtitle": "subtitles.nina_mc_mod.waystone.charge",
+    "sounds": ["nina_mc_mod:waystone/charge"]
+  },
+  "waystone.arrive": {
+    "subtitle": "subtitles.nina_mc_mod.waystone.arrive",
+    "sounds": ["nina_mc_mod:waystone/arrive"]
+  },
   "xiaobai.greet": {
     "subtitle": "subtitles.nina_mc_mod.xiaobai.greet",
     "sounds": ["nina_mc_mod:xiaobai/greet_1", "nina_mc_mod:xiaobai/greet_2"]

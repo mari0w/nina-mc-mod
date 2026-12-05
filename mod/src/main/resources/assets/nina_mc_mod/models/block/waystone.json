@@ -1,0 +1,1261 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "stone": "nina_mc_mod:block/waystone_stone",
+    "moss": "nina_mc_mod:block/waystone_moss",
+    "copper": "nina_mc_mod:block/waystone_copper",
+    "inlay": "nina_mc_mod:block/waystone_inlay",
+    "pearl": "nina_mc_mod:block/waystone_pearl",
+    "core": "nina_mc_mod:block/waystone_core",
+    "particle": "#stone"
+  },
+  "elements": [
+    {
+      "name": "Moss-stained footing", "from": [0.45, 0, 0.45], "to": [15.55, 1.72, 15.55],
+      "faces": {
+        "down": {"texture": "#moss"},
+        "up": {"texture": "#moss"},
+        "north": {"texture": "#moss"},
+        "south": {"texture": "#moss"},
+        "west": {"texture": "#moss"},
+        "east": {"texture": "#moss"}
+      }
+    },
+    {
+      "name": "Bevel over footing", "from": [0.86, 1.72, 0.86], "to": [15.14, 2.12, 15.14],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Footing upper lip", "from": [1.25, 2.12, 1.25], "to": [14.75, 2.62, 14.75],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Stone body", "from": [2.05, 2.62, 2.05], "to": [13.95, 10.58, 13.95],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Front stone tablet", "from": [4.25, 2.63, 1.72], "to": [11.75, 9.9, 2.05],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Lower rim", "from": [1.72, 9.45, 1.72], "to": [14.28, 9.95, 14.28],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Jade seam", "from": [1.77, 9.95, 1.77], "to": [14.23, 10.3, 14.23], "light_emission": 8, "shade": false,
+      "faces": {
+        "north": {"texture": "#inlay", "uv": [0, 11, 16, 13]},
+        "south": {"texture": "#inlay", "uv": [0, 11, 16, 13]},
+        "west": {"texture": "#inlay", "uv": [0, 11, 16, 13]},
+        "east": {"texture": "#inlay", "uv": [0, 11, 16, 13]}
+      }
+    },
+    {
+      "name": "Shoulder", "from": [1.45, 10.3, 1.45], "to": [14.55, 11.66, 14.55],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Shoulder chamfer", "from": [1.85, 11.66, 1.85], "to": [14.15, 12.18, 14.15],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Socket light underneath", "from": [4.15, 12.18, 4.15], "to": [11.85, 12.54, 11.85], "light_emission": 11, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Octagonal cradle 1", "from": [5.3972, 12.18, 2.14], "to": [10.6028, 13.43, 4.08],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle 2", "from": [11.92, 12.18, 5.3972], "to": [13.86, 13.43, 10.6028],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle 3", "from": [5.3972, 12.18, 11.92], "to": [10.6028, 13.43, 13.86],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle 4", "from": [2.14, 12.18, 5.3972], "to": [4.08, 13.43, 10.6028],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle diagonal 1", "from": [2.5639, 12.185, 3.3136], "to": [6.0033, 13.435, 5.2536], "rotation": {"origin": [4.2836, 0, 4.2836], "axis": "y", "angle": 45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle diagonal 2", "from": [9.9967, 12.185, 3.3136], "to": [13.4361, 13.435, 5.2536], "rotation": {"origin": [11.7164, 0, 4.2836], "axis": "y", "angle": -45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle diagonal 3", "from": [9.9967, 12.185, 10.7464], "to": [13.4361, 13.435, 12.6864], "rotation": {"origin": [11.7164, 0, 11.7164], "axis": "y", "angle": 45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Octagonal cradle diagonal 4", "from": [2.5639, 12.185, 10.7464], "to": [6.0033, 13.435, 12.6864], "rotation": {"origin": [4.2836, 0, 11.7164], "axis": "y", "angle": -45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel 1", "from": [5.496, 13.43, 2.515], "to": [10.504, 13.76, 4.085],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel 2", "from": [11.915, 13.43, 5.496], "to": [13.485, 13.76, 10.504],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel 3", "from": [5.496, 13.43, 11.915], "to": [10.504, 13.76, 13.485],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel 4", "from": [2.515, 13.43, 5.496], "to": [4.085, 13.76, 10.504],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel diagonal 1", "from": [2.7728, 13.435, 3.643], "to": [6.0832, 13.765, 5.213], "rotation": {"origin": [4.428, 0, 4.428], "axis": "y", "angle": 45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel diagonal 2", "from": [9.9168, 13.435, 3.643], "to": [13.2272, 13.765, 5.213], "rotation": {"origin": [11.572, 0, 4.428], "axis": "y", "angle": -45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel diagonal 3", "from": [9.9168, 13.435, 10.787], "to": [13.2272, 13.765, 12.357], "rotation": {"origin": [11.572, 0, 11.572], "axis": "y", "angle": 45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Cradle bevel diagonal 4", "from": [2.7728, 13.435, 10.787], "to": [6.0832, 13.765, 12.357], "rotation": {"origin": [4.428, 0, 11.572], "axis": "y", "angle": -45},
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Recessed jade collar 1", "from": [6.0108, 12.55, 3.98], "to": [9.9892, 12.78, 4.6], "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar 2", "from": [11.4, 12.55, 6.0108], "to": [12.02, 12.78, 9.9892], "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar 3", "from": [6.0108, 12.55, 11.4], "to": [9.9892, 12.78, 12.02], "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar 4", "from": [3.98, 12.55, 6.0108], "to": [4.6, 12.78, 9.9892], "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar diagonal 1", "from": [3.8612, 12.555, 4.8704], "to": [6.4996, 12.785, 5.4904], "rotation": {"origin": [5.1804, 0, 5.1804], "axis": "y", "angle": 45}, "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar diagonal 2", "from": [9.5004, 12.555, 4.8704], "to": [12.1388, 12.785, 5.4904], "rotation": {"origin": [10.8196, 0, 5.1804], "axis": "y", "angle": -45}, "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar diagonal 3", "from": [9.5004, 12.555, 10.5096], "to": [12.1388, 12.785, 11.1296], "rotation": {"origin": [10.8196, 0, 10.8196], "axis": "y", "angle": 45}, "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Recessed jade collar diagonal 4", "from": [3.8612, 12.555, 10.5096], "to": [6.4996, 12.785, 11.1296], "rotation": {"origin": [5.1804, 0, 10.8196], "axis": "y", "angle": -45}, "light_emission": 10, "shade": false,
+      "faces": {
+        "down": {"texture": "#inlay"},
+        "up": {"texture": "#inlay"},
+        "north": {"texture": "#inlay"},
+        "south": {"texture": "#inlay"},
+        "west": {"texture": "#inlay"},
+        "east": {"texture": "#inlay"}
+      }
+    },
+    {
+      "name": "Corner stone pillar 1", "from": [1.36, 2.55, 1.4], "to": [3.44, 9.5, 3.5],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Copper cap 1", "from": [0.54, 9.48, 0.57], "to": [2.96, 11.97, 3.03],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#copper", "uv": [0, 0, 16, 16]}
+      }
+    },
+    {
+      "name": "Copper cap bevel 1", "from": [0.75, 11.97, 0.78], "to": [2.75, 12.19, 2.82],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Raised pin 1", "from": [1.41, 12.19, 1.52], "to": [2.09, 12.4, 2.08],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper downpipe 1", "from": [1.19, 5.61, 1.24], "to": [2.31, 9.48, 2.36],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Pipe elbow 1", "from": [1.22, 5.06, 1.26], "to": [2.28, 5.65, 2.34],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper patina joint 1", "from": [1.17, 8.06, 1.22], "to": [2.33, 8.27, 2.38],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "up": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "north": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "south": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "west": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "east": {"texture": "#copper", "uv": [0, 10, 16, 12]}
+      }
+    },
+    {
+      "name": "Front pipe return 1", "from": [1.75, 4.91, 1.3], "to": [3.63, 5.69, 2.3],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 4, 15, 13]}
+      }
+    },
+    {
+      "name": "Corner stone pillar 2", "from": [12.56, 2.55, 1.4], "to": [14.64, 9.5, 3.5],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Copper cap 2", "from": [13.04, 9.48, 0.57], "to": [15.46, 11.97, 3.03],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#copper", "uv": [0, 0, 16, 16]}
+      }
+    },
+    {
+      "name": "Copper cap bevel 2", "from": [13.25, 11.97, 0.78], "to": [15.25, 12.19, 2.82],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Raised pin 2", "from": [13.91, 12.19, 1.52], "to": [14.59, 12.4, 2.08],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper downpipe 2", "from": [13.69, 5.61, 1.24], "to": [14.81, 9.48, 2.36],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Pipe elbow 2", "from": [13.72, 5.06, 1.26], "to": [14.78, 5.65, 2.34],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper patina joint 2", "from": [13.67, 8.06, 1.22], "to": [14.83, 8.27, 2.38],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "up": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "north": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "south": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "west": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "east": {"texture": "#copper", "uv": [0, 10, 16, 12]}
+      }
+    },
+    {
+      "name": "Front pipe return 2", "from": [12.37, 4.91, 1.3], "to": [14.25, 5.69, 2.3],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 4, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 4, 15, 13]}
+      }
+    },
+    {
+      "name": "Corner stone pillar 3", "from": [12.56, 2.55, 12.5], "to": [14.64, 9.5, 14.6],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Copper cap 3", "from": [13.04, 9.48, 12.97], "to": [15.46, 11.97, 15.43],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#copper", "uv": [0, 0, 16, 16]}
+      }
+    },
+    {
+      "name": "Copper cap bevel 3", "from": [13.25, 11.97, 13.18], "to": [15.25, 12.19, 15.22],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Raised pin 3", "from": [13.91, 12.19, 13.92], "to": [14.59, 12.4, 14.48],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper downpipe 3", "from": [13.69, 5.61, 13.64], "to": [14.81, 9.48, 14.76],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Pipe elbow 3", "from": [13.72, 5.06, 13.66], "to": [14.78, 5.65, 14.74],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper patina joint 3", "from": [13.67, 8.06, 13.62], "to": [14.83, 8.27, 14.78],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "up": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "north": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "south": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "west": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "east": {"texture": "#copper", "uv": [0, 10, 16, 12]}
+      }
+    },
+    {
+      "name": "Corner stone pillar 4", "from": [1.36, 2.55, 12.5], "to": [3.44, 9.5, 14.6],
+      "faces": {
+        "down": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "east": {"texture": "#stone"}
+      }
+    },
+    {
+      "name": "Copper cap 4", "from": [0.54, 9.48, 12.97], "to": [2.96, 11.97, 15.43],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#copper", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#copper", "uv": [0, 0, 16, 16]}
+      }
+    },
+    {
+      "name": "Copper cap bevel 4", "from": [0.75, 11.97, 13.18], "to": [2.75, 12.19, 15.22],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Raised pin 4", "from": [1.41, 12.19, 13.92], "to": [2.09, 12.4, 14.48],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper downpipe 4", "from": [1.19, 5.61, 13.64], "to": [2.31, 9.48, 14.76],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Pipe elbow 4", "from": [1.22, 5.06, 13.66], "to": [2.28, 5.65, 14.74],
+      "faces": {
+        "down": {"texture": "#copper"},
+        "up": {"texture": "#copper"},
+        "north": {"texture": "#copper"},
+        "south": {"texture": "#copper"},
+        "west": {"texture": "#copper"},
+        "east": {"texture": "#copper"}
+      }
+    },
+    {
+      "name": "Copper patina joint 4", "from": [1.17, 8.06, 13.62], "to": [2.33, 8.27, 14.78],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "up": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "north": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "south": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "west": {"texture": "#copper", "uv": [0, 10, 16, 12]},
+        "east": {"texture": "#copper", "uv": [0, 10, 16, 12]}
+      }
+    },
+    {
+      "name": "Side copper return 1.75", "from": [1.24, 4.94, 2.07], "to": [2.26, 5.78, 13.93],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Copper collar 1.75 5.5", "from": [1.15, 4.87, 5.27], "to": [2.35, 5.88, 5.73],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 8]}
+      }
+    },
+    {
+      "name": "Copper collar 1.75 10.5", "from": [1.15, 4.87, 10.27], "to": [2.35, 5.88, 10.73],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 8]}
+      }
+    },
+    {
+      "name": "Side copper return 14.25", "from": [13.74, 4.94, 2.07], "to": [14.76, 5.78, 13.93],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Copper collar 14.25 5.5", "from": [13.65, 4.87, 5.27], "to": [14.85, 5.88, 5.73],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 8]}
+      }
+    },
+    {
+      "name": "Copper collar 14.25 10.5", "from": [13.65, 4.87, 10.27], "to": [14.85, 5.88, 10.73],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 8]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 8]}
+      }
+    },
+    {
+      "name": "Rear copper return", "from": [2.08, 4.95, 13.69], "to": [13.92, 5.78, 14.71],
+      "faces": {
+        "down": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "up": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "north": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "south": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "west": {"texture": "#copper", "uv": [1, 3, 15, 13]},
+        "east": {"texture": "#copper", "uv": [1, 3, 15, 13]}
+      }
+    },
+    {
+      "name": "Copper diamond 1", "from": [6.35, 5.09, 1.38], "to": [6.78, 8.39, 1.72], "rotation": {"origin": [8, 6.74, 1.62], "axis": "z", "angle": 45},
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 14]}
+      }
+    },
+    {
+      "name": "Copper diamond 2", "from": [9.22, 5.09, 1.38], "to": [9.65, 8.39, 1.72], "rotation": {"origin": [8, 6.74, 1.62], "axis": "z", "angle": 45},
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 14]}
+      }
+    },
+    {
+      "name": "Copper diamond 3", "from": [6.78, 5.09, 1.38], "to": [9.22, 5.52, 1.72], "rotation": {"origin": [8, 6.74, 1.62], "axis": "z", "angle": 45},
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 14]}
+      }
+    },
+    {
+      "name": "Copper diamond 4", "from": [6.78, 7.96, 1.38], "to": [9.22, 8.39, 1.72], "rotation": {"origin": [8, 6.74, 1.62], "axis": "z", "angle": 45},
+      "faces": {
+        "down": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "up": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "north": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "south": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "west": {"texture": "#copper", "uv": [0, 2, 16, 14]},
+        "east": {"texture": "#copper", "uv": [0, 2, 16, 14]}
+      }
+    },
+    {
+      "name": "Luminous crystal heart", "from": [7.4, 12.62, 7.4], "to": [8.6, 15.32, 8.6], "rotation": {"origin": [8, 13, 8], "axis": "y", "angle": 45}, "light_emission": 15, "shade": false,
+      "faces": {
+        "down": {"texture": "#core", "uv": [0, 0, 16, 16]},
+        "up": {"texture": "#core", "uv": [0, 0, 16, 16]},
+        "north": {"texture": "#core", "uv": [0, 0, 16, 16]},
+        "south": {"texture": "#core", "uv": [0, 0, 16, 16]},
+        "west": {"texture": "#core", "uv": [0, 0, 16, 16]},
+        "east": {"texture": "#core", "uv": [0, 0, 16, 16]}
+      }
+    },
+    {
+      "name": "Luminous heart cap", "from": [7.62, 15.32, 7.62], "to": [8.38, 15.53, 8.38], "rotation": {"origin": [8, 13, 8], "axis": "y", "angle": 45}, "light_emission": 15, "shade": false,
+      "faces": {
+        "down": {"texture": "#core", "uv": [4, 4, 12, 12]},
+        "up": {"texture": "#core", "uv": [4, 4, 12, 12]},
+        "north": {"texture": "#core", "uv": [4, 4, 12, 12]},
+        "south": {"texture": "#core", "uv": [4, 4, 12, 12]},
+        "west": {"texture": "#core", "uv": [4, 4, 12, 12]},
+        "east": {"texture": "#core", "uv": [4, 4, 12, 12]}
+      }
+    },
+    {
+      "name": "Glass wall 1 north", "from": [6.8404, 12.59, 5.759], "to": [9.1596, 13.17, 5.781], "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 east", "from": [10.219, 12.59, 6.8404], "to": [10.241, 13.17, 9.1596], "light_emission": 12, "shade": false,
+      "faces": {
+        "east": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 south", "from": [6.8404, 12.59, 10.219], "to": [9.1596, 13.17, 10.241], "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 west", "from": [5.759, 12.59, 6.8404], "to": [5.781, 13.17, 9.1596], "light_emission": 12, "shade": false,
+      "faces": {
+        "west": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 diagonal -1 -1", "from": [5.5483, 12.59, 6.2942], "to": [7.0621, 13.17, 6.3162], "rotation": {"origin": [6.3052, 0, 6.3052], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 diagonal 1 -1", "from": [8.9379, 12.59, 6.2942], "to": [10.4517, 13.17, 6.3162], "rotation": {"origin": [9.6948, 0, 6.3052], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 diagonal 1 1", "from": [8.9379, 12.59, 9.6838], "to": [10.4517, 13.17, 9.7058], "rotation": {"origin": [9.6948, 0, 9.6948], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 1 diagonal -1 1", "from": [5.5483, 12.59, 9.6838], "to": [7.0621, 13.17, 9.7058], "rotation": {"origin": [6.3052, 0, 9.6948], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 13.1269, 16, 16]}
+      }
+    },
+    {
+      "name": "Glass wall 2 north", "from": [6.6688, 13.17, 5.429], "to": [9.3312, 14.16, 5.451], "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 east", "from": [10.549, 13.17, 6.6688], "to": [10.571, 14.16, 9.3312], "light_emission": 12, "shade": false,
+      "faces": {
+        "east": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 south", "from": [6.6688, 13.17, 10.549], "to": [9.3312, 14.16, 10.571], "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 west", "from": [5.429, 13.17, 6.6688], "to": [5.451, 14.16, 9.3312], "light_emission": 12, "shade": false,
+      "faces": {
+        "west": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 diagonal -1 -1", "from": [5.1855, 13.17, 6.0434], "to": [6.9233, 14.16, 6.0654], "rotation": {"origin": [6.0544, 0, 6.0544], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 diagonal 1 -1", "from": [9.0767, 13.17, 6.0434], "to": [10.8145, 14.16, 6.0654], "rotation": {"origin": [9.9456, 0, 6.0544], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 diagonal 1 1", "from": [9.0767, 13.17, 9.9346], "to": [10.8145, 14.16, 9.9566], "rotation": {"origin": [9.9456, 0, 9.9456], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 2 diagonal -1 1", "from": [5.1855, 13.17, 9.9346], "to": [6.9233, 14.16, 9.9566], "rotation": {"origin": [6.0544, 0, 9.9456], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 8.2229, 16, 13.1269]}
+      }
+    },
+    {
+      "name": "Glass wall 3 north", "from": [6.7572, 14.16, 5.599], "to": [9.2428, 14.92, 5.621], "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 east", "from": [10.379, 14.16, 6.7572], "to": [10.401, 14.92, 9.2428], "light_emission": 12, "shade": false,
+      "faces": {
+        "east": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 south", "from": [6.7572, 14.16, 10.379], "to": [9.2428, 14.92, 10.401], "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 west", "from": [5.599, 14.16, 6.7572], "to": [5.621, 14.92, 9.2428], "light_emission": 12, "shade": false,
+      "faces": {
+        "west": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 diagonal -1 -1", "from": [5.3724, 14.16, 6.1726], "to": [6.9948, 14.92, 6.1946], "rotation": {"origin": [6.1836, 0, 6.1836], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 diagonal 1 -1", "from": [9.0052, 14.16, 6.1726], "to": [10.6276, 14.92, 6.1946], "rotation": {"origin": [9.8164, 0, 6.1836], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 diagonal 1 1", "from": [9.0052, 14.16, 9.8054], "to": [10.6276, 14.92, 9.8274], "rotation": {"origin": [9.8164, 0, 9.8164], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Glass wall 3 diagonal -1 1", "from": [5.3724, 14.16, 9.8054], "to": [6.9948, 14.92, 9.8274], "rotation": {"origin": [6.1836, 0, 9.8164], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 4.4582, 16, 8.2229]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 north", "from": [6.6688, 14.135, 5.44], "to": [9.3312, 14.16, 5.61], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 east", "from": [10.39, 14.135, 6.6688], "to": [10.56, 14.16, 9.3312], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 south", "from": [6.6688, 14.135, 10.39], "to": [9.3312, 14.16, 10.56], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 west", "from": [5.44, 14.135, 6.6688], "to": [5.61, 14.16, 9.3312], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 diagonal -1 -1", "from": [5.2501, 14.135, 6.034], "to": [6.9879, 14.16, 6.204], "rotation": {"origin": [6.119, 0, 6.119], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 diagonal 1 -1", "from": [9.0121, 14.135, 6.034], "to": [10.7499, 14.16, 6.204], "rotation": {"origin": [9.881, 0, 6.119], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 diagonal 1 1", "from": [9.0121, 14.135, 9.796], "to": [10.7499, 14.16, 9.966], "rotation": {"origin": [9.881, 0, 9.881], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 3 diagonal -1 1", "from": [5.2501, 14.135, 9.796], "to": [6.9879, 14.16, 9.966], "rotation": {"origin": [6.119, 0, 9.881], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Glass wall 4 north", "from": [7.0016, 14.92, 6.069], "to": [8.9984, 15.48, 6.091], "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 east", "from": [9.909, 14.92, 7.0016], "to": [9.931, 15.48, 8.9984], "light_emission": 12, "shade": false,
+      "faces": {
+        "east": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 south", "from": [7.0016, 14.92, 9.909], "to": [8.9984, 15.48, 9.931], "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 west", "from": [6.069, 14.92, 7.0016], "to": [6.091, 15.48, 8.9984], "light_emission": 12, "shade": false,
+      "faces": {
+        "west": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 diagonal -1 -1", "from": [5.8891, 14.92, 6.5298], "to": [7.1925, 15.48, 6.5518], "rotation": {"origin": [6.5408, 0, 6.5408], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 diagonal 1 -1", "from": [8.8075, 14.92, 6.5298], "to": [10.1109, 15.48, 6.5518], "rotation": {"origin": [9.4592, 0, 6.5408], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 diagonal 1 1", "from": [8.8075, 14.92, 9.4482], "to": [10.1109, 15.48, 9.4702], "rotation": {"origin": [9.4592, 0, 9.4592], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Glass wall 4 diagonal -1 1", "from": [5.8891, 14.92, 9.4482], "to": [7.1925, 15.48, 9.4702], "rotation": {"origin": [6.5408, 0, 9.4592], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 1.6842, 16, 4.4582]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 north", "from": [6.7572, 14.895, 5.61], "to": [9.2428, 14.92, 6.08], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 east", "from": [9.92, 14.895, 6.7572], "to": [10.39, 14.92, 9.2428], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 south", "from": [6.7572, 14.895, 9.92], "to": [9.2428, 14.92, 10.39], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 west", "from": [5.61, 14.895, 6.7572], "to": [6.08, 14.92, 9.2428], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 diagonal -1 -1", "from": [5.551, 14.895, 6.1272], "to": [7.1734, 14.92, 6.5972], "rotation": {"origin": [6.3622, 0, 6.3622], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 diagonal 1 -1", "from": [8.8266, 14.895, 6.1272], "to": [10.449, 14.92, 6.5972], "rotation": {"origin": [9.6378, 0, 6.3622], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 diagonal 1 1", "from": [8.8266, 14.895, 9.4028], "to": [10.449, 14.92, 9.8728], "rotation": {"origin": [9.6378, 0, 9.6378], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 4 diagonal -1 1", "from": [5.551, 14.895, 9.4028], "to": [7.1734, 14.92, 9.8728], "rotation": {"origin": [6.3622, 0, 9.6378], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Glass wall 5 north", "from": [7.3552, 15.48, 6.749], "to": [8.6448, 15.82, 6.771], "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 east", "from": [9.229, 15.48, 7.3552], "to": [9.251, 15.82, 8.6448], "light_emission": 12, "shade": false,
+      "faces": {
+        "east": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 south", "from": [7.3552, 15.48, 9.229], "to": [8.6448, 15.82, 9.251], "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 west", "from": [6.749, 15.48, 7.3552], "to": [6.771, 15.82, 8.6448], "light_emission": 12, "shade": false,
+      "faces": {
+        "west": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 diagonal -1 -1", "from": [6.6367, 15.48, 7.0466], "to": [7.4785, 15.82, 7.0686], "rotation": {"origin": [7.0576, 0, 7.0576], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 diagonal 1 -1", "from": [8.5215, 15.48, 7.0466], "to": [9.3633, 15.82, 7.0686], "rotation": {"origin": [8.9424, 0, 7.0576], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "north": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 diagonal 1 1", "from": [8.5215, 15.48, 8.9314], "to": [9.3633, 15.82, 8.9534], "rotation": {"origin": [8.9424, 0, 8.9424], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Glass wall 5 diagonal -1 1", "from": [6.6367, 15.48, 8.9314], "to": [7.4785, 15.82, 8.9534], "rotation": {"origin": [7.0576, 0, 8.9424], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "south": {"texture": "#pearl", "uv": [0, 0, 16, 1.6842]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 north", "from": [7.0016, 15.455, 6.08], "to": [8.9984, 15.48, 6.76], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 east", "from": [9.24, 15.455, 7.0016], "to": [9.92, 15.48, 8.9984], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 south", "from": [7.0016, 15.455, 9.24], "to": [8.9984, 15.48, 9.92], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 west", "from": [6.08, 15.455, 7.0016], "to": [6.76, 15.48, 8.9984], "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 diagonal -1 -1", "from": [6.1475, 15.455, 6.4592], "to": [7.4509, 15.48, 7.1392], "rotation": {"origin": [6.7992, 0, 6.7992], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 diagonal 1 -1", "from": [8.5491, 15.455, 6.4592], "to": [9.8525, 15.48, 7.1392], "rotation": {"origin": [9.2008, 0, 6.7992], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 diagonal 1 1", "from": [8.5491, 15.455, 8.8608], "to": [9.8525, 15.48, 9.5408], "rotation": {"origin": [9.2008, 0, 9.2008], "axis": "y", "angle": 45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Beveled glass shoulder 5 diagonal -1 1", "from": [6.1475, 15.455, 8.8608], "to": [7.4509, 15.48, 9.5408], "rotation": {"origin": [6.7992, 0, 9.2008], "axis": "y", "angle": -45}, "light_emission": 12, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 6, 16, 8]}
+      }
+    },
+    {
+      "name": "Crystal crown", "from": [6.76, 15.8, 7.35], "to": [9.24, 15.82, 8.65], "light_emission": 13, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [0, 3, 16, 13]}
+      }
+    },
+    {
+      "name": "Crystal crown north facet", "from": [7.35, 15.8, 6.76], "to": [8.65, 15.82, 7.35], "light_emission": 13, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [3, 0, 13, 4]}
+      }
+    },
+    {
+      "name": "Crystal crown south facet", "from": [7.35, 15.8, 8.65], "to": [8.65, 15.82, 9.24], "light_emission": 13, "shade": false,
+      "faces": {
+        "up": {"texture": "#pearl", "uv": [3, 12, 13, 16]}
+      }
+    }
+  ]
+}

@@ -43,6 +43,9 @@ public final class NinaClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         XiaobaiRenderer.register();
+        ClientPlatform.registerWaystoneRendering();
+        ClientPlayNetworking.registerGlobalReceiver(WaystonePackets.Menu.TYPE,
+            (payload, context) -> ClientPlatform.setScreen(context.client(), new WaystoneScreen(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> harvestConnection = null);
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!level.isClientSide() || !ClientPlayNetworking.canSend(CropHarvesting.HeldItemsPayload.TYPE)

@@ -30,6 +30,10 @@ final class ClientPlatform {
         ${actionBar};
     }
 
+    static void registerWaystoneRendering() {
+        ${waystoneRenderLayer}
+    }
+
     static int lightDampening(BlockState from, BlockState to, Direction direction) {
         return Math.max(1, LightEngine.${lightDampeningInto}(from, to, direction, to.${lightDampening}()));
     }

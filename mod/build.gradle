@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.11'
+version = '0.10.12'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -51,10 +51,16 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
         identifier: legacyNames ? 'ResourceLocation' : 'Identifier',
+        blockCodec: sdlInput ? '' :
+            '@Override\n    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {\n        return CODEC;\n    }',
         xiaobaiBedCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<XiaobaiBed> CODEC = simpleCodec(XiaobaiBed::new);',
-        xiaobaiBedCodecMethod: sdlInput ? '' :
-            '@Override\n    protected com.mojang.serialization.MapCodec<XiaobaiBed> codec() {\n        return CODEC;\n    }',
+        waystoneCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<WaystoneBlock> CODEC = simpleCodec(WaystoneBlock::new);',
+        waystonePushReaction: sdlInput ? 'IMMOVEABLE' : 'BLOCK',
+        waystoneRenderLayer: remapped
+            ? 'net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(WaystoneBlock.BLOCK, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);'
+            : '',
         dogBedRespawnConfig: minecraftVersion == '1.21.8'
             ? 'new ServerPlayer.RespawnConfig(world.dimension(), pos, facing(state), false)'
             : 'new ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(world.dimension(), pos, facing(state), 0.0F), false)',
@@ -63,8 +69,10 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         blockDropsRule: legacyNames ? 'getBoolean(GameRules.RULE_DOBLOCKDROPS)' : 'get(GameRules.BLOCK_DROPS)',
         horsePackage: legacyNames ? 'horse' : 'equine',
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
+        clientboundPlay: remapped ? 'playS2C' : 'clientboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
+        screenBackground: remapped ? 'renderBackground' : 'extractBackground',
         mainCamera: minecraftVersion in ['26.2', '26.3'] ? 'mainCamera' : 'getMainCamera',
         cameraPosition: legacyNames ? 'getPosition' : 'position',
         cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
@@ -88,6 +96,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',
         keyEventParameters: minecraftVersion == '1.21.8' ? 'int keyCode, int scanCode, int modifiers' : 'KeyEvent event',
         keyEventArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode, modifiers' : 'event',
+        keyEventCode: minecraftVersion == '1.21.8' ? 'keyCode' : 'event.key()',
         inputKeyArguments: minecraftVersion == '1.21.8' ? 'keyCode, scanCode' : 'event',
         menuKeyPress: minecraftVersion == '1.21.8'
             ? 'screen.keyPressed(key, 0, 0)' : 'screen.keyPressed(new KeyEvent(key, ClientGamepads.shortcutKey(key), 0))',
@@ -164,7 +173,7 @@ tasks.named('processResources') {
             expand(size: veinSize)
         }
     }
-    ['prismheart_ore', 'xiaobai_bed'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
