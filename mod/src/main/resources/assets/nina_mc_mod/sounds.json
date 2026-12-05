@@ -1,0 +1,38 @@
+{
+  "xiaobai.greet": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.greet",
+    "sounds": ["nina_mc_mod:xiaobai/greet_1", "nina_mc_mod:xiaobai/greet_2"]
+  },
+  "xiaobai.pet": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.pet",
+    "sounds": ["nina_mc_mod:xiaobai/pet_1", "nina_mc_mod:xiaobai/pet_2"]
+  },
+  "xiaobai.guard": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.guard",
+    "sounds": ["nina_mc_mod:xiaobai/guard"]
+  },
+  "xiaobai.bite": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.bite",
+    "sounds": ["nina_mc_mod:xiaobai/bite"]
+  },
+  "xiaobai.hurt": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.hurt",
+    "sounds": ["nina_mc_mod:xiaobai/hurt_1", "nina_mc_mod:xiaobai/hurt_2"]
+  },
+  "xiaobai.settle": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.settle",
+    "sounds": ["nina_mc_mod:xiaobai/settle"]
+  },
+  "xiaobai.breath": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.breath",
+    "sounds": ["nina_mc_mod:xiaobai/breath"]
+  },
+  "xiaobai.wake": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.wake",
+    "sounds": ["nina_mc_mod:xiaobai/wake"]
+  },
+  "xiaobai.sniff": {
+    "subtitle": "subtitles.nina_mc_mod.xiaobai.sniff",
+    "sounds": ["nina_mc_mod:xiaobai/sniff"]
+  }
+}

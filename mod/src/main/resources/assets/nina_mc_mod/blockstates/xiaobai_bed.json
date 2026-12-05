@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "nina_mc_mod:block/xiaobai_bed" },
+    "facing=east": { "model": "nina_mc_mod:block/xiaobai_bed", "y": 90 },
+    "facing=south": { "model": "nina_mc_mod:block/xiaobai_bed", "y": 180 },
+    "facing=west": { "model": "nina_mc_mod:block/xiaobai_bed", "y": 270 }
+  }
+}

@@ -42,6 +42,7 @@ public final class NinaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        XiaobaiRenderer.register();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> harvestConnection = null);
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!level.isClientSide() || !ClientPlayNetworking.canSend(CropHarvesting.HeldItemsPayload.TYPE)

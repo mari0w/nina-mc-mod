@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "#minecraft:wool"
+  },
+  "pattern": ["PWP", "PPP"],
+  "result": { "id": "nina_mc_mod:xiaobai_bed" }
+}

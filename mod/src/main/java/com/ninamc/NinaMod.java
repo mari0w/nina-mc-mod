@@ -21,6 +21,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.portal.TeleportTransition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,6 +39,7 @@ public final class NinaMod implements ModInitializer {
         ItemStackLimits.register();
         ChestCarrying.register();
         CropHarvesting.register();
+        XiaobaiCompanion.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 
@@ -55,6 +57,10 @@ public final class NinaMod implements ModInitializer {
 
     static Settings settings() {
         return settings;
+    }
+
+    public static TeleportTransition findDogBedRespawn(ServerPlayer player, TeleportTransition.PostTeleportTransition post) {
+        return XiaobaiBed.findRespawn(player, post);
     }
 
     public static boolean collectsChainDrops(ServerPlayer player, ServerLevel level, BlockState state,

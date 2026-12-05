@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.9'
+version = '0.10.10'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -51,6 +51,14 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
         identifier: legacyNames ? 'ResourceLocation' : 'Identifier',
+        xiaobaiBedCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<XiaobaiBed> CODEC = simpleCodec(XiaobaiBed::new);',
+        xiaobaiBedCodecMethod: sdlInput ? '' :
+            '@Override\n    protected com.mojang.serialization.MapCodec<XiaobaiBed> codec() {\n        return CODEC;\n    }',
+        dogBedRespawnConfig: minecraftVersion == '1.21.8'
+            ? 'new ServerPlayer.RespawnConfig(world.dimension(), pos, facing(state), false)'
+            : 'new ServerPlayer.RespawnConfig(net.minecraft.world.level.storage.LevelData.RespawnData.of(world.dimension(), pos, facing(state), 0.0F), false)',
+        dogBedRespawnData: minecraftVersion == '1.21.8' ? 'config' : 'config.respawnData()',
         gameRulesClass: legacyNames ? 'GameRules' : 'gamerules.GameRules',
         blockDropsRule: legacyNames ? 'getBoolean(GameRules.RULE_DOBLOCKDROPS)' : 'get(GameRules.BLOCK_DROPS)',
         horsePackage: legacyNames ? 'horse' : 'equine',
@@ -115,8 +123,9 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
     def fabricDependency = remapped ? 'modImplementation' : 'implementation'
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
-    ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-events-interaction-v0', 'fabric-item-api-v1', 'fabric-lifecycle-events-v1',
-        'fabric-networking-api-v1', 'fabric-rendering-v1'].each { module ->
+    ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-entity-events-v1', 'fabric-events-interaction-v0',
+        'fabric-item-api-v1', 'fabric-lifecycle-events-v1', 'fabric-networking-api-v1', 'fabric-object-builder-api-v1',
+        'fabric-rendering-v1'].each { module ->
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (remapped) {
@@ -155,12 +164,14 @@ tasks.named('processResources') {
             expand(size: veinSize)
         }
     }
-    from('src/main/loot/prismheart_ore.json.template') {
-        into('data/nina_mc_mod/loot_table/blocks')
-        rename { 'prismheart_ore.json' }
-        expand(explosionCondition: modernDataFormat
-            ? '"condition": { "type": "minecraft:survives_explosion" }'
-            : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')
+    ['prismheart_ore', 'xiaobai_bed'].each { name ->
+        from('src/main/loot/drop_self.json.template') {
+            into('data/nina_mc_mod/loot_table/blocks')
+            rename { "${name}.json" }
+            expand(blockName: name, explosionCondition: modernDataFormat
+                ? '"condition": { "type": "minecraft:survives_explosion" }'
+                : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')
+        }
     }
 }
 
