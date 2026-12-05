@@ -1,3 +1,6 @@
 {
-  "values": ["nina_mc_mod:xiaobai_bed"]
+  "values": [
+    "nina_mc_mod:xiaobai_bed",
+    "nina_mc_mod:storage_hub"
+  ]
 }

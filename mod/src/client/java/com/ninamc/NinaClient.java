@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
@@ -44,6 +45,12 @@ public final class NinaClient implements ClientModInitializer {
     public void onInitializeClient() {
         XiaobaiRenderer.register();
         ClientPlatform.registerWaystoneRendering();
+        MenuScreens.register(StorageMenu.TYPE, StorageScreen::new);
+        ClientPlayNetworking.registerGlobalReceiver(StoragePackets.Page.TYPE, (payload, context) -> {
+            if (ClientPlatform.screen(context.client()) instanceof StorageScreen screen) {
+                screen.receive(payload);
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(WaystonePackets.Menu.TYPE,
             (payload, context) -> ClientPlatform.setScreen(context.client(), new WaystoneScreen(payload)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> harvestConnection = null);

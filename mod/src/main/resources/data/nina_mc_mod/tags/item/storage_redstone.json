@@ -1,0 +1,23 @@
+{
+  "values": [
+    "minecraft:redstone",
+    "minecraft:redstone_torch",
+    "minecraft:redstone_block",
+    "minecraft:repeater",
+    "minecraft:comparator",
+    "minecraft:piston",
+    "minecraft:sticky_piston",
+    "minecraft:observer",
+    "minecraft:dispenser",
+    "minecraft:dropper",
+    "minecraft:hopper",
+    "minecraft:lever",
+    "minecraft:tripwire_hook",
+    "minecraft:target",
+    "minecraft:daylight_detector",
+    "minecraft:sculk_sensor",
+    "minecraft:calibrated_sculk_sensor",
+    "minecraft:redstone_lamp",
+    "minecraft:note_block"
+  ]
+}

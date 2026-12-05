@@ -32,6 +32,9 @@ final class NinaController {
     private Screen previousScreen;
     private LocalPlayer previousPlayer;
     private boolean sneaking;
+    private boolean storageShouldersConsumed;
+    private int storageDirection;
+    private int storageDirectionTicks;
     private int menuDirection;
     private int scrollDirection;
     private long frameTime;
@@ -47,6 +50,9 @@ final class NinaController {
         }
         previousPlayer = client.player;
         sample = input;
+        if (screen instanceof StorageScreen storage) {
+            storage.setControllerHints(input.connected());
+        }
 
         if (!input.connected() || screen != previousScreen) {
             previousScreen = screen;
@@ -56,6 +62,9 @@ final class NinaController {
             scrollDirection = 0;
             previousSlot.reset();
             nextSlot.reset();
+            storageShouldersConsumed = shoulderHeld(input.buttons());
+            storageDirection = 0;
+            storageDirectionTicks = 0;
             return false;
         }
 
@@ -67,9 +76,13 @@ final class NinaController {
             && !controls.down(Action.TOGGLE_LIGHT_LEVELS, previousButtons);
         boolean sneakPressed = !resetSneak && controls.down(Action.SNEAK, buttons)
             && !controls.down(Action.SNEAK, previousButtons);
+        var before = previousButtons;
         previousButtons = buttons;
         if (sortingInventory) {
             pressed.removeAll(settings.sortGamepad().buttons());
+        }
+        if (screen instanceof StorageScreen storage && storageShortcut(storage, settings, before, buttons, pressed)) {
+            return false;
         }
         if (screen != null) {
             menu(client, screen, pressed);
@@ -81,6 +94,33 @@ final class NinaController {
             return lightToggle;
         }
         return false;
+    }
+
+    private boolean storageShortcut(StorageScreen storage, Settings settings, Set<GamepadButton> before,
+                                    Set<GamepadButton> buttons, Set<GamepadButton> pressed) {
+        var bulkStore = settings.sortGamepad();
+        if (bulkStore.matches(buttons::contains) && !bulkStore.matches(before::contains)) {
+            storageShouldersConsumed |= shoulderHeld(buttons);
+            storage.storeBackpack();
+            return true;
+        }
+        if (storageShouldersConsumed) {
+            storageShouldersConsumed = shoulderHeld(buttons);
+        } else {
+            boolean left = before.contains(GamepadButton.LEFT_BUMPER) && !buttons.contains(GamepadButton.LEFT_BUMPER);
+            boolean right = before.contains(GamepadButton.RIGHT_BUMPER) && !buttons.contains(GamepadButton.RIGHT_BUMPER);
+            if (left != right) {
+                storage.stepCategory(right ? 1 : -1);
+                return true;
+            }
+        }
+        boolean previousPage = pressed.contains(GamepadButton.LEFT_TRIGGER);
+        boolean nextPage = pressed.contains(GamepadButton.RIGHT_TRIGGER);
+        return previousPage != nextPage && storage.turnPage(nextPage ? 1 : -1, true);
+    }
+
+    private static boolean shoulderHeld(Set<GamepadButton> buttons) {
+        return buttons.contains(GamepadButton.LEFT_BUMPER) || buttons.contains(GamepadButton.RIGHT_BUMPER);
     }
 
     private void gameplay(Minecraft client, Settings settings) {
@@ -174,7 +214,7 @@ final class NinaController {
 
     private void containerMenu(Minecraft client, AbstractContainerScreen<?> container, Set<GamepadButton> pressed) {
         if (pressed.contains(GamepadButton.Y)) {
-            NinaContainerControls.quickMove(container);
+            NinaContainerControls.quickMove(client, container);
             return;
         }
         if (pressed.contains(GamepadButton.A) || pressed.contains(GamepadButton.X)) {
@@ -182,9 +222,12 @@ final class NinaController {
                 ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT);
             return;
         }
-        int dx = pressed.contains(GamepadButton.DPAD_RIGHT) ? 1 : pressed.contains(GamepadButton.DPAD_LEFT) ? -1 : 0;
-        int dy = pressed.contains(GamepadButton.DPAD_DOWN) ? 1 : pressed.contains(GamepadButton.DPAD_UP) ? -1 : 0;
-        if (dx != 0 || dy != 0) {
+        boolean storage = container instanceof StorageScreen;
+        var directions = storage ? sample.buttons() : pressed;
+        int dx = directions.contains(GamepadButton.DPAD_RIGHT) ? 1 : directions.contains(GamepadButton.DPAD_LEFT) ? -1 : 0;
+        int dy = directions.contains(GamepadButton.DPAD_DOWN) ? 1 : directions.contains(GamepadButton.DPAD_UP) ? -1 : 0;
+        boolean move = storage ? shouldMoveStorageCursor(dx, dy) : dx != 0 || dy != 0;
+        if (move) {
             NinaContainerControls.snap(client, container, dx, dy);
         }
         float stickY = sample.look().y();
@@ -195,6 +238,14 @@ final class NinaController {
                 client.mouseHandler.getScaledYPos(window), 0, scroll);
         }
         scrollDirection = scroll;
+    }
+
+    private boolean shouldMoveStorageCursor(int dx, int dy) {
+        int direction = dx * 3 + dy;
+        storageDirectionTicks = direction == 0 || direction != storageDirection ? 0 : storageDirectionTicks + 1;
+        storageDirection = direction;
+        return direction != 0 && (storageDirectionTicks == 0
+            || storageDirectionTicks >= 8 && (storageDirectionTicks - 8) % 3 == 0);
     }
 
     private static boolean switchTab(Screen screen, int step) {

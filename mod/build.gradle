@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.16'
+version = '0.10.17'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -57,6 +57,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<XiaobaiBed> CODEC = simpleCodec(XiaobaiBed::new);',
         waystoneCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<WaystoneBlock> CODEC = simpleCodec(WaystoneBlock::new);',
+        storageCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<StorageHub> CODEC = simpleCodec(StorageHub::new);',
         waystonePushReaction: sdlInput ? 'IMMOVEABLE' : 'BLOCK',
         waystoneRenderLayer: remapped
             ? 'net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(WaystoneBlock.BLOCK, net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT);'
@@ -73,6 +75,16 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
         containerRender: remapped ? 'render' : 'extractRenderState',
+        storageBackgroundMethod: remapped ? 'protected void renderBg' : 'public void extractBackground',
+        storageBackgroundArguments: remapped ? 'GuiGraphics graphics, float delta, int mouseX, int mouseY' :
+            'GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta',
+        storageSuperBackground: remapped ? '' : 'super.extractBackground(graphics, mouseX, mouseY, delta);',
+        storageLabels: remapped ? 'renderLabels' : 'extractLabels',
+        storageItem: remapped ? 'renderItem' : 'item',
+        storageShiftDown: minecraftVersion == '1.21.8' ? 'hasShiftDown()' : 'event.hasShiftDown()',
+        storageClick: minecraftVersion == '1.21.8' ? 'x, y, button' : 'event, doubleClick',
+        storageScreenInit: remapped ? 'super(menu, inventory, title);\n        imageWidth = StorageMenu.WIDTH;\n        imageHeight = StorageMenu.HEIGHT;' :
+            'super(menu, inventory, title, StorageMenu.WIDTH, StorageMenu.HEIGHT);',
         outsideClickParameters: minecraftVersion == '1.21.8'
             ? 'double x, double y, int left, int top, int button' : 'double x, double y, int left, int top',
         screenBackground: remapped ? 'renderBackground' : 'extractBackground',
@@ -185,7 +197,7 @@ tasks.named('processResources') {
             expand(size: veinSize)
         }
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
