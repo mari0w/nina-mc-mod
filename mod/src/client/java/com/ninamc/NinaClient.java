@@ -53,6 +53,7 @@ public final class NinaClient implements ClientModInitializer {
             return InteractionResult.SUCCESS;
         });
         ClientTickEvents.START_CLIENT_TICK.register(this::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientTorchLight::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> GAMEPADS.close());
         ClientMinimap minimap = new ClientMinimap();
         MinimapHud hud = new MinimapHud(minimap);
