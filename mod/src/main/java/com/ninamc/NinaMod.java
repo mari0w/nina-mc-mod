@@ -45,7 +45,9 @@ public final class NinaMod implements ModInitializer {
         ServerPlayNetworking.registerGlobalReceiver(ChainHeldPayload.TYPE,
             (payload, context) -> CHAIN_MINING.updateHeld(context.player(), payload.held()));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CHAIN_MINING.disconnect(handler.player));
+        PlayerBlockBreakEvents.BEFORE.register(CHAIN_MINING::beforeBreak);
         PlayerBlockBreakEvents.AFTER.register(CHAIN_MINING::afterBreak);
+        PlayerBlockBreakEvents.CANCELED.register(CHAIN_MINING::cancelBreak);
         ServerTickEvents.END_SERVER_TICK.register(server -> CHAIN_MINING.breakPending());
         ServerTickEvents.END_SERVER_TICK.register(HotbarRefill::refillPending);
     }
