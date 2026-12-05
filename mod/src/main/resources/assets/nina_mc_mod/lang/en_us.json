@@ -1,4 +1,5 @@
 {
+  "nina_mc_mod.inventory.trash": "Trash · Discards the entire stack permanently",
   "block.nina_mc_mod.prismheart_ore": "Prismheart Ore",
   "block.nina_mc_mod.waystone": "Waystone",
   "nina_mc_mod.waystone.depart": "Depart from %s",

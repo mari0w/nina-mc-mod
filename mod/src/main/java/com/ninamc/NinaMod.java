@@ -41,6 +41,7 @@ public final class NinaMod implements ModInitializer {
         CropHarvesting.register();
         XiaobaiCompanion.register();
         Waystones.register();
+        InventoryTrash.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);
 

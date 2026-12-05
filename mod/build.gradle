@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.14'
+version = '0.10.15'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -72,6 +72,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         clientboundPlay: remapped ? 'playS2C' : 'clientboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
         hudText: remapped ? 'drawString' : 'text',
+        containerRender: remapped ? 'render' : 'extractRenderState',
+        outsideClickParameters: minecraftVersion == '1.21.8'
+            ? 'double x, double y, int left, int top, int button' : 'double x, double y, int left, int top',
         screenBackground: remapped ? 'renderBackground' : 'extractBackground',
         mainCamera: minecraftVersion in ['26.2', '26.3'] ? 'mainCamera' : 'getMainCamera',
         cameraPosition: legacyNames ? 'getPosition' : 'position',
