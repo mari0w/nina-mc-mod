@@ -234,7 +234,8 @@ final class FurnitureAppearance {
         KITCHEN_CABINET("kitchen_cabinet", () -> KitchenCabinet.BLOCK, List.of(${kitchenCabinetStyles}), false),
         COOKTOP("cooktop", () -> KitchenAppliance.COOKTOP, List.of(${cooktopStyles}), KitchenAppliance.STYLE),
         RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE),
-        MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false);
+        MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
+        VILLA_RAILING("villa_railing", () -> VillaRailing.BLOCK, List.of(${villaRailingStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
