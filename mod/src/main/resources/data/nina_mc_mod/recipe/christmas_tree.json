@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "FSF",
+    "FLF"
+  ],
+  "key": {
+    "S": "minecraft:spruce_sapling",
+    "F": "minecraft:spruce_leaves",
+    "L": "minecraft:spruce_log"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_tree"
+  }
+}

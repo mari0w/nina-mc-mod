@@ -18,6 +18,9 @@
         "lid": ["trash_can_lid", 9]
       }
     },
+    "christmas_tree": {
+      "styles": ["natural", "classic", "snowy", "frost", "candy", "party"]
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",
