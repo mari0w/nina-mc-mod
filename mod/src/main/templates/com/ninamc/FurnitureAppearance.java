@@ -141,6 +141,7 @@ final class FurnitureAppearance {
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
         TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
+        WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
 
         final String id;

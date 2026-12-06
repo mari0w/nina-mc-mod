@@ -29,6 +29,13 @@
         "interior": ["toilet_interior", -13]
       }
     },
+    "washbasin": {
+      "styles": ["floating_oak", "walnut_vanity", "ceramic_pedestal", "open_frame"],
+      "tints": {
+        "body": ["washbasin_oak", 0],
+        "pedestal": ["washbasin_porcelain", 4]
+      }
+    },
     "furniture_bed": {
       "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
     },
