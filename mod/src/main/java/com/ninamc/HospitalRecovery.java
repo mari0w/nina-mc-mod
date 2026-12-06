@@ -29,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
 
 public final class HospitalRecovery {
     private static final double LIMIT_SQUARED = 20 * 20;
-    private static final int TREATMENT_DURATION = 30 * 20;
+    private static final int TICKS_PER_SECOND = 20;
+    private static final int TREATMENT_DURATION = 30 * TICKS_PER_SECOND;
     private static final AttributeModifier LOW_HEALTH = new AttributeModifier(
         Platform.id("hospital_low_health"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SLOW_WALK = new AttributeModifier(
@@ -191,7 +192,7 @@ public final class HospitalRecovery {
             long remaining = patient.treatmentEndsAt() - time(player.level());
             if (remaining <= 0) {
                 finish(player);
-            } else if (remaining % 20 == 0) {
+            } else if (remaining % TICKS_PER_SECOND == 0) {
                 showProgress(player, (int) remaining);
             }
         }
@@ -244,7 +245,9 @@ public final class HospitalRecovery {
 
     private static void showProgress(ServerPlayer player, int remaining) {
         var segments = WaystoneEffects.progressSegments(TREATMENT_DURATION, remaining);
-        player.sendOverlayMessage(Component.empty().append(segments.get(0)).append(segments.get(1)));
+        int seconds = Math.ceilDiv(remaining, TICKS_PER_SECOND);
+        player.sendOverlayMessage(Component.translatable("nina_mc_mod.hospital.treatment_progress",
+            segments.get(0), segments.get(1), seconds));
     }
 
     private static void clear(ServerPlayer player) {

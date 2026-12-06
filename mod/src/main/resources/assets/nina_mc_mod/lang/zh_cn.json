@@ -354,5 +354,6 @@
   "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "暖白诊袍",
   "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "青绿诊疗服",
   "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "雾蓝手术服",
-  "nina_mc_mod.hospital.start_treatment": "开始治疗"
+  "nina_mc_mod.hospital.start_treatment": "开始治疗",
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s 秒"
 }

@@ -354,5 +354,6 @@
   "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "Ivory clinic coat",
   "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "Teal scrubs",
   "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "Blue surgical scrubs",
-  "nina_mc_mod.hospital.start_treatment": "Start treatment"
+  "nina_mc_mod.hospital.start_treatment": "Start treatment",
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s s"
 }
