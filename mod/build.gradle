@@ -46,6 +46,7 @@ loom {
 }
 
 apply from: 'furniture.gradle'
+apply from: 'beds.gradle'
 
 def platformSources = tasks.register('generatePlatformSources', Sync) {
     def legacyNames = minecraftVersion in ['1.21.8', '1.21.9', '1.21.10']
@@ -74,6 +75,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         washbasinStyles: furnitureStyles('washbasin'),
         washbasinShapes: washbasinShapes,
         christmasTreeParts: christmasTreeParts,
+        furnitureBedStyles: furnitureStyles('furniture_bed'),
+        furnitureBedWidths: furnitureBedWidths,
+        furnitureBedShapes: furnitureBedShapes,
         christmasTreePushReaction: sdlInput ? 'IMMOVEABLE' : 'BLOCK',
         christmasTreeCodec: sdlInput ? '' : '''
     @Override
@@ -218,7 +222,7 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
     def fabricDependency = remapped ? 'modImplementation' : 'implementation'
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
-    ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-entity-events-v1', 'fabric-events-interaction-v0',
+    ['fabric-biome-api-v1', 'fabric-creative-tab-api-v1', 'fabric-data-attachment-api-v1', 'fabric-entity-events-v1', 'fabric-events-interaction-v0',
         'fabric-item-api-v1', 'fabric-lifecycle-events-v1', 'fabric-networking-api-v1', 'fabric-object-builder-api-v1',
         'fabric-particles-v1', 'fabric-rendering-v1'].each { module ->
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
@@ -276,11 +280,11 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'dining_table', 'dining_stool'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'dining_table', 'dining_stool'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
-            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
+            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
                 explosionCondition: modernDataFormat
                 ? '"condition": { "type": "minecraft:survives_explosion" }'
                 : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')

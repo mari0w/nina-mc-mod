@@ -74,6 +74,11 @@ final class FurnitureAppearance {
             pos = ChristmasTree.root(hit, state);
         } else if (kind == Kind.SHOWER) {
             pos = Shower.root(hit, state);
+        } else if (kind == Kind.FURNITURE_BED) {
+            pos = FurnitureBed.root(hit, state);
+            if (!FurnitureBed.complete(level, pos)) {
+                return;
+            }
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
@@ -122,6 +127,10 @@ final class FurnitureAppearance {
             Shower.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.FURNITURE_BED) {
+            FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
         if (kind == Kind.DINING_TABLE) {
             var table = DiningTable.findLayout(level, editing.anchor, level.getBlockState(editing.anchor));
             if (editing.table.equals(table)) {
@@ -157,6 +166,7 @@ final class FurnitureAppearance {
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
         XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false),
+        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false);
 

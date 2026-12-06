@@ -49,6 +49,9 @@
         "body": ["toilet_ceramic", 0]
       }
     },
+    "furniture_bed": {
+      "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
+    },
     "dining_table": {
       "styles": ["oak", "graphite", "stone", "walnut"],
       "tints": {

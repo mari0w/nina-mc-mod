@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:beds"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_bed"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:furniture_bed"
+    ]
+  }
+}
