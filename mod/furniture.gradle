@@ -8,6 +8,9 @@ apply from: 'src/main/furniture/curtain.gradle'
 def refrigeratorModelFile = file('src/main/furniture/refrigerator.gradle')
 apply from: refrigeratorModelFile
 
+def washerModelFile = file('src/main/furniture/washer.gradle')
+apply from: washerModelFile
+
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
@@ -22,6 +25,9 @@ def kitchenModelFile = file('src/main/furniture/kitchen.gradle')
 def kitchenDesignFile = file('src/main/furniture/kitchen.json')
 apply from: kitchenModelFile
 
+def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
+apply from: cabinetModelFile
+
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
 ext.furniturePaletteValues = options.palettes.collect {
@@ -33,6 +39,7 @@ ext.furnitureStyles = { String kind ->
 
 ext.modernLampDefinitions = lampShapes(options)
 ext.diningStyles = { String kind -> options.furniture[kind].styles }
+ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.styles)
 
 def treeFile = file('src/main/furniture/christmas_tree.json')
 def tree = new JsonSlurper().parse(treeFile)
@@ -58,7 +65,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), refrigeratorModelFile, kitchenModelFile, kitchenDesignFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -88,8 +95,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }]
             }
         }
+        generateCabinetMaterials(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
+        generateWashingMachine(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))
@@ -199,6 +208,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 } else if (kind == 'xiaobai_bowls') {
                     writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
+                } else if (kind == 'kitchen_cabinet') {
+                    writeJson("models/${styleModels.first()}", kitchenCabinetModel(style))
                 } else if (kind == 'washbasin') {
                     def basin = washbasin.styles[style]
                     def boxes = basin.boxes + washbasin.bowls[basin.bowl] + washbasin.tap

@@ -55,6 +55,8 @@ public final class NinaMod implements ModInitializer {
         DiningStool.register();
         Curtain.register();
         Refrigerator.register();
+        WashingMachine.register();
+        KitchenCabinet.register();
         KitchenAppliance.register();
         FurnitureAppearance.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);

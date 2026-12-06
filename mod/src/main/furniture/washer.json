@@ -1,0 +1,20 @@
+{
+  "front_load": {
+    "program": "wash", "body": "DDDCE0", "panel": "porcelain", "door": "round", "rim": "silver"
+  },
+  "top_load": {
+    "program": "wash", "body": "B5C8CA", "panel": "slate", "door": "top", "rim": "porcelain"
+  },
+  "silver_dryer": {
+    "program": "dry", "body": "A6ABB1", "panel": "slate", "door": "round", "rim": "silver"
+  },
+  "square_dryer": {
+    "program": "dry", "body": "555D65", "panel": "graphite", "door": "square", "rim": "graphite"
+  },
+  "cream_combo": {
+    "program": "combo", "body": "D8C6AD", "panel": "espresso", "door": "round", "rim": "bronze"
+  },
+  "graphite_combo": {
+    "program": "combo", "body": "697075", "panel": "graphite", "door": "wide", "rim": "slate"
+  }
+}

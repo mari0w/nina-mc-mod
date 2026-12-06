@@ -181,6 +181,11 @@ final class FurnitureAppearanceScreen extends Screen {
                 : Component.translatable(PREFIX + "kitchen.size", appliance.width(style));
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, size, x + 188 - font.width(size) / 2, y + 127, 0xffd4e0d6, false);
+        } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {
+            var name = Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style));
+            var program = WashingMachine.programName(style);
+            graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
+            graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
             var name = Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
@@ -192,6 +197,8 @@ final class FurnitureAppearanceScreen extends Screen {
                 x + 178, y + 180, 0xffd4e0d6, false);
             drawItem(graphics, preview, x + 159, y + 93, 4.35f);
             drawFootprint(graphics, x + 238, y + 94);
+        } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {
+            drawItem(graphics, preview, x + 188, y + 88, 4.0f);
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }

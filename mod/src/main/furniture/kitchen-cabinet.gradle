@@ -1,0 +1,173 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.generateCabinetMaterials = { File output ->
+    def directory = new File(output, 'textures/block/kitchen_cabinet')
+    directory.mkdirs()
+    def materials = [
+        porcelain: 0xeae3d5, glaze: 0xc3d3c5, rim: 0x999f84, blue: 0x7196a4,
+        brass: 0xbc9660, steel: 0xaab4b7, iron: 0x444c4f, bamboo: 0xc99555
+    ]
+    materials.each { name, base ->
+        def image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB)
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                int shade = (7 - y).intdiv(3) + (x * 13 + y * 7).mod(5) - 2
+                int rgb = [16, 8, 0].inject(0) { value, shift ->
+                    value | (Math.clamp(((base >> shift) & 255) + shade, 0, 255) << shift)
+                }
+                image.setRGB(x, y, rgb)
+            }
+        }
+        ImageIO.write(image, 'PNG', new File(directory, "${name}.png"))
+    }
+    def glass = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+    for (int y = 0; y < 32; y++) {
+        for (int x = 0; x < 32; x++) {
+            int diagonal = x + y
+            int opacity = diagonal in 16..17 || diagonal == 21 ? 53 : 17
+            glass.setRGB(x, y, (opacity << 24) | 0xbfdde1)
+        }
+    }
+    ImageIO.write(glass, 'PNG', new File(directory, 'glass.png'))
+}
+
+ext.kitchenCabinetModel = { String style ->
+    boolean oak = style == 'oak_glass'
+    boolean graphite = style == 'graphite_glass'
+    boolean walnut = style == 'walnut_drawers'
+    boolean glazed = oak || graphite
+    String body = oak ? 'oak' : graphite ? 'slate' : walnut ? 'walnut' : 'paint'
+    String trim = graphite ? 'iron' : walnut ? 'walnut_edge' : 'oak_edge'
+    String handle = graphite ? 'steel' : 'brass'
+    def textures = [
+        oak: 'nina_mc_mod:block/dining/oak', oak_edge: 'nina_mc_mod:block/dining/oak_edge',
+        slate: 'nina_mc_mod:block/dining/slate', paint: 'nina_mc_mod:block/washbasin_porcelain',
+        stone: 'nina_mc_mod:block/dining/stone', walnut: 'nina_mc_mod:block/dining/walnut',
+        walnut_edge: 'nina_mc_mod:block/dining/walnut_edge'
+    ]
+    textures.particle = textures[body]
+    ['porcelain', 'glaze', 'rim', 'blue', 'brass', 'steel', 'iron', 'bamboo'].each { material ->
+        textures[material] = "nina_mc_mod:block/kitchen_cabinet/${material}"
+    }
+    if (glazed) {
+        textures.glass = [sprite: 'nina_mc_mod:block/kitchen_cabinet/glass', force_translucent: true]
+    }
+
+    def elements = []
+    def allFaces = ['down', 'up', 'north', 'south', 'west', 'east']
+    def box = { List from, List to, String material, List sides = allFaces ->
+        def element = [from: from, to: to, faces: sides.collectEntries { side ->
+            [(side): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]]
+        }]
+        elements.add(element)
+        element
+    }
+
+    box([0.43, 0, 2.1], [15.57, 1.45, 16], trim)
+    box([0, 1.35, 1.1], [16, 2.14, 16], body)
+    box([0, 2.14, 1.1], [0.87, 14.7, 16], body)
+    box([15.13, 2.14, 1.1], [16, 14.7, 16], body)
+    box([0.87, 2.14, 14.95], [15.13, 14.7, 16], body)
+    box([0, 14.7, 0.95], [16, 15.12, 16], trim)
+    box([0, 15.12, 0.52], [16, 16, 16], walnut ? body : 'stone')
+
+    def pulls = { x, y, horizontal ->
+        if (horizontal) {
+            box([x - 1.25, y - 0.14, 0.42], [x + 1.25, y + 0.14, 0.65], handle)
+            [x - 0.85, x + 0.85].each { pin ->
+                box([pin - 0.14, y - 0.12, 0.65], [pin + 0.14, y + 0.12, 1.11], handle)
+            }
+        } else {
+            box([x - 0.14, y - 1.23, 0.39], [x + 0.14, y + 1.23, 0.61], handle)
+            [y - 0.8, y + 0.8].each { pin ->
+                box([x - 0.12, pin - 0.14, 0.61], [x + 0.12, pin + 0.14, 1.11], handle)
+            }
+        }
+    }
+    if (walnut) {
+        [[2.25, 6.66], [6.82, 11.22], [11.38, 14.57]].each { row ->
+            box([0.96, row[0], 1.06], [15.04, row[1], 1.92], body)
+            box([1.16, row[0] + .22, .94], [14.84, row[0] + .34, 1.06], trim)
+            pulls(8, row[1] - .85, true)
+        }
+    } else {
+        double rail = oak ? .79 : graphite ? .48 : .96
+        [[.99, 7.87], [8.13, 15.01]].each { door ->
+            def (left, right) = door
+            box([left, 2.23, 1.02], [right, 2.23 + rail, 1.81], body)
+            box([left, 14.6 - rail, 1.02], [right, 14.6, 1.81], body)
+            box([left, 2.23 + rail, 1.02], [left + rail, 14.6 - rail, 1.81], body)
+            box([right - rail, 2.23 + rail, 1.02], [right, 14.6 - rail, 1.81], body)
+            box([left + rail, 2.23 + rail, 1.45], [right - rail, 14.6 - rail, 1.64],
+                glazed ? 'glass' : body, glazed ? ['north', 'south'] : allFaces)
+        }
+        pulls(6.93, 8.72, false)
+        pulls(9.07, 8.72, false)
+    }
+
+    if (glazed) {
+        box([0.87, 7.85, 2.1], [15.13, 8.33, 14.95], body)
+
+        // Give the plates a rounded outline while keeping all furniture in static block models.
+        def disc = { x, y, z, radius, thickness, material, upright ->
+            int count = 12
+            for (int strip = 0; strip < count; strip++) {
+                double left = -radius + 2 * radius * strip / count
+                double right = -radius + 2 * radius * (strip + 1) / count
+                double middle = (left + right) / 2
+                double edge = Math.sqrt(radius * radius - middle * middle)
+                def faces = ['down', 'up', 'north', 'south']
+                if (upright) {
+                    box([x + left, y - edge, z], [x + right, y + edge, z + thickness], material, faces)
+                } else {
+                    box([x + left, y, z - edge], [x + right, y + thickness, z + edge], material, faces)
+                }
+            }
+        }
+        def crock = { x, y, z, width, height, material ->
+            double half = width / 2
+            box([x - half, y, z - half], [x + half, y + .24, z + half], material)
+            for (int side = 0; side < 8; side++) {
+                double angle = Math.PI * side / 4
+                double middleX = x + half * .94 * Math.sin(angle)
+                double middleZ = z + half * .94 * Math.cos(angle)
+                double halfEdge = half * .402
+                box([middleX - halfEdge, y + .23, middleZ - .13],
+                    [middleX + halfEdge, y + height, middleZ + .13], material)
+                    .rotation = [origin: [middleX, y, middleZ], y: side * 45]
+            }
+        }
+        if (oak) {
+            disc(4.32, 11.15, 6.8, 2.61, .28, 'porcelain', true)
+            disc(4.32, 11.15, 6.76, 2.15, .057, 'rim', true)
+            disc(4.32, 11.15, 6.70, 1.83, .065, 'porcelain', true)
+            disc(7.38, 10.31, 4.53, 1.78, .25, 'glaze', true)
+            crock(11.66, 8.33, 5.5, 2.54, 2.18, 'blue')
+            for (def stick : [[11.21, 5.25, 11], [11.83, 5.5, -12], [12.08, 5.95, 4]]) {
+                double x = stick[0]
+                double z = stick[1]
+                box([x - .09, 8.68, z - .09], [x + .09, 13.6, z + .09], 'bamboo')
+                    .rotation = [origin: [x, 9.8, z], z: stick[2]]
+            }
+            [2.18, 2.63, 3.08].each { y -> disc(4.55, y, 5.5, 2.58, .27, 'porcelain', false) }
+            crock(10.6, 2.16, 5.05, 3.4, 1.45, 'glaze')
+            crock(12.33, 2.16, 8.8, 2.65, 2.22, 'porcelain')
+        } else {
+            crock(4.32, 8.33, 5.75, 3.92, 2.2, 'iron')
+            disc(4.32, 10.56, 5.75, 2.12, .29, 'steel', false)
+            box([3.87, 10.8, 5.25], [4.77, 11.26, 6.24], 'iron')
+            [1.66, 6.18].each { x ->
+                box([x, 9.65, 5.23], [x + .8, 9.98, 6.3], 'steel')
+            }
+            disc(10.73, 10.45, 5.49, 2.1, .26, 'glaze', true)
+            disc(12.25, 10.45, 7.32, 2.1, .26, 'porcelain', true)
+            [2.19, 2.63, 3.07].each { y -> disc(11.71, y, 5.9, 2.53, .28, 'blue', false) }
+            crock(3.9, 2.15, 5.23, 2.92, 1.44, 'porcelain')
+            crock(6.16, 2.15, 8.56, 2.71, 1.75, 'glaze')
+        }
+    }
+
+    [textures: textures, elements: elements,
+        display: [gui: [rotation: [25, 215, 0], translation: [0, 0, 0], scale: [.62, .62, .62]]]]
+}

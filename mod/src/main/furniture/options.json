@@ -94,12 +94,24 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "washing_machine": {
+      "styles": ["front_load", "top_load", "silver_dryer", "square_dryer", "cream_combo", "graphite_combo"]
+    },
     "refrigerator": {
       "stacked": true,
       "styles": ["cream_single", "glass_single", "stacked_double", "side_by_side"],
       "tints": {
         "face": ["refrigerator_cream", 0],
         "case": ["refrigerator_ivory_case", -19]
+      }
+    },
+    "kitchen_cabinet": {
+      "styles": ["oak_glass", "graphite_glass", "cream_panel", "walnut_drawers"],
+      "tints": {
+        "oak": ["dining/oak", 0],
+        "slate": ["dining/slate", -8],
+        "paint": ["washbasin_porcelain", 0],
+        "walnut": ["dining/walnut", 0]
       }
     },
     "cooktop": {
