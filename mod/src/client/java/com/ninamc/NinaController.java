@@ -136,10 +136,11 @@ final class NinaController {
         }
 
         if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)) {
-            if (client.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof BabyStroller stroller
-                && ClientPlayNetworking.canSend(FurnitureAppearance.StrollerRequest.TYPE)) {
+            if (client.hitResult instanceof EntityHitResult hit
+                && (hit.getEntity() instanceof BabyStroller || hit.getEntity() instanceof HospitalDoctor)
+                && ClientPlayNetworking.canSend(FurnitureAppearance.EntityRequest.TYPE)) {
                 client.setLastInputType(InputType.KEYBOARD_ARROW);
-                ClientPlayNetworking.send(new FurnitureAppearance.StrollerRequest(stroller.getId()));
+                ClientPlayNetworking.send(new FurnitureAppearance.EntityRequest(hit.getEntity().getId()));
             } else if (client.hitResult instanceof BlockHitResult hit && client.level != null
                 && FurnitureAppearance.Kind.of(client.level.getBlockState(hit.getBlockPos())) != null
                 && ClientPlayNetworking.canSend(FurnitureAppearance.Request.TYPE)) {

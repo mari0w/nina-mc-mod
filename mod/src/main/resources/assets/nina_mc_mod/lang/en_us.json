@@ -350,12 +350,9 @@
   "nina_mc_mod.hospital.doctor_outside": "Please see a doctor within 20 blocks of your bed.",
   "nina_mc_mod.hospital.boundary": "Stay within 20 blocks of your bed until you recover.",
   "nina_mc_mod.hospital.no_bed": "No hospital bed or safe space nearby. Place a hospital bed to use hospital respawns.",
-  "nina_mc_mod.hospital.appearance_title": "Doctor appearance",
-  "nina_mc_mod.hospital.style.doctor": "Classic coat",
-  "nina_mc_mod.hospital.style.doctor_ivory": "Ivory coat",
-  "nina_mc_mod.hospital.style.doctor_teal": "Teal scrubs",
-  "nina_mc_mod.hospital.style.doctor_navy": "Navy scrubs",
-  "nina_mc_mod.hospital.pick_up": "Pick up",
-  "nina_mc_mod.hospital.apply_style": "Apply",
+  "nina_mc_mod.furniture.hospital_doctor.doctor": "Classic white coat",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "Ivory clinic coat",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "Teal scrubs",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "Blue surgical scrubs",
   "nina_mc_mod.hospital.start_treatment": "Start treatment"
 }

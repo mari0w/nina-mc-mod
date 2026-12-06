@@ -101,6 +101,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         diningStoolStyles: furnitureStyles('dining_stool'),
         modernSofaStyles: furnitureStyles('modern_sofa'),
         babyStrollerStyles: furnitureStyles('baby_stroller'),
+        hospitalDoctorStyles: furnitureStyles('hospital_doctor'),
+        hospitalDoctorSwatches: hospitalDoctorSwatches,
         modernSofaShapes: modernSofaShapes,
         sofaSeatHeight: sofaSeatHeight,
         sofaCodecField: sdlInput ? '' :

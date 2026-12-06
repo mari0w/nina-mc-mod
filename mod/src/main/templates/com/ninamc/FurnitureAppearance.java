@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -49,13 +50,17 @@ final class FurnitureAppearance {
     static void register() {
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
         Platform.serverboundPlay().register(Request.TYPE, Request.CODEC);
-        Platform.serverboundPlay().register(StrollerRequest.TYPE, StrollerRequest.CODEC);
+        Platform.serverboundPlay().register(EntityRequest.TYPE, EntityRequest.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) ->
             open(context.player(), request.pos()));
-        ServerPlayNetworking.registerGlobalReceiver(StrollerRequest.TYPE, (request, context) -> {
-            if (context.player().level().getEntity(request.entityId()) instanceof BabyStroller stroller) {
-                openStroller(context.player(), stroller);
+        ServerPlayNetworking.registerGlobalReceiver(EntityRequest.TYPE, (request, context) -> {
+            var player = context.player();
+            var entity = player.level().getEntity(request.entityId());
+            if (entity instanceof BabyStroller stroller) {
+                openStroller(player, stroller);
+            } else if (entity instanceof HospitalDoctor doctor) {
+                openDoctor(player, doctor);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -222,14 +227,25 @@ final class FurnitureAppearance {
     }
 
     static void openStroller(ServerPlayer player, BabyStroller stroller) {
-        if (!stroller.canCustomize(player) || !ServerPlayNetworking.canSend(player, Open.TYPE)) {
+        if (stroller.canCustomize(player)) {
+            openEntity(player, stroller, Kind.BABY_STROLLER, stroller.style(), stroller.palette());
+        }
+    }
+
+    static void openDoctor(ServerPlayer player, HospitalDoctor doctor) {
+        if (doctor.canCustomize(player)) {
+            openEntity(player, doctor, Kind.HOSPITAL_DOCTOR, doctor.style(), doctor.palette());
+        }
+    }
+
+    private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
+        if (!ServerPlayNetworking.canSend(player, Open.TYPE)) {
             return;
         }
-        var pos = stroller.blockPosition();
-        var kind = Kind.BABY_STROLLER;
+        var pos = entity.blockPosition();
         ((AttachmentTarget) player).setAttached(EDITING, new Editing((ServerLevel) player.level(), pos, pos, kind,
-            null, null, null, stroller));
-        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), stroller.style(), stroller.palette().ordinal(), 0, 0));
+            null, null, null, entity));
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), style, palette.ordinal(), 0, 0));
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -249,9 +265,16 @@ final class FurnitureAppearance {
         if (palette == null || request.style < 0 || request.style >= kind.styles.size()) {
             return;
         }
-        if (kind == Kind.BABY_STROLLER) {
-            if (editing.stroller.canCustomize(player)) {
-                editing.stroller.setAppearance(request.style, palette);
+        if (editing.entity instanceof BabyStroller stroller) {
+            if (stroller.canCustomize(player)) {
+                stroller.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof HospitalDoctor doctor) {
+            if (doctor.canCustomize(player)) {
+                doctor.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
             }
             return;
@@ -393,7 +416,8 @@ final class FurnitureAppearance {
         FIREPLACE("fireplace", () -> Fireplace.BLOCK, List.of(${fireplaceStyles}), false),
         BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false),
         TELEVISION("television", () -> Television.BLOCK, List.of(${televisionStyles}), false),
-        NEON_GARLAND("neon_garland", () -> NeonGarland.BLOCK, List.of(${neonGarlandStyles}), false);
+        NEON_GARLAND("neon_garland", () -> NeonGarland.BLOCK, List.of(${neonGarlandStyles}), false),
+        HOSPITAL_DOCTOR("hospital_doctor", null, List.of(${hospitalDoctorStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
@@ -470,7 +494,7 @@ final class FurnitureAppearance {
     }
 
     private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table,
-                           BlockEntity adjustablePart, ModernSofa.Layout sofa, BabyStroller stroller) {
+                           BlockEntity adjustablePart, ModernSofa.Layout sofa, Entity entity) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {
@@ -484,13 +508,13 @@ final class FurnitureAppearance {
         }
     }
 
-    record StrollerRequest(int entityId) implements CustomPacketPayload {
-        static final Type<StrollerRequest> TYPE = new Type<>(Platform.id("stroller_open_request"));
-        static final StreamCodec<RegistryFriendlyByteBuf, StrollerRequest> CODEC =
-            StreamCodec.composite(ByteBufCodecs.VAR_INT, StrollerRequest::entityId, StrollerRequest::new);
+    record EntityRequest(int entityId) implements CustomPacketPayload {
+        static final Type<EntityRequest> TYPE = new Type<>(Platform.id("furniture_entity_open_request"));
+        static final StreamCodec<RegistryFriendlyByteBuf, EntityRequest> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, EntityRequest::entityId, EntityRequest::new);
 
         @Override
-        public Type<StrollerRequest> type() {
+        public Type<EntityRequest> type() {
             return TYPE;
         }
     }

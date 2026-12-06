@@ -350,12 +350,9 @@
   "nina_mc_mod.hospital.doctor_outside": "请在病床 20 格内找医生治疗。",
   "nina_mc_mod.hospital.boundary": "康复前请留在病床 20 格内。",
   "nina_mc_mod.hospital.no_bed": "没有可用的病床或安全空地。请先摆放病床。",
-  "nina_mc_mod.hospital.appearance_title": "医生外观",
-  "nina_mc_mod.hospital.style.doctor": "白袍医生",
-  "nina_mc_mod.hospital.style.doctor_ivory": "象牙白女医生",
-  "nina_mc_mod.hospital.style.doctor_teal": "青绿女医生",
-  "nina_mc_mod.hospital.style.doctor_navy": "藏蓝男医生",
-  "nina_mc_mod.hospital.pick_up": "收回医生",
-  "nina_mc_mod.hospital.apply_style": "应用外观",
+  "nina_mc_mod.furniture.hospital_doctor.doctor": "白袍医生",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "暖白诊袍",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "青绿诊疗服",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "雾蓝手术服",
   "nina_mc_mod.hospital.start_treatment": "开始治疗"
 }

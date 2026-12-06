@@ -28,10 +28,11 @@ public final class HospitalClient {
         HospitalDoctorRenderer.register();
         HospitalHud.register();
         ClientPlayNetworking.registerGlobalReceiver(HospitalVisit.Menu.TYPE, (menu, context) -> {
-            var screen = menu.mode() == HospitalVisit.APPEARANCE ? new HospitalDoctorScreen(menu)
-                : new PopupScreen.Builder(null, Component.empty()).setWidth(158)
+            var screen = new PopupScreen.Builder(null, Component.empty()).setWidth(158)
                     .addButton(text("start_treatment"), popup -> {
-                        choose(menu.doctor(), HospitalVisit.START_TREATMENT);
+                        if (ClientPlayNetworking.canSend(HospitalVisit.Choose.TYPE)) {
+                            ClientPlayNetworking.send(new HospitalVisit.Choose(menu.doctor()));
+                        }
                         popup.onClose();
                     }).build();
             ClientPlatform.setScreen(context.client(), screen);
@@ -85,12 +86,6 @@ public final class HospitalClient {
             state.headItem.clear();
             state.heldOnHead.clear();
             state.wornHeadType = null;
-        }
-    }
-
-    static void choose(int doctor, int action) {
-        if (ClientPlayNetworking.canSend(HospitalVisit.Choose.TYPE)) {
-            ClientPlayNetworking.send(new HospitalVisit.Choose(doctor, action));
         }
     }
 

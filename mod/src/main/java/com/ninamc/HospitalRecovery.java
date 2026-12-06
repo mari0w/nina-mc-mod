@@ -102,7 +102,7 @@ public final class HospitalRecovery {
             player.setAttached(PATIENT, started);
             showProgress(player, TREATMENT_DURATION);
         } else {
-            HospitalVisit.open(player, doctor, HospitalVisit.CONSULTATION);
+            HospitalVisit.open(player, doctor);
         }
     }
 
