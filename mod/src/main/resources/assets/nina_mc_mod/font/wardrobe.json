@@ -1,6 +1,6 @@
 {
   "providers": [
-    { "type": "ttf", "file": "nina_mc_mod:wardrobe_ui.ttf", "size": 8.0, "oversample": 3.0, "shift": [0, 0] },
+    { "type": "ttf", "file": "nina_mc_mod:wardrobe_ui.ttf", "size": 7.5, "oversample": 4.0, "shift": [0, 0] },
     { "type": "reference", "id": "minecraft:default" }
   ]
 }

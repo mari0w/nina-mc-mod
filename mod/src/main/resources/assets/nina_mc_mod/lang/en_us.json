@@ -100,6 +100,5 @@
   "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot.",
   "block.nina_mc_mod.wardrobe": "Wardrobe",
   "nina_mc_mod.wardrobe.apply": "Wear",
-  "nina_mc_mod.wardrobe.rotate": "Drag to turn",
   "nina_mc_mod.wardrobe.restore": "Restore"
 }
