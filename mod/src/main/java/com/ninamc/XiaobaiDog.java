@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +42,10 @@ public final class XiaobaiDog extends PathfinderMob {
     public static final EntityType<XiaobaiDog> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
         EntityType.Builder.of(XiaobaiDog::new, MobCategory.CREATURE).sized(0.56F, 0.66F)
             .noSummon().noSave().fireImmune().build(KEY));
+    private static final EntityDataAccessor<Boolean> EATING =
+        SynchedEntityData.defineId(XiaobaiDog.class, EntityDataSerializers.BOOLEAN);
+    private int excitedUntil;
+    private int nextHop;
     private int nextGreeting;
     private int nextPet;
     private int nextBreath;
@@ -79,6 +84,7 @@ public final class XiaobaiDog extends PathfinderMob {
         builder.define(RESTING, false);
         builder.define(WAGGING, false);
         builder.define(SNIFFING, false);
+        builder.define(EATING, false);
     }
 
     public boolean isResting() {
@@ -141,13 +147,42 @@ public final class XiaobaiDog extends PathfinderMob {
     }
 
     boolean canGreet() {
-        return tickCount >= nextGreeting && getTarget() == null && !isResting();
+        return tickCount >= nextGreeting && getTarget() == null && !isResting() && !isEating();
     }
 
     void greet(ServerPlayer player) {
+        greet(player, false);
+    }
+
+    void greet(ServerPlayer player, boolean reunion) {
         nextGreeting = tickCount + 260;
+        setResting(false);
         payAttention(player, false);
-        voice(XiaobaiSounds.GREET, 0.56F);
+        if (reunion) {
+            excitedUntil = tickCount + 155;
+            attentionUntil = excitedUntil;
+            nextHop = tickCount;
+        }
+        voice(XiaobaiSounds.GREET, reunion ? 0.68F : 0.56F);
+    }
+
+    boolean isExcited() {
+        return attention != null && tickCount < excitedUntil;
+    }
+
+    public boolean isEating() {
+        return entityData.get(EATING);
+    }
+
+    void startMeal(boolean drinking) {
+        entityData.set(EATING, true);
+        playSound((drinking ? SoundEvents.GENERIC_DRINK : SoundEvents.GENERIC_EAT).value(), 0.23F, 1.12F);
+    }
+
+    void endMeal() {
+        if (isEating()) {
+            entityData.set(EATING, false);
+        }
     }
 
     private void payAttention(ServerPlayer player, boolean petting) {
@@ -170,6 +205,7 @@ public final class XiaobaiDog extends PathfinderMob {
             return;
         }
         attention = null;
+        excitedUntil = 0;
         petted = false;
         entityData.set(WAGGING, false);
         getNavigation().stop();
@@ -187,6 +223,11 @@ public final class XiaobaiDog extends PathfinderMob {
         }
         super.tick();
         if (level() instanceof ServerLevel) {
+            if (isExcited() && tickCount >= nextHop && onGround() && !isInWater()
+                && distanceToSqr(attention) <= 12.25) {
+                jumpFromGround();
+                nextHop = tickCount + 18 + random.nextInt(7);
+            }
             if (isNapping() && tickCount >= napUntil) {
                 setResting(false);
             }
@@ -274,7 +315,7 @@ public final class XiaobaiDog extends PathfinderMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return !isResting() && !isSniffing() && !isWagging() && getTarget() == null ? XiaobaiSounds.SNIFF : null;
+        return !isResting() && !isSniffing() && !isWagging() && !isEating() && getTarget() == null ? XiaobaiSounds.SNIFF : null;
     }
 
     @Override

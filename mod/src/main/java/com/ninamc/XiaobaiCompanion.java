@@ -32,11 +32,15 @@ final class XiaobaiCompanion {
     private static final int GUARD_RANGE = 24;
     private static final int HOME_RANGE = 12;
     private static final int ROAM_RANGE = 7;
+    private static final long LONG_ABSENCE = 5 * 60 * 20;
     private static final AttachmentType<Home> HOME = AttachmentRegistry.create(
         Platform.id("xiaobai_home"), builder -> builder.persistent(Home.CODEC));
+    private static final AttachmentType<Long> LAST_SEEN = AttachmentRegistry.create(
+        Platform.id("xiaobai_last_seen"), builder -> builder.persistent(Codec.LONG));
     private static final XiaobaiCompanion INSTANCE = new XiaobaiCompanion();
 
     private final Map<UUID, Distress> requests = new LinkedHashMap<>();
+    private final XiaobaiMeals meals = new XiaobaiMeals();
     private XiaobaiDog dog;
     private Distress guarding;
     private long guardUntil;
@@ -50,6 +54,7 @@ final class XiaobaiCompanion {
     static void register() {
         XiaobaiDog.register();
         XiaobaiBed.register();
+        XiaobaiBowls.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register(INSTANCE::afterDamage);
         ServerTickEvents.END_SERVER_TICK.register(INSTANCE::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> INSTANCE.reset());
@@ -112,6 +117,7 @@ final class XiaobaiCompanion {
             return;
         }
         if (dog != null && (dog.isRemoved() || dog.isInLava() || dog.level().isOutsideBuildHeight(dog.blockPosition()))) {
+            meals.interrupt(dog);
             dog.discard();
             dog = null;
             if (!home.needsRest() && guarding != null && now < guardUntil && guarding.valid()) {
@@ -119,6 +125,7 @@ final class XiaobaiCompanion {
             }
         }
         if (home.needsRest()) {
+            meals.interrupt(dog);
             recover(world, home, now);
             return;
         }
@@ -137,10 +144,22 @@ final class XiaobaiCompanion {
             guarding = null;
             stayUntil = now + STAY_DURATION;
         }
-        if (answerRequests(home, now) || keepCompany(world, home, now)) {
+        if (answerRequests(home, now)) {
             return;
         }
-        if (now >= stayUntil && (returning || now % 20 == 0)) {
+        var atHome = dogIn(world);
+        if (now % 20 == 0 && atHome != null && atHome.getTarget() == null
+            && atHome.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE) {
+            var returningPlayer = noticeReunion(world, home.bed(), atHome);
+            if (returningPlayer != null) {
+                meals.interrupt(atHome);
+                atHome.greet(returningPlayer, true);
+            }
+        }
+        if (keepCompany(world, home, now)) {
+            return;
+        }
+        if (now >= stayUntil && (returning || meals.active() || now % 20 == 0)) {
             tendHome(world, home, now);
         }
     }
@@ -215,6 +234,7 @@ final class XiaobaiCompanion {
             sniffAfterWalk = false;
             guardUntil = now + GUARD_DURATION;
             returning = true;
+            meals.interrupt(dog);
             dog.callToGuard(request.attacker());
             return true;
         }
@@ -246,6 +266,7 @@ final class XiaobaiCompanion {
         }
         boolean farFromHome = atHome.distanceToSqr(Vec3.atBottomCenterOf(bed)) > HOME_RANGE * HOME_RANGE;
         if (returning || farFromHome) {
+            meals.interrupt(atHome);
             if (isOnCushion(world, bed, atHome)) {
                 finishHome(now);
             } else if (!walkIntoBed(world, bed, atHome) && !walkNearBed(world, bed, atHome)) {
@@ -256,7 +277,8 @@ final class XiaobaiCompanion {
             }
             return;
         }
-        if (greetFamily(world, home, atHome) || atHome.isSniffing() || !atHome.getNavigation().isDone()) {
+        if (greetFamily(world, home, atHome) || meals.tick(world, bed, atHome, now)
+            || atHome.isSniffing() || !atHome.getNavigation().isDone()) {
             return;
         }
         if (sniffAfterWalk) {
@@ -324,6 +346,29 @@ final class XiaobaiCompanion {
         nextWander = now + 100;
     }
 
+    private static ServerPlayer noticeReunion(ServerLevel level, BlockPos home, XiaobaiDog dog) {
+        ServerPlayer returning = null;
+        long longest = LONG_ABSENCE - 1;
+        long now = level.getGameTime();
+        for (var player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || player.distanceToSqr(dog) > 64
+                || player.blockPosition().distSqr(home) > HOME_RANGE * HOME_RANGE
+                || !dog.getSensing().hasLineOfSight(player)) {
+                continue;
+            }
+            var data = (AttachmentTarget) player;
+            Long previous = data.getAttached(LAST_SEEN);
+            if (previous != null && now - previous > longest) {
+                longest = now - previous;
+                returning = player;
+            }
+            if (previous == null || now < previous || now - previous >= 100) {
+                data.setAttached(LAST_SEEN, now);
+            }
+        }
+        return returning;
+    }
+
     private boolean greetFamily(ServerLevel world, Home home, XiaobaiDog atHome) {
         if (!atHome.canGreet() || atHome.blockPosition().equals(home.bed())) {
             return false;
@@ -361,6 +406,7 @@ final class XiaobaiCompanion {
             atHome.stopAttention();
             return false;
         }
+        meals.interrupt(atHome);
         returning = false;
         sniffAfterWalk = false;
         nextWander = now + 22;
@@ -375,7 +421,7 @@ final class XiaobaiCompanion {
             return true;
         }
         for (BlockPos landing : XiaobaiLanding.greetingSpots(world, player, atHome, home.bed(), ROAM_RANGE)) {
-            if (walkTo(landing, 1.22)) {
+            if (walkTo(landing, atHome.isExcited() ? 1.43 : 1.22)) {
                 break;
             }
         }
@@ -445,6 +491,7 @@ final class XiaobaiCompanion {
 
     private void reset() {
         requests.clear();
+        meals.reset();
         dog = null;
         guarding = null;
         guardUntil = 0;
