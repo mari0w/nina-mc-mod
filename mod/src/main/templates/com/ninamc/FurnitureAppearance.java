@@ -18,6 +18,7 @@ import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -111,18 +112,25 @@ final class FurnitureAppearance {
             return;
         }
 
-        CurtainPart curtain = null;
+        BlockEntity adjustablePart = null;
         int firstDimension = sofa != null ? sofa.seats() : table == null ? 0 : table.length();
         int secondDimension = table == null ? 0 : table.width();
         if (kind == Kind.CURTAIN) {
             if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
                 return;
             }
-            curtain = part;
+            adjustablePart = part;
+            firstDimension = part.layout().width();
+            secondDimension = part.layout().height();
+        } else if (kind == Kind.FIREPLACE) {
+            if (!(level.getBlockEntity(pos) instanceof FireplacePart part) || part.layout() == null) {
+                return;
+            }
+            adjustablePart = part;
             firstDimension = part.layout().width();
             secondDimension = part.layout().height();
         }
-        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain, sofa, null));
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, adjustablePart, sofa, null));
         ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal(),
             firstDimension, secondDimension));
     }
@@ -198,8 +206,15 @@ final class FurnitureAppearance {
             return;
         }
         if (kind == Kind.CURTAIN) {
-            if (level.getBlockEntity(pos) == editing.curtain) {
-                Curtain.changeAppearance(level, player, editing.curtain, state, request.style, palette,
+            if (editing.adjustablePart instanceof CurtainPart part && level.getBlockEntity(pos) == part) {
+                Curtain.changeAppearance(level, player, part, state, request.style, palette,
+                    request.firstDimension, request.secondDimension);
+            }
+            return;
+        }
+        if (kind == Kind.FIREPLACE) {
+            if (editing.adjustablePart instanceof FireplacePart part && level.getBlockEntity(pos) == part) {
+                Fireplace.changeAppearance(level, player, part, state, request.style, palette,
                     request.firstDimension, request.secondDimension);
             }
             return;
@@ -262,6 +277,7 @@ final class FurnitureAppearance {
         RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE),
         MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
         VILLA_RAILING("villa_railing", () -> VillaRailing.BLOCK, List.of(${villaRailingStyles}), false),
+        FIREPLACE("fireplace", () -> Fireplace.BLOCK, List.of(${fireplaceStyles}), false),
         BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false);
 
         final String id;
@@ -322,8 +338,8 @@ final class FurnitureAppearance {
         }
     }
 
-    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind,
-                           DiningTable.Layout table, CurtainPart curtain, ModernSofa.Layout sofa, BabyStroller stroller) {
+    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table,
+                           BlockEntity adjustablePart, ModernSofa.Layout sofa, BabyStroller stroller) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {

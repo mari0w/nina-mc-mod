@@ -1,0 +1,19 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_campfire": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {"items": "minecraft:campfire"}
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["has_campfire"]
+  ],
+  "rewards": {
+    "recipes": ["nina_mc_mod:fireplace"]
+  }
+}
