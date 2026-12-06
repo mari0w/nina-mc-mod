@@ -94,6 +94,16 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             : 'new net.minecraft.network.chat.FontDescription.Resource(Platform.id(fontName))',
         wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
         wardrobeAvatarState: minecraftVersion == '1.21.8' ? 'PlayerRenderState' : 'AvatarRenderState',
+        wardrobeAvatarRenderer: minecraftVersion == '1.21.8' ? 'PlayerRenderer' : 'AvatarRenderer',
+        wardrobePlayerModelPackage: legacyNames ? 'net.minecraft.client.model' : 'net.minecraft.client.model.player',
+        wardrobeSkinTexture: minecraftVersion == '1.21.8' ? 'skin.texture()' : 'skin.body().texturePath()',
+        wardrobeLayerMethod: minecraftVersion == '1.21.8' ? 'render' : 'submit',
+        wardrobeLayerCollector: minecraftVersion == '1.21.8' ? 'MultiBufferSource' : 'SubmitNodeCollector',
+        wardrobeCutoutRenderType: legacyNames ? 'net.minecraft.client.renderer.RenderType.entityCutout(texture)'
+            : 'net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture)',
+        wardrobeLayerDraw: minecraftVersion == '1.21.8'
+            ? 'part.render(poses, collector.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY);'
+            : 'collector.submitModelPart(part, poses, renderType, light, OverlayTexture.NO_OVERLAY, null);',
         wardrobeCreateSkin: minecraftVersion == '1.21.8'
             ? 'new PlayerSkin(Platform.id("textures/" + texture.getPath() + ".png"), null, original.capeTexture(), original.elytraTexture(), PlayerSkin.Model.SLIM, false)'
             : 'PlayerSkin.insecure(new net.minecraft.core.ClientAsset.ResourceTexture(texture), original.cape(), original.elytra(), net.minecraft.world.entity.player.PlayerModelType.SLIM)',
