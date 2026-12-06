@@ -5,6 +5,8 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 apply from: 'src/main/furniture/curtain.gradle'
+def fireplaceModelFile = file('src/main/furniture/fireplace.gradle')
+apply from: fireplaceModelFile
 def refrigeratorModelFile = file('src/main/furniture/refrigerator.gradle')
 apply from: refrigeratorModelFile
 
@@ -27,6 +29,12 @@ apply from: kitchenModelFile
 
 def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
 apply from: cabinetModelFile
+
+def railingModelFile = file('src/main/furniture/villa-railing.gradle')
+apply from: railingModelFile
+
+def strollerModelFile = file('src/main/furniture/baby-stroller.gradle')
+apply from: strollerModelFile
 
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
@@ -73,7 +81,7 @@ ext.televisionDesigns = televisionShapes(options.furniture.television.styles)
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, televisionModelFile, televisionDesignFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -104,9 +112,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             }
         }
         generateCabinetMaterials(output)
+        generateVillaRailingGlass(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
+        generateStrollerResources(options, writeJson, selection)
         generateTelevision(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
@@ -140,6 +150,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind == 'villa_railing') {
+                generateVillaRailing(options, imagePaths, writeJson, selection)
+                return
+            }
             if (kind == 'modern_sofa') {
                 generateSofaResources(options, imagePaths, writeJson, selection)
                 return
@@ -155,37 +169,44 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 : cabinet ? ['_single', '_left', '_right']
                 : kind == 'shower' ? ['_lower', '_middle', '_upper'] : design.stacked ? ['_lower', '_upper'] : ['']
             design.styles.eachWithIndex { style, styleIndex ->
-                if (kind == 'curtain') {
-                    def root = "block/furniture/curtain/${style}"
-                    def icon = "item/furniture/curtain/${style}"
-                    def iconMesh = curtainModel(style, 'single', 'short', false)
-                    iconMesh.elements.each { element ->
-                        [element.from, element.to].each { point ->
-                            point[1] = 1 + (point[1] - 1) * 2.15
-                            point[2] -= 4.25
+                if (kind in ['curtain', 'fireplace']) {
+                    boolean fireplace = kind == 'fireplace'
+                    def root = "block/furniture/${kind}/${style}"
+                    def icon = "item/furniture/${kind}/${style}"
+                    def iconMesh = fireplace ? fireplaceItemModel(style) : curtainModel(style, 'single', 'short', false)
+                    if (!fireplace) {
+                        iconMesh.elements.each { element ->
+                            [element.from, element.to].each { point ->
+                                point[1] = 1 + (point[1] - 1) * 2.15
+                                point[2] -= 4.25
+                            }
                         }
+                        iconMesh.display = [gui: [rotation: [12, 202, 0], translation: [0, 0, 0], scale: [0.91, 0.91, 0.91]]]
                     }
-                    iconMesh.display = [gui: [rotation: [12, 202, 0], translation: [0, 0, 0], scale: [0.91, 0.91, 0.91]]]
                     writeJson("models/${icon}", iconMesh)
                     def tinted = { String path, palette ->
                         if (palette.id == 'original') return "nina_mc_mod:${path}".toString()
                         def textures = design.tints.keySet().collectEntries { key ->
                             [(key): imagePaths[[kind, palette.id, key]]]
                         }
-                        textures.particle = textures.cloth
+                        textures.particle = fireplace ? textures.face : textures.cloth
                         def name = "${path}/${palette.id}"
                         writeJson("models/${name}", [parent: "nina_mc_mod:${path}", textures: textures])
                         return "nina_mc_mod:${name}".toString()
                     }
+                    def rows = fireplace ? ['hearth', 'mantel', 'chimney', 'short', 'glazed_hearth', 'upper_hearth']
+                        : ['top', 'middle', 'tie', 'hem', 'short']
+                    def toggle = fireplace ? 'lit' : 'open'
                     ['left', 'middle', 'right', 'single'].each { column ->
-                        ['top', 'middle', 'tie', 'hem', 'short'].each { row ->
-                            [false, true].each { open ->
-                                def model = "${root}/${column}_${row}_${open}".toString()
-                                writeJson("models/${model}", curtainModel(style, column, row, open))
+                        rows.each { row ->
+                            [false, true].each { active ->
+                                def model = "${root}/${column}_${row}_${active}".toString()
+                                def mesh = fireplace ? fireplaceModel(style, column, row, active) : curtainModel(style, column, row, active)
+                                writeJson("models/${model}", mesh)
                                 options.palettes.each { palette ->
                                     def appearance = tinted(model, palette)
                                     ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
-                                        def key = "color=${palette.id},column=${column},facing=${facing},open=${open},row=${row},style=${styleIndex}"
+                                        def key = "color=${palette.id},column=${column},facing=${facing},${toggle}=${active},row=${row},style=${styleIndex}"
                                         variants[key.toString()] = [model: appearance, y: direction * 90]
                                     }
                                 }

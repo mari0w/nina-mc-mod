@@ -49,6 +49,7 @@ public final class NinaClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(DiningSeat.TYPE, NoopRenderer::new);
         XiaobaiRenderer.register();
+        BabyStrollerRenderer.register();
         EntityRendererRegistry.register(ToiletSeat.TYPE, NoopRenderer::new);
         ClientPlatform.registerWaystoneRendering();
         ClientPlatform.registerShowerParticles();
@@ -84,6 +85,7 @@ public final class NinaClient implements ClientModInitializer {
             }
             return InteractionResult.SUCCESS;
         });
+        TelevisionColors.register();
         ClientTickEvents.START_CLIENT_TICK.register(this::tick);
         ClientTickEvents.END_CLIENT_TICK.register(ClientTorchLight::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> GAMEPADS.close());

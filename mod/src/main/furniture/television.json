@@ -1,4 +1,5 @@
 {
+  "limits": {"width": 3, "height": 2},
   "compact_stand": {"width": 1, "mount": "pedestal", "bottom": 2.7, "top": 11.2, "frame": "54595F"},
   "compact_wall": {"width": 1, "mount": "wall", "bottom": 3.75, "top": 12.0, "frame": "DED9CF"},
   "wide_stand": {"width": 2, "mount": "feet", "bottom": 2.4, "top": 15.35, "frame": "959EA6"},

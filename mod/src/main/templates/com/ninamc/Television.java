@@ -41,6 +41,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -51,7 +52,12 @@ final class Television extends HorizontalDirectionalBlock {
 
     private static final String ID = "television";
     private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.TELEVISION;
-    private static final IntegerProperty PART = IntegerProperty.create("part", 0, 2);
+    static final int MAX_WIDTH = ${televisionMaxWidth};
+    static final int MAX_HEIGHT = ${televisionMaxHeight};
+    // The first three part values are the original one-row layouts. Larger values identify
+    // a custom size and a position in that rectangle, so old saves keep their footprint.
+    static final IntegerProperty PART = IntegerProperty.create("part", 0, ${televisionLastPart});
+    private static final List<Size> SIZES = List.of(${televisionSizes});
     private static final int COMPACT_WALL = KIND.styles.indexOf("compact_wall");
     private static final int ASSEMBLY_UPDATE = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;
     private static final List<Design> DESIGNS = List.of(
@@ -61,7 +67,7 @@ final class Television extends HorizontalDirectionalBlock {
     static final Television BLOCK = Registry.register(BuiltInRegistries.BLOCK, KEY, new Television(
         Properties.of().setId(KEY).strength(1.2F).noOcclusion().sound(SoundType.METAL)
             .pushReaction(PushReaction.${christmasTreePushReaction})
-            .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)
+            .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 12 : 0)
     ));
 
     private Television(Properties properties) {
@@ -82,9 +88,12 @@ final class Television extends HorizontalDirectionalBlock {
 
     ${blockCodec}
 
-    private record Design(boolean wallMounted, List<Map<Direction, VoxelShape>> parts) {
-        int width() {
-            return parts.size();
+    private record Design(boolean wallMounted, int presetWidth, int frameColor, List<List<Map<Direction, VoxelShape>>> shapes) {
+    }
+
+    record Size(int width, int height, int firstPart) {
+        int area() {
+            return width * height;
         }
     }
 
@@ -94,6 +103,46 @@ final class Television extends HorizontalDirectionalBlock {
 
     private static Design design(BlockState state) {
         return DESIGNS.get(state.getValue(KIND.style));
+    }
+
+    static int frameColor(BlockState state) {
+        var palette = state.getValue(FurnitureAppearance.COLOR);
+        return palette == FurnitureAppearance.Palette.ORIGINAL ? design(state).frameColor : 0xFF000000 | palette.rgb;
+    }
+
+    static int presetWidth(int style) {
+        return DESIGNS.get(style).presetWidth;
+    }
+
+    static boolean validSize(int width, int height) {
+        return width >= 1 && width <= MAX_WIDTH && height >= 1 && height <= MAX_HEIGHT;
+    }
+
+    private static int sizeIndex(int width, int height) {
+        return (height - 1) * MAX_WIDTH + width - 1;
+    }
+
+    static int itemPart(int style, int width, int height) {
+        if (!validSize(width, height) || width == presetWidth(style) && height == 1) {
+            return 0;
+        }
+        return SIZES.get(sizeIndex(width, height)).firstPart;
+    }
+
+    static Size size(BlockState state) {
+        return size(state.getValue(PART), state.getValue(KIND.style));
+    }
+
+    private static Size size(int part, int style) {
+        if (part < MAX_WIDTH) {
+            return new Size(presetWidth(style), 1, 0);
+        }
+        for (var size : SIZES) {
+            if (part < size.firstPart + size.area()) {
+                return size;
+            }
+        }
+        throw new IllegalArgumentException("Invalid television part: " + part);
     }
 
     @Override
@@ -113,26 +162,32 @@ final class Television extends HorizontalDirectionalBlock {
         int selected = style != null ? style : face.getAxis().isHorizontal() ? COMPACT_WALL : 0;
         var state = defaultBlockState().setValue(KIND.style, selected)
             .setValue(FurnitureAppearance.COLOR, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);
+        var savedPart = appearance.get(PART);
+        if (savedPart != null) {
+            state = state.setValue(PART, size(savedPart, selected).firstPart);
+        }
         var facing = design(state).wallMounted && face.getAxis().isHorizontal()
             ? face : context.getHorizontalDirection().getOpposite();
         state = state.setValue(FACING, facing);
         if (style == null && selected == COMPACT_WALL && !canSurvive(state, level, pos)) {
             state = state.setValue(KIND.style, 0).setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
-        return canFit(level, pos, 1, state, context.getPlayer()) ? state : null;
+        return canFit(level, pos, null, state, context.getPlayer()) ? state : null;
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (level instanceof ServerLevel world) {
-            for (int part = 1; part < design(state).width(); part++) {
-                world.setBlock(position(pos, state, part), state.setValue(PART, part), ASSEMBLY_UPDATE);
-            }
+            writeAssembly(world, pos, state);
         }
     }
 
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        var size = size(state);
+        if (!design(state).wallMounted && state.getValue(PART) - size.firstPart >= size.width) {
+            return true;
+        }
         var direction = supportDirection(state);
         var support = pos.relative(direction);
         return level.getBlockState(support).isFaceSturdy(level, support, direction.getOpposite(), SupportType.CENTER);
@@ -151,8 +206,9 @@ final class Television extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        var parts = design(state).parts;
-        int part = state.getValue(PART);
+        var size = size(state);
+        int part = state.getValue(PART) - size.firstPart;
+        var parts = design(state).shapes.get(sizeIndex(size.width, size.height));
         return part < parts.size() ? parts.get(part).get(state.getValue(FACING)) : Shapes.empty();
     }
 
@@ -163,39 +219,58 @@ final class Television extends HorizontalDirectionalBlock {
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return mirror == Mirror.NONE ? state : state.setValue(FACING, mirror.mirror(state.getValue(FACING)))
-            .setValue(PART, Math.max(0, design(state).width() - 1 - state.getValue(PART)));
+        if (mirror == Mirror.NONE) {
+            return state;
+        }
+        var size = size(state);
+        int part = state.getValue(PART) - size.firstPart;
+        int rowStart = part / size.width * size.width;
+        int mirroredPart = rowStart + size.width - 1 - part % size.width;
+        return state.setValue(FACING, mirror.mirror(state.getValue(FACING))).setValue(PART, size.firstPart + mirroredPart);
     }
 
     static BlockPos root(BlockPos pos, BlockState state) {
-        return position(pos, state, -state.getValue(PART));
+        var size = size(state);
+        int part = state.getValue(PART) - size.firstPart;
+        return pos.relative(state.getValue(FACING).getClockWise(), -(part % size.width)).below(part / size.width);
     }
 
-    private static BlockPos position(BlockPos root, BlockState state, int part) {
-        return root.relative(state.getValue(FACING).getClockWise(), part);
+    private static BlockPos position(BlockPos root, Direction facing, Size size, int index) {
+        return root.relative(facing.getClockWise(), index % size.width).above(index / size.width);
+    }
+
+    private static boolean fitsWithin(int index, Size size, Size other) {
+        return index % size.width < other.width && index / size.width < other.height;
     }
 
     static boolean canEdit(ServerLevel level, BlockPos root, BlockState base, ServerPlayer player) {
-        if (!base.is(BLOCK) || base.getValue(PART) != 0) {
+        if (!base.is(BLOCK)) {
             return false;
         }
-        for (int part = 0; part < design(base).width(); part++) {
-            var pos = position(root, base, part);
+        var size = size(base);
+        if (base.getValue(PART) != size.firstPart) {
+            return false;
+        }
+        var facing = base.getValue(FACING);
+        for (int index = 0; index < size.area(); index++) {
+            var pos = position(root, facing, size, index);
             if (!level.isLoaded(pos) || !level.mayInteract(player, pos)
-                || level.getBlockState(pos) != base.setValue(PART, part)) {
+                || level.getBlockState(pos) != base.setValue(PART, size.firstPart + index)) {
                 return false;
             }
         }
         return true;
     }
 
-    private boolean canFit(Level level, BlockPos root, int existingParts, BlockState state, Player player) {
-        for (int part = 0; part < design(state).width(); part++) {
-            var pos = position(root, state, part);
-            var segment = state.setValue(PART, part);
+    private boolean canFit(Level level, BlockPos root, Size previous, BlockState state, Player player) {
+        var size = size(state);
+        var facing = state.getValue(FACING);
+        for (int index = 0; index < size.area(); index++) {
+            var pos = position(root, facing, size, index);
+            var segment = state.setValue(PART, size.firstPart + index);
+            boolean existing = previous == null ? index == 0 : fitsWithin(index, size, previous);
             if (!level.isInWorldBounds(pos) || !level.isLoaded(pos) || !level.getWorldBorder().isWithinBounds(pos)
-                || (player != null && !level.mayInteract(player, pos))
-                || (part >= existingParts && !level.getBlockState(pos).isAir())
+                || (player != null && !level.mayInteract(player, pos)) || (!existing && !level.getBlockState(pos).isAir())
                 || !canSurvive(segment, level, pos) || !level.isUnobstructed(segment, pos, CollisionContext.empty())) {
                 return false;
             }
@@ -204,25 +279,33 @@ final class Television extends HorizontalDirectionalBlock {
     }
 
     static void changeAppearance(ServerLevel level, BlockPos root, BlockState base, ServerPlayer player, int style,
-                                 FurnitureAppearance.Palette palette) {
-        if (!canEdit(level, root, base, player)) {
+                                 FurnitureAppearance.Palette palette, int width, int height) {
+        if (!validSize(width, height) || !canEdit(level, root, base, player)) {
             return;
         }
-        var updated = base.setValue(KIND.style, style).setValue(FurnitureAppearance.COLOR, palette);
-        int previousWidth = design(base).width();
-        if (style != base.getValue(KIND.style) && !BLOCK.canFit(level, root, previousWidth, updated, player)) {
+        var previous = size(base);
+        var updated = base.setValue(KIND.style, style).setValue(PART, itemPart(style, width, height))
+            .setValue(FurnitureAppearance.COLOR, palette);
+        var next = size(updated);
+        if ((style != base.getValue(KIND.style) || !previous.equals(next))
+            && !BLOCK.canFit(level, root, previous, updated, player)) {
             player.sendOverlayMessage(Component.translatable("nina_mc_mod.furniture.television.blocked"));
             return;
         }
         writeAssembly(level, root, updated);
-        for (int part = design(updated).width(); part < previousWidth; part++) {
-            level.setBlock(position(root, base, part), Blocks.AIR.defaultBlockState(), ASSEMBLY_UPDATE);
+        var facing = base.getValue(FACING);
+        for (int index = 0; index < previous.area(); index++) {
+            if (!fitsWithin(index, previous, next)) {
+                level.setBlock(position(root, facing, previous, index), Blocks.AIR.defaultBlockState(), ASSEMBLY_UPDATE);
+            }
         }
     }
 
     private static void writeAssembly(ServerLevel level, BlockPos root, BlockState state) {
-        for (int part = 0; part < design(state).width(); part++) {
-            level.setBlock(position(root, state, part), state.setValue(PART, part), ASSEMBLY_UPDATE);
+        var size = size(state);
+        var facing = state.getValue(FACING);
+        for (int index = 0; index < size.area(); index++) {
+            level.setBlock(position(root, facing, size, index), state.setValue(PART, size.firstPart + index), ASSEMBLY_UPDATE);
         }
     }
 
@@ -232,28 +315,44 @@ final class Television extends HorizontalDirectionalBlock {
         if (level.getBlockState(pos).is(this)) {
             return;
         }
-        var basePos = root(pos, state);
-        var base = state.setValue(PART, 0);
-        int removed = state.getValue(PART);
-        // The root can already be gone when a player broke it. A removed extension may
-        // also belong to an old style after a resize, so only remove its matching assembly.
-        if (removed != 0 && level.getBlockState(basePos) != base) {
+        var size = size(state);
+        var root = root(pos, state);
+        var base = state.setValue(PART, size.firstPart);
+        // A removed edge may belong to the television's old size after a resize.
+        if (state != base && level.getBlockState(root) != base) {
             return;
         }
-        for (int part = 0; part < design(state).width(); part++) {
-            var segment = position(basePos, state, part);
-            if (part != removed && level.getBlockState(segment) == base.setValue(PART, part)) {
+        var facing = base.getValue(FACING);
+        for (int index = 0; index < size.area(); index++) {
+            var segment = position(root, facing, size, index);
+            if (!segment.equals(pos) && level.getBlockState(segment) == base.setValue(PART, size.firstPart + index)) {
                 level.setBlock(segment, Blocks.AIR.defaultBlockState(), UPDATE_ALL | UPDATE_SUPPRESS_DROPS);
             }
         }
     }
 
     @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        var drops = super.getDrops(state, params);
+        for (var stack : drops) {
+            if (stack.is(asItem())) {
+                saveAppearance(stack, state);
+            }
+        }
+        return drops;
+    }
+
+    @Override
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         var stack = new ItemStack(this);
-        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(KIND.style, state)
-            .with(FurnitureAppearance.COLOR, state));
+        saveAppearance(stack, state);
         return stack;
+    }
+
+    private static void saveAppearance(ItemStack stack, BlockState state) {
+        var appearance = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        stack.set(DataComponents.BLOCK_STATE, appearance.with(KIND.style, state).with(FurnitureAppearance.COLOR, state)
+            .with(PART, size(state).firstPart));
     }
 
     @Override

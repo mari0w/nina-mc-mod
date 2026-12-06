@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.ninamc.StrollerPlayerPose;
 import com.ninamc.WardrobeBabyModel;
 import com.ninamc.WardrobeClientSkin;
 import com.ninamc.WardrobeHeadwearLayer;
@@ -26,11 +27,22 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
         addLayer(new WardrobeHeadwearLayer(this));
     }
 
+    @Inject(method = "extractRenderState(L${wardrobeAvatarDescriptor};Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};F)V",
+        at = @At("TAIL"))
+    private void ninaExtractStrollerPose(${wardrobeAvatarEntity} entity, ${wardrobeAvatarState} state, float partialTick,
+                                        CallbackInfo info) {
+        StrollerPlayerPose.extract(entity, state, partialTick);
+    }
+
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;)V",
         at = @At("TAIL"))
     private void ninaScaleBaby(${wardrobeAvatarState} state, PoseStack poses, CallbackInfo info) {
         if (WardrobeClientSkin.isBaby(state.skin)) {
-            float scale = WardrobeBabyModel.renderScale(state.skin);
+            if (state.isPassenger) {
+                // The renderer's model Y axis points down. Keep the hips at the seat.
+                poses.translate(0, WardrobeBabyModel.SEATED_MODEL_Y_OFFSET, 0);
+            }
+            float scale = WardrobeBabyModel.SCALE;
             poses.scale(scale, scale, scale);
         }
     }

@@ -129,12 +129,30 @@
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
+    "baby_stroller": {
+      "styles": ["city", "compact", "sport", "classic"]
+    },
     "modern_sofa": {
       "styles": ["linen", "oak_frame", "channel", "floating"],
       "tints": {
         "fabric": ["sofa/fabric", 0],
         "fabric_edge": ["sofa/fabric_edge", -15],
         "piping": ["sofa/piping", -8]
+      }
+    },
+    "villa_railing": {
+      "styles": ["glass", "oak_iron", "painted"],
+      "tints": {
+        "metal": ["dining/slate", -7],
+        "oak": ["dining/oak", 0],
+        "paint": ["washbasin_porcelain", 0]
+      }
+    },
+    "fireplace": {
+      "styles": ["christmas_brick", "limestone", "white_mantel", "graphite_linear", "modern_concrete", "medieval_arch", "walnut_joinery"],
+      "tints": {
+        "face": ["fireplace_limestone", 0],
+        "beam": ["fireplace_light_stone", -17]
       }
     },
     "wardrobe": {

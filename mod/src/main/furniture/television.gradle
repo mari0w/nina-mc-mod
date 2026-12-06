@@ -5,28 +5,46 @@ import javax.imageio.ImageIO
 
 ext.televisionDesignFile = file('src/main/furniture/television.json')
 def designs = new JsonSlurper().parse(televisionDesignFile)
+ext.televisionMaxWidth = designs.limits.width
+ext.televisionMaxHeight = designs.limits.height
+def layouts = []
+int section = televisionMaxWidth
+(1..televisionMaxHeight).each { height ->
+    (1..televisionMaxWidth).each { width ->
+        layouts.add([width: width, height: height, firstPart: section])
+        section += width * height
+    }
+}
+ext.televisionLastPart = section - 1
+ext.televisionSizes = layouts.collect { "new Size(${it.width}, ${it.height}, ${it.firstPart})" }.join(', ')
 def kind = 'television'
 def faces = ['north', 'south', 'east', 'west', 'up', 'down']
+def logoTint = 0xFF9AFFAE as int
+ext.televisionLogoTint = String.format('0x%08X', logoTint)
 
-def layout = { design ->
-    int span = design.width * 16
-    def left = design.width == 1 ? 1.1 : 0.85
+def housing = { design, int width, int height ->
+    int span = width * 16
+    def left = width == 1 ? 1.1 : 0.85
     def right = span - left
     def front = design.mount == 'wall' ? 12.45 : 6.2
     def back = front + 1.0
     def bottom = design.bottom
-    def top = design.top
+    def top = design.top + (height - 1) * 16
     def boxes = [[left, bottom, front, right, top, back, 'frame'],
         [left + 0.75, bottom + 0.65, back, right - 0.75, top - 0.65, back + 0.65, 'rear']]
     if (design.mount == 'wall') {
-        (0..<design.width).each { part ->
-            def center = part * 16 + 8
-            boxes.add([center - 2.25, bottom + 1.75, back + 0.65, center + 2.25, top - 1.75, 16, 'rear'])
+        (0..<width).each { column ->
+            def center = column * 16 + 8
+            (0..<height).each { row ->
+                def mountBottom = [bottom + 1.75, row * 16 + 2].max()
+                def mountTop = [top - 1.75, row * 16 + 14].min()
+                boxes.add([center - 2.25, mountBottom, back + 0.65, center + 2.25, mountTop, 16, 'rear'])
+            }
         }
     } else {
-        def centers = design.mount == 'pedestal' ? [span / 2] : [5, span - 5]
+        def centers = design.mount == 'pedestal' ? [span / 2] : [width == 1 ? 4 : 5, span - (width == 1 ? 4 : 5)]
         centers.each { center ->
-            def halfBase = design.mount == 'pedestal' ? 3.45 : 1.55
+            def halfBase = design.mount == 'pedestal' ? [3.45, width * 1.4 + 2].max() : 1.55
             boxes.add([center - 0.65, 0.45, front + 0.55, center + 0.65, bottom + 0.15, back + 1.45, 'rear'])
             boxes.add([center - halfBase, 0, front - 1.85, center + halfBase, 0.45, back + 2.3, 'frame'])
         }
@@ -34,24 +52,35 @@ def layout = { design ->
     [boxes: boxes, left: left, right: right, front: front, bottom: bottom, top: top]
 }
 
-def clip = { List box, BigDecimal from, BigDecimal to, BigDecimal offset ->
-    def x0 = Math.max(box[0] as double, from as double)
-    def x1 = Math.min(box[3] as double, to as double)
-    if (x0 >= x1) return null
-    [x0 - offset, box[1], box[2], x1 - offset, box[4], box[5], box[6]]
+def clip = { List box, List bounds, List offset ->
+    def left = [box[0], bounds[0]].max()
+    def bottom = [box[1], bounds[1]].max()
+    def right = [box[3], bounds[2]].min()
+    def top = [box[4], bounds[3]].min()
+    if (left >= right || bottom >= top) return null
+    [left - offset[0], bottom - offset[1], box[2], right - offset[0], top - offset[1], box[5], box[6]]
+}
+
+def boundsFor = { int width, int index ->
+    int x = (index % width) * 16
+    int y = index.intdiv(width) * 16
+    [x, y, x + 16, y + 16]
 }
 
 ext.televisionShapes = { List<String> styles ->
     styles.collect { style ->
         def design = designs[style]
-        def boxes = layout(design).boxes
-        def segments = (0..<design.width).collect { part ->
-            BigDecimal offset = part * 16
-            def shape = boxes.collect { clip(it, offset, offset + 16, offset) }.findAll()
-                .collect { "box(${it.take(6).join(', ')})" }.join(', ')
-            "oriented(${shape})"
+        def variants = layouts.collect { layout ->
+            def boxes = housing(design, layout.width, layout.height).boxes
+            def parts = (0..<(layout.width * layout.height)).collect { index ->
+                def bounds = boundsFor(layout.width, index)
+                def shape = boxes.collect { clip(it, bounds, bounds.take(2)) }.findAll()
+                    .collect { "box(${it.take(6).join(', ')})" }.join(', ')
+                "oriented(${shape})"
+            }
+            "List.of(${parts.join(', ')})"
         }
-        "new Design(${design.mount == 'wall'}, List.of(${segments.join(', ')}))"
+        "new Design(${design.mount == 'wall'}, ${design.width}, 0xFF${design.frame}, List.of(${variants.join(', ')}))"
     }.join(",\n        ")
 }
 
@@ -60,7 +89,7 @@ ext.generateTelevision = { options, File output, writeJson, select ->
         def image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB)
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
-                int shade = screen ? (14 - y) * 2 + (x + y < 9 ? 7 : 0) : ((x * 11 + y * 7) % 5) - 2
+                int shade = screen ? (13 - y) * 2 + (x + y < 10 ? 7 : 0) : ((x * 11 + y * 7) % 5) - 2
                 int pixel = 0
                 for (int shift : [16, 8, 0]) {
                     pixel |= Math.clamp(((rgb >> shift) & 255) + shade, 0, 255) << shift
@@ -75,122 +104,128 @@ ext.generateTelevision = { options, File output, writeJson, select ->
         "nina_mc_mod:${path}".toString()
     }
     def textures = [
+        frame: texture('frame', 0xFAFAFA),
         rear: texture('rear', 0x24282D),
         off: texture('off', 0x12181F, true),
-        on: texture('on', 0x132A49, true),
-        standby: texture('standby', 0x9F453C),
-        power: texture('power', 0x69D2DB),
+        on: texture('on', 0x16715C, true),
+        standby: texture('standby', 0xA74B3E),
+        power: texture('power', 0x9DFFCD),
+        accent: texture('accent', 0xFF6F63),
         logo: [sprite: 'minecraft:gui/title/minecraft', force_translucent: true]
     ]
-    def paletteFrames = options.palettes.drop(1).collectEntries { palette ->
-        [(palette.id): texture("palette/${palette.id}", Integer.parseInt(palette.rgb, 16))]
-    }
+    textures.particle = textures.rear
     def element = { box, modelFaces ->
         [from: box.take(3), to: box[3..5], faces: modelFaces]
     }
     def face = { String material, List uv ->
-        [texture: "#${material}".toString(), uv: uv]
+        def result = [texture: "#${material}".toString(), uv: uv]
+        if (material == 'frame') result.tintindex = 0
+        if (material == 'logo') result.tintindex = 1
+        result
     }
     def flat = { List box, String material, List uv, int light ->
         def piece = element(box, [north: face(material, uv)])
-        if (light > 0) {
-            piece.putAll([light_emission: light, shade: false])
-        }
+        if (light > 0) piece.putAll([light_emission: light, shade: false])
         piece
+    }
+    def uvFor = { original, segment, offset, double height ->
+        def width = original[3] - original[0]
+        def tall = original[4] - original[1]
+        // North-facing models read from high X to low X and from high Y to low Y.
+        [(original[3] - segment[3] - offset[0]) * 16 / width,
+            (original[4] - segment[4] - offset[1]) * height / tall,
+            (original[3] - segment[0] - offset[0]) * 16 / width,
+            (original[4] - segment[1] - offset[1]) * height / tall]
+    }
+    def itemChoice = { String path, int frame ->
+        [type: 'minecraft:model', model: "nina_mc_mod:${path}",
+            tints: [[type: 'minecraft:constant', value: frame], [type: 'minecraft:constant', value: logoTint]]]
     }
     def variants = [:]
     def styles = []
-    def unusedPart = "block/furniture/${kind}/unused_part"
-    writeJson("models/${unusedPart}", [textures: [particle: textures.rear], elements: []])
+    def unused = "block/furniture/${kind}/unused_part"
+    writeJson("models/${unused}", [textures: [particle: textures.rear], elements: []])
     options.furniture[kind].styles.eachWithIndex { style, styleIndex ->
         def design = designs[style]
-        def shape = layout(design)
-        int span = 16 * design.width
-        // Narrow models cannot place these parts, but the full block state still includes them.
-        (design.width..<3).each { part ->
-            variants["part=${part},style=${styleIndex}".toString()] = [model: "nina_mc_mod:${unusedPart}"]
-        }
-        def boxLeft = shape.left
-        def boxRight = shape.right
-        def front = shape.front
-        def screenBox = [boxLeft + 0.42, shape.bottom + 0.64, front - 0.04,
-            boxRight - 0.42, shape.top - 0.39, front - 0.04, 'screen']
-        def indicator = [boxLeft + 0.76, shape.bottom + 0.2, front - 0.04,
-            boxLeft + 1.22, shape.bottom + 0.39, front - 0.04, 'status']
-        def logoWidth = Math.min(30.0, (screenBox[3] - screenBox[0]) * 0.82)
-        def logoHeight = logoWidth * 176 / 1024
-        def screenMid = (screenBox[1] + screenBox[4]) / 2
-        def logoBox = [(span - logoWidth) / 2, screenMid - logoHeight / 2, front - 0.08,
-            (span + logoWidth) / 2, screenMid + logoHeight / 2, front - 0.08, 'logo']
-        def uvFor = { original, segment, offset, double v ->
-            def width = original[3] - original[0]
-            // The north face reads left to right when viewed from the front.
-            [(original[3] - segment[3] - offset) * 16 / width, 0,
-                (original[3] - segment[0] - offset) * 16 / width, v]
-        }
-        def makeElements = { BigDecimal from, BigDecimal to, BigDecimal offset, boolean lit ->
-            def elements = shape.boxes.collect { clip(it, from, to, offset) }.findAll().collect { box ->
-                element(box, faces.collectEntries { side -> [(side): face(box[6], [0, 0, 16, 16])] })
-            }
-            def screen = clip(screenBox, from, to, offset)
-            if (screen != null) {
-                elements.add(flat(screen, lit ? 'on' : 'off', uvFor(screenBox, screen, offset, 16), lit ? 15 : 0))
-            }
-            def status = clip(indicator, from, to, offset)
-            if (status != null) {
-                elements.add(flat(status, lit ? 'power' : 'standby', [0, 0, 16, 16], lit ? 10 : 0))
-            }
-            if (lit) {
-                def logo = clip(logoBox, from, to, offset)
-                if (logo != null) {
-                    elements.add(flat(logo, 'logo', uvFor(logoBox, logo, offset, 11), 15))
-                }
-            }
-            elements
-        }
-
+        def sizes = []
         def root = "block/furniture/${kind}/${style}"
-        def nativeFrame = texture("${style}/frame", Integer.parseInt(design.frame, 16))
-        def modelTextures = textures + [frame: nativeFrame, particle: nativeFrame]
-        def item = "${root}/item"
-        def itemScale = design.width == 1 ? 0.91 : 1.27 / design.width
-        writeJson("models/${item}", [textures: modelTextures,
-            elements: makeElements(0, span, (span - 16) / 2, false),
-            display: [gui: [rotation: [15, 203, 0], scale: [itemScale, itemScale, itemScale]],
-                ground: [scale: [itemScale, itemScale, itemScale]],
-                firstperson_righthand: [scale: [itemScale, itemScale, itemScale]],
-                firstperson_lefthand: [scale: [itemScale, itemScale, itemScale]],
-                thirdperson_righthand: [scale: [itemScale, itemScale, itemScale]],
-                thirdperson_lefthand: [scale: [itemScale, itemScale, itemScale]]]])
-        def parts = (0..<design.width).collect { index ->
-            [false, true].collect { lit ->
-                def path = "${root}/${index}_${lit}"
-                BigDecimal offset = index * 16
-                writeJson("models/${path}", [textures: modelTextures,
-                    elements: makeElements(offset, offset + 16, offset, lit)])
-                path
-            }
+        (design.width..<televisionMaxWidth).each { part ->
+            variants["part=${part},style=${styleIndex}".toString()] = [model: "nina_mc_mod:${unused}"]
         }
-        def palettes = options.palettes.collect { palette ->
-            def modelFor = { path ->
-                if (palette.id == 'original') return "nina_mc_mod:${path}".toString()
-                def tinted = "${path}_${palette.id}"
-                def frame = paletteFrames[palette.id]
-                writeJson("models/${tinted}", [parent: "nina_mc_mod:${path}", textures: [frame: frame, particle: frame]])
-                "nina_mc_mod:${tinted}".toString()
+        layouts.each { size ->
+            def shape = housing(design, size.width, size.height)
+            int span = size.width * 16
+            int rise = size.height * 16
+            def left = shape.left
+            def right = shape.right
+            def front = shape.front
+            def screen = [left + 0.42, shape.bottom + 0.64, front - 0.04,
+                right - 0.42, shape.top - 0.39, front - 0.04, 'screen']
+            def indicator = [left + 0.76, shape.bottom + 0.2, front - 0.04,
+                left + 1.22, shape.bottom + 0.39, front - 0.04, 'status']
+            def accent = [left + 1.3, screen[1] + 1.1, front - 0.08,
+                left + 3.0, screen[1] + 1.3, front - 0.08, 'accent']
+            def logoWidth = [screen[3] - screen[0], (screen[4] - screen[1]) * 3.8].min() * 0.84
+            def logoHeight = logoWidth * 176 / 1024
+            def mid = (screen[1] + screen[4]) / 2
+            def logo = [(span - logoWidth) / 2, mid - logoHeight / 2, front - 0.08,
+                (span + logoWidth) / 2, mid + logoHeight / 2, front - 0.08, 'logo']
+            def makeElements = { List bounds, List offset, boolean lit ->
+                def elements = shape.boxes.collect { clip(it, bounds, offset) }.findAll().collect { box ->
+                    element(box, faces.collectEntries { side -> [(side): face(box[6], [0, 0, 16, 16])] })
+                }
+                def screenPart = clip(screen, bounds, offset)
+                if (screenPart != null) {
+                    elements.add(flat(screenPart, lit ? 'on' : 'off', uvFor(screen, screenPart, offset, 16), lit ? 15 : 0))
+                }
+                def status = clip(indicator, bounds, offset)
+                if (status != null) {
+                    elements.add(flat(status, lit ? 'power' : 'standby', [0, 0, 16, 16], lit ? 13 : 0))
+                }
+                if (lit) {
+                    def logoPart = clip(logo, bounds, offset)
+                    if (logoPart != null) elements.add(flat(logoPart, 'logo', uvFor(logo, logoPart, offset, 11), 15))
+                    def accentPart = clip(accent, bounds, offset)
+                    if (accentPart != null) elements.add(flat(accentPart, 'accent', [0, 0, 16, 16], 15))
+                }
+                elements
             }
-            parts.eachWithIndex { models, part ->
-                models.eachWithIndex { path, power ->
-                    def model = modelFor(path)
-                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, index ->
-                        def key = "color=${palette.id},facing=${facing},lit=${power != 0},part=${part},style=${styleIndex}"
-                        variants[key.toString()] = [model: model, y: index * 90]
+
+            def modelRoot = "${root}/${size.width}x${size.height}"
+            def item = "${modelRoot}/item"
+            def itemScale = Math.min(0.91, 1.27 / Math.max(size.width, size.height))
+            def scale = [itemScale, itemScale, itemScale]
+            writeJson("models/${item}", [textures: textures,
+                elements: makeElements([0, 0, span, rise], [(span - 16) / 2, (rise - 16) / 2], false),
+                display: [gui: [rotation: [15, 203, 0], scale: scale], ground: [scale: scale],
+                    firstperson_righthand: [scale: scale], firstperson_lefthand: [scale: scale],
+                    thirdperson_righthand: [scale: scale], thirdperson_lefthand: [scale: scale]]])
+
+            boolean preset = size.width == design.width && size.height == 1
+            (0..<(size.width * size.height)).each { index ->
+                def bounds = boundsFor(size.width, index)
+                def ids = preset ? [size.firstPart + index, index] : [size.firstPart + index]
+                [false, true].each { lit ->
+                    def path = "${modelRoot}/${index}_${lit}"
+                    writeJson("models/${path}", [textures: textures, elements: makeElements(bounds, bounds.take(2), lit)])
+                    ids.each { part ->
+                        ['north', 'east', 'south', 'west'].eachWithIndex { facing, dir ->
+                            def key = "facing=${facing},lit=${lit},part=${part},style=${styleIndex}"
+                            variants[key.toString()] = [model: "nina_mc_mod:${path}", y: dir * 90]
+                        }
                     }
                 }
             }
-            [when: palette.id, model: [type: 'minecraft:model', model: modelFor(item)]]
+            def colors = options.palettes.collect { palette ->
+                def rgb = palette.id == 'original' ? design.frame : palette.rgb
+                [when: palette.id, model: itemChoice(item, (0xFF000000 | Integer.parseInt(rgb, 16)) as int)]
+            }
+            def model = select('color', colors, colors.first().model)
+            sizes.add([when: preset ? ['0', size.firstPart.toString()] : size.firstPart.toString(), model: model, preset: preset])
         }
-        styles.add([when: styleIndex.toString(), model: select('color', palettes, palettes.first().model)])
+        def fallback = sizes.find { it.preset }.model
+        styles.add([when: styleIndex.toString(),
+            model: select('part', sizes.collect { [when: it.when, model: it.model] }, fallback)])
     }
     writeJson("blockstates/${kind}", [variants: variants])
     writeJson("items/${kind}", [model: select('style', styles, styles.first().model)])

@@ -53,6 +53,13 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def texturePackage = sdlInput ? 'com.mojang.renderpearl.api.textures' : 'com.mojang.blaze3d.textures'
     def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
+        villaRailingStyles: furnitureStyles('villa_railing'),
+        villaRailingCodec: sdlInput ? '' : '''
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends Block> codec() {
+        return simpleCodec(VillaRailing::new);
+    }
+''',
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         toiletStyles: furnitureStyles('toilet'),
@@ -83,6 +90,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         diningTableStyles: furnitureStyles('dining_table'),
         diningStoolStyles: furnitureStyles('dining_stool'),
         modernSofaStyles: furnitureStyles('modern_sofa'),
+        babyStrollerStyles: furnitureStyles('baby_stroller'),
         modernSofaShapes: modernSofaShapes,
         sofaSeatHeight: sofaSeatHeight,
         sofaCodecField: sdlInput ? '' :
@@ -101,6 +109,17 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         washbasinStyles: furnitureStyles('washbasin'),
         televisionStyles: furnitureStyles('television'),
         televisionShapes: televisionDesigns,
+        televisionMaxWidth: televisionMaxWidth,
+        televisionMaxHeight: televisionMaxHeight,
+        televisionLastPart: televisionLastPart,
+        televisionSizes: televisionSizes,
+        televisionTints: sdlInput ? """
+        net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+            java.util.List.of(Television::frameColor, state -> ${televisionLogoTint}), Television.BLOCK);
+""" : """
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+            (state, world, pos, tint) -> tint == 0 ? Television.frameColor(state) : ${televisionLogoTint}, Television.BLOCK);
+""",
         televisionCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Television> CODEC = simpleCodec(Television::new);',
         washingMachineStyles: furnitureStyles('washing_machine'),
@@ -112,6 +131,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<KitchenCabinet> CODEC = simpleCodec(KitchenCabinet::new);',
         curtainStyles: furnitureStyles('curtain'),
         refrigeratorStyles: furnitureStyles('refrigerator'),
+        fireplaceStyles: furnitureStyles('fireplace'),
         washbasinShapes: washbasinShapes,
         kitchenStyleCount: kitchenStyleCount,
         cooktopStyles: furnitureStyles('cooktop'),
@@ -157,6 +177,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<Curtain> CODEC = simpleCodec(Curtain::new);',
         refrigeratorCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Refrigerator> CODEC = simpleCodec(Refrigerator::new);',
+        fireplaceCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<Fireplace> CODEC = simpleCodec(Fireplace::new);',
         trashCanScreenInit: remapped ? 'super(menu, inventory, title);\n        imageHeight = HEIGHT;' :
             'super(menu, inventory, title, 176, HEIGHT);',
         showerWaterParticle: sdlInput ? 'DROP' : 'net.minecraft.core.particles.ParticleTypes.FALLING_WATER',
@@ -205,6 +227,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
         wardrobeAvatarState: minecraftVersion == '1.21.8' ? 'PlayerRenderState' : 'AvatarRenderState',
         wardrobeAvatarRenderer: minecraftVersion == '1.21.8' ? 'PlayerRenderer' : 'AvatarRenderer',
+        wardrobeAvatarEntity: minecraftVersion == '1.21.8' ? 'net.minecraft.client.player.AbstractClientPlayer' : 'net.minecraft.world.entity.Avatar',
+        wardrobeAvatarDescriptor: minecraftVersion == '1.21.8' ? 'net/minecraft/client/player/AbstractClientPlayer' : 'net/minecraft/world/entity/Avatar',
         wardrobePlayerModelPackage: legacyNames ? 'net.minecraft.client.model' : 'net.minecraft.client.model.player',
         wardrobeSkinTexture: minecraftVersion == '1.21.8' ? 'skin.texture()' : 'skin.body().texturePath()',
         wardrobeLayerMethod: minecraftVersion == '1.21.8' ? 'render' : 'submit',
@@ -344,7 +368,7 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa', 'television']
+    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa', 'villa_railing', 'fireplace', 'television']
     (['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'] + furnitureDrops).each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')

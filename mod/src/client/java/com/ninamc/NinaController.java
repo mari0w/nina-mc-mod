@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 
 final class NinaController {
     private final Set<KeyMapping> held = new HashSet<>();
@@ -134,12 +135,17 @@ final class NinaController {
             }
         }
 
-        if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)
-            && client.hitResult instanceof BlockHitResult hit && client.level != null
-            && FurnitureAppearance.Kind.of(client.level.getBlockState(hit.getBlockPos())) != null
-            && ClientPlayNetworking.canSend(FurnitureAppearance.Request.TYPE)) {
-            client.setLastInputType(InputType.KEYBOARD_ARROW);
-            ClientPlayNetworking.send(new FurnitureAppearance.Request(hit.getBlockPos()));
+        if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)) {
+            if (client.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof BabyStroller stroller
+                && ClientPlayNetworking.canSend(FurnitureAppearance.StrollerRequest.TYPE)) {
+                client.setLastInputType(InputType.KEYBOARD_ARROW);
+                ClientPlayNetworking.send(new FurnitureAppearance.StrollerRequest(stroller.getId()));
+            } else if (client.hitResult instanceof BlockHitResult hit && client.level != null
+                && FurnitureAppearance.Kind.of(client.level.getBlockState(hit.getBlockPos())) != null
+                && ClientPlayNetworking.canSend(FurnitureAppearance.Request.TYPE)) {
+                client.setLastInputType(InputType.KEYBOARD_ARROW);
+                ClientPlayNetworking.send(new FurnitureAppearance.Request(hit.getBlockPos()));
+            }
         }
 
         Options options = client.options;

@@ -1,0 +1,147 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.generateVillaRailingGlass = { File output ->
+    def glass = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+    for (int y = 0; y < 64; y++) {
+        for (int x = 0; x < 64; x++) {
+            int diagonal = x + y
+            boolean reflection = diagonal in 38..42 || diagonal in 49..50
+            int opacity = reflection ? 111 : 59 + y.intdiv(5)
+            int color = reflection ? 0xe6f5f5 : 0x81acb8
+            glass.setRGB(x, y, (opacity << 24) | color)
+        }
+    }
+    def target = new File(output, 'textures/block/villa_railing_glass.png')
+    target.parentFile.mkdirs()
+    ImageIO.write(glass, 'PNG', target)
+}
+
+ext.generateVillaRailing = { options, imagePaths, writeJson, selection ->
+    def id = 'villa_railing'
+    def design = options.furniture[id]
+    def faces = ['down', 'up', 'north', 'south', 'west', 'east']
+    def directions = ['north', 'east', 'south', 'west']
+    def profiles = ['flat', 'up', 'down']
+    def parts = []
+    def styles = []
+
+    design.styles.eachWithIndex { style, index ->
+        boolean glass = style == 'glass'
+        boolean painted = style == 'painted'
+        String post = painted ? 'paint' : 'metal'
+        String cap = glass ? 'metal' : painted ? 'walnut' : 'oak'
+        double width = painted ? 1.38 : glass ? .9 : 1.14
+        double center = 1.0
+        def textures = [
+            metal: 'nina_mc_mod:block/dining/slate',
+            oak: 'nina_mc_mod:block/dining/oak',
+            paint: 'nina_mc_mod:block/washbasin_porcelain',
+            walnut: 'nina_mc_mod:block/dining/walnut',
+            foot: 'nina_mc_mod:block/shower_rubber',
+            particle: "#${post}".toString()
+        ]
+        if (glass) {
+            textures.glass = [sprite: 'nina_mc_mod:block/villa_railing_glass', force_translucent: true]
+        }
+
+        def makeMesh = { profile ->
+            def elements = []
+            def box = { from, to, material, sides = faces ->
+                def result = [from: from, to: to, faces: sides.collectEntries { side ->
+                    [(side): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]]
+                }]
+                elements.add(result)
+                result
+            }
+            if (profile == 'corner') {
+                box([center - .72, 0, center - .72], [center + .72, .36, center + .72], 'foot')
+                box([center - width / 2, .31, center - width / 2],
+                    [center + width / 2, 16.59, center + width / 2], post)
+                return elements
+            }
+
+            int slope = profile == 'up' ? 1 : profile == 'down' ? -1 : 0
+            def heightAt = { z -> slope == 0 ? 17.0 : 9.0 + slope * (8.0 - z) }
+            def treadAt = { z -> slope * (z - 8) > 0 ? -8.0 : 0.0 }
+            def rail = { yOffset, thickness, depth, material ->
+                double y = heightAt(8) + yOffset
+                double length = slope == 0 ? 8 : Math.sqrt(128)
+                def piece = box([center - depth / 2, y - thickness / 2, 8 - length],
+                    [center + depth / 2, y + thickness / 2, 8 + length], material)
+                if (slope != 0) {
+                    piece.rotation = [origin: [center, y, 8], x: slope * 45]
+                }
+            }
+            rail(0.0, glass ? .74 : .86, glass ? 1.42 : 1.62, cap)
+            double z = 4.0
+            double ground = treadAt(z)
+            box([center - .74, ground, z - .74], [center + .74, ground + .32, z + .74], 'foot')
+            box([center - width / 2, ground + .25, z - width / 2],
+                [center + width / 2, heightAt(z) - .20, z + width / 2], post)
+            if (glass) {
+                for (int strip = 0; strip < 24; strip++) {
+                    double left = strip * (16.0 / 24)
+                    double right = (strip + 1) * (16.0 / 24)
+                    double top = heightAt((left + right) / 2) - .23
+                    def panel = box([center - .065, top - 13.15, left], [center + .065, top, right], 'glass', ['west', 'east'])
+                    panel.faces.west.uv = [left, 0, right, 16]
+                    panel.faces.east.uv = [16 - right, 0, 16 - left, 16]
+                }
+                if (slope == 0) {
+                    rail(-13.39, .41, .66, 'metal')
+                }
+            } else {
+                for (double spacing : (painted ? [8.1, 12.2] : [1.5, 7.0, 10.0, 13.3])) {
+                    double half = painted ? .34 : .205
+                    box([center - half, treadAt(spacing) + .13, spacing - half],
+                        [center + half, heightAt(spacing) - .15, spacing + half], post)
+                }
+            }
+            elements
+        }
+
+        def root = "block/furniture/${id}/${style}"
+        (profiles + ['corner']).each { profile ->
+            writeJson("models/${root}/${profile}", [textures: textures, elements: makeMesh(profile)])
+        }
+        def icon = "item/furniture/${id}/${style}"
+        def miniature = makeMesh('flat')
+        miniature.each { element ->
+            element.from[0] += 7
+            element.to[0] += 7
+        }
+        writeJson("models/${icon}", [textures: textures, elements: miniature,
+            display: [gui: [rotation: [23, 55, 0], translation: [0, -1, 0], scale: [.66, .66, .66]]]])
+
+        def palettes = options.palettes.collect { palette ->
+            def modelFor = { path ->
+                if (palette.id == 'original') {
+                    return "nina_mc_mod:${path}".toString()
+                }
+                def name = "${path}/${palette.id}"
+                def tintKey = glass ? 'metal' : painted ? 'paint' : 'oak'
+                def overrides = [(tintKey): imagePaths[[id, palette.id, tintKey]]]
+                writeJson("models/${name}", [parent: "nina_mc_mod:${path}", textures: overrides])
+                "nina_mc_mod:${name}".toString()
+            }
+            def tinted = profiles.collectEntries { [(it): modelFor("${root}/${it}")] }
+            def corner = modelFor("${root}/corner")
+            for (int rotation = 0; rotation < 4; rotation++) {
+                def edge = directions[(rotation + 3) % 4]
+                def adjoining = directions[rotation]
+                def condition = [style: index.toString(), color: palette.id, (edge): 'true']
+                def blockProfiles = [flat: 'flat', up: directions[rotation], down: directions[(rotation + 2) % 4]]
+                blockProfiles.each { model, profile ->
+                    parts.add([when: condition + [profile: profile], apply: [model: tinted[model], y: rotation * 90]])
+                }
+                parts.add([when: condition + [profile: 'flat', (adjoining): 'true'],
+                    apply: [model: corner, y: rotation * 90]])
+            }
+            [when: palette.id, model: [type: 'minecraft:model', model: modelFor(icon)]]
+        }
+        styles.add([when: index.toString(), model: selection('color', palettes, palettes.first().model)])
+    }
+    writeJson("blockstates/${id}", [multipart: parts])
+    writeJson("items/${id}", [model: selection('style', styles, styles.first().model)])
+}
