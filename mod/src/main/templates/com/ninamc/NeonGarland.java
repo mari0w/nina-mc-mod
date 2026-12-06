@@ -212,9 +212,9 @@ final class NeonGarland extends Block implements EntityBlock {
         return true;
     }
 
-    private static boolean place(ServerLevel level, Selection start, BlockPos end, Direction endFace, ItemStack stack) {
+    private static boolean place(ServerLevel level, Selection start, BlockPos end, Direction endFace,
+                                 BlockItemStateProperties appearance) {
         var pos = start.pos().pos();
-        var appearance = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
         var color = appearance.get(FurnitureAppearance.COLOR);
         var selectedStyle = appearance.get(style());
         var base = BLOCK.defaultBlockState()
@@ -277,7 +277,8 @@ final class NeonGarland extends Block implements EntityBlock {
             if (!span.validLength()) {
                 return message(viewer, "distance", GarlandSpan.MAX_LENGTH);
             }
-            if (!clearPath(world, viewer, span) || !NeonGarland.place(world, start, target, face, context.getItemInHand())) {
+            var appearance = FurnitureAppearance.placementProperties(context, FurnitureAppearance.Kind.NEON_GARLAND);
+            if (!clearPath(world, viewer, span) || !NeonGarland.place(world, start, target, face, appearance)) {
                 return message(viewer, "path_blocked");
             }
             attachments.removeAttached(PENDING);

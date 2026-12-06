@@ -361,7 +361,7 @@ final class BabyStroller extends Entity {
                 }
                 float facing = Direction.fromYRot(context.getRotation()).toYRot();
                 stroller.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, facing, 0);
-                var appearance = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+                var appearance = FurnitureAppearance.placementProperties(context, KIND);
                 var style = appearance.get(KIND.style);
                 var color = appearance.get(FurnitureAppearance.COLOR);
                 stroller.setAppearance(style == null ? 0 : style, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);

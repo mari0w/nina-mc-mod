@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
@@ -86,6 +87,10 @@ public final class NinaMod implements ModInitializer {
 
     public static boolean friendlyFireEnabled() {
         return settings.friendlyFireEnabled();
+    }
+
+    public static BlockState furniturePlacement(BlockState state, BlockPlaceContext context) {
+        return FurnitureAppearance.placementAppearance(state, context);
     }
 
     public static void storageChestChanged(ServerLevel level, BlockPos pos) {

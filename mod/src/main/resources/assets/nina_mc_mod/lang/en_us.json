@@ -120,6 +120,8 @@
   "nina_mc_mod.furniture.table_lamp.mushroom": "Mushroom Lamp",
   "nina_mc_mod.furniture.table_lamp.task": "Desk Task Lamp",
   "container.nina_mc_mod.double_kitchen_cabinet": "Double Kitchen Cabinet",
+  "nina_mc_mod.furniture.villa_railing.unavailable": "All connected railings must be loaded and editable.",
+  "nina_mc_mod.furniture.villa_railing.too_long": "This railing run is too long to edit together.",
   "block.nina_mc_mod.villa_railing": "Villa Railing",
   "nina_mc_mod.furniture.villa_railing.glass": "Slim Glass",
   "nina_mc_mod.furniture.villa_railing.oak_iron": "Oak and Black Iron",

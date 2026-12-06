@@ -1,5 +1,7 @@
 package com.ninamc;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
@@ -7,8 +9,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -45,6 +49,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class VillaRailing extends Block {
     ${villaRailingCodec}
     private static final String ID = "villa_railing";
+    private static final int MAX_EDIT_CELLS = 512;
+    private static final int APPEARANCE_UPDATE = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;
     static final EnumProperty<Profile> PROFILE = EnumProperty.create("profile", Profile.class);
     private static final Direction[] DIRECTIONS = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
     private static final BooleanProperty[] EDGES = {
@@ -159,6 +165,67 @@ final class VillaRailing extends Block {
             }
         }
         return drops;
+    }
+
+    static boolean changeConnectedAppearance(ServerLevel level, ServerPlayer player, BlockPos start, int style,
+                                             FurnitureAppearance.Palette color) {
+        var connected = new ArrayList<BlockPos>();
+        var visited = new HashSet<BlockPos>();
+        connected.add(start);
+        visited.add(start);
+
+        for (int index = 0; index < connected.size(); index++) {
+            var pos = connected.get(index);
+            if (!level.mayInteract(player, pos)) {
+                return blockedEdit(player);
+            }
+            var state = level.getBlockState(pos);
+            int present = edges(state);
+            var profile = state.getValue(PROFILE);
+            for (int edge = 0; edge < EDGES.length; edge++) {
+                if ((present & (1 << edge)) == 0) {
+                    continue;
+                }
+                var side = DIRECTIONS[edge];
+                for (var toward : List.of(side.getClockWise(), side.getCounterClockWise())) {
+                    int height = endpointHeight(pos, profile, toward);
+                    var neighbor = pos.relative(toward).atY(height);
+                    if (!level.isLoaded(neighbor)) {
+                        return blockedEdit(player);
+                    }
+                    // A rail endpoint is either at the flat/top height or one block below its anchor.
+                    for (var candidate : List.of(neighbor, neighbor.above())) {
+                        var next = level.getBlockState(candidate);
+                        if (!next.is(BLOCK) || !next.getValue(EDGES[edge])
+                            || endpointHeight(candidate, next.getValue(PROFILE), toward.getOpposite()) != height
+                            || !visited.add(candidate)) {
+                            continue;
+                        }
+                        if (connected.size() >= MAX_EDIT_CELLS) {
+                            player.sendOverlayMessage(Component.translatable("nina_mc_mod.furniture.villa_railing.too_long"));
+                            return false;
+                        }
+                        connected.add(candidate);
+                    }
+                }
+            }
+        }
+
+        var property = FurnitureAppearance.Kind.VILLA_RAILING.style;
+        for (var pos : connected) {
+            var state = level.getBlockState(pos).setValue(property, style).setValue(FurnitureAppearance.COLOR, color);
+            level.setBlock(pos, state, APPEARANCE_UPDATE);
+        }
+        return true;
+    }
+
+    private static int endpointHeight(BlockPos pos, Profile profile, Direction toward) {
+        return profile.up != null && toward == profile.up.getOpposite() ? pos.getY() - 1 : pos.getY();
+    }
+
+    private static boolean blockedEdit(ServerPlayer player) {
+        player.sendOverlayMessage(Component.translatable("nina_mc_mod.furniture.villa_railing.unavailable"));
+        return false;
     }
 
     @Override
