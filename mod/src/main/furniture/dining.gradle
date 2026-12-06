@@ -1,0 +1,125 @@
+import groovy.json.JsonSlurper
+
+ext.diningFile = file('src/main/furniture/dining.json')
+def dining = new JsonSlurper().parse(diningFile)
+ext.diningStoolSeatHeight = dining.seatHeight
+ext.diningTableDefaultLength = dining.defaultLength
+ext.diningTableDefaultWidth = dining.defaultWidth
+ext.diningTableEdges = dining.tableEdges.collect { it.toUpperCase(Locale.ROOT) }.join(', ')
+ext.diningTableParts = dining.tableEdges.collectMany { length ->
+    dining.tableEdges.collect { width -> [length, width] }
+}
+
+// North-facing tables extend along +X for length and +Z for width.
+def tableCell = { String style, String along, String across ->
+    def design = dining.dining_table[style]
+    boolean left = along in ['start', 'single']
+    boolean right = along in ['end', 'single']
+    boolean front = across in ['start', 'single']
+    boolean back = across in ['end', 'single']
+    def hidden = [left ? null : 'west', right ? null : 'east', front ? null : 'north', back ? null : 'south']
+    def (surfaceY, surface) = design.surface
+    def (rimY, inset, rim) = design.rim
+    def boxes = [[0, surfaceY, 0, 16, 16, 16, surface, hidden],
+        [left ? inset : 0, rimY, front ? inset : 0, right ? 16 - inset : 16, surfaceY, back ? 16 - inset : 16, rim, hidden]]
+    for (boolean mirrorX : [false, true]) {
+        if (!(mirrorX ? right : left)) {
+            continue
+        }
+        design.endRails?.each { rail ->
+            def (x1, y1, x2, y2, endInset, material) = rail
+            boxes.add([mirrorX ? 16 - x2 : x1, y1, front ? endInset : 0, mirrorX ? 16 - x1 : x2,
+                y2, back ? 16 - endInset : 16, material, hidden.intersect(['north', 'south'])])
+        }
+        for (boolean mirrorZ : [false, true]) {
+            if (!(mirrorZ ? back : front)) {
+                continue
+            }
+            design.corners?.each { box ->
+                def (x1, y1, z1, x2, y2, z2, material) = box
+                boxes.add([mirrorX ? 16 - x2 : x1, y1, mirrorZ ? 16 - z2 : z1, mirrorX ? 16 - x1 : x2,
+                    y2, mirrorZ ? 16 - z1 : z2, material, []])
+            }
+        }
+    }
+    for (boolean mirrorZ : [false, true]) {
+        if (!(mirrorZ ? back : front)) {
+            continue
+        }
+        design.sideRails?.each { rail ->
+            def (z1, y1, z2, y2, endInset, material) = rail
+            boxes.add([left ? endInset : 0, y1, mirrorZ ? 16 - z2 : z1, right ? 16 - endInset : 16,
+                y2, mirrorZ ? 16 - z1 : z2, material, hidden.intersect(['west', 'east'])])
+        }
+    }
+    boxes
+}
+
+def stoolBoxes = { String style -> dining.dining_stool[style].collect { it + [[]] } }
+def shape = { List boxes ->
+    def elements = boxes.collect { "box(${it.take(6).join(', ')})" }.join(', ')
+    "Shapes.rotateHorizontal(Shapes.or(${elements}))"
+}
+ext.diningShapes = { String kind, List<String> styles ->
+    styles.collect { style ->
+        if (kind == 'dining_stool') {
+            return shape(stoolBoxes(style))
+        }
+        def parts = diningTableParts.collect { along, across -> shape(tableCell(style, along, across)) }
+        "List.of(${parts.join(', ')})"
+    }.join(',\n        ')
+}
+
+def toModel = { List boxes, boolean item, boolean table ->
+    def materials = boxes.collect { it[6] }.unique()
+    def textures = materials.collectEntries { [(it): "nina_mc_mod:block/dining/${it}".toString()] }
+    textures.particle = textures[materials.first()]
+    def elements = boxes.collect { box ->
+        def (x1, y1, z1, x2, y2, z2, material, hidden) = box
+        def u1 = x1 % 16
+        def u2 = u1 + x2 - x1
+        def v1 = z1 % 16
+        def v2 = v1 + z2 - z1
+        def uv = [up: [u1, v1, u2, v2], down: [u1, 16 - v2, u2, 16 - v1],
+            north: [16 - u2, 16 - y2, 16 - u1, 16 - y1], south: [u1, 16 - y2, u2, 16 - y1],
+            west: [v1, 16 - y2, v2, 16 - y1], east: [16 - v2, 16 - y2, 16 - v1, 16 - y1]]
+        def faces = uv.findAll { face, coords -> !hidden.contains(face) }.collectEntries { face, coords ->
+            [(face): [texture: "#${material}".toString(), uv: coords]]
+        }
+        def point = { x, y, z ->
+            item && table ? [8 + (x - dining.defaultLength * 8) * 0.32, 8 + (y - 8) * 0.32,
+                8 + (z - dining.defaultWidth * 8) * 0.32] : [x, y, z]
+        }
+        [from: point(x1, y1, z1), to: point(x2, y2, z2), faces: faces]
+    }
+    def model = [textures: textures, elements: elements]
+    if (item) {
+        boolean backrest = !table && boxes.any { it[4] > dining.seatHeight }
+        def scale = table ? 0.63 : backrest ? 0.82 : 1.0
+        model.display = [gui: [rotation: [28, 45, 0], translation: [0, table || backrest ? 0 : 2.7, 0],
+            scale: [scale, scale, scale]], ground: [translation: [0, 2, 0], scale: [0.3, 0.3, 0.3]],
+            fixed: [scale: [0.5, 0.5, 0.5]],
+            thirdperson_righthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.32, 0.32, 0.32]],
+            firstperson_righthand: [rotation: [0, 45, 0], scale: [0.36, 0.36, 0.36]]]
+    }
+    model
+}
+
+def position = { int index, int size -> size == 1 ? 'single' : index == 0 ? 'start' : index == size - 1 ? 'end' : 'middle' }
+ext.diningBlockModel = { String kind, String style, List<String> part ->
+    toModel(kind == 'dining_table' ? tableCell(style, part[0], part[1]) : stoolBoxes(style), false, kind == 'dining_table')
+}
+ext.diningItemModel = { String kind, String style ->
+    if (kind == 'dining_stool') {
+        return toModel(stoolBoxes(style), true, false)
+    }
+    def boxes = (0..<dining.defaultLength).collectMany { int along ->
+        (0..<dining.defaultWidth).collectMany { int across ->
+            tableCell(style, position(along, dining.defaultLength), position(across, dining.defaultWidth)).collect { box ->
+                [box[0] + along * 16, box[1], box[2] + across * 16, box[3] + along * 16, box[4],
+                    box[5] + across * 16, box[6], box[7]]
+            }
+        }
+    }
+    toModel(boxes, true, true)
+}

@@ -2,6 +2,7 @@ package com.ninamc;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.${hudGraphics};
 import net.minecraft.client.gui.components.Button;
@@ -17,6 +18,8 @@ final class FurnitureAppearanceScreen extends Screen {
     private static final String PREFIX = "nina_mc_mod.furniture.";
     private static final int PANEL_WIDTH = 300;
     private static final int PANEL_HEIGHT = 204;
+    private static final int DINING_DIMENSION_ROW_HEIGHT = 25;
+    private static final int CURTAIN_DIMENSION_ROW_HEIGHT = 34;
     private static final int STYLES_PER_PAGE = 3;
     private static final int COLORS_PER_PAGE = 9;
 
@@ -31,11 +34,11 @@ final class FurnitureAppearanceScreen extends Screen {
     private Button nextStyles;
     private Button previousColors;
     private Button nextColors;
-    private Button applyButton;
-    private String curtainWidth;
-    private String curtainHeight;
     private FurnitureAppearance.Palette color;
     private ItemStack preview;
+    private Button applyButton;
+    private String firstDimensionText;
+    private String secondDimensionText;
 
     FurnitureAppearanceScreen(FurnitureAppearance.Open open) {
         super(Component.translatable(PREFIX + "title"));
@@ -45,8 +48,8 @@ final class FurnitureAppearanceScreen extends Screen {
         stylePage = style / STYLES_PER_PAGE;
         color = FurnitureAppearance.Palette.byIndex(open.color());
         colorPage = color.ordinal() / COLORS_PER_PAGE;
-        curtainWidth = Integer.toString(open.width());
-        curtainHeight = Integer.toString(open.height());
+        firstDimensionText = Integer.toString(open.firstDimension());
+        secondDimensionText = Integer.toString(open.secondDimension());
     }
 
     @Override
@@ -70,62 +73,85 @@ final class FurnitureAppearanceScreen extends Screen {
                 updatePreview();
             })));
         }
+        int footer = y + 176 + dimensionRowHeight();
+        if (isDiningTable()) {
+            addDimension(x + 141, y + 175, 34, 4, "dining_table.width_input", secondDimensionText,
+                value -> secondDimensionText = value);
+            addDimension(x + 243, y + 175, 34, 4, "dining_table.length_input", firstDimensionText,
+                value -> firstDimensionText = value);
+        } else if (kind == FurnitureAppearance.Kind.CURTAIN) {
+            addDimension(x + 137, y + 178, 26, 1, "curtain.width", firstDimensionText,
+                value -> firstDimensionText = value);
+            addDimension(x + 216, y + 178, 26, 1, "curtain.height", secondDimensionText,
+                value -> secondDimensionText = value);
+        }
         if (kind.styles.size() > STYLES_PER_PAGE) {
             previousStyles = addRenderableWidget(Button.builder(Component.literal("‹"), button -> {
                 stylePage--;
                 updatePreview();
-            }).bounds(x + 12, y + 177, 31, 18).build());
+            }).bounds(x + 12, footer + 1, 31, 18).build());
             nextStyles = addRenderableWidget(Button.builder(Component.literal("›"), button -> {
                 stylePage++;
                 updatePreview();
-            }).bounds(x + 47, y + 177, 31, 18).build());
+            }).bounds(x + 47, footer + 1, 31, 18).build());
         }
         if (palettes.length > COLORS_PER_PAGE) {
             previousColors = addRenderableWidget(Button.builder(Component.literal("‹"), button -> {
                 colorPage--;
                 updatePreview();
-            }).bounds(x + 90, y + 177, 22, 18).build());
+            }).bounds(x + 90, footer + 1, 22, 18).build());
             nextColors = addRenderableWidget(Button.builder(Component.literal("›"), button -> {
                 colorPage++;
                 updatePreview();
-            }).bounds(x + 115, y + 177, 22, 18).build());
-        }
-        int buttonY = y + 176;
-        if (kind == FurnitureAppearance.Kind.CURTAIN) {
-            addDimension(x + 137, y + 178, "width", curtainWidth, value -> curtainWidth = value);
-            addDimension(x + 216, y + 178, "height", curtainHeight, value -> curtainHeight = value);
-            buttonY += 32;
+            }).bounds(x + 115, footer + 1, 22, 18).build());
         }
         applyButton = addRenderableWidget(Button.builder(Component.translatable(PREFIX + "apply"), button -> apply())
-            .bounds(x + 167, buttonY, 58, 20).build());
+            .bounds(x + 167, footer, 58, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-            .bounds(x + 230, buttonY, 58, 20).build());
-        validateDimensions();
+            .bounds(x + 230, footer, 58, 20).build());
         updatePreview();
+        updateApplyButton();
     }
 
-    private void addDimension(int x, int y, String id, String value, java.util.function.Consumer<String> save) {
-        var input = new EditBox(font, x, y, 26, 18, Component.translatable(PREFIX + "curtain." + id));
-        input.setMaxLength(1);
-        input.setValue(value);
-        input.setResponder(text -> {
-            save.accept(text);
-            validateDimensions();
-        });
-        addRenderableWidget(input);
+    private boolean isDiningTable() {
+        return kind == FurnitureAppearance.Kind.DINING_TABLE;
+    }
+
+    private int dimensionRowHeight() {
+        return switch (kind) {
+            case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
+            case CURTAIN -> CURTAIN_DIMENSION_ROW_HEIGHT;
+            default -> 0;
+        };
     }
 
     private int panelHeight() {
-        return kind == FurnitureAppearance.Kind.CURTAIN ? PANEL_HEIGHT + 34 : PANEL_HEIGHT;
+        return PANEL_HEIGHT + dimensionRowHeight();
     }
 
-    private void validateDimensions() {
-        applyButton.active = kind != FurnitureAppearance.Kind.CURTAIN
-            || Curtain.validSize(dimension(curtainWidth)) && Curtain.validSize(dimension(curtainHeight));
+    private void addDimension(int x, int y, int fieldWidth, int digits, String label, String value, Consumer<String> save) {
+        var field = new EditBox(font, x, y, fieldWidth, 18, Component.translatable(PREFIX + label));
+        field.setMaxLength(digits);
+        field.setValue(value);
+        field.setResponder(text -> {
+            save.accept(text);
+            updateApplyButton();
+        });
+        addRenderableWidget(field);
     }
 
-    private static int dimension(String text) {
-        return text.length() == 1 ? Character.digit(text.charAt(0), 10) : 0;
+    private static int dimension(String value) {
+        return value.length() == 1 ? Character.digit(value.charAt(0), 10) : -1;
+    }
+
+    private void updateApplyButton() {
+        int first = dimension(firstDimensionText);
+        int second = dimension(secondDimensionText);
+        applyButton.active = switch (kind) {
+            case DINING_TABLE -> DiningTable.validDimensions(first, second);
+            case CURTAIN -> Curtain.validSize(first) && Curtain.validSize(second);
+            default -> true;
+        };
     }
 
     @Override
@@ -156,11 +182,38 @@ final class FurnitureAppearanceScreen extends Screen {
             var name = Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
         }
-        drawItem(graphics, preview, x + 188, y + 91, 4.8f);
+        if (isDiningTable()) {
+            graphics.${hudText}(font, Component.translatable(PREFIX + "dining_table.width", DiningTable.MAX_WIDTH),
+                x + 90, y + 180, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + "dining_table.length", DiningTable.MAX_LENGTH),
+                x + 178, y + 180, 0xffd4e0d6, false);
+            drawItem(graphics, preview, x + 159, y + 93, 4.35f);
+            drawFootprint(graphics, x + 238, y + 94);
+        } else {
+            drawItem(graphics, preview, x + 188, y + 91, 4.8f);
+        }
         if (kind == FurnitureAppearance.Kind.CURTAIN) {
             graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.width"), x + 90, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.height"), x + 168, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.literal("1–" + Curtain.MAX_SIZE), x + 250, y + 183, 0xff9aaa9e, false);
+        }
+    }
+
+    private void drawFootprint(${hudGraphics} graphics, int x, int y) {
+        int length = dimension(firstDimensionText);
+        int width = dimension(secondDimensionText);
+        if (!DiningTable.validDimensions(length, width)) {
+            return;
+        }
+        int tile = 7;
+        int left = x - length * tile / 2;
+        int top = y - width * tile / 2;
+        for (int column = 0; column < length; column++) {
+            for (int row = 0; row < width; row++) {
+                int tileX = left + column * tile;
+                int tileY = top + row * tile;
+                graphics.fill(tileX, tileY, tileX + tile - 1, tileY + tile - 1, 0xff000000 | color.rgb);
+            }
         }
     }
 
@@ -209,7 +262,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private void apply() {
         if (ClientPlayNetworking.canSend(FurnitureAppearance.Apply.TYPE)) {
             ClientPlayNetworking.send(new FurnitureAppearance.Apply(open.pos(), style, color.ordinal(),
-                dimension(curtainWidth), dimension(curtainHeight)));
+                dimension(firstDimensionText), dimension(secondDimensionText)));
             onClose();
         }
     }
