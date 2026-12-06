@@ -1,6 +1,7 @@
 package com.ninamc;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
@@ -10,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +31,8 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class HospitalBed extends BedBlock {
+    private static final BedRule RECOVERY_REST =
+        new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, false, Optional.empty());
     private static final Map<Direction, VoxelShape> HEAD_SHAPE = Shapes.rotateHorizontal(Shapes.or(
         box(1, 0, 0, 15, 9, 16), box(1, 9, 0.25, 15, 14, 1.5)));
     private static final Map<Direction, VoxelShape> FOOT_SHAPE = Shapes.rotateHorizontal(Shapes.or(
@@ -87,6 +91,11 @@ final class HospitalBed extends BedBlock {
     @Override
     public OptionalDouble getSleepHeight(BlockState state, Level level, BlockPos pos) {
         return OptionalDouble.of(9.0 / 16.0);
+    }
+
+    @Override
+    public BedRule getBedRule(Level level, BlockPos pos) {
+        return RECOVERY_REST;
     }
 
     static boolean complete(ServerLevel level, BlockPos head) {

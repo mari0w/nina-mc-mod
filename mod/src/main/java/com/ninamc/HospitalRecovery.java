@@ -46,6 +46,12 @@ public final class HospitalRecovery {
         HospitalBed.register();
         HospitalDoctor.register();
         HospitalVisit.register();
+        ServerPlayerEvents.COPY_FROM.register((oldPlayer, player, alive) -> {
+            if (!alive) {
+                // Save the death location before the vanilla respawn sends its teleport.
+                PENDING_ADMISSIONS.put(player, new Admission(oldPlayer.level().dimension(), oldPlayer.position()));
+            }
+        });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
             LAST_IN_RANGE.remove(oldPlayer);
             PENDING_ADMISSIONS.remove(oldPlayer);
@@ -53,8 +59,6 @@ public final class HospitalRecovery {
                 restore(player);
             } else {
                 clear(player);
-                // The connection still points to the old player until the respawn handler returns.
-                PENDING_ADMISSIONS.put(player, new Admission(oldPlayer.level().dimension(), oldPlayer.position()));
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
@@ -144,6 +148,7 @@ public final class HospitalRecovery {
 
     private static void tick(MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers()) {
+            // By this tick, the connection points to the new player.
             var admission = PENDING_ADMISSIONS.remove(player);
             if (admission != null && player.isAlive() && !player.isSpectator()) {
                 admit(player, admission.dimension(), admission.position());
