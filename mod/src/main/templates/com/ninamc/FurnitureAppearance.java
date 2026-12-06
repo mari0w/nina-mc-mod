@@ -138,6 +138,8 @@ final class FurnitureAppearance {
         TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
+        TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
+        WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false);
 
