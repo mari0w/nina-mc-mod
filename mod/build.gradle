@@ -55,6 +55,15 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         wardrobeStyles: furnitureStyles('wardrobe'),
+        christmasTreeStyles: furnitureStyles('christmas_tree'),
+        christmasTreeParts: christmasTreeParts,
+        christmasTreePushReaction: sdlInput ? 'IMMOVEABLE' : 'BLOCK',
+        christmasTreeCodec: sdlInput ? '' : '''
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends Block> codec() {
+        return simpleCodec(ChristmasTree::new);
+    }
+''',
         identifier: legacyNames ? 'ResourceLocation' : 'Identifier',
         resourceKeyIdentifier: legacyNames ? 'location' : 'identifier',
         blockCodec: sdlInput ? '' :
@@ -240,11 +249,11 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
-            expand(blockName: name, appearance: name == 'trash_can' ? copyFurnitureAppearance(name) : '',
+            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree'] ? copyFurnitureAppearance(name) : '',
                 explosionCondition: modernDataFormat
                 ? '"condition": { "type": "minecraft:survives_explosion" }'
                 : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')

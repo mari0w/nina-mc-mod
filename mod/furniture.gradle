@@ -13,10 +13,20 @@ ext.furnitureStyles = { String kind ->
     options.furniture[kind].styles.collect { "\"${it}\"" }.join(', ')
 }
 
+def treeFile = file('src/main/furniture/christmas_tree.json')
+def tree = new JsonSlurper().parse(treeFile)
+ext.christmasTreeParts = tree.parts.collect { part ->
+    def shapes = options.furniture.christmas_tree.styles.collect { style ->
+        def bounds = part[3][style]
+        bounds == null ? 'Shapes.empty()' : "box(${bounds.join(', ')})"
+    }
+    "new Part(${part.take(3).join(', ')}, new VoxelShape[] { ${shapes.join(', ')} })"
+}.join(",\n        ")
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.file(optionsFile)
+    inputs.files(optionsFile, treeFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -35,7 +45,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 cases: cases, fallback: fallback]
         }
         def imagePaths = [:]
-        options.furniture.each { kind, design ->
+        options.furniture.findAll { kind, design -> kind != "christmas_tree" }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))
                 int width = source.width
@@ -125,6 +135,115 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             writeJson("blockstates/${kind}", [variants: variants])
             writeJson("items/${kind}", [model: selection('style', styleChoices, styleChoices.first().model)])
         }
+
+
+        def materials = tree.materials.keySet().toList()
+        def tintKeys = ['red', 'red_light', 'ribbon', 'gold', 'gold_light', 'silver', 'blue', 'cream', 'cone', 'cone_tip']
+        def atlases = options.palettes.collectEntries { palette ->
+            def atlas = new BufferedImage(256, 128, BufferedImage.TYPE_INT_RGB)
+            tree.materials.each { material, hex ->
+                int index = materials.indexOf(material)
+                int base = Integer.parseInt(hex, 16)
+                int tint = Integer.parseInt(palette.rgb, 16)
+                for (int y = 0; y < 32; y++) {
+                    for (int x = 0; x < 32; x++) {
+                        // Extend the edge pixels into each tile's gutter to avoid mipmap bleed.
+                        float u = Math.clamp(x - 8, 0, 15) / 15.0f
+                        float v = Math.clamp(y - 8, 0, 15) / 15.0f
+                        int shade = Math.round((0.5f - v) * 12 + (0.5f - u) * 5)
+                        if (material.startsWith('bark')) {
+                            shade += Math.round(8 * Math.sin(u * 15 + v * 3))
+                        } else if (material.startsWith('pine') || material.startsWith('spruce') || material.startsWith('blue_')) {
+                            double vein = Math.cos(u * 36 + Math.abs(v - 0.5) * 15)
+                            shade += Math.round(5 * vein + 2.5 * Math.sin(v * 29))
+                        } else if (material in ['red', 'red_light', 'gold', 'gold_light', 'silver', 'blue', 'ice']) {
+                            double highlight = Math.exp(-13 * ((u - 0.33) ** 2 + (v - 0.32) ** 2))
+                            shade += Math.round(17 * highlight - 4)
+                        }
+                        int rgb = 0
+                        for (int shift : [16, 8, 0]) {
+                            int channel = (base >> shift) & 255
+                            if (palette.id != 'original' && tintKeys.contains(material)) {
+                                channel = (channel + 2 * ((tint >> shift) & 255)).intdiv(3)
+                            }
+                            rgb |= Math.clamp(channel + shade, 0, 255) << shift
+                        }
+                        atlas.setRGB(index % 8 * 32 + x, index.intdiv(8) * 32 + y, rgb)
+                    }
+                }
+            }
+            def name = "block/furniture/christmas_tree/${palette.id}".toString()
+            def file = new File(output, "textures/${name}.png")
+            file.parentFile.mkdirs()
+            ImageIO.write(atlas, 'PNG', file)
+            [(palette.id): "nina_mc_mod:${name}".toString()]
+        }
+
+        def treeId = 'christmas_tree'
+        def treeVariants = [:]
+        def treeChoices = []
+        def directions = ['east', 'west', 'up', 'down', 'south', 'north']
+        // The mesh lists the center, size, rotation and material of each cuboid.
+        def modelElement = { box, List origin, boolean miniature ->
+            def (x, y, z, width, height, depth, pitch, yaw, roll, material) = box
+            def from = [x - width / 2, y - height / 2, z - depth / 2]
+            def to = [x + width / 2, y + height / 2, z + depth / 2]
+            def transform = { List point ->
+                miniature ? [8 + (point[0] - 8) * 0.24, point[1] * 0.24, 8 + (point[2] - 8) * 0.24]
+                    : (0..2).collect { point[it] - origin[it] }
+            }
+            int tile = materials.indexOf(material)
+            int u = tile % 8 * 2
+            int v = tile.intdiv(8) * 4
+            def faces = directions.collectEntries { face ->
+                [(face): [uv: [u + 0.5, v + 1, u + 1.5, v + 3], texture: '#atlas']]
+            }
+            def result = [from: transform(from), to: transform(to), faces: faces]
+            if (pitch != 0 || yaw != 0 || roll != 0) {
+                result.rotation = [origin: transform([x, y, z]), x: pitch, y: yaw, z: roll]
+            }
+            if (tree.emissive.contains(material)) {
+                result.light_emission = material == 'gold_light' ? 10 : 14
+            }
+            result
+        }
+
+        options.furniture[treeId].styles.eachWithIndex { style, styleIndex ->
+            def elements = tree.styles[style]
+            def byPart = elements.groupBy { box ->
+                box.take(3).collect { (int) Math.floor(it / 16) }
+            }
+            def base = "block/furniture/${treeId}/${style}"
+            def textures = [atlas: atlases.original, particle: atlases.original]
+            tree.parts.eachWithIndex { part, index ->
+                def coord = part.take(3)
+                def origin = coord.collect { it * 16 }
+                def pieces = (byPart[coord] ?: []).collect { modelElement(it, origin, false) }
+                writeJson("models/${base}/part_${index}", [textures: textures, elements: pieces])
+            }
+            def icon = "item/furniture/${treeId}/${style}"
+            writeJson("models/${icon}", [textures: textures,
+                elements: elements.collect { modelElement(it, [], true) },
+                display: [gui: [rotation: [24, 45, 0], translation: [0, 0, 0], scale: [0.79, 0.79, 0.79]]]])
+            def choices = options.palettes.collect { palette ->
+                def modelFor = { original, target ->
+                    if (palette.id == 'original') {
+                        return "nina_mc_mod:${original}".toString()
+                    }
+                    writeJson("models/${target}", [parent: "nina_mc_mod:${original}",
+                        textures: [atlas: atlases[palette.id], particle: atlases[palette.id]]])
+                    "nina_mc_mod:${target}".toString()
+                }
+                tree.parts.eachWithIndex { part, index ->
+                    def model = modelFor("${base}/part_${index}", "${base}/${palette.id}/part_${index}")
+                    treeVariants["color=${palette.id},part=${index},style=${styleIndex}".toString()] = [model: model]
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: modelFor(icon, "${icon}/${palette.id}")]]
+            }
+            treeChoices.add([when: styleIndex.toString(), model: selection('color', choices, choices.first().model)])
+        }
+        writeJson("blockstates/${treeId}", [variants: treeVariants])
+        writeJson("items/${treeId}", [model: selection('style', treeChoices, treeChoices.first().model)])
     }
 }
 
