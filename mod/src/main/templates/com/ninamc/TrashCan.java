@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class TrashCan extends HorizontalDirectionalBlock {
     ${trashCanCodecField}
-    private static final VoxelShape SHAPE = box(1.5, 0, 1.5, 14.5, 15.5, 14.5);
+    private static final VoxelShape SHAPE = box(4.425, 0, 4.425, 11.575, 8.525, 11.575);
     private static final Component TITLE = Component.translatable("block.nina_mc_mod.trash_can");
     static final TrashCan BLOCK = registerBlock();
 
