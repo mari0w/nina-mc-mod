@@ -104,7 +104,7 @@ final class WardrobeScreen extends Screen {
         Art.PIN.draw(graphics, left + 3, bottom - 7, left + 7, bottom - 3);
         Art.PIN.draw(graphics, right - 7, bottom - 7, right - 3, bottom - 3);
         var heading = label(getTitle(), "wardrobe_heading");
-        graphics.${hudText}(font, heading, left + 12, top + 6, BRASS_TEXT, false);
+        graphics.${hudText}(font, heading, left + 12, top + 5, BRASS_TEXT, false);
 
         int previewRight = previewX + PREVIEW_WIDTH;
         int contentBottom = contentY + CONTENT_HEIGHT;
@@ -148,7 +148,7 @@ final class WardrobeScreen extends Screen {
         button.draw(graphics, x, y, right, y + BUTTON_HEIGHT);
         var text = label(Component.translatable(key), "wardrobe");
         int textX = x + (right - x - font.width(text)) / 2;
-        int textY = y + Math.round((BUTTON_HEIGHT - font.lineHeight) / 2f);
+        int textY = y + (BUTTON_HEIGHT - font.lineHeight) / 2;
         graphics.${hudText}(font, text, textX, textY, enabled ? BRASS_TEXT : 0xFFB5A083, false);
     }
 
