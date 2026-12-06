@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class HospitalRecovery {
     private static final double LIMIT_SQUARED = 20 * 20;
-    static final int TREATMENT_DURATION = 30 * 20;
+    private static final int TREATMENT_DURATION = 30 * 20;
     private static final AttributeModifier LOW_HEALTH = new AttributeModifier(
         Platform.id("hospital_low_health"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SLOW_WALK = new AttributeModifier(
@@ -36,8 +36,6 @@ public final class HospitalRecovery {
         builder -> builder.persistent(Patient.CODEC).copyOnDeath());
     private static final AttachmentType<Boolean> BANDAGED = AttachmentRegistry.create(Platform.id("hospital_bandaged"),
         builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    private static final AttachmentType<Integer> TREATMENT_LEFT = AttachmentRegistry.create(Platform.id("hospital_treatment_left"),
-        builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
     private static final Map<ServerPlayer, Vec3> LAST_IN_RANGE = new WeakHashMap<>();
 
     private HospitalRecovery() {
@@ -70,10 +68,6 @@ public final class HospitalRecovery {
         return patient != null && patient.resting() && player.isSleeping();
     }
 
-    static int treatmentLeft(Entity entity) {
-        return entity == null ? 0 : ((AttachmentTarget) entity).getAttachedOrElse(TREATMENT_LEFT, 0);
-    }
-
     static void consult(ServerPlayer player, HospitalDoctor doctor, boolean confirmed) {
         var patient = patient(player);
         if (patient == null || !player.isAlive()) {
@@ -89,12 +83,15 @@ public final class HospitalRecovery {
             notice(player, "doctor_outside");
             return;
         }
-        if (!confirmed) {
-            HospitalVisit.open(player, doctor, patient.treatmentEndsAt() > 0 ? HospitalVisit.TREATING : HospitalVisit.CONSULTATION);
-        } else if (patient.treatmentEndsAt() == 0) {
+        if (patient.treatmentEndsAt() > 0) {
+            return;
+        }
+        if (confirmed) {
             var started = new Patient(patient.bed(), false, time(player.level()) + TREATMENT_DURATION);
             player.setAttached(PATIENT, started);
-            player.setAttached(TREATMENT_LEFT, TREATMENT_DURATION);
+            showProgress(player, TREATMENT_DURATION);
+        } else {
+            HospitalVisit.open(player, doctor, HospitalVisit.CONSULTATION);
         }
     }
 
@@ -111,10 +108,6 @@ public final class HospitalRecovery {
             }
         } else if (!patient.resting()) {
             restrict(player);
-            long remaining = patient.treatmentEndsAt() - time(player.level());
-            if (remaining > 0) {
-                player.setAttached(TREATMENT_LEFT, (int) remaining);
-            }
         }
     }
 
@@ -128,7 +121,6 @@ public final class HospitalRecovery {
             notice(player, "no_bed");
             return;
         }
-        player.removeAttached(TREATMENT_LEFT);
         player.setAttached(PATIENT, new Patient(bed, true, 0));
         player.setAttached(BANDAGED, true);
         notice(player, "leave_bed");
@@ -167,7 +159,6 @@ public final class HospitalRecovery {
             }
             patient = new Patient(bed, false, 0);
             player.setAttached(PATIENT, patient);
-            notice(player, "find_doctor");
         }
 
         restrict(player);
@@ -182,7 +173,7 @@ public final class HospitalRecovery {
             if (remaining <= 0) {
                 finish(player);
             } else if (remaining % 20 == 0) {
-                player.setAttached(TREATMENT_LEFT, (int) remaining);
+                showProgress(player, (int) remaining);
             }
         }
     }
@@ -229,14 +220,18 @@ public final class HospitalRecovery {
             .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL).toList();
         harmful.forEach(player::removeEffect);
         player.setHealth(player.getMaxHealth());
-        notice(player, "recovered");
+        player.sendOverlayMessage(Component.empty());
+    }
+
+    private static void showProgress(ServerPlayer player, int remaining) {
+        var segments = WaystoneEffects.progressSegments(TREATMENT_DURATION, remaining);
+        player.sendOverlayMessage(Component.empty().append(segments.get(0)).append(segments.get(1)));
     }
 
     private static void clear(ServerPlayer player) {
         LAST_IN_RANGE.remove(player);
         player.removeAttached(PATIENT);
         player.removeAttached(BANDAGED);
-        player.removeAttached(TREATMENT_LEFT);
         player.getAttribute(Attributes.MAX_HEALTH).removeModifier(LOW_HEALTH.id());
         player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SLOW_WALK.id());
     }

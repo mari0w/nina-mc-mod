@@ -62,12 +62,16 @@ final class WaystoneEffects {
     }
 
     static Component progressMessage(int remaining) {
-        int filled = (CHARGE_TICKS - remaining) * PROGRESS_STEPS / CHARGE_TICKS;
         int tenths = (remaining + 1) / 2;
-        return Component.translatable("nina_mc_mod.waystone.charging",
-            Component.literal("■".repeat(filled)).withColor(0x68F0CF),
-            Component.literal("■".repeat(PROGRESS_STEPS - filled)).withColor(0x748784),
+        var segments = progressSegments(CHARGE_TICKS, remaining);
+        return Component.translatable("nina_mc_mod.waystone.charging", segments.get(0), segments.get(1),
             tenths / 10 + "." + tenths % 10).withColor(0xD2FFF2);
+    }
+
+    static List<Component> progressSegments(int duration, int remaining) {
+        int filled = Math.clamp((duration - remaining) * PROGRESS_STEPS / duration, 0, PROGRESS_STEPS);
+        return List.of(Component.literal("■".repeat(filled)).withColor(0x68F0CF),
+            Component.literal("■".repeat(PROGRESS_STEPS - filled)).withColor(0x748784));
     }
 
     private static void ring(ServerLevel level, Vec3 center, double radius, double elevation, int count,

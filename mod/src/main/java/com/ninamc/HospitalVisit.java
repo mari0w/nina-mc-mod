@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 final class HospitalVisit {
     static final int APPEARANCE = 0;
     static final int CONSULTATION = 1;
-    static final int TREATING = 2;
     static final int START_TREATMENT = -1;
     static final int PICK_UP = -2;
 

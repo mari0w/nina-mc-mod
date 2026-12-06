@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.gui.screens.InBedChatScreen;
+import net.minecraft.client.gui.components.PopupScreen;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.network.chat.Component;
@@ -26,8 +27,15 @@ public final class HospitalClient {
     static void register() {
         HospitalDoctorRenderer.register();
         HospitalHud.register();
-        ClientPlayNetworking.registerGlobalReceiver(HospitalVisit.Menu.TYPE, (menu, context) ->
-            ClientPlatform.setScreen(context.client(), new HospitalDoctorScreen(menu)));
+        ClientPlayNetworking.registerGlobalReceiver(HospitalVisit.Menu.TYPE, (menu, context) -> {
+            var screen = menu.mode() == HospitalVisit.APPEARANCE ? new HospitalDoctorScreen(menu)
+                : new PopupScreen.Builder(null, Component.empty()).setWidth(158)
+                    .addButton(text("start_treatment"), popup -> {
+                        choose(menu.doctor(), HospitalVisit.START_TREATMENT);
+                        popup.onClose();
+                    }).build();
+            ClientPlatform.setScreen(context.client(), screen);
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof InBedChatScreen) {
                 ScreenKeyboardEvents.allowKeyPress(screen).register((target, key) -> {
@@ -77,6 +85,12 @@ public final class HospitalClient {
             state.headItem.clear();
             state.heldOnHead.clear();
             state.wornHeadType = null;
+        }
+    }
+
+    static void choose(int doctor, int action) {
+        if (ClientPlayNetworking.canSend(HospitalVisit.Choose.TYPE)) {
+            ClientPlayNetworking.send(new HospitalVisit.Choose(doctor, action));
         }
     }
 
