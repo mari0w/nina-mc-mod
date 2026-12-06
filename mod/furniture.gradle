@@ -140,14 +140,20 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         def materials = tree.materials.keySet().toList()
         def tintKeys = ['red', 'gold', 'cyan', 'silver', 'cream', 'pink', 'cone', 'amber']
         def atlases = options.palettes.collectEntries { palette ->
-            def atlas = new BufferedImage(32, 16, BufferedImage.TYPE_INT_RGB)
+            def atlas = new BufferedImage(256, 128, BufferedImage.TYPE_INT_RGB)
             tree.materials.each { material, hex ->
                 int index = materials.indexOf(material)
                 int base = Integer.parseInt(hex, 16)
                 int tint = Integer.parseInt(palette.rgb, 16)
-                for (int y = 0; y < 4; y++) {
-                    for (int x = 0; x < 4; x++) {
-                        int shade = ((x * 17 + y * 11 + x * y * 7 + index * 3) % 13) - 6
+                for (int y = 0; y < 32; y++) {
+                    for (int x = 0; x < 32; x++) {
+                        // Extend the edge pixels into each tile's gutter to avoid mipmap bleed.
+                        float u = Math.clamp(x - 8, 0, 15) / 15.0f
+                        float v = Math.clamp(y - 8, 0, 15) / 15.0f
+                        int shade = Math.round((0.5f - v) * 12 + (0.5f - u) * 5)
+                        if (material == 'bark') {
+                            shade += Math.round(8 * Math.sin(u * 15 + v * 3))
+                        }
                         int rgb = 0
                         for (int shift : [16, 8, 0]) {
                             int channel = (base >> shift) & 255
@@ -156,7 +162,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                             }
                             rgb |= Math.clamp(channel + shade, 0, 255) << shift
                         }
-                        atlas.setRGB(index % 8 * 4 + x, index.intdiv(8) * 4 + y, rgb)
+                        atlas.setRGB(index % 8 * 32 + x, index.intdiv(8) * 32 + y, rgb)
                     }
                 }
             }
@@ -171,13 +177,17 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         def treeVariants = [:]
         def treeChoices = []
         def directions = ['east', 'west', 'up', 'down', 'south', 'north']
-        def yAt = { int y -> y <= 26 ? y * 2 : 52 + (y - 26) * 1.5 }
+        def rounded = { double value -> Math.round(value * 1_000_000) / 1_000_000.0 }
+        def yAt = { int y -> rounded(y <= 22 ? y * (16.0 / 11) : 32 + (y - 22) * (16.0 / 12)) }
+        def horizontal = { int value ->
+            rounded(8 + (2 * Math.min(Math.abs(value), 4) + Math.max(Math.abs(value) - 4, 0) * 1.42) * (value < 0 ? -1 : 1))
+        }
         def modelElement = { box, List origin, boolean miniature ->
             def (x, y, z, depth, material, mask) = box
-            def from = [x * 2 + 8, yAt(y), z * 2 + 8]
-            def to = [from[0] + 2, yAt(y + 1), from[2] + depth * 2]
+            def from = [horizontal(x), yAt(y), horizontal(z)]
+            def to = [horizontal(x + 1), yAt(y + 1), horizontal(z + depth)]
             def transform = { List point ->
-                miniature ? [8 + (point[0] - 8) * 0.24, point[1] * 0.24, 8 + (point[2] - 8) * 0.24]
+                miniature ? [8 + (point[0] - 8) * 0.32, point[1] * 0.32, 8 + (point[2] - 8) * 0.32]
                     : (0..2).collect { point[it] - origin[it] }
             }
             int tile = materials.indexOf(material)
@@ -186,7 +196,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             def faces = [:]
             directions.eachWithIndex { face, index ->
                 if ((mask & (1 << index)) != 0) {
-                    faces[face] = [uv: [u, v, u + 2, v + 4], texture: '#atlas']
+                    faces[face] = [uv: [u + 0.5, v + 1, u + 1.5, v + 3], texture: '#atlas']
                 }
             }
             def result = [from: transform(from), to: transform(to), faces: faces]
@@ -199,8 +209,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         options.furniture[treeId].styles.eachWithIndex { style, styleIndex ->
             def elements = tree.styles[style]
             def byPart = elements.groupBy { box ->
-                [Math.floorDiv(box[0] * 2 + 8, 16), (int) Math.floor(yAt(box[1]) / 16),
-                    Math.floorDiv(box[2] * 2 + 8, 16)]
+                [(int) Math.floor(horizontal(box[0]) / 16), (int) Math.floor(yAt(box[1]) / 16),
+                    (int) Math.floor(horizontal(box[2]) / 16)]
             }
             def base = "block/furniture/${treeId}/${style}"
             def textures = [atlas: atlases.original, particle: atlases.original]

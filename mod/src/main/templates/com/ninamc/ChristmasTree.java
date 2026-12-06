@@ -35,7 +35,7 @@ final class ChristmasTree extends Block {
         ${christmasTreeParts}
     };
     private static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS.length - 1);
-    private static final VoxelShape TRUNK = box(4, 0, 4, 12, 16, 12);
+    private static final VoxelShape TRUNK = box(4, 0, 4, 12, 7.27, 12);
     static final ChristmasTree BLOCK = create();
 
     private ChristmasTree(Properties properties) {
@@ -48,7 +48,20 @@ final class ChristmasTree extends Block {
     private static ChristmasTree create() {
         var key = ResourceKey.create(Registries.BLOCK, Platform.id("christmas_tree"));
         return Registry.register(BuiltInRegistries.BLOCK, key, new ChristmasTree(Properties.of().setId(key)
-            .strength(1.0F).noOcclusion().sound(SoundType.WOOD).pushReaction(PushReaction.${christmasTreePushReaction})));
+            .strength(1.0F).noOcclusion().sound(SoundType.WOOD).lightLevel(ChristmasTree::lightLevel)
+            .pushReaction(PushReaction.${christmasTreePushReaction})));
+    }
+
+    private static int lightLevel(BlockState state) {
+        var part = PARTS[state.getValue(PART)];
+        if (part.x != 0 || part.z != 0 || part.y == 0) {
+            return 0;
+        }
+        return switch (FurnitureAppearance.Kind.CHRISTMAS_TREE.styles.get(
+            state.getValue(FurnitureAppearance.Kind.CHRISTMAS_TREE.style))) {
+            case "classic", "snowy", "frost", "party" -> 7;
+            default -> 0;
+        };
     }
 
     static void register() {
