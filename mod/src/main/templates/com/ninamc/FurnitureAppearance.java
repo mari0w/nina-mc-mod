@@ -131,7 +131,8 @@ final class FurnitureAppearance {
         TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
-        TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false);
+        TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
+        WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
