@@ -1,4 +1,8 @@
 {
+  "block.nina_mc_mod.xiaobai_bowls": "小白的双碗饭盆",
+  "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "奶白陶瓷",
+  "nina_mc_mod.furniture.xiaobai_bowls.oak": "浅橡木托盘",
+  "nina_mc_mod.furniture.xiaobai_bowls.steel": "拉丝钢双碗",
   "nina_mc_mod.furniture.dining_table.width_input": "宽度",
   "nina_mc_mod.furniture.dining_table.length_input": "长度",
   "nina_mc_mod.furniture.dining_table.width": "宽 1–%s 格",

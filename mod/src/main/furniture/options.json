@@ -43,6 +43,12 @@
         "trim": ["shower_chrome", -24]
       }
     },
+    "xiaobai_bowls": {
+      "styles": ["ceramic", "oak", "steel"],
+      "tints": {
+        "body": ["toilet_ceramic", 0]
+      }
+    },
     "dining_table": {
       "styles": ["oak", "graphite", "stone", "walnut"],
       "tints": {

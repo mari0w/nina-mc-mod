@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bowl": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bowl"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_bowl"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:xiaobai_bowls"
+    ]
+  }
+}

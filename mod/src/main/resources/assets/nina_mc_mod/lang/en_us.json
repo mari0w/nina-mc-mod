@@ -1,4 +1,8 @@
 {
+  "block.nina_mc_mod.xiaobai_bowls": "Xiaobai’s Double Bowl",
+  "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "Ceramic",
+  "nina_mc_mod.furniture.xiaobai_bowls.oak": "Oak Tray",
+  "nina_mc_mod.furniture.xiaobai_bowls.steel": "Brushed Steel",
   "nina_mc_mod.furniture.dining_table.width_input": "Width",
   "nina_mc_mod.furniture.dining_table.length_input": "Length",
   "nina_mc_mod.furniture.dining_table.width": "Width 1–%s",

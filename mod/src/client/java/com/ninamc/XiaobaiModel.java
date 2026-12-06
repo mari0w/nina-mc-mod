@@ -90,11 +90,15 @@ final class XiaobaiModel extends EntityModel<XiaobaiModel.State> {
         }
         head.xRot = state.xRot * Mth.DEG_TO_RAD;
         head.yRot = state.yRot * Mth.DEG_TO_RAD;
-        if (state.sniffing) {
+        if (state.eating) {
+            head.xRot = 0.94F + Mth.sin(state.ageInTicks * 0.63F) * 0.105F;
+            head.yRot *= 0.45F;
+            head.y += 1.70F;
+        } else if (state.sniffing) {
             head.xRot = 0.65F + Mth.sin(state.ageInTicks * 0.44F) * 0.08F;
             head.y += 1.1F;
         }
-        if (state.wagging && state.walkAnimationSpeed < 0.15F) {
+        if (!state.eating && state.wagging && state.walkAnimationSpeed < 0.15F) {
             head.zRot = 0.10F + Mth.sin(state.ageInTicks * 0.13F) * 0.025F;
         }
         float step = Mth.cos(state.walkAnimationPos * 0.78F) * 1.22F * state.walkAnimationSpeed;
@@ -108,5 +112,6 @@ final class XiaobaiModel extends EntityModel<XiaobaiModel.State> {
         boolean resting;
         boolean wagging;
         boolean sniffing;
+        boolean eating;
     }
 }

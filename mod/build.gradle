@@ -55,6 +55,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         toiletStyles: furnitureStyles('toilet'),
+        xiaobaiBowlsStyles: furnitureStyles('xiaobai_bowls'),
         showerStyles: furnitureStyles('shower'),
         wardrobeStyles: furnitureStyles('wardrobe'),
         diningTableStyles: furnitureStyles('dining_table'),
@@ -98,6 +99,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         showerClientParticles: sdlInput ? 'ShowerDrop.register();' : '',
         showerCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Shower> CODEC = simpleCodec(Shower::new);',
+        xiaobaiBowlsCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<XiaobaiBowls> CODEC = simpleCodec(XiaobaiBowls::new);',
         toiletCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Toilet> CODEC = simpleCodec(Toilet::new);',
         storageCodecField: sdlInput ? '' :
@@ -273,11 +276,11 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'dining_table', 'dining_stool'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'dining_table', 'dining_stool'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
-            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
+            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
                 explosionCondition: modernDataFormat
                 ? '"condition": { "type": "minecraft:survives_explosion" }'
                 : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')

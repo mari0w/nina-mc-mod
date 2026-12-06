@@ -156,6 +156,7 @@ final class FurnitureAppearance {
         TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
+        XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false);
 
