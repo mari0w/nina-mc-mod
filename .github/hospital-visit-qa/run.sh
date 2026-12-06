@@ -13,7 +13,7 @@ printf '%s\n' '{"schemaVersion":1,"id":"nina_hospital_qa","version":"1.0.0","ent
 cp "$qa/client/mods/qa.jar" "$qa/server/mods/qa.jar"
 printf 'eula=true\n' > "$qa/server/eula.txt"
 printf 'server-ip=127.0.0.1\nserver-port=25682\nonline-mode=false\nenforce-secure-profile=false\ngamemode=survival\ndifficulty=peaceful\nlevel-type=minecraft:flat\nlevel-name=hospital-test\nspawn-protection=0\nsimulation-distance=4\nview-distance=4\n' > "$qa/server/server.properties"
-printf 'version:4700\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\nmipmapLevels:0\nmaxFps:18\nenableVsync:false\nlang:zh_cn\n' > "$qa/client/options.txt"
+printf 'version:4700\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\nmipmapLevels:0\nmaxFps:18\nenableVsync:false\nlang:zh_cn\nonboardAccessibility:false\n' > "$qa/client/options.txt"
 rm -f "$qa/take-portrait" "$qa/first-person" "$qa/consult"
 export DISPLAY=:${1:-81} SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 XDG_RUNTIME_DIR="$qa/client/runtime" ALSOFT_DRIVERS=null LP_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 
