@@ -50,6 +50,7 @@ public final class NinaMod implements ModInitializer {
         Washbasin.register();
         Shower.register();
         FurnitureBed.register();
+        ModernLamp.register();
         DiningTable.register();
         DiningStool.register();
         FurnitureAppearance.register();

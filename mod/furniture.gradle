@@ -11,6 +11,10 @@ apply from: showerModelFile
 def bowlsModelFile = file('src/main/furniture/xiaobai-bowls.gradle')
 apply from: bowlsModelFile
 
+def lampModelFile = file('src/main/furniture/lamp.gradle')
+def lampDesignFile = file('src/main/furniture/lamp.json')
+apply from: lampModelFile
+
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
 ext.furniturePaletteValues = options.palettes.collect {
@@ -20,6 +24,7 @@ ext.furnitureStyles = { String kind ->
     options.furniture[kind].styles.collect { "\"${it}\"" }.join(', ')
 }
 
+ext.modernLampDefinitions = lampShapes(options)
 ext.diningStyles = { String kind -> options.furniture[kind].styles }
 
 def treeFile = file('src/main/furniture/christmas_tree.json')
@@ -46,7 +51,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, diningModelFile, diningFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -77,6 +82,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             }
         }
         def imagePaths = [:]
+        generateLampResources(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))
