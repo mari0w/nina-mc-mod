@@ -19,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Wardrobe {
     public static final String ORIGINAL = "original";
-    public static final List<String> SKINS = List.of("olive");
+    public static final List<String> SKINS = List.of("rainbow_crown", "midnight_black", "pink_blossom", "olive");
     private static final AttachmentType<String> WORN = AttachmentRegistry.create(Platform.id("wardrobe_skin"),
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> SKIN = ByteBufCodecs.stringUtf8(24);

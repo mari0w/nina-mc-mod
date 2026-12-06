@@ -100,5 +100,9 @@
   "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot.",
   "block.nina_mc_mod.wardrobe": "Wardrobe",
   "nina_mc_mod.wardrobe.apply": "Wear",
-  "nina_mc_mod.wardrobe.restore": "Restore"
+  "nina_mc_mod.wardrobe.restore": "Restore",
+  "nina_mc_mod.wardrobe.outfit.rainbow_crown": "Rainbow Crown",
+  "nina_mc_mod.wardrobe.outfit.midnight_black": "Midnight Black",
+  "nina_mc_mod.wardrobe.outfit.pink_blossom": "Pink Blossom",
+  "nina_mc_mod.wardrobe.outfit.olive": "Olive Jacket"
 }

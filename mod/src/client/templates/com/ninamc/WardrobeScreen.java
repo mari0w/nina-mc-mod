@@ -134,8 +134,11 @@ final class WardrobeScreen extends Screen {
 
         int actionY = buttonY();
         int previewCenter = previewX + PREVIEW_WIDTH / 2;
+        int selected = grid.selected();
+        var outfitName = label(Component.translatable("nina_mc_mod.wardrobe.outfit." + Wardrobe.SKINS.get(selected)), "wardrobe");
+        graphics.${hudText}(font, outfitName, previewCenter - font.width(outfitName) / 2, contentY + 6, BRASS_TEXT, false);
         Art.GROUND_SHADOW.draw(graphics, previewCenter - 22, actionY - 13, previewCenter + 22, actionY - 4);
-        figure(graphics, skins.get(grid.selected()), rotation, previewX + 6, contentY + 10, previewRight - 6, actionY - 5);
+        figure(graphics, skins.get(selected), rotation, previewX + 6, contentY + 16, previewRight - 6, actionY - 5);
         actionButton(graphics, "nina_mc_mod.wardrobe.apply", previewX + BUTTON_INSET, splitButtons() - 2, mouseX, mouseY, true);
         actionButton(graphics, "nina_mc_mod.wardrobe.restore", splitButtons() + 2, previewRight - BUTTON_INSET,
             mouseX, mouseY, canRestore());

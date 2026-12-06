@@ -100,5 +100,9 @@
   "nina_mc_mod.chest.place_blocked": "你还抱着箱子。请换个空位再放下。",
   "block.nina_mc_mod.wardrobe": "衣柜",
   "nina_mc_mod.wardrobe.apply": "穿上",
-  "nina_mc_mod.wardrobe.restore": "还原"
+  "nina_mc_mod.wardrobe.restore": "还原",
+  "nina_mc_mod.wardrobe.outfit.rainbow_crown": "彩虹皇冠",
+  "nina_mc_mod.wardrobe.outfit.midnight_black": "午夜黑",
+  "nina_mc_mod.wardrobe.outfit.pink_blossom": "粉花爱心",
+  "nina_mc_mod.wardrobe.outfit.olive": "橄榄绿外套"
 }
