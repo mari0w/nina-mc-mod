@@ -35,7 +35,7 @@ final class ChristmasTree extends Block {
         ${christmasTreeParts}
     };
     private static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS.length - 1);
-    private static final VoxelShape TRUNK = box(4, 0, 4, 12, 7.27, 12);
+    private static final VoxelShape TRUNK = box(4.66, 0, 4.66, 11.34, 10.33, 11.34);
     static final ChristmasTree BLOCK = create();
 
     private ChristmasTree(Properties properties) {

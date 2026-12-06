@@ -138,7 +138,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
 
         def materials = tree.materials.keySet().toList()
-        def tintKeys = ['red', 'gold', 'cyan', 'silver', 'cream', 'pink', 'cone', 'amber']
+        def tintKeys = ['red', 'red_light', 'ribbon', 'gold', 'gold_light', 'silver', 'blue', 'cream', 'cone', 'cone_tip']
         def atlases = options.palettes.collectEntries { palette ->
             def atlas = new BufferedImage(256, 128, BufferedImage.TYPE_INT_RGB)
             tree.materials.each { material, hex ->
@@ -151,8 +151,14 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         float u = Math.clamp(x - 8, 0, 15) / 15.0f
                         float v = Math.clamp(y - 8, 0, 15) / 15.0f
                         int shade = Math.round((0.5f - v) * 12 + (0.5f - u) * 5)
-                        if (material == 'bark') {
+                        if (material.startsWith('bark')) {
                             shade += Math.round(8 * Math.sin(u * 15 + v * 3))
+                        } else if (material.startsWith('pine') || material.startsWith('spruce') || material.startsWith('blue_')) {
+                            double vein = Math.cos(u * 36 + Math.abs(v - 0.5) * 15)
+                            shade += Math.round(5 * vein + 2.5 * Math.sin(v * 29))
+                        } else if (material in ['red', 'red_light', 'gold', 'gold_light', 'silver', 'blue', 'ice']) {
+                            double highlight = Math.exp(-13 * ((u - 0.33) ** 2 + (v - 0.32) ** 2))
+                            shade += Math.round(17 * highlight - 4)
                         }
                         int rgb = 0
                         for (int shift : [16, 8, 0]) {
@@ -177,31 +183,27 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         def treeVariants = [:]
         def treeChoices = []
         def directions = ['east', 'west', 'up', 'down', 'south', 'north']
-        def rounded = { double value -> Math.round(value * 1_000_000) / 1_000_000.0 }
-        def yAt = { int y -> rounded(y <= 22 ? y * (16.0 / 11) : 32 + (y - 22) * (16.0 / 12)) }
-        def horizontal = { int value ->
-            rounded(8 + (2 * Math.min(Math.abs(value), 4) + Math.max(Math.abs(value) - 4, 0) * 1.42) * (value < 0 ? -1 : 1))
-        }
+        // The mesh lists the center, size, rotation and material of each cuboid.
         def modelElement = { box, List origin, boolean miniature ->
-            def (x, y, z, depth, material, mask) = box
-            def from = [horizontal(x), yAt(y), horizontal(z)]
-            def to = [horizontal(x + 1), yAt(y + 1), horizontal(z + depth)]
+            def (x, y, z, width, height, depth, pitch, yaw, roll, material) = box
+            def from = [x - width / 2, y - height / 2, z - depth / 2]
+            def to = [x + width / 2, y + height / 2, z + depth / 2]
             def transform = { List point ->
-                miniature ? [8 + (point[0] - 8) * 0.32, point[1] * 0.32, 8 + (point[2] - 8) * 0.32]
+                miniature ? [8 + (point[0] - 8) * 0.24, point[1] * 0.24, 8 + (point[2] - 8) * 0.24]
                     : (0..2).collect { point[it] - origin[it] }
             }
             int tile = materials.indexOf(material)
             int u = tile % 8 * 2
             int v = tile.intdiv(8) * 4
-            def faces = [:]
-            directions.eachWithIndex { face, index ->
-                if ((mask & (1 << index)) != 0) {
-                    faces[face] = [uv: [u + 0.5, v + 1, u + 1.5, v + 3], texture: '#atlas']
-                }
+            def faces = directions.collectEntries { face ->
+                [(face): [uv: [u + 0.5, v + 1, u + 1.5, v + 3], texture: '#atlas']]
             }
             def result = [from: transform(from), to: transform(to), faces: faces]
+            if (pitch != 0 || yaw != 0 || roll != 0) {
+                result.rotation = [origin: transform([x, y, z]), x: pitch, y: yaw, z: roll]
+            }
             if (tree.emissive.contains(material)) {
-                result.light_emission = 14
+                result.light_emission = material == 'gold_light' ? 10 : 14
             }
             result
         }
@@ -209,8 +211,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         options.furniture[treeId].styles.eachWithIndex { style, styleIndex ->
             def elements = tree.styles[style]
             def byPart = elements.groupBy { box ->
-                [(int) Math.floor(horizontal(box[0]) / 16), (int) Math.floor(yAt(box[1]) / 16),
-                    (int) Math.floor(horizontal(box[2]) / 16)]
+                box.take(3).collect { (int) Math.floor(it / 16) }
             }
             def base = "block/furniture/${treeId}/${style}"
             def textures = [atlas: atlases.original, particle: atlases.original]
