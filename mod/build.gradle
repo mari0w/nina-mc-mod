@@ -99,8 +99,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         wardrobeSkinTexture: minecraftVersion == '1.21.8' ? 'skin.texture()' : 'skin.body().texturePath()',
         wardrobeLayerMethod: minecraftVersion == '1.21.8' ? 'render' : 'submit',
         wardrobeLayerCollector: minecraftVersion == '1.21.8' ? 'MultiBufferSource' : 'SubmitNodeCollector',
-        wardrobeCutoutRenderType: legacyNames ? 'net.minecraft.client.renderer.RenderType.entityCutout(TEXTURE)'
-            : 'net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(TEXTURE)',
+        wardrobeCutoutRenderType: legacyNames ? 'net.minecraft.client.renderer.RenderType.entityCutout(texture)'
+            : 'net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture)',
         wardrobeLayerDraw: minecraftVersion == '1.21.8'
             ? 'part.render(poses, collector.getBuffer(renderType), light, OverlayTexture.NO_OVERLAY);'
             : 'collector.submitModelPart(part, poses, renderType, light, OverlayTexture.NO_OVERLAY, null);',

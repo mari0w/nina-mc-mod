@@ -1,7 +1,6 @@
 package com.ninamc;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -19,8 +18,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Wardrobe {
     public static final String ORIGINAL = "original";
-    public static final List<String> SKINS = List.of("rainbow_crown", "midnight_black", "pink_blossom", "olive");
-    private static final String FEMALE_SUFFIX = "_female";
     private static final AttachmentType<String> WORN = AttachmentRegistry.create(Platform.id("wardrobe_skin"),
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> SKIN = ByteBufCodecs.stringUtf8(24);
@@ -79,19 +76,7 @@ public final class Wardrobe {
     }
 
     static boolean canWear(String skin) {
-        return ORIGINAL.equals(skin) || SKINS.contains(outfit(skin));
-    }
-
-    static boolean isFemale(String skin) {
-        return skin.endsWith(FEMALE_SUFFIX);
-    }
-
-    static String outfit(String skin) {
-        return isFemale(skin) ? skin.substring(0, skin.length() - FEMALE_SUFFIX.length()) : skin;
-    }
-
-    static String variant(String outfit, boolean female) {
-        return female ? outfit + FEMALE_SUFFIX : outfit;
+        return ORIGINAL.equals(skin) || WardrobeLook.Baby.find(skin) != null || WardrobeLook.decode(skin) != null;
     }
 
     private static void send(ServerPlayer recipient, UUID player, String skin) {

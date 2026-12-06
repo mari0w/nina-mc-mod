@@ -188,11 +188,14 @@ final class NinaController {
             return;
         }
         if (screen instanceof WardrobeScreen wardrobe) {
+            if (pressed.contains(GamepadButton.X)) {
+                wardrobe.toggleBaby();
+            }
             if (pressed.contains(GamepadButton.LEFT_BUMPER)) {
-                wardrobe.setFemale(false);
+                wardrobe.moveTab(-1);
             }
             if (pressed.contains(GamepadButton.RIGHT_BUMPER)) {
-                wardrobe.setFemale(true);
+                wardrobe.moveTab(1);
             }
             int direction = direction(sample);
             if (direction != 0 && direction != menuDirection) {

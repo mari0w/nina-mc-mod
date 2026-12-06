@@ -1,5 +1,8 @@
 package com.ninamc.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.ninamc.WardrobeBabyModel;
+import com.ninamc.WardrobeClientSkin;
 import com.ninamc.WardrobeHeadwearLayer;
 import ${wardrobePlayerModelPackage}.PlayerModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -21,5 +24,14 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
     @Inject(method = "<init>", at = @At("RETURN"))
     private void ninaAddWardrobeHeadwear(EntityRendererProvider.Context context, boolean slim, CallbackInfo info) {
         addLayer(new WardrobeHeadwearLayer(this));
+    }
+
+    @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;)V",
+        at = @At("TAIL"))
+    private void ninaScaleBaby(${wardrobeAvatarState} state, PoseStack poses, CallbackInfo info) {
+        if (WardrobeClientSkin.isBaby(state.skin)) {
+            float scale = WardrobeBabyModel.renderScale(state.skin);
+            poses.scale(scale, scale, scale);
+        }
     }
 }

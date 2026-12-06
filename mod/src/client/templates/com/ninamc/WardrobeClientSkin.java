@@ -21,6 +21,7 @@ public final class WardrobeClientSkin {
 
     static void clear() {
         WORN.clear();
+        WardrobeSkinTextures.clear();
     }
 
     public static PlayerSkin resolve(UUID player, PlayerSkin original) {
@@ -32,7 +33,14 @@ public final class WardrobeClientSkin {
             return original;
         }
         var texture = Platform.id("entity/wardrobe/" + id);
+        if (WardrobeLook.isCustom(id) && !WardrobeSkinTextures.prepare(id, Platform.id("textures/" + texture.getPath() + ".png"))) {
+            return original;
+        }
         return ${wardrobeCreateSkin};
+    }
+
+    public static boolean isBaby(PlayerSkin skin) {
+        return WardrobeLook.Baby.find(wardrobeId(skin)) != null;
     }
 
     static String wardrobeId(PlayerSkin skin) {
