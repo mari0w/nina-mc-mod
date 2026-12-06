@@ -21,6 +21,30 @@
     "christmas_tree": {
       "styles": ["natural", "classic", "snowy", "frost", "candy", "party"]
     },
+    "dining_table": {
+      "horizontal": true,
+      "styles": ["oak", "graphite", "stone", "walnut"],
+      "tints": {
+        "oak": ["dining/oak", 0],
+        "oak_edge": ["dining/oak_edge", -15],
+        "slate": ["dining/slate", 0],
+        "stone": ["dining/stone", 0],
+        "stone_base": ["dining/stone_base", -13],
+        "walnut": ["dining/walnut", 0],
+        "walnut_edge": ["dining/walnut_edge", -20]
+      }
+    },
+    "dining_stool": {
+      "styles": ["oak", "graphite", "stone", "walnut"],
+      "tints": {
+        "oak": ["dining/oak", 0],
+        "oak_edge": ["dining/oak_edge", -15],
+        "slate": ["dining/slate", 0],
+        "stone": ["dining/stone", 0],
+        "stone_base": ["dining/stone_base", -13],
+        "fabric": ["dining/fabric", 0]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

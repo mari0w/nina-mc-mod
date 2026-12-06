@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "ISI"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "I": "minecraft:stick",
+    "S": "#minecraft:planks"
+  },
+  "result": {
+    "id": "nina_mc_mod:dining_stool"
+  }
+}

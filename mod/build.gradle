@@ -55,6 +55,15 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         wardrobeStyles: furnitureStyles('wardrobe'),
+        diningTableStyles: furnitureStyles('dining_table'),
+        diningStoolStyles: furnitureStyles('dining_stool'),
+        diningTableShapes: diningShapes('dining_table'),
+        diningStoolShapes: diningShapes('dining_stool'),
+        diningStoolSeatHeight: diningStoolSeatHeight,
+        diningTableCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<DiningTable> CODEC = simpleCodec(DiningTable::new);',
+        diningStoolCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<DiningStool> CODEC = simpleCodec(DiningStool::new);',
         christmasTreeStyles: furnitureStyles('christmas_tree'),
         christmasTreeParts: christmasTreeParts,
         christmasTreePushReaction: sdlInput ? 'IMMOVEABLE' : 'BLOCK',
@@ -249,11 +258,11 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'dining_table', 'dining_stool'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
-            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree'] ? copyFurnitureAppearance(name) : '',
+            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
                 explosionCondition: modernDataFormat
                 ? '"condition": { "type": "minecraft:survives_explosion" }'
                 : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')

@@ -65,6 +65,8 @@ final class FurnitureAppearance {
         var pos = hit;
         if (kind == Kind.CHRISTMAS_TREE) {
             pos = ChristmasTree.root(hit, state);
+        } else if (kind == Kind.DINING_TABLE) {
+            pos = DiningTable.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
@@ -72,7 +74,8 @@ final class FurnitureAppearance {
             return;
         }
         var base = level.getBlockState(pos);
-        if (!base.is(kind.block()) || kind.stacked && upperHalf(level, pos, base) == null) {
+        if (!base.is(kind.block()) || kind.stacked && upperHalf(level, pos, base) == null
+            || kind == Kind.DINING_TABLE && !DiningTable.canChangeAppearance(player, level, pos, base)) {
             return;
         }
 
@@ -107,6 +110,10 @@ final class FurnitureAppearance {
             ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.DINING_TABLE) {
+            DiningTable.changeAppearance(player, level, pos, state, request.style, palette);
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -130,7 +137,9 @@ final class FurnitureAppearance {
     enum Kind {
         TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
-        CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false);
+        CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
+        DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
+        DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

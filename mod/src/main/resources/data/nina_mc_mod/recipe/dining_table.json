@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "INI",
+    "I I"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "I": "minecraft:stick",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "nina_mc_mod:dining_table"
+  }
+}

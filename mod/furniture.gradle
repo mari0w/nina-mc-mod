@@ -23,10 +23,35 @@ ext.christmasTreeParts = tree.parts.collect { part ->
     "new Part(${part.take(3).join(', ')}, new VoxelShape[] { ${shapes.join(', ')} })"
 }.join(",\n        ")
 
+def diningFile = file('src/main/furniture/dining.json')
+def dining = new JsonSlurper().parse(diningFile)
+ext.diningStoolSeatHeight = dining.seatHeight
+def diningParts = { String kind, List boxes ->
+    if (!options.furniture[kind].horizontal) {
+        return [boxes]
+    }
+    // Clip the shared model into its two block positions. Hide the interior face where a box crosses the seam.
+    [0, 16].collect { origin ->
+        boxes.findAll { it[0] < origin + 16 && it[3] > origin }.collect { box ->
+            [[box[0] - origin, 0].max(), box[1], box[2], [box[3] - origin, 16].min(),
+                box[4], box[5], box[6], box[0] < origin ? 'west' : box[3] > origin + 16 ? 'east' : null]
+        }
+    }
+}
+ext.diningShapes = { String kind ->
+    options.furniture[kind].styles.collect { style ->
+        def parts = diningParts(kind, dining[kind][style]).collect { boxes ->
+            def shapes = boxes.collect { "box(${it.take(6).join(', ')})" }.join(', ')
+            "Shapes.rotateHorizontal(Shapes.or(${shapes}))"
+        }
+        options.furniture[kind].horizontal ? "List.of(${parts.join(', ')})" : parts.first()
+    }.join(',\n        ')
+}
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile)
+    inputs.files(optionsFile, treeFile, diningFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -43,6 +68,34 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         def selection = { String property, List cases, Object fallback ->
             [type: 'minecraft:select', property: 'minecraft:block_state', block_state_property: property,
                 cases: cases, fallback: fallback]
+        }
+        def diningModel = { List boxes, boolean item, boolean horizontal ->
+            def materials = boxes.collect { it[6] }.unique()
+            def textures = materials.collectEntries { [(it): "nina_mc_mod:block/dining/${it}".toString()] }
+            textures.particle = textures[materials.first()]
+            def elements = boxes.collect { box ->
+                def (x1, y1, z1, x2, y2, z2, material, hidden) = box
+                def offset = item && horizontal ? 8 : 0
+                def u1 = x1 % 16
+                def u2 = [16, u1 + x2 - x1].min()
+                def uv = [up: [u1, z1, u2, z2], down: [u1, 16 - z2, u2, 16 - z1],
+                    north: [16 - u2, 16 - y2, 16 - u1, 16 - y1], south: [u1, 16 - y2, u2, 16 - y1],
+                    west: [z1, 16 - y2, z2, 16 - y1], east: [16 - z2, 16 - y2, 16 - z1, 16 - y1]]
+                def faces = uv.findAll { face, coords -> face != hidden }.collectEntries { face, coords ->
+                    [(face): [texture: "#${material}".toString(), uv: coords]]
+                }
+                [from: [x1 - offset, y1, z1], to: [x2 - offset, y2, z2], faces: faces]
+            }
+            def model = [textures: textures, elements: elements]
+            if (item) {
+                def scale = horizontal ? 0.55 : 1.0
+                model.display = [gui: [rotation: [28, 45, 0], translation: [0, horizontal ? 0 : 2.7, 0],
+                    scale: [scale, scale, scale]], ground: [translation: [0, 2, 0], scale: [0.3, 0.3, 0.3]],
+                    fixed: [scale: [0.5, 0.5, 0.5]],
+                    thirdperson_righthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.32, 0.32, 0.32]],
+                    firstperson_righthand: [rotation: [0, 45, 0], scale: [0.36, 0.36, 0.36]]]
+            }
+            model
         }
         def imagePaths = [:]
         options.furniture.findAll { kind, design -> kind != "christmas_tree" }.each { kind, design ->
@@ -79,14 +132,26 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
             def variants = [:]
             def styleChoices = []
-            def parts = design.stacked ? ['_lower', '_upper'] : ['']
+            def parts = design.stacked ? ['_lower', '_upper'] : design.horizontal ? ['_root', '_extension'] : ['']
             design.styles.eachWithIndex { style, styleIndex ->
                 def styleModels = parts.collect { part ->
                     styleIndex == 0 ? "block/${kind}${part}".toString()
                         : "block/furniture/${kind}/${style}${part}".toString()
                 }
                 def inventoryModel = styleModels.first()
-                if (design.stacked) {
+                if (dining[kind]) {
+                    def boxes = dining[kind][style]
+                    diningParts(kind, boxes).eachWithIndex { partBoxes, index ->
+                        writeJson("models/${styleModels[index]}", diningModel(partBoxes, false, design.horizontal == true))
+                    }
+                    inventoryModel = "item/furniture/${kind}/${style}"
+                    def itemBoxes = design.horizontal ? diningParts(kind, boxes).withIndex().collectMany { part, index ->
+                        part.collect { box ->
+                            [box[0] + index * 16, box[1], box[2], box[3] + index * 16, box[4], box[5], box[6], box[7]]
+                        }
+                    } : boxes
+                    writeJson("models/${inventoryModel}", diningModel(itemBoxes, true, design.horizontal == true))
+                } else if (design.stacked) {
                     if (styleIndex == 0) {
                         inventoryModel = design.itemModel
                     } else {
@@ -121,7 +186,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     parts.eachWithIndex { part, index ->
                         def model = modelFor(styleModels[index], part)
                         ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
-                            def half = part ? ",half=${part.substring(1)}" : ''
+                            def half = design.stacked ? ",half=${part.substring(1)}" : design.horizontal ? ",extension=${index == 1}" : ''
                             def key = "color=${palette.id},facing=${facing},style=${styleIndex}${half}".toString()
                             variants[key] = direction == 0 ? [model: model] : [model: model, y: direction * 90]
                         }
