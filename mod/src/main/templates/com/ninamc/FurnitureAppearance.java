@@ -33,9 +33,15 @@ final class FurnitureAppearance {
     static void register() {
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
         Platform.serverboundPlay().register(Request.TYPE, Request.CODEC);
+        Platform.serverboundPlay().register(StrollerRequest.TYPE, StrollerRequest.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) ->
             open(context.player(), request.pos()));
+        ServerPlayNetworking.registerGlobalReceiver(StrollerRequest.TYPE, (request, context) -> {
+            if (context.player().level().getEntity(request.entityId()) instanceof BabyStroller stroller) {
+                openStroller(context.player(), stroller);
+            }
+        });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
             apply(context.player(), request));
 
@@ -116,9 +122,20 @@ final class FurnitureAppearance {
             firstDimension = part.layout().width();
             secondDimension = part.layout().height();
         }
-        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain, sofa));
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain, sofa, null));
         ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal(),
             firstDimension, secondDimension));
+    }
+
+    static void openStroller(ServerPlayer player, BabyStroller stroller) {
+        if (!stroller.canCustomize(player) || !ServerPlayNetworking.canSend(player, Open.TYPE)) {
+            return;
+        }
+        var pos = stroller.blockPosition();
+        var kind = Kind.BABY_STROLLER;
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing((ServerLevel) player.level(), pos, pos, kind,
+            null, null, null, stroller));
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), stroller.style(), stroller.palette().ordinal(), 0, 0));
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -130,12 +147,21 @@ final class FurnitureAppearance {
 
     private static void apply(ServerPlayer player, Apply request) {
         var editing = ((AttachmentTarget) player).removeAttached(EDITING);
-        if (editing == null || !editing.pos.equals(request.pos) || !canEdit(player, editing.level, editing.anchor)) {
+        if (editing == null || !editing.pos.equals(request.pos)) {
             return;
         }
         var kind = editing.kind;
         var palette = Palette.byIndex(request.color);
         if (palette == null || request.style < 0 || request.style >= kind.styles.size()) {
+            return;
+        }
+        if (kind == Kind.BABY_STROLLER) {
+            if (editing.stroller.canCustomize(player)) {
+                editing.stroller.setAppearance(request.style, palette);
+            }
+            return;
+        }
+        if (!canEdit(player, editing.level, editing.anchor)) {
             return;
         }
         var level = editing.level;
@@ -234,7 +260,8 @@ final class FurnitureAppearance {
         KITCHEN_CABINET("kitchen_cabinet", () -> KitchenCabinet.BLOCK, List.of(${kitchenCabinetStyles}), false),
         COOKTOP("cooktop", () -> KitchenAppliance.COOKTOP, List.of(${cooktopStyles}), KitchenAppliance.STYLE),
         RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE),
-        MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false);
+        MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
+        BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
@@ -259,12 +286,12 @@ final class FurnitureAppearance {
         }
 
         Block block() {
-            return block.get();
+            return block == null ? null : block.get();
         }
 
         static Kind of(BlockState state) {
             for (var kind : values()) {
-                if (state.is(kind.block())) {
+                if (kind.block != null && state.is(kind.block())) {
                     return kind;
                 }
             }
@@ -275,6 +302,7 @@ final class FurnitureAppearance {
     enum Palette implements StringRepresentable {
         ${furniturePaletteValues};
 
+        private static final Palette[] VALUES = values();
         final String id;
         final int rgb;
 
@@ -289,13 +317,12 @@ final class FurnitureAppearance {
         }
 
         static Palette byIndex(int index) {
-            var colors = values();
-            return index >= 0 && index < colors.length ? colors[index] : null;
+            return index >= 0 && index < VALUES.length ? VALUES[index] : null;
         }
     }
 
     private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind,
-                           DiningTable.Layout table, CurtainPart curtain, ModernSofa.Layout sofa) {
+                           DiningTable.Layout table, CurtainPart curtain, ModernSofa.Layout sofa, BabyStroller stroller) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {
@@ -305,6 +332,17 @@ final class FurnitureAppearance {
 
         @Override
         public Type<Request> type() {
+            return TYPE;
+        }
+    }
+
+    record StrollerRequest(int entityId) implements CustomPacketPayload {
+        static final Type<StrollerRequest> TYPE = new Type<>(Platform.id("stroller_open_request"));
+        static final StreamCodec<RegistryFriendlyByteBuf, StrollerRequest> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, StrollerRequest::entityId, StrollerRequest::new);
+
+        @Override
+        public Type<StrollerRequest> type() {
             return TYPE;
         }
     }

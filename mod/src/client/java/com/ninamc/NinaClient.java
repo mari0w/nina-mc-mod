@@ -49,6 +49,7 @@ public final class NinaClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(DiningSeat.TYPE, NoopRenderer::new);
         XiaobaiRenderer.register();
+        BabyStrollerRenderer.register();
         EntityRendererRegistry.register(ToiletSeat.TYPE, NoopRenderer::new);
         ClientPlatform.registerWaystoneRendering();
         ClientPlatform.registerShowerParticles();

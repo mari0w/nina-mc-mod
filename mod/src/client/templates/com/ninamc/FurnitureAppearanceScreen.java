@@ -208,9 +208,14 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
-            var name = isSofa() ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
+            var name = isSofa() || kind == FurnitureAppearance.Kind.BABY_STROLLER
+                ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
                 : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
+            if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
+                var size = Component.translatable(PREFIX + "baby_stroller.size");
+                graphics.${hudText}(font, size, x + 188 - font.width(size) / 2, y + 127, 0xffa5b3a8, false);
+            }
         }
         if (isDiningTable()) {
             graphics.${hudText}(font, Component.translatable(PREFIX + "dining_table.width", DiningTable.MAX_WIDTH),
@@ -268,8 +273,14 @@ final class FurnitureAppearanceScreen extends Screen {
             if (tile.visible) {
                 var option = palettes[choice];
                 tile.selected = option == color;
-                tile.swatch = option == FurnitureAppearance.Palette.ORIGINAL && kind == FurnitureAppearance.Kind.TRASH_CAN
-                    ? FurnitureAppearance.Palette.CREAM.rgb : option.rgb;
+                tile.swatch = option.rgb;
+                if (option == FurnitureAppearance.Palette.ORIGINAL) {
+                    if (kind == FurnitureAppearance.Kind.TRASH_CAN) {
+                        tile.swatch = FurnitureAppearance.Palette.CREAM.rgb;
+                    } else if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
+                        tile.swatch = FurnitureAppearance.Palette.SAGE.rgb;
+                    }
+                }
                 tile.setMessage(Component.translatable(PREFIX + "color." + option.id));
             }
         }
@@ -289,6 +300,9 @@ final class FurnitureAppearanceScreen extends Screen {
     }
 
     private ItemStack previewStack(int style, FurnitureAppearance.Palette color) {
+        if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
+            return BabyStroller.appearanceStack(style, color);
+        }
         var stack = new ItemStack(kind.block());
         var properties = BlockItemStateProperties.EMPTY.with(kind.style, style).with(FurnitureAppearance.COLOR, color);
         stack.set(DataComponents.BLOCK_STATE, isSofa() ? properties.with(ModernSofa.SEATS, sofaSeats) : properties);
