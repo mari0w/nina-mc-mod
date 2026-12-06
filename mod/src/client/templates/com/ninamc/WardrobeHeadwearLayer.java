@@ -33,20 +33,24 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
             return;
         }
         String id = WardrobeClientSkin.wardrobeId(state.skin);
-        boolean babyTufts = WardrobeLook.Baby.find(id) == WardrobeLook.Baby.TUFTS;
+        WardrobeLook.Baby baby = WardrobeLook.Baby.find(id);
         WardrobeLook look = WardrobeLook.decode(id);
-        if (look == null && !babyTufts) {
+        if (look == null && baby == null) {
             return;
         }
-        var headwear = babyTufts ? HEADWEAR.getChild("baby_tufts") : switch (look.outfitId()) {
+        var headwear = baby != null ? switch (baby) {
+            case TUFTS -> HEADWEAR.getChild("baby_tufts");
+            case TWIN_BRAIDS -> HEADWEAR.getChild("baby_twin_braids");
+            default -> null;
+        } : switch (look.outfitId()) {
             case "rainbow_crown" -> HEADWEAR.getChild("crown");
             case "midnight_black" -> HEADWEAR.getChild("fedora");
             case "pink_blossom" -> HEADWEAR.getChild("sunhat");
             default -> null;
         };
-        boolean showHat = headwear != null && (babyTufts || state.showHat) && state.headEquipment.isEmpty()
+        boolean showHat = headwear != null && (baby != null || state.showHat) && state.headEquipment.isEmpty()
             && state.wornHeadType == null && state.headItem.isEmpty();
-        var hair = babyTufts ? null : switch (look.hair()) {
+        var hair = look == null ? null : switch (look.hair()) {
             case 1 -> HEADWEAR.getChild("bob");
             case 2 -> HEADWEAR.getChild("long_hair");
             case 3 -> HEADWEAR.getChild("twintails");
@@ -66,7 +70,7 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
             draw(hair, HAIR_TEXTURES.get(look.hairColor()), poses, collector, light);
         }
         if (showHat) {
-            draw(headwear, babyTufts ? HAIR_TEXTURES.getFirst() : TEXTURE, poses, collector, light);
+            draw(headwear, baby == WardrobeLook.Baby.TUFTS ? HAIR_TEXTURES.getFirst() : TEXTURE, poses, collector, light);
         }
         poses.popPose();
     }
@@ -90,7 +94,28 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
         Material.HAIR.box(tufts, -1.39f, -9.16f, -2.25f, .98f, 1.28f, 1.18f);
         Material.LIGHT_HAIR.box(tufts, -.23f, -8.74f, -2.07f, .75f, .86f, .86f);
         root.addOrReplaceChild("baby_tufts", tufts, PartPose.ZERO);
+        babyBraids(root);
         return LayerDefinition.create(mesh, 256, 256).bakeRoot();
+    }
+
+    private static void babyBraids(PartDefinition root) {
+        var pair = root.addOrReplaceChild("baby_twin_braids", CubeListBuilder.create(), PartPose.ZERO);
+        for (int side : new int[]{-1, 1}) {
+            var braid = CubeListBuilder.create();
+            Material.DARK_HAIR.box(braid, -.88f, -.6f, -.76f, 1.76f, 1.22f, 1.53f);
+            for (int link = 0; link < 3; link++) {
+                float width = 1.8f - link * .26f;
+                float y = .38f + link * 1.12f;
+                float twist = (link % 2 == 0 ? side : -side) * .18f;
+                Material.HAIR.box(braid, -width / 2 + twist, y, -.72f, width, 1.22f, 1.44f);
+                Material.LIGHT_HAIR.box(braid, twist - width * .32f, y + .18f, -.81f, width * .51f, .56f, .14f);
+            }
+            Material.ROSE.box(braid, -.59f, 3.51f, -.72f, 1.18f, .55f, 1.37f);
+            Material.BLUSH.box(braid, side * .53f - .33f, 3.6f, -.67f, .66f, .4f, .74f);
+            Material.DARK_HAIR.box(braid, -.47f, 3.98f, -.58f, .94f, .8f, 1.09f);
+            pair.addOrReplaceChild(side < 0 ? "left_braid" : "right_braid", braid,
+                PartPose.offsetAndRotation(side * 3.84f, -5.06f, -1.8f, -.18f, 0f, -side * .21f));
+        }
     }
 
     private static void alternateHair(PartDefinition root) {

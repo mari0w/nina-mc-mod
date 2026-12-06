@@ -41,11 +41,12 @@ final class WardrobeLookTest {
     }
 
     @Test
-    void babyPresetsKeepTheOriginalIdAndOnlyAcceptTheFourCatalogEntries() {
+    void babyPresetsKeepTheirIdsAndIncludeTwinBraids() {
         assertEquals(WardrobeLook.Baby.CURL, WardrobeLook.Baby.find("baby"));
         assertEquals(WardrobeLook.Baby.BLOND, WardrobeLook.Baby.find("baby_blond"));
         assertEquals(WardrobeLook.Baby.TUFTS, WardrobeLook.Baby.find("baby_tufts"));
         assertEquals(WardrobeLook.Baby.SIDE_PART, WardrobeLook.Baby.find("baby_side_part"));
+        assertEquals(WardrobeLook.Baby.TWIN_BRAIDS, WardrobeLook.Baby.find("baby_twin_braids"));
         assertNull(WardrobeLook.Baby.find("baby_unknown"));
     }
 }

@@ -78,10 +78,14 @@ def sofaModelFile = file('src/main/furniture/sofa.gradle')
 apply from: sofaModelFile
 ext.modernSofaShapes = sofaShapes(options.furniture.modern_sofa.styles)
 
+def televisionModelFile = file('src/main/furniture/television.gradle')
+apply from: televisionModelFile
+ext.televisionDesigns = televisionShapes(options.furniture.television.styles)
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, garlandModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -119,6 +123,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateGarlandResources(options, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
         generateStrollerResources(options, writeJson, selection)
+        generateTelevision(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))

@@ -35,8 +35,8 @@ final class WardrobeScreen extends Screen {
     private static final int TAB_WIDTH = 37;
     private static final int BABY_COLUMNS = 2;
     private static final int BABY_CARD_WIDTH = 63;
-    private static final int BABY_CARD_HEIGHT = 61;
-    private static final int BABY_CARD_GAP = 6;
+    private static final int BABY_CARD_HEIGHT = 43;
+    private static final int BABY_CARD_GAP = 3;
     private static final int BABY_CARD_LABEL_HEIGHT = 13;
     private static final int BRASS_TEXT = 0xFFF0D4A5;
     private static final int MUTED_TEXT = 0xFFBFA385;
@@ -347,7 +347,16 @@ final class WardrobeScreen extends Screen {
                 default -> 0;
             };
             if (step != 0) {
-                baby = Baby.ALL.get(Math.floorMod(baby.ordinal() + step, Baby.ALL.size()));
+                int index = baby.ordinal();
+                if (Math.abs(step) == BABY_COLUMNS) {
+                    int column = index % BABY_COLUMNS;
+                    int rows = 1 + (Baby.ALL.size() - 1 - column) / BABY_COLUMNS;
+                    int row = Math.floorMod(index / BABY_COLUMNS + step / BABY_COLUMNS, rows);
+                    index = row * BABY_COLUMNS + column;
+                } else {
+                    index = Math.floorMod(index + step, Baby.ALL.size());
+                }
+                baby = Baby.ALL.get(index);
             }
             return step != 0;
         }
