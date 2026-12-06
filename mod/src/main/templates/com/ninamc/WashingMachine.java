@@ -128,10 +128,13 @@ final class WashingMachine extends HorizontalDirectionalBlock implements EntityB
     @Override
     protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
                                            Player player, InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND || held.isEmpty() || !program(state).accepts(held)) {
+        if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
-        return use(state, level, pos, player, held);
+        if (held.isEmpty()) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
+        }
+        return program(state).accepts(held) ? use(state, level, pos, player, held) : InteractionResult.PASS;
     }
 
     @Override

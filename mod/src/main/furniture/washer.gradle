@@ -111,8 +111,7 @@ ext.generateWashingMachine = { options, File output, writeJson, select ->
     }
     def faces = ['north', 'south', 'east', 'west', 'up', 'down']
     def directions = ['north', 'east', 'south', 'west']
-    def phaseLooks = [idle: ['glass_idle', 'standby'], washing: ['glass_wash', 'blue'],
-        wash_then_dry: ['glass_wash', 'blue'], drying: ['glass_dry', 'amber']]
+    def phaseLooks = [washing: ['glass_wash', 'blue'], drying: ['glass_dry', 'amber']]
     def variants = [:]
     def styles = []
     options.furniture[kind].styles.eachWithIndex { style, index ->

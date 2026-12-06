@@ -194,6 +194,8 @@ final class FurnitureAppearanceScreen extends Screen {
                 x + 178, y + 180, 0xffd4e0d6, false);
             drawItem(graphics, preview, x + 159, y + 93, 4.35f);
             drawFootprint(graphics, x + 238, y + 94);
+        } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {
+            drawItem(graphics, preview, x + 188, y + 88, 4.0f);
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }
