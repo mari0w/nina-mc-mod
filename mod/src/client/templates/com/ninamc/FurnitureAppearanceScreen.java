@@ -178,6 +178,11 @@ final class FurnitureAppearanceScreen extends Screen {
             var size = Component.translatable(PREFIX + kind.id + ".size", FurnitureBedModels.isDouble(style) ? 2 : 1);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, size, x + 188 - font.width(size) / 2, y + 127, 0xffd4e0d6, false);
+        } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {
+            var name = Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style));
+            var program = WashingMachine.programName(style);
+            graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
+            graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
             var name = Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);

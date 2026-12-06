@@ -1,0 +1,156 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.washerDesignFile = file('src/main/furniture/washer.json')
+def washers = new JsonSlurper().parse(washerDesignFile)
+ext.washingMachinePrograms = { List<String> styles ->
+    styles.collect { "Program.${washers[it].program.toUpperCase(Locale.ROOT)}" }.join(', ')
+}
+
+def housing = { design ->
+    def boxes = [[1.3, 0, 2.25, 14.7, 0.75, 14.8, 'graphite'],
+        [0.7, 0.75, 1.7, 15.3, 14.8, 15.5, 'body'],
+        [0.85, 14.8, 1.85, 15.15, 15.15, 15.35, 'body']]
+    if (design.door == 'top') {
+        boxes.addAll([[1.5, 15.15, 2.45, 14.5, 15.55, 11.55, design.rim],
+            [2.3, 15.55, 3.5, 13.7, 15.67, 10.6, 'glass'],
+            [5.7, 15.55, 2.6, 10.3, 15.7, 3.1, 'slate'],
+            [1, 15.15, 11.7, 15, 15.7, 15.2, design.panel],
+            [7.7, 15.7, 12.25, 11.05, 15.78, 14.65, 'display'],
+            [11.4, 15.7, 12.25, 13.85, 15.88, 14.65, 'silver'],
+            [10.05, 15.78, 13.05, 10.7, 15.84, 13.7, 'status'],
+            [2.5, 6.05, 1.52, 13.5, 6.25, 1.7, 'shadow']])
+        return boxes
+    }
+
+    def frontBand = design.program == 'combo' ? 11.55 : 11.95
+    boxes.add([1.15, frontBand, 1.24, 14.85, 14.45, 1.7, design.panel])
+    boxes.add([2.35, 12.75, 1.05, 6.65, 13.73, 1.24, 'shadow'])
+    boxes.add([8.0, 12.22, 1.03, 10.6, 14.03, 1.24, 'display'])
+    boxes.add([8.48, 13.05, 0.96, 9.14, 13.47, 1.03, 'status'])
+    if (design.program == 'combo') {
+        boxes.add([9.45, 13.05, 0.96, 10.11, 13.47, 1.03, 'status'])
+    }
+    boxes.add([11.55, 12.28, 0.67, 13.79, 14.0, 1.24, 'silver'])
+    boxes.add([12.52, 13.35, 0.59, 12.78, 13.88, 0.67, 'shadow'])
+    if (design.door == 'round') {
+        def drum = { radius, z, back, String material ->
+            [[-1, -0.66, 0.65], [-0.66, -0.32, 0.88], [-0.32, 0.32, 1], [0.32, 0.66, 0.88], [0.66, 1, 0.65]].each { step ->
+                final double center = design.program == 'dry' ? 7.1 : 7.22
+                final double reach = radius * step[2]
+                boxes.add([8 - reach, center + radius * step[0], z, 8 + reach, center + radius * step[1], back, material])
+            }
+        }
+        drum(4.55, 0.79, 1.7, design.rim)
+        drum(3.65, 0.46, 0.79, 'slate')
+        drum(3.03, 0.27, 0.46, 'glass')
+        boxes.add([11.43, 7.2, 0.36, 12.53, 7.66, 0.79, 'silver'])
+    } else {
+        def wide = design.door == 'wide'
+        def left = wide ? 2.25 : 2.9
+        def bottom = wide ? 3.28 : 2.8
+        def top = wide ? 11.02 : 11.61
+        boxes.addAll([[left, bottom + 0.55, 0.72, 16 - left, top - 0.55, 1.7, design.rim],
+            [left + 0.55, bottom, 0.72, 15.45 - left, top, 1.7, design.rim],
+            [left + 0.76, bottom + 0.82, 0.32, 15.24 - left, top - 0.84, 0.72, 'glass'],
+            [12.65, 6.05, 0.28, 13.27, 8.43, 0.72, 'silver']])
+    }
+    if (design.program != 'wash') {
+        (0..4).each { row ->
+            def left = 2.2 + row * 0.62
+            boxes.add([left, 1.53, 1.34, left + 0.33, 2.14, 1.7, 'shadow'])
+        }
+    } else {
+        boxes.add([10.9, 1.41, 1.48, 14.0, 2.32, 1.7, 'shadow'])
+    }
+    boxes
+}
+
+ext.generateWashingMachine = { options, File output, writeJson, select ->
+    def kind = 'washing_machine'
+    def materials = [porcelain: 0xE2E1D9, silver: 0xAAB4BB, slate: 0x49545F, graphite: 0x30363C,
+        espresso: 0x524744, bronze: 0x9F7F5B, shadow: 0x273039, display: 0x212932, standby: 0x6D7D81,
+        blue: 0x74C8E2, amber: 0xF1AE6E, glass_idle: 0x455C70, glass_wash: 0x3285A4, glass_dry: 0x916A4D]
+    def texture = { String name, int rgb, boolean animate ->
+        int frames = animate ? 4 : 1
+        def image = new BufferedImage(16, 16 * frames, BufferedImage.TYPE_INT_RGB)
+        for (int frame = 0; frame < frames; frame++) {
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int shade = ((x * 13 + y * 21 + x * y) % 5) - 2
+                    if (name.startsWith('glass')) {
+                        shade += (15 - y) / 2 - 5
+                        if ((x + y * 2 + frame * 4) % 16 < 3) {
+                            shade += animate ? 14 : 9
+                        }
+                    }
+                    int pixel = 0
+                    for (int shift : [16, 8, 0]) {
+                        pixel |= Math.clamp(((rgb >> shift) & 255) + shade, 0, 255) << shift
+                    }
+                    image.setRGB(x, frame * 16 + y, pixel)
+                }
+            }
+        }
+        def target = new File(output, "textures/block/furniture/${kind}/${name}.png")
+        target.parentFile.mkdirs()
+        ImageIO.write(image, 'PNG', target)
+        if (animate) {
+            new File(target.path + '.mcmeta').text = JsonOutput.toJson([animation: [frametime: 5]]) + '\n'
+        }
+        "nina_mc_mod:block/furniture/${kind}/${name}".toString()
+    }
+    def textures = materials.collectEntries { name, rgb ->
+        [(name): texture(name, rgb, name in ['glass_wash', 'glass_dry'])]
+    }
+    def paletteBodies = options.palettes.findAll { it.id != 'original' }.collectEntries { palette ->
+        [(palette.id): texture("color/${palette.id}", Integer.parseInt(palette.rgb, 16), false)]
+    }
+    def faces = ['north', 'south', 'east', 'west', 'up', 'down']
+    def directions = ['north', 'east', 'south', 'west']
+    def phaseLooks = [idle: ['glass_idle', 'standby'], washing: ['glass_wash', 'blue'],
+        wash_then_dry: ['glass_wash', 'blue'], drying: ['glass_dry', 'amber']]
+    def variants = [:]
+    def styles = []
+    options.furniture[kind].styles.eachWithIndex { style, index ->
+        def design = washers[style]
+        def base = "block/furniture/${kind}/${style}"
+        def elements = housing(design).collect { box ->
+            [from: box.take(3), to: box[3..5], faces: faces.collectEntries { face ->
+                [(face): [texture: "#${box[6]}"]]
+            }]
+        }
+        def defaultBody = texture("${style}/body", Integer.parseInt(design.body, 16), false)
+        def model = [textures: textures + [body: defaultBody, particle: defaultBody,
+            glass: textures.glass_idle, status: textures.standby], elements: elements,
+            display: [gui: [rotation: [22, 205, 0], scale: [0.82, 0.82, 0.82]]]]
+        writeJson("models/${base}", model)
+        def paletteChoices = options.palettes.collect { palette ->
+            def body = paletteBodies[palette.id] ?: defaultBody
+            def idle = base
+            if (palette.id != 'original') {
+                idle = "${base}/${palette.id}"
+                writeJson("models/${idle}", [parent: "nina_mc_mod:${base}", textures: [body: body, particle: body]])
+            }
+            def phaseModels = [idle: idle, washing: "${idle}_wash", wash_then_dry: "${idle}_wash", drying: "${idle}_dry"]
+            ['washing', 'drying'].each { phase ->
+                def (glass, status) = phaseLooks[phase]
+                writeJson("models/${phaseModels[phase]}", [parent: "nina_mc_mod:${idle}",
+                    textures: [glass: textures[glass], status: textures[status]]])
+            }
+            phaseModels.each { cycle, path ->
+                directions.eachWithIndex { facing, direction ->
+                    def key = "color=${palette.id},cycle=${cycle},facing=${facing},style=${index}"
+                    variants[key.toString()] = [model: "nina_mc_mod:${path}", y: direction * 90]
+                }
+            }
+            [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${idle}"]]
+        }
+        styles.add([when: index.toString(), model: select('color', paletteChoices, paletteChoices.first().model)])
+    }
+    writeJson("blockstates/${kind}", [variants: variants])
+    writeJson("items/${kind}", [model: select('style', styles, styles.first().model)])
+}

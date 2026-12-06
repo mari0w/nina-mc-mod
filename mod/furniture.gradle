@@ -6,6 +6,9 @@ import javax.imageio.ImageIO
 
 apply from: 'src/main/furniture/curtain.gradle'
 
+def washerModelFile = file('src/main/furniture/washer.gradle')
+apply from: washerModelFile
+
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
@@ -28,6 +31,7 @@ ext.furnitureStyles = { String kind ->
 
 ext.modernLampDefinitions = lampShapes(options)
 ext.diningStyles = { String kind -> options.furniture[kind].styles }
+ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.styles)
 
 def treeFile = file('src/main/furniture/christmas_tree.json')
 def tree = new JsonSlurper().parse(treeFile)
@@ -53,7 +57,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'))
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -85,6 +89,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         }
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
+        generateWashingMachine(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))

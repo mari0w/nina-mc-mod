@@ -162,6 +162,10 @@ final class FurnitureAppearance {
             }
             return;
         }
+        if (kind == Kind.WASHING_MACHINE) {
+            WashingMachine.applyAppearance(level, player, pos, state, request.style, palette);
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -197,7 +201,8 @@ final class FurnitureAppearance {
         TABLE_LAMP("table_lamp", () -> ModernLamp.TABLE_LAMP, List.of(${tableLampStyles}), ModernLamp.STYLE),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
-        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false);
+        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
+        WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
