@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QB ",
+    "QQW",
+    " Q "
+  ],
+  "key": {
+    "Q": "minecraft:smooth_quartz",
+    "B": "minecraft:stone_button",
+    "W": "minecraft:water_bucket"
+  },
+  "result": {
+    "id": "nina_mc_mod:toilet"
+  }
+}

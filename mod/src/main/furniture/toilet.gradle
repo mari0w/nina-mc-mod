@@ -1,0 +1,128 @@
+ext.toiletModel = { String style ->
+    def elements = []
+    def texture = { key -> "nina_mc_mod:block/toilet_${key}".toString() }
+    def textures = ['ceramic', 'seat', 'interior', 'water', 'chrome', 'base'].collectEntries { [(it): texture(it)] }
+    textures.particle = textures.ceramic
+    def box = { x1, y1, z1, x2, y2, z2, String material,
+                List sides = ['north', 'east', 'south', 'west', 'up', 'down'] ->
+        if (z2 - z1 < 0.0001) {
+            return
+        }
+        def faces = sides.collectEntries { face ->
+            // Match the top texture across neighbouring strips.
+            def uv = face == 'up' || face == 'down' ? [x1, z1, x2, z2] : [0, 16-y2, 16, 16-y1]
+            [(face): [uv: uv, texture: "#${material}".toString()]]
+        }
+        elements.add([from: [x1, y1, z1], to: [x2, y2, z2], shade: false, faces: faces])
+    }
+    def halfDepth = { dx, radiusX, radiusZ, exponent ->
+        double ratio = Math.abs(dx / radiusX)
+        ratio >= 1 ? 0 : radiusZ * Math.pow(1 - Math.pow(ratio, exponent), 1 / exponent)
+    }
+    def sideWall = { cx, cz, rx, rz, exponent, low, high, material, inside ->
+        def points = (0..<48).collect { i ->
+            double angle = i * 2 * Math.PI / 48
+            double x = Math.cos(angle)
+            double z = Math.sin(angle)
+            [cx + Math.copySign(rx * Math.pow(Math.abs(x), 2 / exponent), x),
+             cz + Math.copySign(rz * Math.pow(Math.abs(z), 2 / exponent), z)]
+        }
+        points.eachWithIndex { point, i ->
+            def next = points[(i + 1) % points.size()]
+            double dx = next[0] - point[0]
+            double dz = next[1] - point[1]
+            double x = (point[0] + next[0]) / 2
+            double z = (point[1] + next[1]) / 2
+            double width = Math.hypot(dx, dz)
+            String face = inside ? 'south' : 'north'
+            box(x - width / 2, low, z - 0.001, x + width / 2, high, z + 0.001, material, [face])
+            elements.last().rotation = [origin: [x, low, z], y: Math.toDegrees(Math.atan2(-dz, dx))]
+        }
+    }
+    // Thin horizontal strips fill the lip. Angled faces form a continuous curved wall.
+    def section = { cx, cz, rx, rz, exponent, low, high, String material, holeX = 0, holeZ = 0 ->
+        String outerMaterial = material == 'interior' ? 'ceramic' : material
+        int count = 48
+        double step = 2 * rx / count
+        (0..<count).each { i ->
+            double x1 = cx - rx + i * step
+            double x2 = cx - rx + (i + 1) * step
+            double x = (x1 + x2) / 2 - cx
+            double outer = halfDepth(x, rx, rz, exponent)
+            double inner = holeX > 0 ? halfDepth(x, holeX, holeZ, exponent) : 0
+            if (inner < 0.01) {
+                box(x1, low, cz - outer, x2, high, cz + outer, outerMaterial, ['up', 'down'])
+            } else {
+                box(x1, low, cz - outer, x2, high, cz - inner, outerMaterial, ['up', 'down'])
+                box(x1, low, cz + inner, x2, high, cz + outer, outerMaterial, ['up', 'down'])
+            }
+        }
+        sideWall(cx, cz, rx, rz, exponent, low, high, outerMaterial, false)
+        if (holeX > 0) {
+            sideWall(cx, cz, holeX, holeZ, exponent, low, high, material, true)
+        }
+    }
+
+    boolean classic = style == 'classic'
+    boolean compact = style == 'compact'
+    double outerX = compact ? 5.05 : 5.12
+    double outerZ = compact ? 5.04 : 4.89
+    double outline = compact ? 3.2 : 2.08
+    double bowlZ = 6.12
+    double tankY = classic ? 14.16 : compact ? 9.36 : 12.88
+    double tankX = classic ? 5.00 : compact ? 4.35 : 4.61
+    double tankZ = classic ? 13.01 : 12.89
+    double tankDepth = classic ? 2.28 : compact ? 2.43 : 2.47
+
+    section(8, classic ? 9.3 : 9.55, classic ? 3.67 : 4.05, 4.94, classic ? 2.35 : 2.9, 0, .22, 'base')
+    section(8, classic ? 9.3 : 9.55, classic ? 3.76 : 4.12, 5.12, classic ? 2.4 : 3.0, .22, .75, 'ceramic')
+    section(8, classic ? 9.6 : 9.65, classic ? 3.23 : 3.74, 4.82, classic ? 2.1 : 2.7, .75, 3.82, 'ceramic')
+    section(8, 7.72, 3.20, 3.91, outline, 3.3, 4.43, 'ceramic')
+
+    // Bevel into the lip and slope the inside toward the water surface.
+    [
+        [4.18, 4.63, .67, 0,  'ceramic'],
+        [4.63, 5.14, .78, .29, 'interior'],
+        [5.14, 5.65, .865, .34, 'interior'],
+        [5.65, 6.21, .92, .41, 'interior'],
+        [6.21, 6.82, .962, .49, 'interior'],
+        [6.82, 7.36, .984, .57, 'interior'],
+        [7.36, 7.85, 1.00, .632, 'ceramic'],
+        [7.85, 8.04, .998, .660, 'ceramic'],
+        [8.04, 8.46, 1.018, .710, 'seat'],
+        [8.46, 8.58, 1.002, .702, 'seat']
+    ].each { band ->
+        def (lo, hi, outer, opening, material) = band
+        section(8, bowlZ, outerX * outer, outerZ * outer, outline,
+            lo, hi, material, outerX * opening, outerZ * opening)
+    }
+    section(8, bowlZ, outerX * .34, outerZ * .34, outline, 5.21, 5.29, 'water')
+
+    if (classic) {
+        section(8, 12.20, 2.48, 1.95, 2.5, 1.30, 8.63, 'ceramic')
+        section(8, tankZ, tankX * .94, tankDepth * .91, 6.2, 8.42, 8.76, 'ceramic')
+        section(8, tankZ, tankX, tankDepth, 6.2, 8.76, tankY - .37, 'ceramic')
+        section(8, tankZ, tankX * .97, tankDepth * .97, 6.0, tankY - .37, tankY - .24, 'base')
+        section(8, tankZ, tankX * 1.035, tankDepth * 1.045, 5.7, tankY - .24, tankY, 'seat')
+    } else {
+        double exponent = compact ? 4.5 : 3.1
+        section(8, tankZ, tankX * .89, tankDepth, exponent, 1.00, 4.80, 'ceramic')
+        section(8, tankZ, tankX, tankDepth, exponent, 4.80, tankY - .80, 'ceramic')
+        section(8, tankZ - .06, tankX * .98, tankDepth * .96, exponent, tankY - .80, tankY - .43, 'ceramic')
+        section(8, tankZ - .03, tankX * .94, tankDepth * .92, exponent, tankY - .43, tankY - .16, 'ceramic')
+        section(8, tankZ, tankX * .9, tankDepth * .86, exponent, tankY - .16, tankY, 'ceramic')
+    }
+
+    // The chrome flush button is above the centre of the back surface on all three styles.
+    section(8, 13.5, compact ? 1.15 : .94, compact ? .70 : .81, compact ? 3.4 : 2.2,
+        tankY, tankY + .19, 'chrome')
+    box(7.97, tankY + .174, 12.99, 8.03, tankY + .21, 14.01, 'base')
+
+    [ambientocclusion: false, textures: textures, elements: elements, display: [
+        gui: [rotation: [25, 138, 0], translation: [0, .05, 0], scale: [.78, .78, .78]],
+        ground: [translation: [0, 2, 0], scale: [.38, .38, .38]],
+        fixed: [rotation: [0, 180, 0], scale: [.72, .72, .72]],
+        firstperson_righthand: [rotation: [0, 135, 0], scale: [.47, .47, .47]],
+        thirdperson_righthand: [rotation: [72, 40, 0], translation: [0, 2, 1], scale: [.33, .33, .33]]
+    ]]
+}
