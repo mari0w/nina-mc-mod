@@ -79,7 +79,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         serverboundPlay: remapped ? 'playC2S' : 'serverboundPlay',
         clientboundPlay: remapped ? 'playS2C' : 'clientboundPlay',
         hudGraphics: remapped ? 'GuiGraphics' : 'GuiGraphicsExtractor',
-        furnitureWidgetRender: remapped ? 'renderWidget' : 'extractContents',
+        furnitureWidgetRender: legacyNames ? 'renderWidget' : remapped ? 'renderContents' : 'extractContents',
         hudText: remapped ? 'drawString' : 'text',
         containerRender: remapped ? 'render' : 'extractRenderState',
         storageBackgroundMethod: remapped ? 'protected void renderBg' : 'public void extractBackground',
