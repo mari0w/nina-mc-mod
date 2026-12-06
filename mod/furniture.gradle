@@ -17,6 +17,9 @@ def lampModelFile = file('src/main/furniture/lamp.gradle')
 def lampDesignFile = file('src/main/furniture/lamp.json')
 apply from: lampModelFile
 
+def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
+apply from: cabinetModelFile
+
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
 ext.furniturePaletteValues = options.palettes.collect {
@@ -53,7 +56,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'))
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'))
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -83,6 +86,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }]
             }
         }
+        generateCabinetMaterials(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
@@ -175,6 +179,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 } else if (kind == 'xiaobai_bowls') {
                     writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
+                } else if (kind == 'kitchen_cabinet') {
+                    writeJson("models/${styleModels.first()}", kitchenCabinetModel(style))
                 } else if (kind == 'washbasin') {
                     def basin = washbasin.styles[style]
                     def boxes = basin.boxes + washbasin.bowls[basin.bowl] + washbasin.tap
