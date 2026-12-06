@@ -136,7 +136,9 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             def variants = [:]
             def styleChoices = []
             def table = kind == 'dining_table'
+            def cabinet = kind == 'kitchen_cabinet'
             def parts = table ? diningTableParts.collect { '_' + it.join('_') }
+                : cabinet ? ['_single', '_left', '_right']
                 : kind == 'shower' ? ['_lower', '_middle', '_upper'] : design.stacked ? ['_lower', '_upper'] : ['']
             design.styles.eachWithIndex { style, styleIndex ->
                 if (kind == 'curtain') {
@@ -208,8 +210,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 } else if (kind == 'xiaobai_bowls') {
                     writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
-                } else if (kind == 'kitchen_cabinet') {
-                    writeJson("models/${styleModels.first()}", kitchenCabinetModel(style))
+                } else if (cabinet) {
+                    styleModels.eachWithIndex { path, index ->
+                        writeJson("models/${path}", kitchenCabinetModel(style, parts[index].substring(1)))
+                    }
                 } else if (kind == 'washbasin') {
                     def basin = washbasin.styles[style]
                     def boxes = basin.boxes + washbasin.bowls[basin.bowl] + washbasin.tap
@@ -278,6 +282,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         def flowing = flowingModel == null ? null : modelFor(flowingModel, '_flowing')
                         ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
                             def section = table ? ",length_edge=${diningTableParts[index][0]},width_edge=${diningTableParts[index][1]}"
+                                : cabinet ? ",type=${part.substring(1)}"
                                 : kind == 'shower' ? ",part=${index}" : design.stacked ? ",half=${part.substring(1)}" : ''
                             if (kitchen) {
                                 section = ",wing=${index == 1}"

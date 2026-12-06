@@ -32,7 +32,7 @@ ext.generateCabinetMaterials = { File output ->
     ImageIO.write(glass, 'PNG', new File(directory, 'glass.png'))
 }
 
-ext.kitchenCabinetModel = { String style ->
+ext.kitchenCabinetModel = { String style, String type ->
     boolean oak = style == 'oak_glass'
     boolean graphite = style == 'graphite_glass'
     boolean walnut = style == 'walnut_drawers'
@@ -64,7 +64,10 @@ ext.kitchenCabinetModel = { String style ->
         element
     }
 
-    box([0.43, 0, 2.1], [15.57, 1.45, 16], trim)
+    // The north-facing model joins its east edge for LEFT and its west edge for RIGHT.
+    double plinthStart = type == 'right' ? 0 : .43
+    double plinthEnd = type == 'left' ? 16 : 15.57
+    box([plinthStart, 0, 2.1], [plinthEnd, 1.45, 16], trim)
     box([0, 1.35, 1.1], [16, 2.14, 16], body)
     box([0, 2.14, 1.1], [0.87, 14.7, 16], body)
     box([15.13, 2.14, 1.1], [16, 14.7, 16], body)
