@@ -67,7 +67,8 @@ record WardrobeLook(int body, int face, int hair, int hairColor, int skinTone, i
         CURL("baby", "curl"),
         BLOND("baby_blond", "blond"),
         TUFTS("baby_tufts", "tufts"),
-        SIDE_PART("baby_side_part", "side_part");
+        SIDE_PART("baby_side_part", "side_part"),
+        TWIN_BRAIDS("baby_twin_braids", "twin_braids");
 
         static final List<Baby> ALL = List.of(values());
 
