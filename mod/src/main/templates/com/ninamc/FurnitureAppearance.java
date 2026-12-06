@@ -86,11 +86,17 @@ final class FurnitureAppearance {
             if (!FurnitureBed.complete(level, pos)) {
                 return;
             }
+        } else if (state.getBlock() instanceof KitchenAppliance appliance) {
+            pos = KitchenAppliance.root(hit, state);
+            if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
+                return;
+            }
         } else if (state.getBlock() instanceof ModernLamp lamp) {
             pos = lamp.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
+        var anchor = table != null || state.getBlock() instanceof KitchenAppliance ? hit : pos;
         var anchor = table == null && sofa == null ? pos : hit;
         if (!canEdit(player, level, anchor)) {
             return;
@@ -149,6 +155,10 @@ final class FurnitureAppearance {
         }
         if (kind == Kind.FURNITURE_BED) {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
+        if (state.getBlock() instanceof KitchenAppliance appliance) {
+            appliance.changeAppearance(level, pos, state, player, request.style, palette);
             return;
         }
         if (state.getBlock() instanceof ModernLamp lamp) {
@@ -218,6 +228,9 @@ final class FurnitureAppearance {
         CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
         REFRIGERATOR("refrigerator", () -> Refrigerator.BLOCK, List.of(${refrigeratorStyles}), true),
         WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false),
+        KITCHEN_CABINET("kitchen_cabinet", () -> KitchenCabinet.BLOCK, List.of(${kitchenCabinetStyles}), false),
+        COOKTOP("cooktop", () -> KitchenAppliance.COOKTOP, List.of(${cooktopStyles}), KitchenAppliance.STYLE),
+        RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE),
         MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false);
 
         final String id;

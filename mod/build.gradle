@@ -103,9 +103,29 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         washingMachinePrograms: washerPrograms,
         washingMachineCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<WashingMachine> CODEC = simpleCodec(WashingMachine::new);',
+        kitchenCabinetStyles: furnitureStyles('kitchen_cabinet'),
+        kitchenCabinetCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<KitchenCabinet> CODEC = simpleCodec(KitchenCabinet::new);',
         curtainStyles: furnitureStyles('curtain'),
         refrigeratorStyles: furnitureStyles('refrigerator'),
         washbasinShapes: washbasinShapes,
+        kitchenStyleCount: kitchenStyleCount,
+        cooktopStyles: furnitureStyles('cooktop'),
+        rangeHoodStyles: furnitureStyles('range_hood'),
+        cooktopShapes: kitchenShapes('cooktop'),
+        rangeHoodShapes: kitchenShapes('range_hood'),
+        kitchenApplianceCodecField: sdlInput ? '' : '''
+    private static final com.mojang.serialization.MapCodec<KitchenAppliance> CODEC =
+        simpleCodec(properties -> new KitchenAppliance(properties, KitchenAppliance.COOKTOP.shapes));
+    private static final com.mojang.serialization.MapCodec<RangeHood> HOOD_CODEC =
+        simpleCodec(properties -> new RangeHood(properties, KitchenAppliance.RANGE_HOOD.shapes));
+''',
+        kitchenApplianceCodec: sdlInput ? '' : '''
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return this instanceof RangeHood ? HOOD_CODEC : CODEC;
+    }
+''',
         christmasTreeParts: christmasTreeParts,
         furnitureBedStyles: furnitureStyles('furniture_bed'),
         furnitureBedWidths: furnitureBedWidths,
@@ -320,7 +340,7 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'modern_sofa']
+    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa']
     (['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'] + furnitureDrops).each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
