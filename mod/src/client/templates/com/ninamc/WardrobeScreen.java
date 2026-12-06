@@ -1,7 +1,8 @@
 package com.ninamc;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import java.util.ArrayList;
+import com.ninamc.WardrobeLook.Baby;
+import com.ninamc.WardrobeLook.Field;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.${hudGraphics};
@@ -19,72 +20,76 @@ ${keyEventImport}
 ${mouseButtonEventImport}
 
 final class WardrobeScreen extends Screen {
-    private static final int GAP = 3;
-    private static final int CARD_WIDTH = 31;
-    private static final int CARD_HEIGHT = 49;
-    private static final int PREVIEW_WIDTH = 76;
-    private static final int PANEL_INSET = 5;
-    private static final int GALLERY_INSET = 6;
-    private static final int COLUMN_GAP = 2;
-    private static final int HEADING_HEIGHT = 17;
-    private static final int BUTTON_HEIGHT = 12;
-    private static final int BUTTON_INSET = 7;
-    private static final int CONTENT_HEIGHT = CARD_HEIGHT * WardrobeGrid.ROWS + GAP + 8;
+    private static final int GAP = 4;
+    private static final int EDITOR_WIDTH = 148;
+    private static final int PREVIEW_WIDTH = 94;
+    private static final int INSET = 6;
+    private static final int HEADING_HEIGHT = 21;
+    private static final int CONTENT_HEIGHT = 149;
+    private static final int BUTTON_HEIGHT = 13;
+    private static final int ROW_HEIGHT = 19;
+    private static final int OPTION_OFFSET = 68;
+    private static final int CARD_WIDTH = 29;
+    private static final int CARD_HEIGHT = 44;
+    private static final int SWATCH_WIDTH = 15;
+    private static final int TAB_WIDTH = 37;
+    private static final int BABY_COLUMNS = 2;
+    private static final int BABY_CARD_WIDTH = 63;
+    private static final int BABY_CARD_HEIGHT = 61;
+    private static final int BABY_CARD_GAP = 6;
+    private static final int BABY_CARD_LABEL_HEIGHT = 13;
     private static final int BRASS_TEXT = 0xFFF0D4A5;
+    private static final int MUTED_TEXT = 0xFFBFA385;
     private static final ${identifier} ART = Platform.id("textures/gui/wardrobe.png");
+    private static final List<Field> ADULT_FIELDS = Field.ALL.subList(Field.FACE.ordinal(), Field.ALL.size());
+    private static final List<Field> APPEARANCE_FIELDS = ADULT_FIELDS.subList(0, ADULT_FIELDS.size() - 1);
 
     private final Wardrobe.Open opened;
-    private final WardrobeGrid grid;
-    private List<PlayerSkin> skins = List.of();
+    private final WardrobeLook[] adults = {WardrobeLook.DEFAULT, WardrobeLook.DEFAULT.with(Field.BODY, 1).with(Field.HAIR, 2)};
+    private Field focused = Field.OUTFIT;
+    private Tab tab = Tab.MALE;
+    private Tab lastAdult = Tab.MALE;
+    private Baby baby = Baby.CURL;
+    private PlayerSkin original;
+    private List<PlayerSkin> outfitCards = List.of();
+    private List<PlayerSkin> babyCards = List.of();
     private int left;
     private int top;
-    private int cellsX;
-    private int cellsY;
-    private int cellsWidth;
-    private int cellsHeight;
-    private int contentY;
-    private int previewX;
     private int right;
     private int bottom;
     private float rotation = -13f;
     private boolean rotating;
-    private boolean scrolling;
 
     WardrobeScreen(Wardrobe.Open opened) {
         super(Component.translatable("block.nina_mc_mod.wardrobe"));
         this.opened = opened;
-        grid = new WardrobeGrid(Wardrobe.SKINS.size(), Wardrobe.SKINS.indexOf(opened.skin()));
+        WardrobeLook worn = WardrobeLook.decode(opened.skin());
+        if (worn != null) {
+            adults[worn.body()] = worn;
+            setTab(worn.body() == 0 ? Tab.MALE : Tab.FEMALE);
+        }
+        Baby wornBaby = Baby.find(opened.skin());
+        if (wornBaby != null) {
+            baby = wornBaby;
+            setTab(Tab.BABY);
+        }
     }
 
     @Override
     protected void init() {
-        if (skins.isEmpty()) {
-            PlayerSkin original = DefaultPlayerSkin.getDefaultSkin();
-            if (minecraft.player != null && minecraft.getConnection() != null) {
-                var info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
-                if (info != null) {
-                    original = info.getSkin();
-                }
+        original = DefaultPlayerSkin.getDefaultSkin();
+        if (minecraft.player != null && minecraft.getConnection() != null) {
+            var info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
+            if (info != null) {
+                original = info.getSkin();
             }
-            List<PlayerSkin> options = new ArrayList<>(Wardrobe.SKINS.size());
-            for (String id : Wardrobe.SKINS) {
-                options.add(WardrobeClientSkin.option(id, original));
-            }
-            skins = List.copyOf(options);
         }
-        int columns = Math.min(WardrobeGrid.COLUMNS, skins.size());
-        int rows = Math.min(WardrobeGrid.ROWS, grid.totalRows());
-        cellsWidth = columns * (CARD_WIDTH + GAP) - GAP;
-        cellsHeight = rows * (CARD_HEIGHT + GAP) - GAP;
-        int galleryWidth = cellsWidth + GALLERY_INSET * 2;
-        int panelWidth = galleryWidth + PREVIEW_WIDTH + PANEL_INSET * 2 + COLUMN_GAP;
-        int panelHeight = CONTENT_HEIGHT + HEADING_HEIGHT + PANEL_INSET;
+        outfitCards = WardrobeLook.OUTFITS.stream().map(outfit -> WardrobeClientSkin.option(outfit, original)).toList();
+        babyCards = Baby.ALL.stream().map(preset -> WardrobeClientSkin.option(preset.id(), original)).toList();
+        int panelWidth = EDITOR_WIDTH + PREVIEW_WIDTH + 3 * INSET;
+        int panelHeight = CONTENT_HEIGHT + HEADING_HEIGHT + INSET;
         left = (width - panelWidth) / 2;
         top = (height - panelHeight) / 2;
-        cellsX = left + PANEL_INSET + GALLERY_INSET;
-        contentY = top + HEADING_HEIGHT;
-        cellsY = contentY + (CONTENT_HEIGHT - cellsHeight) / 2;
-        previewX = left + PANEL_INSET + galleryWidth + COLUMN_GAP;
         right = left + panelWidth;
         bottom = top + panelHeight;
     }
@@ -103,60 +108,111 @@ final class WardrobeScreen extends Screen {
         Art.PIN.draw(graphics, right - 7, top + 3, right - 3, top + 7);
         Art.PIN.draw(graphics, left + 3, bottom - 7, left + 7, bottom - 3);
         Art.PIN.draw(graphics, right - 7, bottom - 7, right - 3, bottom - 3);
+
         var heading = label(getTitle(), "wardrobe_heading");
-        graphics.${hudText}(font, heading, left + 12, top + 5, BRASS_TEXT, false);
-
-        int previewRight = previewX + PREVIEW_WIDTH;
-        int contentBottom = contentY + CONTENT_HEIGHT;
-        Art.RECESS.draw(graphics, left + PANEL_INSET, contentY, previewX - COLUMN_GAP, contentBottom);
-        Art.STAGE.draw(graphics, previewX, contentY, previewRight, contentBottom);
-
-        for (int index = grid.first(); index < grid.last(); index++) {
-            int cell = index - grid.first();
-            int x = cellsX + cell % WardrobeGrid.COLUMNS * (CARD_WIDTH + GAP);
-            int y = cellsY + cell / WardrobeGrid.COLUMNS * (CARD_HEIGHT + GAP);
-            boolean selected = index == grid.selected();
-            boolean hovered = contains(mouseX, mouseY, x, y, CARD_WIDTH, CARD_HEIGHT);
-            Art card = selected ? Art.SELECTED_CARD : hovered ? Art.HOVERED_CARD : Art.CARD;
-            card.draw(graphics, x, y, x + CARD_WIDTH, y + CARD_HEIGHT);
-            Art.GROUND_SHADOW.draw(graphics, x + 5, y + CARD_HEIGHT - 8, x + CARD_WIDTH - 5, y + CARD_HEIGHT - 2);
-            figure(graphics, skins.get(index), -13f, x + 3, y + 3, x + CARD_WIDTH - 3, y + CARD_HEIGHT - 2);
+        graphics.${hudText}(font, heading, left + 12, top + 6, BRASS_TEXT, false);
+        for (Tab option : Tab.ALL) {
+            button(graphics, option.label, tabsX() + option.ordinal() * (TAB_WIDTH + GAP), top + 4, TAB_WIDTH,
+                mouseX, mouseY, tab == option, true);
         }
 
-        if (canScroll()) {
-            int trackX = cellsX + cellsWidth + 2;
-            graphics.fill(trackX, cellsY, trackX + 2, cellsY + cellsHeight, 0xFF33261C);
-            int thumb = Math.max(8, cellsHeight * WardrobeGrid.ROWS / grid.totalRows());
-            int travel = cellsHeight - thumb;
-            int offset = travel * grid.topRow() / (grid.totalRows() - WardrobeGrid.ROWS);
-            graphics.fill(trackX, cellsY + offset, trackX + 2, cellsY + offset + thumb, 0xFF917343);
+        boolean babyTab = tab == Tab.BABY;
+        if (babyTab) {
+            babyGallery(graphics, mouseX, mouseY);
+        } else {
+            editor(graphics, mouseX, mouseY);
         }
-
-        int actionY = buttonY();
-        int previewCenter = previewX + PREVIEW_WIDTH / 2;
-        Art.GROUND_SHADOW.draw(graphics, previewCenter - 22, actionY - 13, previewCenter + 22, actionY - 4);
-        figure(graphics, skins.get(grid.selected()), rotation, previewX + 6, contentY + 10, previewRight - 6, actionY - 5);
-        actionButton(graphics, "nina_mc_mod.wardrobe.apply", previewX + BUTTON_INSET, splitButtons() - 2, mouseX, mouseY, true);
-        actionButton(graphics, "nina_mc_mod.wardrobe.restore", splitButtons() + 2, previewRight - BUTTON_INSET,
-            mouseX, mouseY, canRestore());
+        int stageX = stageX();
+        int stageRight = right - INSET;
+        int center = (stageX + stageRight) / 2;
+        Art.STAGE.draw(graphics, stageX, contentY(), stageRight, bottom - INSET);
+        String title = babyTab ? baby.label() : Field.OUTFIT.optionLabel(look().outfit());
+        centerText(graphics, title, center, contentY() + 8, BRASS_TEXT);
+        Art.GROUND_SHADOW.draw(graphics, center - 24, buttonY() - 12, center + 24, buttonY() - 4);
+        PlayerSkin preview = babyTab ? babyCards.get(baby.ordinal()) : WardrobeClientSkin.option(look().id(), original);
+        figure(graphics, preview, rotation, babyTab, stageX + 4, contentY() + 20,
+            stageRight - 4, buttonY() - 2);
+        button(graphics, babyTab ? "nina_mc_mod.wardrobe.use_look" : "nina_mc_mod.wardrobe.apply",
+            center - 38, buttonY(), 36, mouseX, mouseY, false, true);
+        button(graphics, "nina_mc_mod.wardrobe.restore", center + 2, buttonY(), 36, mouseX, mouseY, false, canRestore());
     }
 
-    private void actionButton(${hudGraphics} graphics, String key, int x, int right, int mouseX, int mouseY, boolean enabled) {
-        int y = buttonY();
-        boolean hover = enabled && contains(mouseX, mouseY, x, y, right - x, BUTTON_HEIGHT);
-        Art button = !enabled ? Art.DISABLED_BUTTON : hover ? Art.HOVERED_BUTTON : Art.BUTTON;
-        button.draw(graphics, x, y, right, y + BUTTON_HEIGHT);
+    private void babyGallery(${hudGraphics} graphics, int mouseX, int mouseY) {
+        int editorX = left + INSET;
+        Art.RECESS.draw(graphics, editorX, contentY(), editorX + EDITOR_WIDTH, bottom - INSET);
+        for (Baby preset : Baby.ALL) {
+            int x = babyCardX(preset);
+            int y = babyCardY(preset);
+            boolean hovered = contains(mouseX, mouseY, x, y, BABY_CARD_WIDTH, BABY_CARD_HEIGHT);
+            Art art = baby == preset ? Art.SELECTED_CARD : hovered ? Art.HOVERED_CARD : Art.CARD;
+            art.draw(graphics, x, y, x + BABY_CARD_WIDTH, y + BABY_CARD_HEIGHT);
+            figure(graphics, babyCards.get(preset.ordinal()), -13f, true, x + 4, y + 3,
+                x + BABY_CARD_WIDTH - 4, y + BABY_CARD_HEIGHT - BABY_CARD_LABEL_HEIGHT);
+            centerText(graphics, preset.label(), x + BABY_CARD_WIDTH / 2, y + BABY_CARD_HEIGHT - BABY_CARD_LABEL_HEIGHT,
+                baby == preset ? BRASS_TEXT : MUTED_TEXT);
+        }
+    }
+
+    private void editor(${hudGraphics} graphics, int mouseX, int mouseY) {
+        int editorX = left + INSET;
+        Art.RECESS.draw(graphics, editorX, contentY(), editorX + EDITOR_WIDTH, bottom - INSET);
+        WardrobeLook look = look();
+        for (Field field : APPEARANCE_FIELDS) {
+            int y = rowY(field);
+            if (focused == field) {
+                Art.HOVERED_BUTTON.draw(graphics, editorX + 5, y - 1, editorX + EDITOR_WIDTH - 5, y + BUTTON_HEIGHT + 1);
+            }
+            graphics.${hudText}(font, Component.translatable(field.label()), editorX + 10, y + 2,
+                focused == field ? BRASS_TEXT : MUTED_TEXT, false);
+            int index = look.get(field);
+            if (field == Field.HAIR_COLOR || field == Field.SKIN_TONE) {
+                centerText(graphics, field.optionLabel(index), editorX + 47, y + 2, MUTED_TEXT);
+                for (int option = 0; option < field.size(); option++) {
+                    int x = optionsX() + option * (SWATCH_WIDTH + 3);
+                    boolean hovered = contains(mouseX, mouseY, x, y, SWATCH_WIDTH, BUTTON_HEIGHT);
+                    int outline = option == index ? 0xFFF0D4A5 : hovered ? 0xFFB9976B : 0xFF584634;
+                    graphics.fill(x, y, x + SWATCH_WIDTH, y + BUTTON_HEIGHT, outline);
+                    graphics.fill(x + 2, y + 2, x + SWATCH_WIDTH - 2, y + BUTTON_HEIGHT - 2, WardrobeSkinTextures.swatch(field, option));
+                }
+            } else {
+                button(graphics, "nina_mc_mod.wardrobe.previous", optionsX(), y, 13, mouseX, mouseY, false, true);
+                centerText(graphics, field.optionLabel(index), optionsX() + 34, y + 2, BRASS_TEXT);
+                button(graphics, "nina_mc_mod.wardrobe.next", optionsX() + 55, y, 13, mouseX, mouseY, false, true);
+            }
+        }
+
+        int cardsY = cardsY();
+        graphics.${hudText}(font, Component.translatable(Field.OUTFIT.label()), editorX + 10, cardsY - 11,
+            focused == Field.OUTFIT ? BRASS_TEXT : MUTED_TEXT, false);
+        for (int i = 0; i < outfitCards.size(); i++) {
+            int x = cardsX() + i * (CARD_WIDTH + GAP);
+            boolean hovered = contains(mouseX, mouseY, x, cardsY, CARD_WIDTH, CARD_HEIGHT);
+            Art card = look.outfit() == i ? Art.SELECTED_CARD : hovered ? Art.HOVERED_CARD : Art.CARD;
+            card.draw(graphics, x, cardsY, x + CARD_WIDTH, cardsY + CARD_HEIGHT);
+            figure(graphics, outfitCards.get(i), -13f, false, x + 2, cardsY + 3, x + CARD_WIDTH - 2,
+                cardsY + CARD_HEIGHT - 2);
+        }
+    }
+
+    private void button(${hudGraphics} graphics, String key, int x, int y, int width, int mouseX, int mouseY,
+                        boolean selected, boolean enabled) {
+        boolean hovered = enabled && contains(mouseX, mouseY, x, y, width, BUTTON_HEIGHT);
+        Art art = !enabled ? Art.DISABLED_BUTTON : selected ? Art.SELECTED_CARD : hovered ? Art.HOVERED_BUTTON : Art.BUTTON;
+        art.draw(graphics, x, y, x + width, y + BUTTON_HEIGHT);
+        centerText(graphics, key, x + width / 2, y + 2, enabled ? BRASS_TEXT : MUTED_TEXT);
+    }
+
+    private void centerText(${hudGraphics} graphics, String key, int center, int y, int color) {
         var text = label(Component.translatable(key), "wardrobe");
-        int textX = x + (right - x - font.width(text)) / 2;
-        int textY = y + (BUTTON_HEIGHT - font.lineHeight) / 2;
-        graphics.${hudText}(font, text, textX, textY, enabled ? BRASS_TEXT : 0xFFB5A083, false);
+        graphics.${hudText}(font, text, center - font.width(text) / 2, y, color, false);
     }
 
-    private static Component label(Component component, String fontName) {
-        return component.copy().withStyle(style -> style.withFont(${wardrobeFont}));
+    private static Component label(Component text, String fontName) {
+        return text.copy().withStyle(style -> style.withFont(${wardrobeFont}));
     }
 
-    private static void figure(${hudGraphics} graphics, PlayerSkin skin, float yaw, int x, int y, int right, int bottom) {
+    private static void figure(${hudGraphics} graphics, PlayerSkin skin, float yaw, boolean baby, int x, int y, int right,
+                               int bottom) {
         var state = new WardrobePreviewState();
         state.skin = skin;
         state.pose = Pose.STANDING;
@@ -172,77 +228,89 @@ final class WardrobeScreen extends Screen {
         state.showLeftSleeve = true;
         state.showRightSleeve = true;
         ${portraitStateLighting}
-        float scale = Math.min((bottom - y) / 2.06f, (right - x) / 1.02f);
-        graphics.${submitPortraitEntity}(state, scale, new Vector3f(0, 0.91f, 0),
+        float scale = Math.min((bottom - y) / (baby ? 1.34f : 2.37f), (right - x) / 1.02f);
+        graphics.${submitPortraitEntity}(state, scale, new Vector3f(0, baby ? .52f : 1.03f, 0),
             new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, right, bottom);
     }
 
     @Override
     public boolean mouseClicked(${containerPressParameters}) {
-        double mouseX = ${mousePositionX};
-        double mouseY = ${mousePositionY};
         if (${mouseButtonCode} != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
         }
-        if (contains(mouseX, mouseY, cellsX, cellsY, cellsWidth, cellsHeight)) {
-            int offsetX = (int) (mouseX - cellsX);
-            int offsetY = (int) (mouseY - cellsY);
-            int column = offsetX / (CARD_WIDTH + GAP);
-            int row = offsetY / (CARD_HEIGHT + GAP);
-            int index = grid.first() + row * WardrobeGrid.COLUMNS + column;
-            if (index < grid.last() && offsetX % (CARD_WIDTH + GAP) < CARD_WIDTH && offsetY % (CARD_HEIGHT + GAP) < CARD_HEIGHT) {
-                grid.select(index);
+        double mouseX = ${mousePositionX};
+        double mouseY = ${mousePositionY};
+        for (Tab option : Tab.ALL) {
+            if (contains(mouseX, mouseY, tabsX() + option.ordinal() * (TAB_WIDTH + GAP), top + 4, TAB_WIDTH, BUTTON_HEIGHT)) {
+                setTab(option);
+                return true;
             }
+        }
+        if (tab == Tab.BABY ? chooseBaby(mouseX, mouseY) : chooseEditorOption(mouseX, mouseY)) {
             return true;
         }
-        if (canScroll() && contains(mouseX, mouseY, cellsX + cellsWidth + 1, cellsY, 4, cellsHeight)) {
-            scrolling = true;
-            scrollbar(mouseY);
-            return true;
-        }
-        int buttonLeft = previewX + BUTTON_INSET;
-        int buttonRight = previewX + PREVIEW_WIDTH - BUTTON_INSET;
-        int applyRight = splitButtons() - 2;
-        if (contains(mouseX, mouseY, buttonLeft, buttonY(), applyRight - buttonLeft, BUTTON_HEIGHT)) {
+        int center = (stageX() + right - INSET) / 2;
+        if (contains(mouseX, mouseY, center - 38, buttonY(), 36, BUTTON_HEIGHT)) {
             applySkin();
             return true;
         }
-        int restoreLeft = splitButtons() + 2;
-        if (canRestore() && contains(mouseX, mouseY, restoreLeft, buttonY(), buttonRight - restoreLeft, BUTTON_HEIGHT)) {
+        if (contains(mouseX, mouseY, center + 2, buttonY(), 36, BUTTON_HEIGHT)) {
             return restoreSkin();
         }
-        rotating = contains(mouseX, mouseY, previewX, contentY, PREVIEW_WIDTH, buttonY() - contentY - 3);
+        rotating = contains(mouseX, mouseY, stageX(), contentY(), right - INSET - stageX(), buttonY() - contentY() - 2);
         return rotating;
+    }
+
+    private boolean chooseBaby(double x, double y) {
+        for (Baby preset : Baby.ALL) {
+            if (contains(x, y, babyCardX(preset), babyCardY(preset), BABY_CARD_WIDTH, BABY_CARD_HEIGHT)) {
+                baby = preset;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean chooseEditorOption(double x, double y) {
+        for (Field field : APPEARANCE_FIELDS) {
+            if (!contains(x, y, optionsX(), rowY(field), 72, BUTTON_HEIGHT)) {
+                continue;
+            }
+            focused = field;
+            int offset = (int) (x - optionsX());
+            if (field == Field.HAIR_COLOR || field == Field.SKIN_TONE) {
+                if (offset % (SWATCH_WIDTH + 3) < SWATCH_WIDTH) {
+                    select(field, offset / (SWATCH_WIDTH + 3));
+                }
+            } else if (offset < 13 || offset >= 55 && offset < 68) {
+                cycle(field, offset < 13 ? -1 : 1);
+            }
+            return true;
+        }
+        for (int index = 0; index < outfitCards.size(); index++) {
+            int cardX = cardsX() + index * (CARD_WIDTH + GAP);
+            if (contains(x, y, cardX, cardsY(), CARD_WIDTH, CARD_HEIGHT)) {
+                focused = Field.OUTFIT;
+                select(focused, index);
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
     public boolean mouseDragged(${containerDragParameters}) {
         if (rotating) {
             rotate((float) dx * 3.4f);
-            return true;
         }
-        if (scrolling) {
-            scrollbar(${mousePositionY});
-            return true;
-        }
-        return false;
+        return rotating;
     }
 
     @Override
     public boolean mouseReleased(${containerReleaseParameters}) {
-        boolean handled = rotating || scrolling;
+        boolean handled = rotating;
         rotating = false;
-        scrolling = false;
         return handled;
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (vertical == 0 || !canScroll() || !contains(mouseX, mouseY, left, top, right - left, bottom - top)) {
-            return false;
-        }
-        grid.scroll(vertical > 0 ? -1 : 1);
-        return true;
     }
 
     @Override
@@ -251,12 +319,15 @@ final class WardrobeScreen extends Screen {
         if (keyDirection(key)) {
             return true;
         }
+        if (key == InputConstants.KEY_TAB) {
+            moveTab(${storageShiftDown} ? -1 : 1);
+            return true;
+        }
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_SPACE) {
             applySkin();
             return true;
         }
-        if (key == InputConstants.KEY_R && canRestore()) {
-            restoreSkin();
+        if (key == InputConstants.KEY_R && restoreSkin()) {
             return true;
         }
         if (key == InputConstants.KEY_Q || key == InputConstants.KEY_E) {
@@ -267,19 +338,60 @@ final class WardrobeScreen extends Screen {
     }
 
     boolean keyDirection(int key) {
-        if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT) {
-            grid.move(key == InputConstants.KEY_LEFT ? -1 : 1, 0);
-            return true;
+        if (tab == Tab.BABY) {
+            int step = switch (key) {
+                case InputConstants.KEY_LEFT -> -1;
+                case InputConstants.KEY_RIGHT -> 1;
+                case InputConstants.KEY_UP -> -BABY_COLUMNS;
+                case InputConstants.KEY_DOWN -> BABY_COLUMNS;
+                default -> 0;
+            };
+            if (step != 0) {
+                baby = Baby.ALL.get(Math.floorMod(baby.ordinal() + step, Baby.ALL.size()));
+            }
+            return step != 0;
         }
         if (key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN) {
-            grid.move(0, key == InputConstants.KEY_UP ? -1 : 1);
+            int step = key == InputConstants.KEY_UP ? -1 : 1;
+            focused = ADULT_FIELDS.get(Math.floorMod(ADULT_FIELDS.indexOf(focused) + step, ADULT_FIELDS.size()));
+            return true;
+        }
+        if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_RIGHT) {
+            cycle(focused, key == InputConstants.KEY_LEFT ? -1 : 1);
             return true;
         }
         return false;
     }
 
+    private void cycle(Field field, int step) {
+        select(field, Math.floorMod(look().get(field) + step, field.size()));
+    }
+
+    private WardrobeLook look() {
+        return adults[tab.ordinal()];
+    }
+
+    private void select(Field field, int index) {
+        adults[tab.ordinal()] = look().with(field, index);
+    }
+
+    private void setTab(Tab next) {
+        tab = next;
+        if (next != Tab.BABY) {
+            lastAdult = next;
+        }
+    }
+
+    void moveTab(int step) {
+        setTab(Tab.ALL.get(Math.floorMod(tab.ordinal() + step, Tab.ALL.size())));
+    }
+
+    void toggleBaby() {
+        setTab(tab == Tab.BABY ? lastAdult : Tab.BABY);
+    }
+
     void applySkin() {
-        choose(Wardrobe.SKINS.get(grid.selected()));
+        choose(tab == Tab.BABY ? baby.id() : look().id());
     }
 
     boolean restoreSkin() {
@@ -294,10 +406,6 @@ final class WardrobeScreen extends Screen {
         return !Wardrobe.ORIGINAL.equals(opened.skin());
     }
 
-    private boolean canScroll() {
-        return grid.totalRows() > WardrobeGrid.ROWS;
-    }
-
     private void choose(String id) {
         if (ClientPlayNetworking.canSend(Wardrobe.Choose.TYPE)) {
             ClientPlayNetworking.send(new Wardrobe.Choose(opened.position(), id));
@@ -309,22 +417,59 @@ final class WardrobeScreen extends Screen {
         rotation = Mth.wrapDegrees(rotation + amount);
     }
 
-    private void scrollbar(double y) {
-        int range = Math.max(0, grid.totalRows() - WardrobeGrid.ROWS);
-        int row = (int) Math.round((y - cellsY) * range / cellsHeight);
-        grid.scroll(row - grid.topRow());
+    private int tabsX() {
+        return right - 11 - Tab.ALL.size() * (TAB_WIDTH + GAP) + GAP;
     }
 
-    private int splitButtons() {
-        return previewX + PREVIEW_WIDTH / 2;
+    private int contentY() {
+        return top + HEADING_HEIGHT;
+    }
+
+    private int rowY(Field field) {
+        return contentY() + 11 + ADULT_FIELDS.indexOf(field) * ROW_HEIGHT;
+    }
+
+    private int optionsX() {
+        return left + INSET + OPTION_OFFSET;
+    }
+
+    private int cardsX() {
+        return left + INSET + 10;
+    }
+
+    private int cardsY() {
+        return contentY() + 98;
+    }
+
+    private int babyCardX(Baby preset) {
+        return left + INSET + 8 + preset.ordinal() % BABY_COLUMNS * (BABY_CARD_WIDTH + BABY_CARD_GAP);
+    }
+
+    private int babyCardY(Baby preset) {
+        return contentY() + 10 + preset.ordinal() / BABY_COLUMNS * (BABY_CARD_HEIGHT + BABY_CARD_GAP);
+    }
+
+    private int stageX() {
+        return left + 2 * INSET + EDITOR_WIDTH;
     }
 
     private int buttonY() {
-        return contentY + CONTENT_HEIGHT - BUTTON_HEIGHT - 7;
+        return bottom - INSET - BUTTON_HEIGHT - 6;
     }
 
     private static boolean contains(double x, double y, int left, int top, int width, int height) {
         return x >= left && x < left + width && y >= top && y < top + height;
+    }
+
+    private enum Tab {
+        MALE("male"), FEMALE("female"), BABY("baby");
+
+        static final List<Tab> ALL = List.of(values());
+        private final String label;
+
+        Tab(String name) {
+            label = "nina_mc_mod.wardrobe." + name;
+        }
     }
 
     private enum Art {

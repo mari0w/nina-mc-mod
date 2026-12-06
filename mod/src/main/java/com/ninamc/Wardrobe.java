@@ -1,7 +1,6 @@
 package com.ninamc;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -19,7 +18,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Wardrobe {
     public static final String ORIGINAL = "original";
-    public static final List<String> SKINS = List.of("olive");
     private static final AttachmentType<String> WORN = AttachmentRegistry.create(Platform.id("wardrobe_skin"),
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> SKIN = ByteBufCodecs.stringUtf8(24);
@@ -77,8 +75,8 @@ public final class Wardrobe {
         return canWear(value) ? value : ORIGINAL;
     }
 
-    private static boolean canWear(String style) {
-        return ORIGINAL.equals(style) || SKINS.contains(style);
+    static boolean canWear(String skin) {
+        return ORIGINAL.equals(skin) || WardrobeLook.Baby.find(skin) != null || WardrobeLook.decode(skin) != null;
     }
 
     private static void send(ServerPlayer recipient, UUID player, String skin) {
