@@ -33,7 +33,7 @@ exec 8<>"$fifo"
 spid=$!
 await_log() {
  for i in $(seq 1 "$1"); do
-  if rg -q "$2" "$3"; then return 0; fi
+  if grep -Eq "$2" "$3"; then return 0; fi
   if ! kill -0 "$spid" || { test -n "${cpid:-}" && ! kill -0 "$cpid"; }; then break; fi
   sleep 1
  done
@@ -95,6 +95,6 @@ touch "$qa/close"
 sleep 1.6
 screenshot Nina-Treatment-HUD
 await_log 44 HOSPITAL_RECOVERY_OK "$qa/server.log"
-rg -o 'HOSPITAL_[A-Z_]+' "$qa/server.log" "$qa/client.log"
+grep -Eo 'HOSPITAL_[A-Z_]+' "$qa/server.log" "$qa/client.log"
 printf 'stop\n' >&8
 wait "$spid"
