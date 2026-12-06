@@ -94,6 +94,9 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "washing_machine": {
+      "styles": ["front_load", "top_load", "silver_dryer", "square_dryer", "cream_combo", "graphite_combo"]
+    },
     "refrigerator": {
       "stacked": true,
       "styles": ["cream_single", "glass_single", "stacked_double", "side_by_side"],
