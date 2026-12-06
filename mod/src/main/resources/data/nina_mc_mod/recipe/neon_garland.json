@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "LGL",
+    " C "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "L": "minecraft:glowstone_dust",
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "nina_mc_mod:neon_garland"
+  }
+}

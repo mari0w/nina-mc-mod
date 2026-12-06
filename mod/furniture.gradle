@@ -32,6 +32,8 @@ apply from: cabinetModelFile
 
 def railingModelFile = file('src/main/furniture/villa-railing.gradle')
 apply from: railingModelFile
+def garlandModelFile = file('src/main/furniture/neon-garland.gradle')
+apply from: garlandModelFile
 
 def strollerModelFile = file('src/main/furniture/baby-stroller.gradle')
 apply from: strollerModelFile
@@ -45,6 +47,8 @@ ext.furnitureStyles = { String kind ->
     options.furniture[kind].styles.collect { "\"${it}\"" }.join(', ')
 }
 
+ext.garlandNeonRgb = "0x${options.furniture.neon_garland.neonRgb}"
+ext.garlandBulbRgb = options.furniture.neon_garland.bulbRgb.collect { "0x${it}" }.join(', ')
 ext.modernLampDefinitions = lampShapes(options)
 ext.diningStyles = { String kind -> options.furniture[kind].styles }
 ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.styles)
@@ -81,7 +85,7 @@ ext.televisionDesigns = televisionShapes(options.furniture.television.styles)
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -115,6 +119,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateVillaRailingGlass(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
+        generateGarlandSwatches(options, output)
+        generateGarlandResources(options, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
         generateStrollerResources(options, writeJson, selection)
         generateTelevision(options, output, writeJson, selection)
