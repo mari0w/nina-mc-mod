@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    " I ",
+    "PGP"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:iron_chain",
+    "G": "minecraft:glowstone_dust",
+    "P": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "nina_mc_mod:pendant_lamp"
+  }
+}

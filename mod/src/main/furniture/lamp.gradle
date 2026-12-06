@@ -1,0 +1,173 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+def design = new groovy.json.JsonSlurper().parse(file('src/main/furniture/lamp.json'))
+def partCount = { style -> (int) Math.ceil(style.elements.collect { it[5] }.max() / 16) }
+
+ext.lampShapes = { options ->
+    design.fixtures.collect { id, fixture ->
+        def styles = options.furniture[id].styles.collect { name ->
+            def style = fixture.styles[name]
+            int parts = partCount(style)
+            (0..<parts).collect { part ->
+                int bottom = (fixture.ceiling ? parts - part - 1 : part) * 16
+                def boxes = style.shape.findAll { it[1] < bottom + 16 && it[4] > bottom }.collect { shape ->
+                    def (x1, y1, z1, x2, y2, z2) = shape
+                    def bounds = [x1, (y1 > bottom ? y1 : bottom) - bottom, z1,
+                        x2, (y2 < bottom + 16 ? y2 : bottom + 16) - bottom, z2]
+                    "box(${bounds.join(', ')})"
+                }
+                assert !boxes.empty : "Missing collision shape for ${id}/${name} part ${part}"
+                "Shapes.rotateHorizontal(Shapes.or(${boxes.join(', ')}))"
+            }.join(', ')
+        }.collect { "List.of(${it})" }.join(',\n            ')
+        "static final ModernLamp ${id.toUpperCase(Locale.ROOT)} = create(\"${id}\", ${fixture.ceiling}, ${fixture.light}, List.of(\n            ${styles}));"
+    }.join('\n        ')
+}
+
+ext.generateLampResources = { options, File output, writeJson, selection ->
+    def textureNames = [:]
+    design.materials.each { material, spec ->
+        def variants = [original: spec.rgb]
+        if (spec.tint) {
+            options.palettes.drop(1).each { variants[it.id] = it.rgb }
+        }
+        if (spec.lit) {
+            variants.lit = spec.lit
+        }
+        variants.each { variant, hex ->
+            int base = Integer.parseInt(hex, 16)
+            def image = new BufferedImage(16, 16, BufferedImage.TYPE_INT_RGB)
+            for (int y = 0; y < 16; y++) {
+                for (int x = 0; x < 16; x++) {
+                    int grain = switch (material) {
+                        case 'linen' -> (x % 2 == y % 2 ? 5 : -3) + y % 3
+                        case 'wood' -> ((int) (4 * Math.sin(x * 2.0 + y * 0.27))) + (x % 4) * 2 - 3
+                        default -> (((x * 17 + y * 13 + x * y) % 13 - 6) * (int) spec.grain).intdiv(6)
+                    }
+                    int shade = grain + (7 - y).intdiv(2)
+                    int pixel = 0
+                    for (int shift : [16, 8, 0]) {
+                        pixel |= Math.clamp(((base >> shift) & 255) + shade, 0, 255) << shift
+                    }
+                    image.setRGB(x, y, pixel)
+                }
+            }
+            def path = "block/lamp/${material}_${variant}"
+            def target = new File(output, "textures/${path}.png")
+            target.parentFile.mkdirs()
+            ImageIO.write(image, 'PNG', target)
+            textureNames[[material, variant]] = "nina_mc_mod:${path}".toString()
+        }
+    }
+
+    def faces = ['down', 'up', 'north', 'south', 'west', 'east']
+    design.fixtures.each { id, fixture ->
+        def blockVariants = [:]
+        def itemChoices = []
+        def names = options.furniture[id].styles
+        assert names.size() == 3 : "Expected three styles for ${id}"
+        int maxParts = fixture.styles.values().collect(partCount).max() > 1 ? 3 : 1
+        def textures = design.materials.keySet().collectEntries { material ->
+            [(material): textureNames[[material, 'original']]]
+        }
+        textures.particle = textures.paint
+        names.eachWithIndex { name, styleIndex ->
+            def style = fixture.styles[name]
+            int count = partCount(style)
+            def geometry = { List piece, boolean lit, transform ->
+                def (material, x1, y1, z1, x2, y2, z2, turn) = piece
+                def from = transform([x1, y1, z1])
+                def to = transform([x2, y2, z2])
+                def element = [from: from, to: to, faces: faces.collectEntries { face ->
+                    [(face): [uv: [0, 0, 16, 16], texture: "#${material}"]]
+                }]
+                if (turn) {
+                    element.rotation = [origin: transform([(x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2]),
+                        axis: 'y', angle: turn]
+                }
+                if (lit && material == 'diffuser') {
+                    element.light_emission = 15
+                    element.shade = false
+                }
+                element
+            }
+            def minY = style.elements.collect { it[2] }.min()
+            def maxY = style.elements.collect { it[5] }.max()
+            def width = style.elements.collect { it[4] }.max() - style.elements.collect { it[1] }.min()
+            def depth = style.elements.collect { it[6] }.max() - style.elements.collect { it[3] }.min()
+            def centerY = (minY + maxY) / 2
+            def scale = 15.2 / [maxY - minY, width, depth].max()
+            def icon = "item/furniture/${id}/${name}"
+            def itemTextures = textures + [diffuser: textureNames[['diffuser', 'lit']]]
+            writeJson("models/${icon}", [textures: itemTextures, elements: style.elements.collect { piece ->
+                geometry(piece, true) { p -> [8 + (p[0] - 8) * scale, 8 + (p[1] - centerY) * scale, 8 + (p[2] - 8) * scale] }
+            }, display: [
+                gui: [rotation: [28, 42, 0], scale: [0.88, 0.88, 0.88]],
+                ground: [translation: [0, 2, 0], scale: [0.4, 0.4, 0.4]],
+                fixed: [scale: [0.8, 0.8, 0.8]],
+                firstperson_righthand: [rotation: [0, 45, 0], scale: [0.46, 0.46, 0.46]],
+                firstperson_lefthand: [rotation: [0, 225, 0], scale: [0.46, 0.46, 0.46]],
+                thirdperson_righthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.4, 0.4, 0.4]],
+                thirdperson_lefthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.4, 0.4, 0.4]]
+            ]])
+
+            def parts = (0..<maxParts).collect { part ->
+                if (part >= count) {
+                    return [:]
+                }
+                int bottom = (fixture.ceiling ? count - part - 1 : part) * 16
+                def pieces = style.elements.findAll { it[2] >= bottom && it[5] <= bottom + 16 }
+                assert !pieces.empty : "Missing model for ${id}/${name} part ${part}"
+                def prefix = "block/furniture/${id}/${name}/part_${part}"
+                def model = { boolean lit ->
+                    def path = lit ? prefix + '_lit' : prefix
+                    writeJson("models/${path}", [
+                        textures: lit ? itemTextures : textures,
+                        elements: pieces.collect { piece -> geometry(piece, lit) { p -> [p[0], p[1] - bottom, p[2]] } }
+                    ])
+                    path
+                }
+                [off: model(false), on: pieces.any { it[0] == 'diffuser' } ? model(true) : prefix]
+            }
+            assert parts[count - 1].on != parts[count - 1].off && parts.count { it.on != it.off } == 1 :
+                "Expected the light source in the last part of ${id}/${name}"
+            assert style.elements.every { piece ->
+                def bottom = Math.floor(piece[2] / 16) * 16
+                piece[5] > piece[2] && piece[5] <= bottom + 16
+            } : "Split any element which crosses a block boundary in ${id}/${name}"
+
+            def paintChoices = options.palettes.collect { palette ->
+                def paletteModel = { base ->
+                    if (palette.id == 'original') {
+                        return "nina_mc_mod:${base}"
+                    }
+                    def tints = design.materials.findAll { nameKey, spec -> spec.tint }.collectEntries { nameKey, spec ->
+                        [(nameKey): textureNames[[nameKey, palette.id]]]
+                    }
+                    tints.particle = tints.paint
+                    def path = "${base}/${palette.id}"
+                    writeJson("models/${path}", [parent: "nina_mc_mod:${base}", textures: tints])
+                    "nina_mc_mod:${path}"
+                }
+                parts.eachWithIndex { part, index ->
+                    def off = part.off ? paletteModel(part.off) : 'minecraft:block/air'
+                    def on = part.on == part.off ? off : paletteModel(part.on)
+                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                        [false, true].each { lit ->
+                            def suffix = maxParts > 1 ? ",part=${index}" : ''
+                            def key = "color=${palette.id},facing=${facing},lit=${lit},style=${styleIndex}${suffix}".toString()
+                            blockVariants[key] = direction == 0 ? [model: lit ? on : off]
+                                : [model: lit ? on : off, y: direction * 90]
+                        }
+                    }
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: paletteModel(icon)]]
+            }
+            itemChoices.add([when: styleIndex.toString(),
+                model: selection('color', paintChoices, paintChoices.first().model)])
+        }
+        writeJson("blockstates/${id}", [variants: blockVariants])
+        writeJson("items/${id}", [model: selection('style', itemChoices, itemChoices.first().model)])
+    }
+}
