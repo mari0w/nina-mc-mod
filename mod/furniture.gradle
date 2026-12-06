@@ -6,6 +6,8 @@ import javax.imageio.ImageIO
 
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
+def showerModelFile = file('src/main/furniture/shower.gradle')
+apply from: showerModelFile
 
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
@@ -29,7 +31,7 @@ ext.christmasTreeParts = tree.parts.collect { part ->
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, showerModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -82,7 +84,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
             def variants = [:]
             def styleChoices = []
-            def parts = design.stacked ? ['_lower', '_upper'] : ['']
+            def parts = kind == 'shower' ? ['_lower', '_middle', '_upper'] : design.stacked ? ['_lower', '_upper'] : ['']
             design.styles.eachWithIndex { style, styleIndex ->
                 def styleModels = parts.collect { part ->
                     styleIndex == 0 ? "block/${kind}${part}".toString()
@@ -92,6 +94,12 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 }
                 def inventoryModel = styleModels.first()
+                if (kind == 'shower') {
+                    def shower = showerModels(style)
+                    styleModels.eachWithIndex { model, index -> writeJson("models/${model}", shower.parts[index]) }
+                    inventoryModel = "item/furniture/shower/${style}"
+                    writeJson("models/${inventoryModel}", shower.item)
+                }
                 if (design.stacked) {
                     if (styleIndex == 0) {
                         inventoryModel = design.itemModel
@@ -127,8 +135,9 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     parts.eachWithIndex { part, index ->
                         def model = modelFor(styleModels[index], part)
                         ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
-                            def half = part ? ",half=${part.substring(1)}" : ''
-                            def key = "color=${palette.id},facing=${facing},style=${styleIndex}${half}".toString()
+                            def section = kind == 'shower' ? ",part=${index}" :
+                                design.stacked ? ",half=${part.substring(1)}" : ''
+                            def key = "color=${palette.id},facing=${facing},style=${styleIndex}${section}".toString()
                             variants[key] = direction == 0 ? [model: model] : [model: model, y: direction * 90]
                         }
                     }
