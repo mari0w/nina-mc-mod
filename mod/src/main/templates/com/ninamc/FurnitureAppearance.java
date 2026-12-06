@@ -72,6 +72,8 @@ final class FurnitureAppearance {
             if (!FurnitureBed.complete(level, pos)) {
                 return;
             }
+        } else if (state.getBlock() instanceof ModernLamp lamp) {
+            pos = lamp.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
@@ -122,6 +124,10 @@ final class FurnitureAppearance {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (state.getBlock() instanceof ModernLamp lamp) {
+            lamp.changeAppearance(level, pos, player, request.style, palette);
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -150,7 +156,11 @@ final class FurnitureAppearance {
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
         XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false),
-        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
+        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false),
+        CEILING_LAMP("ceiling_lamp", () -> ModernLamp.CEILING_LAMP, List.of(${ceilingLampStyles}), ModernLamp.STYLE),
+        PENDANT_LAMP("pendant_lamp", () -> ModernLamp.PENDANT_LAMP, List.of(${pendantLampStyles}), ModernLamp.STYLE),
+        FLOOR_LAMP("floor_lamp", () -> ModernLamp.FLOOR_LAMP, List.of(${floorLampStyles}), ModernLamp.STYLE),
+        TABLE_LAMP("table_lamp", () -> ModernLamp.TABLE_LAMP, List.of(${tableLampStyles}), ModernLamp.STYLE);
 
         final String id;
         private final Supplier<Block> block;
@@ -159,11 +169,19 @@ final class FurnitureAppearance {
         final boolean stacked;
 
         Kind(String id, Supplier<Block> block, List<String> styles, boolean stacked) {
+            this(id, block, styles, stacked, IntegerProperty.create("style", 0, styles.size() - 1));
+        }
+
+        Kind(String id, Supplier<Block> block, List<String> styles, IntegerProperty style) {
+            this(id, block, styles, false, style);
+        }
+
+        Kind(String id, Supplier<Block> block, List<String> styles, boolean stacked, IntegerProperty style) {
             this.id = id;
             this.block = block;
             this.styles = styles;
             this.stacked = stacked;
-            this.style = IntegerProperty.create("style", 0, styles.size() - 1);
+            this.style = style;
         }
 
         Block block() {
