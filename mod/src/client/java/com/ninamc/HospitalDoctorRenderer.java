@@ -9,8 +9,9 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 
 final class HospitalDoctorRenderer
-    extends HumanoidMobRenderer<HospitalDoctor, HumanoidRenderState, HumanoidModel<HumanoidRenderState>> {
-    private static final Identifier TEXTURE = Platform.id("textures/entity/hospital/doctor.png");
+    extends HumanoidMobRenderer<HospitalDoctor, HospitalDoctorRenderer.State, HumanoidModel<HospitalDoctorRenderer.State>> {
+    private static final java.util.List<Identifier> TEXTURES = java.util.Arrays.stream(HospitalDoctor.Style.values())
+        .map(style -> Platform.id("textures/entity/hospital/" + style.id + ".png")).toList();
 
     static void register() {
         EntityRendererRegistry.register(HospitalDoctor.TYPE, HospitalDoctorRenderer::new);
@@ -21,12 +22,26 @@ final class HospitalDoctorRenderer
     }
 
     @Override
-    public HumanoidRenderState createRenderState() {
-        return new HumanoidRenderState();
+    public State createRenderState() {
+        return new State();
     }
 
     @Override
-    public Identifier getTextureLocation(HumanoidRenderState state) {
-        return TEXTURE;
+    public void extractRenderState(HospitalDoctor doctor, State state, float partialTick) {
+        super.extractRenderState(doctor, state, partialTick);
+        state.style = doctor.style();
+    }
+
+    @Override
+    public Identifier getTextureLocation(State state) {
+        return texture(state.style);
+    }
+
+    static Identifier texture(HospitalDoctor.Style style) {
+        return TEXTURES.get(style.ordinal());
+    }
+
+    static final class State extends HumanoidRenderState {
+        private HospitalDoctor.Style style = HospitalDoctor.Style.CLASSIC;
     }
 }

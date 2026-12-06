@@ -40,7 +40,7 @@ public final class WardrobeClientSkin {
     }
 
     public static boolean isBaby(PlayerSkin skin) {
-        return WardrobeLook.Baby.find(wardrobeId(skin)) != null || HospitalClient.isBabyBandaged(skin);
+        return WardrobeLook.Baby.find(wardrobeId(skin)) != null;
     }
 
     static String wardrobeId(PlayerSkin skin) {

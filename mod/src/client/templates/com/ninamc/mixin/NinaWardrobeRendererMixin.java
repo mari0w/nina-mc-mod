@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.ninamc.HospitalBandageLayer;
 import com.ninamc.HospitalClient;
 import com.ninamc.StrollerPlayerPose;
 import com.ninamc.WardrobeBabyModel;
@@ -25,6 +26,7 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void ninaAddWardrobeHeadwear(EntityRendererProvider.Context context, boolean slim, CallbackInfo info) {
+        addLayer(new HospitalBandageLayer(this, context));
         addLayer(new WardrobeHeadwearLayer(this));
     }
 

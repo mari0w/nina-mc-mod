@@ -48,7 +48,7 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
             case "pink_blossom" -> HEADWEAR.getChild("sunhat");
             default -> null;
         };
-        boolean showHat = headwear != null && (baby != null || state.showHat) && state.headEquipment.isEmpty()
+        boolean showHat = headwear != null && (baby != null || state.showHat && !HospitalClient.bandaged(state)) && state.headEquipment.isEmpty()
             && state.wornHeadType == null && state.headItem.isEmpty();
         var hair = look == null ? null : switch (look.hair()) {
             case 1 -> HEADWEAR.getChild("bob");

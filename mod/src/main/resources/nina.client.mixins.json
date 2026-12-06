@@ -4,6 +4,7 @@
   "package": "com.ninamc.mixin",
   "compatibilityLevel": "JAVA_${javaRelease}",
   "client": [
+    "HospitalHandMixin",
     "HospitalSleepOverlayMixin",
     "NinaOptionsScreenMixin",
     "NinaControllerKeyMixin",

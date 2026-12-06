@@ -1,6 +1,5 @@
 package com.ninamc.mixin;
 
-import com.ninamc.HospitalClient;
 import com.ninamc.WardrobeClientSkin;
 import net.minecraft.client.player.AbstractClientPlayer;
 import ${wardrobeSkinPackage}.PlayerSkin;
@@ -14,7 +13,6 @@ abstract class NinaWardrobeSkinMixin {
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void ninaWardrobeSkin(CallbackInfoReturnable<PlayerSkin> info) {
         var player = (AbstractClientPlayer) (Object) this;
-        var original = WardrobeClientSkin.resolve(player.getUUID(), info.getReturnValue());
-        info.setReturnValue(HospitalClient.skin(player, original));
+        info.setReturnValue(WardrobeClientSkin.resolve(player.getUUID(), info.getReturnValue()));
     }
 }
