@@ -2,8 +2,10 @@ package com.ninamc;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -36,7 +38,7 @@ public final class HospitalRecovery {
         builder -> builder.persistent(Patient.CODEC).copyOnDeath());
     private static final AttachmentType<Boolean> BANDAGED = AttachmentRegistry.create(Platform.id("hospital_bandaged"),
         builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
-    private static final Map<ServerPlayer, Admission> PENDING_ADMISSIONS = new WeakHashMap<>();
+    private static final Map<UUID, Admission> PENDING_ADMISSIONS = new HashMap<>();
     private static final Map<ServerPlayer, Vec3> LAST_IN_RANGE = new WeakHashMap<>();
 
     private HospitalRecovery() {
@@ -49,12 +51,11 @@ public final class HospitalRecovery {
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, player, alive) -> {
             if (!alive) {
                 // Save the death location before the vanilla respawn sends its teleport.
-                PENDING_ADMISSIONS.put(player, new Admission(oldPlayer.level().dimension(), oldPlayer.position()));
+                PENDING_ADMISSIONS.put(player.getUUID(), new Admission(oldPlayer.level().dimension(), oldPlayer.position()));
             }
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
             LAST_IN_RANGE.remove(oldPlayer);
-            PENDING_ADMISSIONS.remove(oldPlayer);
             if (alive) {
                 restore(player);
             } else {
@@ -64,7 +65,7 @@ public final class HospitalRecovery {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             LAST_IN_RANGE.remove(handler.player);
-            PENDING_ADMISSIONS.remove(handler.player);
+            PENDING_ADMISSIONS.remove(handler.player.getUUID());
         });
         ServerTickEvents.END_SERVER_TICK.register(HospitalRecovery::tick);
     }
@@ -149,7 +150,7 @@ public final class HospitalRecovery {
     private static void tick(MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers()) {
             // By this tick, the connection points to the new player.
-            var admission = PENDING_ADMISSIONS.remove(player);
+            var admission = PENDING_ADMISSIONS.remove(player.getUUID());
             if (admission != null && player.isAlive() && !player.isSpectator()) {
                 admit(player, admission.dimension(), admission.position());
             }
