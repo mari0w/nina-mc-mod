@@ -126,6 +126,9 @@
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
+    "baby_stroller": {
+      "styles": ["city", "compact", "sport", "classic"]
+    },
     "modern_sofa": {
       "styles": ["linen", "oak_frame", "channel", "floating"],
       "tints": {

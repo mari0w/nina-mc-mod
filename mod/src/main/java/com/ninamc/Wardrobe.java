@@ -75,6 +75,11 @@ public final class Wardrobe {
         return canWear(value) ? value : ORIGINAL;
     }
 
+    static boolean isBaby(ServerPlayer player) {
+        String worn = ((AttachmentTarget) player).getAttachedOrElse(WORN, ORIGINAL);
+        return WardrobeLook.Baby.find(worn) != null;
+    }
+
     static boolean canWear(String skin) {
         return ORIGINAL.equals(skin) || WardrobeLook.Baby.find(skin) != null || WardrobeLook.decode(skin) != null;
     }
