@@ -49,7 +49,7 @@ final class NinaUpdates {
         this.transport = transport;
     }
 
-    Optional<Release> checkAutomatically(String installedVersion) throws IOException, InterruptedException {
+    Optional<Release> checkAutomatically(String newestLocalVersion) throws IOException, InterruptedException {
         try (var response = request(LATEST_PAGE, "HEAD", "text/html", VERSION_PAGE)) {
             if (response.status() == 404) {
                 return Optional.empty();
@@ -58,18 +58,18 @@ final class NinaUpdates {
                 throw httpFailure(VERSION_PAGE, LATEST_PAGE.getHost(), response.status());
             }
             String latest = versionFromRedirect(response.location());
-            if (Arrays.compare(versionParts(latest), versionParts(installedVersion)) <= 0) {
+            if (Arrays.compare(versionParts(latest), versionParts(newestLocalVersion)) <= 0) {
                 return Optional.empty();
             }
         } catch (NetworkFailure pageFailure) {
             try {
-                return check(installedVersion);
+                return check(newestLocalVersion);
             } catch (IOException failed) {
                 failed.addSuppressed(pageFailure);
                 throw failed;
             }
         }
-        return check(installedVersion);
+        return check(newestLocalVersion);
     }
 
     private static String versionFromRedirect(String location) throws IOException {
@@ -87,11 +87,11 @@ final class NinaUpdates {
         return path.substring(TAG_PATH.length());
     }
 
-    Optional<Release> check(String installedVersion) throws IOException, InterruptedException {
-        return retryNetwork(() -> checkMetadata(installedVersion));
+    Optional<Release> check(String newestLocalVersion) throws IOException, InterruptedException {
+        return retryNetwork(() -> checkMetadata(newestLocalVersion));
     }
 
-    private Optional<Release> checkMetadata(String installedVersion) throws IOException, InterruptedException {
+    private Optional<Release> checkMetadata(String newestLocalVersion) throws IOException, InterruptedException {
         try (var response = request(LATEST, "GET", "application/vnd.github+json", RELEASE_METADATA)) {
             if (response.status() == 404) {
                 return Optional.empty();
@@ -106,11 +106,11 @@ final class NinaUpdates {
             if (json.length > METADATA_LIMIT) {
                 throw new IOException("GitHub 返回的更新信息太大。");
             }
-            return findUpdate(new String(json, StandardCharsets.UTF_8), installedVersion);
+            return findUpdate(new String(json, StandardCharsets.UTF_8), newestLocalVersion);
         }
     }
 
-    private static Optional<Release> findUpdate(String json, String installedVersion) throws IOException {
+    private static Optional<Release> findUpdate(String json, String newestLocalVersion) throws IOException {
         ReleaseInfo info;
         try {
             info = new Gson().fromJson(json, ReleaseInfo.class);
@@ -127,7 +127,7 @@ final class NinaUpdates {
             throw new IOException("GitHub 的版本标签无效。");
         }
         String version = info.tag.substring(1);
-        if (Arrays.compare(versionParts(version), versionParts(installedVersion)) <= 0) {
+        if (Arrays.compare(versionParts(version), versionParts(newestLocalVersion)) <= 0) {
             return Optional.empty();
         }
         if (info.assets != null) {
