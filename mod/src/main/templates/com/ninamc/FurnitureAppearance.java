@@ -96,8 +96,7 @@ final class FurnitureAppearance {
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
-        var anchor = table != null || state.getBlock() instanceof KitchenAppliance ? hit : pos;
-        var anchor = table == null && sofa == null ? pos : hit;
+        var anchor = table != null || sofa != null || state.getBlock() instanceof KitchenAppliance ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
         }
