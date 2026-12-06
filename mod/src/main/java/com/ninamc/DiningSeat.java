@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -25,8 +26,9 @@ import net.minecraft.world.phys.Vec3;
 final class DiningSeat extends Entity {
     private static final ResourceKey<EntityType<?>> KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Platform.id("dining_seat"));
+    // Minecraft permits players to mount only serializable entity types.
     static final EntityType<DiningSeat> TYPE = EntityType.Builder.of(DiningSeat::new, MobCategory.MISC).sized(0.0F, 0.0F)
-            .clientTrackingRange(4).noSummon().noSave().build(KEY);
+            .clientTrackingRange(4).noSummon().build(KEY);
 
     private DiningSeat(EntityType<? extends DiningSeat> type, Level level) {
         super(type, level);
@@ -42,7 +44,7 @@ final class DiningSeat extends Entity {
         var seatPosition = Vec3.atBottomCenterOf(pos).add(0, DiningStool.SEAT_HEIGHT, 0);
         if (player.isPassenger() || !player.isAlive() || player.isSleeping()
             || !level.getEntitiesOfClass(DiningSeat.class, new AABB(pos), Entity::isVehicle).isEmpty()
-            || !level.noCollision(player, player.getDimensions(player.getPose()).makeBoundingBox(seatPosition))) {
+            || !level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(seatPosition))) {
             return;
         }
         var seat = TYPE.create(level, EntitySpawnReason.TRIGGERED);
