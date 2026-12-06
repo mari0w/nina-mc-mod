@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    ${survival},
+    "rolls": 1,
+    "entries": [{
+      "type": "minecraft:item",
+      "name": "nina_mc_mod:wardrobe",
+      ${lowerHalf}
+    }]
+  }]
+}

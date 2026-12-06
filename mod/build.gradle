@@ -90,6 +90,13 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
         actionBar: minecraftVersion in ['26.2', '26.3'] ? 'client.player.sendOverlayMessage(message)'
             : 'client.gui.setOverlayMessage(message, false)',
+        wardrobeFont: minecraftVersion == '1.21.8' ? 'Platform.id(fontName)'
+            : 'new net.minecraft.network.chat.FontDescription.Resource(Platform.id(fontName))',
+        wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
+        wardrobeAvatarState: minecraftVersion == '1.21.8' ? 'PlayerRenderState' : 'AvatarRenderState',
+        wardrobeCreateSkin: minecraftVersion == '1.21.8'
+            ? 'new PlayerSkin(Platform.id("textures/" + texture.getPath() + ".png"), null, original.capeTexture(), original.elytraTexture(), PlayerSkin.Model.SLIM, false)'
+            : 'PlayerSkin.insecure(new net.minecraft.core.ClientAsset.ResourceTexture(texture), original.cape(), original.elytra(), net.minecraft.world.entity.player.PlayerModelType.SLIM)',
         submitPortraitEntity: remapped ? 'submitEntityRenderState' : 'entity',
         guiStatePackage: remapped ? 'net.minecraft.client.gui.render.state' : 'net.minecraft.client.renderer.state.gui',
         submitPortraitBlit: remapped ? 'submitBlitToCurrentLayer' : 'addBlitToCurrentLayer',
@@ -122,6 +129,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         containerReleaseParameters: minecraftVersion == '1.21.8' ? 'double x, double y, int button'
             : 'MouseButtonEvent event',
         mouseButtonCode: minecraftVersion == '1.21.8' ? 'button' : 'event.button()',
+        mousePositionX: minecraftVersion == '1.21.8' ? 'x' : 'event.x()',
+        mousePositionY: minecraftVersion == '1.21.8' ? 'y' : 'event.y()',
         mousePosition: minecraftVersion == '1.21.8' ? 'x, y' : 'event.x(), event.y()',
         containerClickType: remapped ? 'ClickType' : 'ContainerInput',
         menuMouseClick: minecraftVersion == '1.21.8'
@@ -178,7 +187,8 @@ tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
     def modernDataFormat = minecraftVersion == '26.3'
-    filesMatching('assets/nina_mc_mod/shaders/core/minimap_portrait.fsh') {
+    filesMatching(['assets/nina_mc_mod/shaders/core/minimap_portrait.fsh',
+                   'assets/nina_mc_mod/shaders/core/wardrobe_preview.fsh']) {
         expand(
             portraitGlslVersion: minecraftVersion == '1.21.8' ? '150' : '330',
             portraitInterfaceExtension: modernDataFormat ? '#extension GL_ARB_separate_shader_objects : require' : '',
@@ -193,6 +203,15 @@ tasks.named('processResources') {
             rename { "${name}.json" }
             expand(size: veinSize)
         }
+    }
+    from('src/main/loot/wardrobe.json.template') {
+        into('data/nina_mc_mod/loot_table/blocks')
+        rename { 'wardrobe.json' }
+        expand(survival: modernDataFormat ? '"condition": {"type":"minecraft:survives_explosion"}'
+            : '"conditions":[{"condition":"minecraft:survives_explosion"}]',
+            lowerHalf: modernDataFormat
+                ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
+                : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
     ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'].each { name ->
         from('src/main/loot/drop_self.json.template') {
