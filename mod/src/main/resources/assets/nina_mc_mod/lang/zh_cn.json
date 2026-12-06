@@ -289,6 +289,8 @@
   "nina_mc_mod.gamepad.chat": "打开聊天",
   "nina_mc_mod.gamepad.perspective": "切换视角",
   "nina_mc_mod.gamepad.toggle_light_levels": "开关地面光照数字",
+  "nina_mc_mod.settings.furniture_outline": "家具选中描边",
+  "nina_mc_mod.settings.furniture_outline_help": "显示准星指向的 Nina 家具的描边。普通方块始终沿用游戏原有的描边设置。",
   "nina_mc_mod.settings.light_levels": "地面光照数字",
   "nina_mc_mod.settings.light_levels_help": "显示附近地面的方块光照（0–15），例如放置的火把提供的亮度。",
   "nina_mc_mod.light_levels.enabled": "地面光照数字已开启",

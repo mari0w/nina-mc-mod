@@ -10,7 +10,8 @@ import java.util.stream.Collectors;
 public record Settings(int chainLimit, int treeLimit, String sortKey, String chainKey,
                        GamepadBinding sortGamepad, GamepadBinding chainGamepad,
                        boolean minimapEnabled, GamepadControls gamepadControls,
-                       String lightLevelsKey, boolean lightLevelsEnabled, boolean friendlyFireEnabled) {
+                       String lightLevelsKey, boolean lightLevelsEnabled, boolean friendlyFireEnabled,
+                       boolean furnitureOutlineEnabled) {
     public static final int MAX_CHAIN_LIMIT = 128;
     public static final int MAX_TREE_LIMIT = 256;
     private static final int DEFAULT_CHAIN_LIMIT = 32;
@@ -28,7 +29,7 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
     public Settings(int chainLimit, String sortKey, String chainKey, GamepadBinding sortGamepad,
                     GamepadBinding chainGamepad, boolean minimapEnabled, GamepadControls gamepadControls) {
         this(chainLimit, legacyTreeLimit(chainLimit), sortKey, chainKey, sortGamepad, chainGamepad,
-            minimapEnabled, gamepadControls, DEFAULT_LIGHT_LEVELS_KEY, false, false);
+            minimapEnabled, gamepadControls, DEFAULT_LIGHT_LEVELS_KEY, false, false, false);
     }
 
     public static Properties defaults() {
@@ -43,6 +44,7 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
         defaults.setProperty("lightLevelsKey", DEFAULT_LIGHT_LEVELS_KEY);
         defaults.setProperty("lightLevelsEnabled", "false");
         defaults.setProperty("friendlyFireEnabled", "false");
+        defaults.setProperty("furnitureOutlineEnabled", "false");
         return defaults;
     }
 
@@ -65,7 +67,8 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
             controls,
             properties.getProperty("lightLevelsKey", DEFAULT_LIGHT_LEVELS_KEY).trim(),
             "true".equalsIgnoreCase(properties.getProperty("lightLevelsEnabled", "false").strip()),
-            "true".equalsIgnoreCase(properties.getProperty("friendlyFireEnabled", "false").strip())
+            "true".equalsIgnoreCase(properties.getProperty("friendlyFireEnabled", "false").strip()),
+            "true".equalsIgnoreCase(properties.getProperty("furnitureOutlineEnabled", "false").strip())
         );
     }
 
@@ -93,13 +96,14 @@ public record Settings(int chainLimit, int treeLimit, String sortKey, String cha
         values.setProperty("lightLevelsKey", lightLevelsKey);
         values.setProperty("lightLevelsEnabled", Boolean.toString(lightLevelsEnabled));
         values.setProperty("friendlyFireEnabled", Boolean.toString(friendlyFireEnabled));
+        values.setProperty("furnitureOutlineEnabled", Boolean.toString(furnitureOutlineEnabled));
         gamepadControls.writeTo(values);
         return values;
     }
 
     public Settings withLightLevelsEnabled(boolean enabled) {
         return new Settings(chainLimit, treeLimit, sortKey, chainKey, sortGamepad, chainGamepad,
-            minimapEnabled, gamepadControls, lightLevelsKey, enabled, friendlyFireEnabled);
+            minimapEnabled, gamepadControls, lightLevelsKey, enabled, friendlyFireEnabled, furnitureOutlineEnabled);
     }
 
     public enum GamepadButton {

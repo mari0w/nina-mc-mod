@@ -125,6 +125,18 @@ final class SettingsTest {
     }
 
     @Test
+    void furnitureOutlineDefaultsToOffAndKeepsAnExplicitOptIn() {
+        var values = new Properties();
+        assertFalse(Settings.from(values).furnitureOutlineEnabled());
+        values.setProperty("furnitureOutlineEnabled", " TRUE ");
+        var settings = Settings.from(values).withLightLevelsEnabled(true);
+
+        assertTrue(settings.furnitureOutlineEnabled());
+        assertTrue(Settings.from(settings.toProperties()).furnitureOutlineEnabled());
+        assertFalse(Settings.from(Settings.defaults()).furnitureOutlineEnabled());
+    }
+
+    @Test
     void friendlyFireDefaultsToOffAndKeepsAnExplicitOptIn() {
         assertFalse(Settings.from(Settings.defaults()).friendlyFireEnabled());
         assertFalse(Settings.from(new Properties()).friendlyFireEnabled());

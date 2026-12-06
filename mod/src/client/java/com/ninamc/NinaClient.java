@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
@@ -47,6 +48,16 @@ public final class NinaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register((context, hit) -> {
+            var renderState = context.levelState();
+            var outline = renderState.blockOutlineRenderState;
+            if (outline != null && !NinaMod.settings().furnitureOutlineEnabled()) {
+                var state = context.level().getBlockState(outline.pos());
+                if (FurnitureAppearance.Kind.of(state) != null || state.is(XiaobaiBed.BLOCK)) {
+                    renderState.blockOutlineRenderState = null;
+                }
+            }
+        });
         EntityRendererRegistry.register(DiningSeat.TYPE, NoopRenderer::new);
         XiaobaiRenderer.register();
         BabyStrollerRenderer.register();
