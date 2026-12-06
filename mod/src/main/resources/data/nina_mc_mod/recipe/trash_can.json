@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "ICI"
+  ],
+  "key": {
+    "S": "minecraft:smooth_stone_slab",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "nina_mc_mod:trash_can"
+  }
+}

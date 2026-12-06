@@ -1,4 +1,6 @@
 {
+  "block.nina_mc_mod.trash_can": "垃圾桶",
+  "nina_mc_mod.trash_can.discard": "放入即永久删除整组",
   "block.nina_mc_mod.storage_hub": "汇总箱",
   "nina_mc_mod.storage.category.all": "全部",
   "nina_mc_mod.storage.category.building": "建筑",
