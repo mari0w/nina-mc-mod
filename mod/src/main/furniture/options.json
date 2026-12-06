@@ -132,6 +132,10 @@
     "baby_stroller": {
       "styles": ["city", "compact", "sport", "classic"]
     },
+    "hospital_doctor": {
+      "styles": ["doctor", "doctor_ivory", "doctor_teal", "doctor_navy"],
+      "originalSwatches": ["F0EEE7", "DED2C5", "528782", "546881"]
+    },
     "modern_sofa": {
       "styles": ["linen", "oak_frame", "channel", "floating"],
       "tints": {

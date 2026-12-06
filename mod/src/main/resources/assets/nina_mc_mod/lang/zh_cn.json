@@ -340,5 +340,20 @@
   "nina_mc_mod.wardrobe.skin_tone.fair": "浅肤",
   "nina_mc_mod.wardrobe.skin_tone.warm": "暖肤",
   "nina_mc_mod.wardrobe.skin_tone.tan": "小麦",
-  "nina_mc_mod.wardrobe.skin_tone.deep": "深肤"
+  "nina_mc_mod.wardrobe.skin_tone.deep": "深肤",
+  "block.nina_mc_mod.hospital_bed": "病床",
+  "entity.nina_mc_mod.hospital_doctor": "医生",
+  "item.nina_mc_mod.hospital_doctor": "医生",
+  "nina_mc_mod.hospital.bed_hint": "死亡后会自动分配病床。",
+  "nina_mc_mod.hospital.leave_bed": "你已在病床复活。按 Shift 下床。",
+  "nina_mc_mod.hospital.doctor_well": "你现在身体正常。",
+  "nina_mc_mod.hospital.doctor_outside": "请在病床 20 格内找医生治疗。",
+  "nina_mc_mod.hospital.boundary": "康复前请留在病床 20 格内。",
+  "nina_mc_mod.hospital.no_bed": "没有可用的病床或安全空地。请先摆放病床。",
+  "nina_mc_mod.furniture.hospital_doctor.doctor": "白袍医生",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "暖白诊袍",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "青绿诊疗服",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "雾蓝手术服",
+  "nina_mc_mod.hospital.start_treatment": "开始治疗",
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s 秒"
 }

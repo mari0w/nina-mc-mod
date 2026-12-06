@@ -53,7 +53,7 @@ public final class NinaClient implements ClientModInitializer {
             var outline = renderState.blockOutlineRenderState;
             if (outline != null && !NinaMod.settings().furnitureOutlineEnabled()) {
                 var state = context.level().getBlockState(outline.pos());
-                if (FurnitureAppearance.Kind.of(state) != null || state.is(XiaobaiBed.BLOCK)) {
+                if (FurnitureAppearance.Kind.of(state) != null || state.is(XiaobaiBed.BLOCK) || state.is(HospitalBed.BLOCK)) {
                     renderState.blockOutlineRenderState = null;
                 }
             }
@@ -61,6 +61,7 @@ public final class NinaClient implements ClientModInitializer {
         EntityRendererRegistry.register(DiningSeat.TYPE, NoopRenderer::new);
         XiaobaiRenderer.register();
         BabyStrollerRenderer.register();
+        HospitalClient.register();
         EntityRendererRegistry.register(ToiletSeat.TYPE, NoopRenderer::new);
         ClientPlatform.registerWaystoneRendering();
         ClientPlatform.registerShowerParticles();

@@ -13,6 +13,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 final class FurnitureAppearanceScreen extends Screen {
     private static final String PREFIX = "nina_mc_mod.furniture.";
@@ -23,6 +25,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private static final int WIDTH_HEIGHT_ROW = 34;
     private static final int STYLES_PER_PAGE = 3;
     private static final int COLORS_PER_PAGE = 9;
+    private static final int[] DOCTOR_SWATCHES = {${hospitalDoctorSwatches}};
 
     private final FurnitureAppearance.Open open;
     private final FurnitureAppearance.Kind kind;
@@ -238,6 +241,7 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
             var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.BABY_STROLLER
+                || kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR
                 ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
                 : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
@@ -255,6 +259,8 @@ final class FurnitureAppearanceScreen extends Screen {
             drawFootprint(graphics, x + 238, y + 94);
         } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {
             drawItem(graphics, preview, x + 188, y + 88, 4.0f);
+        } else if (kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR) {
+            drawDoctor(graphics, style, color, x + 115, y + 53, x + 261, y + 137);
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }
@@ -295,7 +301,11 @@ final class FurnitureAppearanceScreen extends Screen {
             tile.visible = choice < kind.styles.size();
             if (tile.visible) {
                 tile.selected = choice == style;
-                tile.model = previewStack(choice, color);
+                if (kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR) {
+                    tile.doctorStyle = choice;
+                } else {
+                    tile.model = previewStack(choice, color);
+                }
                 tile.setMessage(Component.translatable(PREFIX + kind.id + "." + kind.styles.get(choice)));
             }
         }
@@ -313,6 +323,8 @@ final class FurnitureAppearanceScreen extends Screen {
                         tile.swatch = FurnitureAppearance.Palette.CREAM.rgb;
                     } else if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
                         tile.swatch = FurnitureAppearance.Palette.SAGE.rgb;
+                    } else if (kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR) {
+                        tile.swatch = DOCTOR_SWATCHES[style];
                     }
                 }
                 tile.setMessage(Component.translatable(PREFIX + "color." + option.id));
@@ -330,7 +342,9 @@ final class FurnitureAppearanceScreen extends Screen {
             twoSeats.active = sofaSeats != 2;
             threeSeats.active = sofaSeats != 3;
         }
-        preview = previewStack(style, color);
+        if (kind != FurnitureAppearance.Kind.HOSPITAL_DOCTOR) {
+            preview = previewStack(style, color);
+        }
     }
 
     private ItemStack previewStack(int style, FurnitureAppearance.Palette color) {
@@ -366,8 +380,18 @@ final class FurnitureAppearanceScreen extends Screen {
         pose.popMatrix();
     }
 
-    private static final class Tile extends Button {
+    private static void drawDoctor(${hudGraphics} graphics, int style, FurnitureAppearance.Palette color,
+                                   int x, int y, int right, int bottom) {
+        var state = HospitalDoctorRenderer.preview(style, color);
+        ${portraitStateLighting}
+        float scale = (bottom - y) / 2.2f;
+        graphics.${submitPortraitEntity}(state, scale, new Vector3f(0f, 0.99f, 0f),
+            new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, right, bottom);
+    }
+
+    private final class Tile extends Button {
         private ItemStack model = ItemStack.EMPTY;
+        private int doctorStyle = -1;
         private int swatch;
         private boolean selected;
 
@@ -384,9 +408,11 @@ final class FurnitureAppearanceScreen extends Screen {
             int border = isHoveredOrFocused() ? 0xfff8efe3 : selected ? 0xffa8dbc1 : 0xff4b5952;
             graphics.fill(x, y, x + width, y + height, border);
             int inset = selected ? 2 : 1;
-            int fill = model.isEmpty() ? 0xff000000 | swatch : 0xff17201d;
+            int fill = doctorStyle < 0 && model.isEmpty() ? 0xff000000 | swatch : 0xff17201d;
             graphics.fill(x + inset, y + inset, x + width - inset, y + height - inset, fill);
-            if (!model.isEmpty()) {
+            if (doctorStyle >= 0) {
+                drawDoctor(graphics, doctorStyle, color, x + 2, y + 2, x + width - 2, y + height - 2);
+            } else if (!model.isEmpty()) {
                 drawItem(graphics, model, x + width / 2, y + height / 2, 2.5f);
             }
         }

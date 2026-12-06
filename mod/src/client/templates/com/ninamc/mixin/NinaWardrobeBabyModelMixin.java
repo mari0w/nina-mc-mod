@@ -1,5 +1,6 @@
 package com.ninamc.mixin;
 
+import com.ninamc.HospitalClient;
 import com.ninamc.StrollerPlayerPose;
 import com.ninamc.WardrobeBabyModel;
 import com.ninamc.WardrobeClientSkin;
@@ -17,6 +18,8 @@ abstract class NinaWardrobeBabyModelMixin {
         if (WardrobeClientSkin.isBaby(state.skin)) {
             WardrobeBabyModel.apply((PlayerModel) (Object) this);
         }
-        StrollerPlayerPose.positionHands((PlayerModel) (Object) this, state);
+        var model = (PlayerModel) (Object) this;
+        StrollerPlayerPose.positionHands(model, state);
+        HospitalClient.hideClothes(model, HospitalClient.bandaged(state));
     }
 }

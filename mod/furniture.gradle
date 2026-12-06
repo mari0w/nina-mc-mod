@@ -47,6 +47,7 @@ ext.furnitureStyles = { String kind ->
     options.furniture[kind].styles.collect { "\"${it}\"" }.join(', ')
 }
 
+ext.hospitalDoctorSwatches = options.furniture.hospital_doctor.originalSwatches.collect { "0x${it}" }.join(', ')
 ext.garlandNeonRgb = "0x${options.furniture.neon_garland.neonRgb}"
 ext.garlandBulbRgb = options.furniture.neon_garland.bulbRgb.collect { "0x${it}" }.join(', ')
 ext.modernLampDefinitions = lampShapes(options)
@@ -84,11 +85,14 @@ ext.televisionDesigns = televisionShapes(options.furniture.television.styles)
 
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
+def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
     inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile)
     inputs.files(fileTree(sourceAssets) {
-        include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
+        include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
+            'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
     })
+    inputs.dir(doctorColorMasks)
     outputs.dir(generated)
 
     doLast {
@@ -124,6 +128,39 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateWashingMachine(options, output, writeJson, selection)
         generateStrollerResources(options, writeJson, selection)
         generateTelevision(options, output, writeJson, selection)
+        def recolorUniform = { String texture, String maskName, int color, String suffix ->
+            def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
+            def mask = ImageIO.read(new File(doctorColorMasks, "${maskName}.png"))
+            for (int y = 0; y < image.height; y++) {
+                for (int x = 0; x < image.width; x++) {
+                    int pixel = mask.getRGB(x, y)
+                    if ((pixel >>> 24) != 0) {
+                        int shade = (pixel & 255) - 128
+                        int r = Math.clamp(((color >> 16) & 255) + shade, 0, 255)
+                        int g = Math.clamp(((color >> 8) & 255) + shade, 0, 255)
+                        int b = Math.clamp((color & 255) + shade, 0, 255)
+                        int alpha = image.getRGB(x, y) >>> 24
+                        image.setRGB(x, y, (alpha << 24) | (r << 16) | (g << 8) | b)
+                    }
+                }
+            }
+            def destination = new File(output, "textures/${texture}/${suffix}.png")
+            destination.parentFile.mkdirs()
+            ImageIO.write(image, 'PNG', destination)
+        }
+        options.furniture.hospital_doctor.styles.each { style ->
+            def item = "hospital_${style}"
+            options.palettes.drop(1).each { palette ->
+                int color = Integer.parseInt(palette.rgb, 16)
+                recolorUniform("entity/hospital/${style}", style, color, palette.id)
+                recolorUniform("item/${item}", item, color, palette.id)
+                def sprite = "item/${item}/${palette.id}"
+                writeJson("models/${sprite}", [parent: 'minecraft:item/generated',
+                    textures: [layer0: "nina_mc_mod:${sprite}"]])
+                writeJson("items/${item}/${palette.id}", [model: [type: 'minecraft:model',
+                    model: "nina_mc_mod:${sprite}"]])
+            }
+        }
         options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))

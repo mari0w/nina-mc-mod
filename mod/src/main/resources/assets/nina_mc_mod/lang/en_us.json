@@ -340,5 +340,20 @@
   "nina_mc_mod.wardrobe.skin_tone.fair": "Fair",
   "nina_mc_mod.wardrobe.skin_tone.warm": "Warm",
   "nina_mc_mod.wardrobe.skin_tone.tan": "Tan",
-  "nina_mc_mod.wardrobe.skin_tone.deep": "Deep"
+  "nina_mc_mod.wardrobe.skin_tone.deep": "Deep",
+  "block.nina_mc_mod.hospital_bed": "Hospital Bed",
+  "entity.nina_mc_mod.hospital_doctor": "Doctor",
+  "item.nina_mc_mod.hospital_doctor": "Placeable Doctor",
+  "nina_mc_mod.hospital.bed_hint": "Hospital beds are assigned automatically when you respawn.",
+  "nina_mc_mod.hospital.leave_bed": "You are in a hospital bed. Press Shift to get up.",
+  "nina_mc_mod.hospital.doctor_well": "You do not need treatment right now.",
+  "nina_mc_mod.hospital.doctor_outside": "Please see a doctor within 20 blocks of your bed.",
+  "nina_mc_mod.hospital.boundary": "Stay within 20 blocks of your bed until you recover.",
+  "nina_mc_mod.hospital.no_bed": "No hospital bed or safe space nearby. Place a hospital bed to use hospital respawns.",
+  "nina_mc_mod.furniture.hospital_doctor.doctor": "Classic white coat",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_ivory": "Ivory clinic coat",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "Teal scrubs",
+  "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "Blue surgical scrubs",
+  "nina_mc_mod.hospital.start_treatment": "Start treatment",
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s s"
 }

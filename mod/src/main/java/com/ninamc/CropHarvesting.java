@@ -58,7 +58,7 @@ final class CropHarvesting {
 
     private static boolean wantsHarvest(Player player, InteractionHand hand) {
         return hand == InteractionHand.MAIN_HAND && player.isAlive() && player.getAbilities().mayBuild
-            && !player.isShiftKeyDown();
+            && !player.isShiftKeyDown() && !HospitalRecovery.isPatient(player);
     }
 
     private static InteractionResult harvest(ServerPlayer player, ServerLevel level, BlockPos pos) {
