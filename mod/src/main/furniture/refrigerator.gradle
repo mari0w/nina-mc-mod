@@ -1,0 +1,107 @@
+// Closed refrigerator meshes use world proportions. Block models are clipped at the seam between the two blocks.
+def finishes = [
+    cream_single: [face: 'cream', case: 'ivory_case', trim: 'silver'],
+    glass_single: [face: 'smoked_glass', case: 'graphite', trim: 'graphite'],
+    stacked_double: [face: 'mist', case: 'blue_case', trim: 'silver'],
+    side_by_side: [face: 'steel', case: 'graphite', trim: 'silver']
+]
+
+ext.refrigeratorModels = { String style ->
+    def finish = finishes[style]
+    def textures = (finish + [seal: 'seal', screen: 'screen', indicator: 'indicator']).collectEntries { key, value ->
+        [(key): "nina_mc_mod:block/refrigerator_${value}"]
+    }
+    textures.particle = textures.face
+    def boxes = []
+    def box = { x, y, z, right, top, back, material ->
+        boxes << [from: [x, y, z], to: [right, top, back], material: material]
+    }
+    def door = { left, start, right, end ->
+        box(left, start, 1.22, right, end, 2.31, 'seal')
+        box(left + 0.22, start + 0.16, 0.83, right - 0.22, end - 0.16, 1.39, 'face')
+        box(left + 0.48, start + 0.35, 0.61, right - 0.48, end - 0.35, 0.88, 'face')
+    }
+    def verticalHandle = { x, start, end ->
+        box(x, start, 0.40, x + 0.52, end, 0.74, 'trim')
+        box(x - 0.12, start, 0.56, x + 0.64, start + 0.70, 1.02, 'trim')
+        box(x - 0.12, end - 0.70, 0.56, x + 0.64, end, 1.02, 'trim')
+    }
+    def horizontalHandle = { x, y, right ->
+        box(x, y, 0.43, right, y + 0.42, 0.92, 'trim')
+    }
+
+    box(0.74, 0.76, 2.08, 15.26, 30.92, 15.75, 'case')
+    box(0.97, 30.92, 2.23, 15.03, 31.41, 15.49, 'case')
+    box(1.05, 1.05, 1.33, 14.95, 2.47, 2.10, 'seal')
+    [[1.56, 3.25], [12.88, 3.25], [1.56, 13.08], [12.88, 13.08]].each { x, z ->
+        box(x, 0, z, x + 1.56, 0.76, z + 1.45, 'seal')
+    }
+    [1.39, 1.72, 2.05].each { y -> box(3.7, y, 1.20, 12.3, y + 0.09, 1.33, 'trim') }
+
+    switch (style) {
+        case 'cream_single':
+            door(1.05, 2.52, 14.95, 30.72)
+            verticalHandle(2.12, 17.0, 24.9)
+            box(11.52, 27.55, 0.53, 13.67, 27.98, 0.67, 'trim')
+            break
+        case 'glass_single':
+            door(1.05, 2.52, 14.95, 30.72)
+            verticalHandle(2.08, 7.1, 26.7)
+            box(10.84, 20.52, 0.54, 13.22, 23.65, 0.70, 'screen')
+            box(11.35, 22.42, 0.48, 12.70, 22.75, 0.55, 'indicator')
+            box(11.35, 21.67, 0.48, 12.20, 21.94, 0.55, 'indicator')
+            break
+        case 'stacked_double':
+            door(1.05, 2.52, 14.95, 11.72)
+            door(1.05, 12.22, 14.95, 30.72)
+            horizontalHandle(2.76, 9.92, 8.54)
+            horizontalHandle(2.76, 13.91, 8.54)
+            box(11.43, 27.87, 0.54, 13.68, 28.32, 0.73, 'trim')
+            break
+        case 'side_by_side':
+            door(1.05, 2.52, 7.79, 30.72)
+            door(8.21, 2.52, 14.95, 30.72)
+            verticalHandle(6.28, 13.30, 25.55)
+            verticalHandle(9.21, 13.30, 25.55)
+            box(10.60, 13.05, 0.53, 13.96, 19.30, 0.70, 'trim')
+            box(10.93, 13.52, 0.47, 13.63, 18.85, 0.54, 'screen')
+            box(11.68, 17.38, 0.41, 12.81, 17.67, 0.48, 'indicator')
+            box(11.16, 13.99, 0.36, 13.38, 14.28, 0.48, 'trim')
+            break
+    }
+
+    def element = { bounds, low, high, item ->
+        def from = bounds.from.toList()
+        def to = bounds.to.toList()
+        if (to[1] <= low || from[1] >= high) return null
+        boolean cutBottom = from[1] < low
+        boolean cutTop = to[1] > high
+        from[1] = Math.max(from[1].doubleValue(), low.doubleValue()) - low
+        to[1] = Math.min(to[1].doubleValue(), high.doubleValue()) - low
+        def (x, y, z) = from
+        def (right, top, back) = to
+        def uv = item
+            ? ['north', 'south', 'west', 'east', 'up', 'down'].collectEntries { [(it): [0, 0, 16, 16]] }
+            : [north: [16 - right, 16 - top, 16 - x, 16 - y], south: [x, 16 - top, right, 16 - y],
+                west: [z, 16 - top, back, 16 - y], east: [16 - back, 16 - top, 16 - z, 16 - y],
+                up: [x, z, right, back], down: [x, 16 - back, right, 16 - z]]
+        if (cutBottom) uv.remove('down')
+        if (cutTop) uv.remove('up')
+        if (item) {
+            [from, to].each { point ->
+                point[0] = 4 + point[0] * 0.5
+                point[1] = point[1] * 0.5
+                point[2] = 4 + point[2] * 0.5
+            }
+        }
+        [from: from, to: to, faces: uv.collectEntries { face, coordinates ->
+            [(face): [uv: coordinates, texture: "#${bounds.material}"]]
+        }]
+    }
+    def model = { low, high, item ->
+        [textures: textures, elements: boxes.collect { element(it, low, high, item) }.findAll { it != null }]
+    }
+    def item = model(0, 32, true)
+    item.display = [gui: [rotation: [22, 220, 0], translation: [0, 0, 0], scale: [0.88, 0.88, 0.88]]]
+    [parts: [model(0, 16, false), model(16, 32, false)], item: item]
+}

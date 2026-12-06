@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IQI",
+    "ICI",
+    "IPI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Q": "minecraft:smooth_quartz",
+    "C": "minecraft:chest",
+    "P": "minecraft:packed_ice"
+  },
+  "result": {
+    "id": "nina_mc_mod:refrigerator"
+  }
+}
