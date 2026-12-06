@@ -137,6 +137,14 @@
         "piping": ["sofa/piping", -8]
       }
     },
+    "villa_railing": {
+      "styles": ["glass", "oak_iron", "painted"],
+      "tints": {
+        "metal": ["dining/slate", -7],
+        "oak": ["dining/oak", 0],
+        "paint": ["washbasin_porcelain", 0]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

@@ -261,6 +261,7 @@ final class FurnitureAppearance {
         COOKTOP("cooktop", () -> KitchenAppliance.COOKTOP, List.of(${cooktopStyles}), KitchenAppliance.STYLE),
         RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE),
         MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
+        VILLA_RAILING("villa_railing", () -> VillaRailing.BLOCK, List.of(${villaRailingStyles}), false),
         BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false);
 
         final String id;

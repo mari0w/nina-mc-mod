@@ -53,6 +53,13 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def texturePackage = sdlInput ? 'com.mojang.renderpearl.api.textures' : 'com.mojang.blaze3d.textures'
     def pipelinePackage = sdlInput ? 'com.mojang.renderpearl.api.pipeline' : 'com.mojang.blaze3d.pipeline'
     def names = [
+        villaRailingStyles: furnitureStyles('villa_railing'),
+        villaRailingCodec: sdlInput ? '' : '''
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends Block> codec() {
+        return simpleCodec(VillaRailing::new);
+    }
+''',
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         toiletStyles: furnitureStyles('toilet'),
@@ -343,7 +350,7 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa']
+    def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa', 'villa_railing']
     (['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'] + furnitureDrops).each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')

@@ -28,6 +28,9 @@ apply from: kitchenModelFile
 def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
 apply from: cabinetModelFile
 
+def railingModelFile = file('src/main/furniture/villa-railing.gradle')
+apply from: railingModelFile
+
 def strollerModelFile = file('src/main/furniture/baby-stroller.gradle')
 apply from: strollerModelFile
 
@@ -72,7 +75,7 @@ ext.modernSofaShapes = sofaShapes(options.furniture.modern_sofa.styles)
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, strollerModelFile, strollerDesign)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, strollerModelFile, strollerDesign)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -103,6 +106,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             }
         }
         generateCabinetMaterials(output)
+        generateVillaRailingGlass(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
@@ -139,6 +143,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind == 'villa_railing') {
+                generateVillaRailing(options, imagePaths, writeJson, selection)
+                return
+            }
             if (kind == 'modern_sofa') {
                 generateSofaResources(options, imagePaths, writeJson, selection)
                 return
