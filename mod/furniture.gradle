@@ -72,7 +72,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             }
         }
         def imagePaths = [:]
-        options.furniture.findAll { kind, design -> kind != "christmas_tree" }.each { kind, design ->
+        options.furniture.findAll { kind, design -> design.tints != null }.each { kind, design ->
             design.tints.each { textureKey, spec ->
                 def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))
                 int width = source.width

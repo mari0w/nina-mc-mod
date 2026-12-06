@@ -49,6 +49,9 @@
         "body": ["toilet_ceramic", 0]
       }
     },
+    "furniture_bed": {
+      "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",
