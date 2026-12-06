@@ -6,7 +6,7 @@
     "entries": [{
       "type": "minecraft:item",
       "name": "nina_mc_mod:wardrobe",
-      ${lowerHalf}
+      ${lowerHalf}${appearance}
     }]
   }]
 }

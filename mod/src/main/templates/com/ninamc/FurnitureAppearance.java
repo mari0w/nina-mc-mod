@@ -1,0 +1,212 @@
+package com.ninamc;
+
+import java.util.List;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.Vec3;
+
+final class FurnitureAppearance {
+    static final EnumProperty<Palette> COLOR = EnumProperty.create("color", Palette.class);
+    private static final AttachmentType<Editing> EDITING =
+        AttachmentRegistry.create(Platform.id("furniture_editing"));
+
+    static void register() {
+        Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
+        Platform.serverboundPlay().register(Request.TYPE, Request.CODEC);
+        Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) ->
+            open(context.player(), request.pos()));
+        ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
+            apply(context.player(), request));
+
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator()
+                || Kind.of(level.getBlockState(hit.getBlockPos())) == null) {
+                return InteractionResult.PASS;
+            }
+            if (player instanceof ServerPlayer serverPlayer) {
+                open(serverPlayer, hit.getBlockPos());
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    private static void open(ServerPlayer player, BlockPos hit) {
+        var level = (ServerLevel) player.level();
+        if (!canEdit(player, level, hit)
+            || !ServerPlayNetworking.canSend(player, Open.TYPE)) {
+            return;
+        }
+        var state = level.getBlockState(hit);
+        var kind = Kind.of(state);
+        if (kind == null) {
+            return;
+        }
+        var pos = kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER
+            ? hit.below() : hit;
+        if (!canEdit(player, level, pos)) {
+            return;
+        }
+        var base = level.getBlockState(pos);
+        if (!base.is(kind.block()) || kind.stacked && upperHalf(level, pos, base) == null) {
+            return;
+        }
+
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), kind));
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal()));
+    }
+
+    private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        double reach = player.blockInteractionRange();
+        return player.level() == level && player.isAlive() && !player.isSpectator()
+            && player.getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) <= (reach + 0.5) * (reach + 0.5)
+            && level.isLoaded(pos) && level.mayInteract(player, pos);
+    }
+
+    private static void apply(ServerPlayer player, Apply request) {
+        var editing = ((AttachmentTarget) player).removeAttached(EDITING);
+        if (editing == null || !editing.pos.equals(request.pos) || !canEdit(player, editing.level, editing.pos)) {
+            return;
+        }
+        var kind = editing.kind;
+        var palette = Palette.byIndex(request.color);
+        if (palette == null || request.style < 0 || request.style >= kind.styles.size()) {
+            return;
+        }
+        var level = editing.level;
+        var pos = editing.pos;
+        var state = level.getBlockState(pos);
+        if (!state.is(kind.block())) {
+            return;
+        }
+        if (kind.stacked) {
+            var top = upperHalf(level, pos, state);
+            if (top == null || !level.mayInteract(player, pos.above())) {
+                return;
+            }
+            level.setBlock(pos.above(), top.setValue(kind.style, request.style).setValue(COLOR, palette),
+                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        level.setBlock(pos, state.setValue(kind.style, request.style).setValue(COLOR, palette),
+            Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+    }
+
+    private static BlockState upperHalf(ServerLevel level, BlockPos pos, BlockState lower) {
+        var top = level.getBlockState(pos.above());
+        return lower.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER
+            && top.is(lower.getBlock()) && top.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER
+            && lower.getValue(BlockStateProperties.HORIZONTAL_FACING) == top.getValue(BlockStateProperties.HORIZONTAL_FACING)
+            ? top : null;
+    }
+
+    enum Kind {
+        TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
+        WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true);
+
+        final String id;
+        private final Supplier<Block> block;
+        final List<String> styles;
+        final IntegerProperty style;
+        final boolean stacked;
+
+        Kind(String id, Supplier<Block> block, List<String> styles, boolean stacked) {
+            this.id = id;
+            this.block = block;
+            this.styles = styles;
+            this.stacked = stacked;
+            this.style = IntegerProperty.create("style", 0, styles.size() - 1);
+        }
+
+        Block block() {
+            return block.get();
+        }
+
+        static Kind of(BlockState state) {
+            for (var kind : values()) {
+                if (state.is(kind.block())) {
+                    return kind;
+                }
+            }
+            return null;
+        }
+    }
+
+    enum Palette implements StringRepresentable {
+        ${furniturePaletteValues};
+
+        final String id;
+        final int rgb;
+
+        Palette(String id, int rgb) {
+            this.id = id;
+            this.rgb = rgb;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return id;
+        }
+
+        static Palette byIndex(int index) {
+            var colors = values();
+            return index >= 0 && index < colors.length ? colors[index] : null;
+        }
+    }
+
+    private record Editing(ServerLevel level, BlockPos pos, Kind kind) {
+    }
+
+    record Request(BlockPos pos) implements CustomPacketPayload {
+        static final Type<Request> TYPE = new Type<>(Platform.id("furniture_open_request"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Request> CODEC =
+            StreamCodec.composite(BlockPos.STREAM_CODEC, Request::pos, Request::new);
+
+        @Override
+        public Type<Request> type() {
+            return TYPE;
+        }
+    }
+
+    record Apply(BlockPos pos, int style, int color) implements CustomPacketPayload {
+        static final Type<Apply> TYPE = new Type<>(Platform.id("furniture_apply"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Apply> CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, Apply::pos, ByteBufCodecs.VAR_INT, Apply::style, ByteBufCodecs.VAR_INT, Apply::color, Apply::new);
+
+        @Override
+        public Type<Apply> type() {
+            return TYPE;
+        }
+    }
+
+    record Open(BlockPos pos, int kind, int style, int color) implements CustomPacketPayload {
+        static final Type<Open> TYPE = new Type<>(Platform.id("furniture_open"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
+            BlockPos.STREAM_CODEC, Open::pos, ByteBufCodecs.VAR_INT, Open::kind,
+            ByteBufCodecs.VAR_INT, Open::style, ByteBufCodecs.VAR_INT, Open::color, Open::new);
+
+        @Override
+        public Type<Open> type() {
+            return TYPE;
+        }
+    }
+}

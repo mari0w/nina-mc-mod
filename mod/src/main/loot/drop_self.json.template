@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "nina_mc_mod:${blockName}"
+          "name": "nina_mc_mod:${blockName}"${appearance}
         }
       ],
       ${explosionCondition}

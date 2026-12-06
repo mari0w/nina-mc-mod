@@ -1,0 +1,133 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+def optionsFile = file('src/main/furniture/options.json')
+def options = new JsonSlurper().parse(optionsFile)
+ext.furniturePaletteValues = options.palettes.collect {
+    "${it.id.toUpperCase(Locale.ROOT)}(\"${it.id}\", 0x${it.rgb})"
+}.join(",\n        ")
+ext.furnitureStyles = { String kind ->
+    options.furniture[kind].styles.collect { "\"${it}\"" }.join(', ')
+}
+
+def generated = layout.buildDirectory.dir('generated/furniture')
+def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
+def furnitureResources = tasks.register('generateFurnitureResources') {
+    inputs.file(optionsFile)
+    inputs.files(fileTree(sourceAssets) {
+        include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
+    })
+    outputs.dir(generated)
+
+    doLast {
+        def output = generated.get().dir('assets/nina_mc_mod').asFile
+        delete(generated.get().asFile)
+        def writeJson = { String name, Object value ->
+            def destination = new File(output, name + '.json')
+            destination.parentFile.mkdirs()
+            destination.text = JsonOutput.toJson(value) + '\n'
+        }
+        def selection = { String property, List cases, Object fallback ->
+            [type: 'minecraft:select', property: 'minecraft:block_state', block_state_property: property,
+                cases: cases, fallback: fallback]
+        }
+        def imagePaths = [:]
+        options.furniture.each { kind, design ->
+            design.tints.each { textureKey, spec ->
+                def source = ImageIO.read(new File(sourceAssets, "textures/block/${spec[0]}.png"))
+                int width = source.width
+                int height = source.height
+                def luminance = { int pixel ->
+                    (((pixel >> 16) & 255) * 30 + ((pixel >> 8) & 255) * 59 + (pixel & 255) * 11).intdiv(100)
+                }
+                int average = (0..<height).sum { y ->
+                    (0..<width).sum { x -> luminance(source.getRGB(x, y)) }
+                }.intdiv(width * height)
+                options.palettes.drop(1).each { palette ->
+                    int color = Integer.parseInt(palette.rgb, 16)
+                    def name = "block/furniture/${kind}/${palette.id}/${textureKey}"
+                    def texture = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+                    for (int y = 0; y < height; y++) {
+                        for (int x = 0; x < width; x++) {
+                            int pixel = source.getRGB(x, y)
+                            int shade = luminance(pixel) - average + spec[1]
+                            int r = Math.clamp(((color >> 16) & 255) + shade, 0, 255)
+                            int g = Math.clamp(((color >> 8) & 255) + shade, 0, 255)
+                            int b = Math.clamp((color & 255) + shade, 0, 255)
+                            texture.setRGB(x, y, ((pixel >>> 24) << 24) | (r << 16) | (g << 8) | b)
+                        }
+                    }
+                    def destination = new File(output, "textures/${name}.png")
+                    destination.parentFile.mkdirs()
+                    ImageIO.write(texture, 'PNG', destination)
+                    imagePaths[[kind, palette.id, textureKey]] = "nina_mc_mod:${name}".toString()
+                }
+            }
+
+            def variants = [:]
+            def styleChoices = []
+            def parts = design.stacked ? ['_lower', '_upper'] : ['']
+            design.styles.eachWithIndex { style, styleIndex ->
+                def styleModels = parts.collect { part ->
+                    styleIndex == 0 ? "block/${kind}${part}".toString()
+                        : "block/furniture/${kind}/${style}${part}".toString()
+                }
+                def inventoryModel = styleModels.first()
+                if (design.stacked) {
+                    if (styleIndex == 0) {
+                        inventoryModel = design.itemModel
+                    } else {
+                        def lower = new JsonSlurper().parse(new File(sourceAssets, "models/${styleModels[0]}.json"))
+                        def upper = new JsonSlurper().parse(new File(sourceAssets, "models/${styleModels[1]}.json"))
+                        def standardItem = new JsonSlurper().parse(new File(sourceAssets, "models/${design.itemModel}.json"))
+                        upper.elements.each { element ->
+                            element.from[1] += 16
+                            element.to[1] += 16
+                        }
+                        inventoryModel = "item/furniture/${kind}/${style}"
+                        writeJson("models/${inventoryModel}", [textures: lower.textures,
+                            elements: lower.elements + upper.elements, display: standardItem.display])
+                    }
+                }
+                def paletteChoices = []
+                options.palettes.each { palette ->
+                    def textures = design.tints.keySet().collectEntries { key ->
+                        [(key): imagePaths[[kind, palette.id, key]]]
+                    }
+                    if (palette.id != 'original') {
+                        textures.particle = textures.values().first()
+                    }
+                    def modelFor = { base, suffix ->
+                        if (palette.id == 'original') {
+                            return "nina_mc_mod:${base}"
+                        }
+                        def name = "furniture/${kind}/${style}/${palette.id}${suffix}"
+                        writeJson("models/${name}", [parent: "nina_mc_mod:${base}", textures: textures])
+                        return "nina_mc_mod:${name}"
+                    }
+                    parts.eachWithIndex { part, index ->
+                        def model = modelFor(styleModels[index], part)
+                        ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                            def half = part ? ",half=${part.substring(1)}" : ''
+                            def key = "color=${palette.id},facing=${facing},style=${styleIndex}${half}".toString()
+                            variants[key] = direction == 0 ? [model: model] : [model: model, y: direction * 90]
+                        }
+                    }
+                    def icon = [type: 'minecraft:model', model: modelFor(inventoryModel, '_item')]
+                    paletteChoices.add([when: palette.id, model: icon])
+                }
+                styleChoices.add([when: styleIndex.toString(),
+                    model: selection('color', paletteChoices, paletteChoices.first().model)])
+            }
+            writeJson("blockstates/${kind}", [variants: variants])
+            writeJson("items/${kind}", [model: selection('style', styleChoices, styleChoices.first().model)])
+        }
+    }
+}
+
+tasks.named('processResources') {
+    from(furnitureResources)
+}

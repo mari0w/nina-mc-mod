@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
@@ -44,6 +45,12 @@ final class WardrobeBlock extends DoorBlock {
         var item = new BlockItem(BLOCK, new Item.Properties().setId(key).useBlockDescriptionPrefix());
         Registry.register(BuiltInRegistries.ITEM, key, item);
         item.registerBlocks(Item.BY_BLOCK, item);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FurnitureAppearance.Kind.WARDROBE.style, FurnitureAppearance.COLOR);
     }
 
     @Override

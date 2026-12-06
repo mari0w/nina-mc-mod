@@ -47,6 +47,8 @@ public final class NinaClient implements ClientModInitializer {
         ClientPlatform.registerWaystoneRendering();
         MenuScreens.register(StorageMenu.TYPE, StorageScreen::new);
         MenuScreens.register(TrashCanMenu.TYPE, TrashCanScreen::new);
+        ClientPlayNetworking.registerGlobalReceiver(FurnitureAppearance.Open.TYPE, (payload, context) ->
+            ClientPlatform.setScreen(context.client(), new FurnitureAppearanceScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(StoragePackets.Page.TYPE, (payload, context) -> {
             if (ClientPlatform.screen(context.client()) instanceof StorageScreen screen) {
                 screen.receive(payload);

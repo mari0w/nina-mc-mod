@@ -11,6 +11,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.InputType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.BlockHitResult;
 
 final class NinaController {
     private final Set<KeyMapping> held = new HashSet<>();
@@ -130,6 +132,14 @@ final class NinaController {
             if (controls.down(action, sample.buttons())) {
                 actions.add(action);
             }
+        }
+
+        if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)
+            && client.hitResult instanceof BlockHitResult hit && client.level != null
+            && FurnitureAppearance.Kind.of(client.level.getBlockState(hit.getBlockPos())) != null
+            && ClientPlayNetworking.canSend(FurnitureAppearance.Request.TYPE)) {
+            client.setLastInputType(InputType.KEYBOARD_ARROW);
+            ClientPlayNetworking.send(new FurnitureAppearance.Request(hit.getBlockPos()));
         }
 
         Options options = client.options;
