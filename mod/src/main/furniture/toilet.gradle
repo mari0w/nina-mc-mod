@@ -4,16 +4,17 @@ ext.toiletModel = { String style ->
     def textures = ['ceramic', 'seat', 'interior', 'water', 'chrome', 'base'].collectEntries { [(it): texture(it)] }
     textures.particle = textures.ceramic
     def box = { x1, y1, z1, x2, y2, z2, String material,
-                List sides = ['north', 'east', 'south', 'west', 'up', 'down'] ->
+                List sides = ['north', 'east', 'south', 'west', 'up', 'down'], String innerFace = '' ->
         if (z2 - z1 < 0.0001) {
             return
         }
         def faces = sides.collectEntries { face ->
             // Match the top texture across neighbouring strips.
             def uv = face == 'up' || face == 'down' ? [x1, z1, x2, z2] : [0, 16-y2, 16, 16-y1]
-            [(face): [uv: uv, texture: "#${material}".toString()]]
+            def layer = face == innerFace ? 'interior' : material
+            [(face): [uv: uv, texture: "#${layer}".toString()]]
         }
-        elements.add([from: [x1, y1, z1], to: [x2, y2, z2], faces: faces])
+        elements.add([from: [x1, y1, z1], to: [x2, y2, z2], shade: false, faces: faces])
     }
     def halfDepth = { dx, radiusX, radiusZ, exponent ->
         double ratio = Math.abs(dx / radiusX)
@@ -32,8 +33,11 @@ ext.toiletModel = { String style ->
         spans.eachWithIndex { segments, i ->
             double x1 = cx - rx + step * i
             double x2 = x1 + step
-            segments.each { span ->
-                box(x1, low, span[0], x2, high, span[1], material, ['north', 'south', 'up', 'down'])
+            segments.eachWithIndex { span, segmentIndex ->
+                def wall = material == 'interior' ? 'ceramic' : material
+                def inner = material == 'interior' && segments.size() == 2
+                    ? (segmentIndex == 0 ? 'south' : 'north') : ''
+                box(x1, low, span[0], x2, high, span[1], wall, ['north', 'south', 'up', 'down'], inner)
                 for (int side : [-1, 1]) {
                     int neighbour = i + side
                     def uncovered = [span]
@@ -47,7 +51,7 @@ ext.toiletModel = { String style ->
                     }
                     double edge = side < 0 ? x1 : x2
                     uncovered.each { segment ->
-                        box(edge, low, segment[0], edge, high, segment[1], material, [side < 0 ? 'west' : 'east'])
+                        box(edge, low, segment[0], edge, high, segment[1], wall, [side < 0 ? 'west' : 'east'])
                     }
                 }
             }
@@ -109,7 +113,7 @@ ext.toiletModel = { String style ->
         tankY, tankY + .19, 'chrome')
     box(7.97, tankY + .174, 12.99, 8.03, tankY + .21, 14.01, 'base')
 
-    [textures: textures, elements: elements, display: [
+    [ambientocclusion: false, textures: textures, elements: elements, display: [
         gui: [rotation: [25, 138, 0], translation: [0, .05, 0], scale: [.78, .78, .78]],
         ground: [translation: [0, 2, 0], scale: [.38, .38, .38]],
         fixed: [rotation: [0, 180, 0], scale: [.72, .72, .72]],
