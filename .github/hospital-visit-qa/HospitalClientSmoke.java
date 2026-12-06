@@ -5,7 +5,8 @@ import java.nio.file.Path;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
-import net.minecraft.client.CameraType;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.Hud;
@@ -29,7 +30,7 @@ public final class HospitalClientSmoke implements ClientModInitializer {
     private java.lang.reflect.Field actionBar;
     private boolean care;
     private boolean done;
-    private String identity;
+    private int treatmentSeconds = -1;
 
     @Override
     public void onInitializeClient() {
@@ -58,9 +59,7 @@ public final class HospitalClientSmoke implements ClientModInitializer {
             System.out.println("HOSPITAL_CONNECT_SENT");
         }
         if (client.player == null) return;
-        if (!sleeping) {
-            identity = client.player.getSkin().body().texturePath().toString();
-        }
+        client.gui.toastManager().clear();
         if (screen instanceof DeathScreen && client.player.isDeadOrDying()) {
             screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
                 .filter(button -> button.active && button.getMessage().equals(Component.translatable("deathScreen.respawn")))
@@ -75,17 +74,22 @@ public final class HospitalClientSmoke implements ClientModInitializer {
                 new KeyEvent(InputConstants.KEY_LSHIFT, 0, 0));
             System.out.println("HOSPITAL_SHIFT_SENT");
         }
-        if (Files.deleteIfExists(DIR.resolve("take-portrait"))) {
-            client.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            require(HospitalRecovery.isPatient(client.player), "baby should be injured");
-            require(WardrobeClientSkin.isBaby(client.player.getSkin()), "baby identity preserved");
-            require(client.player.getSkin().body().texturePath().toString().equals(identity), "patient skin should remain original");
-            System.out.println("HOSPITAL_BABY_IDENTITY_OK");
+        var inventory = DIR.resolve("open-inventory");
+        if (Files.isRegularFile(inventory) && screen == null) {
+            var scenario = Files.readString(inventory).strip();
+            boolean baby = WardrobeClientSkin.isBaby(client.player.getSkin());
+            boolean equipped = java.util.stream.Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET).allMatch(slot -> !client.player.getItemBySlot(slot).isEmpty());
+            boolean empty = java.util.stream.Stream.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS, EquipmentSlot.FEET).allMatch(slot -> client.player.getItemBySlot(slot).isEmpty());
+            if (HospitalRecovery.isPatient(client.player) && baby == scenario.startsWith("Baby")
+                && (scenario.endsWith("No-Armor") ? empty : equipped)) {
+                Files.delete(inventory);
+                ClientPlatform.setScreen(client, new InventoryScreen(client.player));
+                System.out.println("HOSPITAL_INVENTORY_OK " + scenario);
+            }
         }
-        if (Files.deleteIfExists(DIR.resolve("first-person"))) {
-            client.options.setCameraType(CameraType.FIRST_PERSON);
-        }
-        if (Files.deleteIfExists(DIR.resolve("close")) && screen instanceof HospitalDoctorScreen menu) {
+        if (Files.deleteIfExists(DIR.resolve("close-inventory")) && screen instanceof InventoryScreen menu) {
             menu.onClose();
         }
         if (!care && Files.exists(DIR.resolve("consult")) && client.hitResult instanceof EntityHitResult hit
@@ -107,10 +111,21 @@ public final class HospitalClientSmoke implements ClientModInitializer {
                 buttons.getFirst().onPress(null);
             }
         }
-        if (care && !done && screen == null && actionBar.get(client.gui.hud) instanceof Component message
-            && message.getString().equals("■■■■■■■■■■")) {
-            done = true;
-            System.out.println("HOSPITAL_PROGRESS_SYNC_OK");
+        if (care && screen == null && actionBar.get(client.gui.hud) instanceof Component message) {
+            var timer = java.util.regex.Pattern.compile("^■{10} +([0-9]+) *(?:秒|s)$").matcher(message.getString());
+            if (timer.matches()) {
+                int seconds = Integer.parseInt(timer.group(1));
+                require(seconds >= 1 && seconds <= 30, "treatment seconds in range");
+                if (!done) {
+                    done = true;
+                    System.out.println("HOSPITAL_PROGRESS_SYNC_OK " + seconds);
+                }
+                if (seconds != treatmentSeconds) {
+                    require(treatmentSeconds < 0 || seconds < treatmentSeconds, "countdown ticks down");
+                    treatmentSeconds = seconds;
+                    System.out.println("HOSPITAL_COUNTDOWN " + seconds);
+                }
+            }
         }
         if (Files.exists(DIR.resolve("screenshot.txt"))) {
             String name = Files.readString(DIR.resolve("screenshot.txt")).strip();

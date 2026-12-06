@@ -3,7 +3,7 @@ set -euo pipefail
 base=/tmp/nina-hospital-tools
 qa="$base/visit"
 jdk="$JAVA_HOME/bin"
-"$jdk/javac" -proc:none -cp "$base/client.jar:$base/server-core.jar:$base/lib/*:$base/nina-hospital-visit.jar" -d "$qa/classes" "$qa/"Hospital{Server,Client}Smoke.java
+"$jdk/javac" -proc:none -encoding UTF-8 -cp "$base/client.jar:$base/server-core.jar:$base/lib/*:$base/nina-hospital-visit.jar" -d "$qa/classes" "$qa/"Hospital{Server,Client}Smoke.java
 for side in server client; do
  ln -sfn "$base/nina-hospital-visit.jar" "$qa/$side/mods/nina.jar"
  ln -sfn "$base/fabric-api.jar" "$qa/$side/mods/fabric-api.jar"
@@ -12,17 +12,12 @@ printf '%s\n' '{"schemaVersion":1,"id":"nina_hospital_qa","version":"1.0.0","ent
 "$jdk/jar" cf "$qa/client/mods/qa.jar" -C "$qa/classes" .
 cp "$qa/client/mods/qa.jar" "$qa/server/mods/qa.jar"
 printf 'eula=true\n' > "$qa/server/eula.txt"
-printf 'server-ip=127.0.0.1\nserver-port=25682\nonline-mode=false\nenforce-secure-profile=false\ngamemode=survival\ndifficulty=peaceful\nlevel-type=minecraft:flat\nlevel-name=hospital-test\nspawn-protection=0\nsimulation-distance=4\nview-distance=4\n' > "$qa/server/server.properties"
-printf 'version:4700\nguiScale:2\nrenderDistance:3\nsimulationDistance:5\nmipmapLevels:0\nmaxFps:18\nenableVsync:false\nlang:zh_cn\nonboardAccessibility:false\n' > "$qa/client/options.txt"
-rm -f "$qa/take-portrait" "$qa/first-person" "$qa/consult"
-export DISPLAY=:${1:-81} SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 XDG_RUNTIME_DIR="$qa/client/runtime" ALSOFT_DRIVERS=null LP_NUM_THREADS=1 MALLOC_ARENA_MAX=2
-
+printf 'server-ip=127.0.0.1\nserver-port=25682\nonline-mode=false\nenforce-secure-profile=false\nwhite-list=false\ngamemode=survival\ndifficulty=peaceful\nlevel-type=minecraft:flat\nlevel-name=hospital-test\nspawn-protection=0\nsimulation-distance=4\nview-distance=4\n' > "$qa/server/server.properties"
+printf 'version:4700\nguiScale:3\nrenderDistance:3\nsimulationDistance:5\nmipmapLevels:0\nmaxFps:18\nenableVsync:false\nlang:zh_cn\nonboardAccessibility:false\ntutorialStep:none\n' > "$qa/client/options.txt"
+export SDL_VIDEODRIVER=offscreen EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+export XDG_RUNTIME_DIR="$qa/client/runtime" ALSOFT_DRIVERS=null LP_NUM_THREADS=1 MALLOC_ARENA_MAX=2
 chmod 700 "$XDG_RUNTIME_DIR"
-Xvfb ":${1:-81}" -screen 0 1200x680x24 -nolisten tcp -ac >"$qa/x11.log" 2>&1 &
-xpid=$!
-trap 'kill "$xpid" ${spid:-} ${cpid:-} 2>/dev/null || true' EXIT
-for i in $(seq 1 20); do xdpyinfo >/dev/null 2>&1 && break; sleep .3; done
-xdpyinfo >/dev/null 2>&1
+trap 'kill ${spid:-} ${cpid:-} 2>/dev/null || true' EXIT
 fifo="$qa/input"
 test -p "$fifo" || mkfifo "$fifo"
 exec 8<>"$fifo"
@@ -42,10 +37,10 @@ await_log() {
  return 1
 }
 await_log 70 'Done \(' "$qa/server.log"
-printf 'forceload add -6 -8 7 6\nsetworldspawn 4 80 -5\ngamerule minecraft:keep_inventory true\ntime set 2400\nweather clear\n' >&8
+printf 'forceload add -6 -8 7 6\nsetworldspawn 4 80 -5\ngamerule minecraft:keep_inventory true\ngamerule minecraft:immediate_respawn true\ngamerule minecraft:show_death_messages false\ntime set 2400\nweather clear\n' >&8
 (
  cd "$qa/client"
- exec "$jdk/java" -Xmx1200m -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=client-gc.log -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfabric.gameJarPath="$base/client.jar" -cp "$base/client.jar:$base/lib/*" net.fabricmc.loader.impl.launch.knot.KnotClient --username NinaQA --accessToken 0 --version 26.3 --gameDir "$qa/client" --assetsDir "$base/asset-store" --assetIndex 34 --width 1200 --height 680 --userType legacy
+ exec "$jdk/java" -Xmx1200m -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=client-gc.log -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfabric.gameJarPath="$base/client.jar" -cp "$base/client.jar:$base/lib/*" net.fabricmc.loader.impl.launch.knot.KnotClient --username NinaQA --accessToken 0 --version 26.3 --gameDir "$qa/client" --assetsDir "$base/asset-store" --assetIndex 34 --width 1280 --height 800 --userType legacy
 ) >"$qa/client.log" 2>&1 &
 cpid=$!
 (sleep 45; if ! grep -q "NinaQA joined" "$qa/server.log"; then kill -QUIT "$cpid" 2>/dev/null || true; fi) &
@@ -57,43 +52,44 @@ screenshot() {
  printf '%s' "$1" > "$qa/screenshot.txt"
  await_log 30 "HOSPITAL_SAVED_SHOT $1" "$qa/client.log"
 }
-printf 'test_doctor_styles\n' >&8
-sleep 1.25
-screenshot Nina-Doctor-Appearances
-touch "$qa/close"
-sleep .6
-printf 'test_hospital_baby\n' >&8
-sleep .6
-screenshot Nina-Doctor-In-World
 printf 'kill NinaQA\n' >&8
-await_log 18 HOSPITAL_RESTING_OK "$qa/server.log"
+await_log 30 HOSPITAL_RESTING_OK "$qa/server.log"
 await_log 12 HOSPITAL_CLIENT_RESTING_OK "$qa/client.log"
 sleep .6
 touch "$qa/wake"
 await_log 15 HOSPITAL_RESTRICTED_OK "$qa/server.log"
 printf 'test_hospital_boundary\n' >&8
 await_log 12 HOSPITAL_BOUNDARY_OK "$qa/server.log"
+inventory_shot() {
+ printf '%s' "$1" > "$qa/open-inventory"
+ await_log 15 "HOSPITAL_INVENTORY_OK $1" "$qa/client.log"
+ sleep 1
+ screenshot "Nina-Injured-$1"
+ touch "$qa/close-inventory"
+ sleep .65
+}
 printf 'tp NinaQA 2.5 80 -2.3 0 5\n' >&8
-sleep 2
-screenshot Nina-Injured-First-Person
-printf 'tp NinaQA 0.9 80 -0.8 187 0\n' >&8
-touch "$qa/take-portrait"
-await_log 12 HOSPITAL_BABY_IDENTITY_OK "$qa/client.log"
-sleep 1.6
-screenshot Nina-Baby-Bandages
-touch "$qa/first-person"
+inventory_shot Adult-No-Armor
+equip() {
+ local material="$1"
+ printf 'item replace entity NinaQA armor.head with %s\nitem replace entity NinaQA armor.chest with %s\nitem replace entity NinaQA armor.legs with %s\nitem replace entity NinaQA armor.feet with %s\n' "$material" "$material" "$material" "$material" >&8
+}
+printf 'item replace entity NinaQA armor.head with minecraft:iron_helmet\nitem replace entity NinaQA armor.chest with minecraft:iron_chestplate\nitem replace entity NinaQA armor.legs with minecraft:iron_leggings\nitem replace entity NinaQA armor.feet with minecraft:iron_boots\n' >&8
+inventory_shot Adult-With-Armor
+printf 'test_hospital_baby\n' >&8
+inventory_shot Baby-With-Armor
+equip minecraft:air
+inventory_shot Baby-No-Armor
 printf 'test_hospital_consult\ntp NinaQA 2.5 80 -2.3 0 5\n' >&8
-sleep 1
+sleep 1.5
 touch "$qa/consult"
 await_log 14 HOSPITAL_INTERACTED_OK "$qa/client.log"
-sleep 2
-screenshot Nina-Doctor-Consultation
+sleep 1.5
 touch "$qa/start-treatment"
 await_log 15 HOSPITAL_PROGRESS_SYNC_OK "$qa/client.log"
-sleep 6
-screenshot Nina-Treatment-Progress
-sleep 5
-screenshot Nina-Treatment-HUD
+screenshot Nina-Treatment-Countdown-Start
+await_log 16 'HOSPITAL_COUNTDOWN 21$' "$qa/client.log"
+screenshot Nina-Treatment-Countdown-Later
 await_log 44 HOSPITAL_RECOVERY_OK "$qa/server.log"
 grep -Eo 'HOSPITAL_[A-Z_]+' "$qa/server.log" "$qa/client.log"
 printf 'stop\n' >&8

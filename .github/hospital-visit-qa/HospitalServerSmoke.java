@@ -43,12 +43,6 @@ public final class HospitalServerSmoke implements ModInitializer {
                 System.out.println("HOSPITAL_SCENE_OK");
                 return 1;
             }));
-            dispatcher.register(Commands.literal("test_doctor_styles").executes(ctx -> {
-                var player = ctx.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
-                var doctors = player.level().getEntitiesOfClass(HospitalDoctor.class, player.getBoundingBox().inflate(6));
-                HospitalVisit.open(player, doctors.getFirst(), HospitalVisit.APPEARANCE);
-                return 1;
-            }));
             dispatcher.register(Commands.literal("test_hospital_baby").executes(ctx -> {
                 var player = ctx.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
                 try {
