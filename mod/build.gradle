@@ -90,6 +90,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
         actionBar: minecraftVersion in ['26.2', '26.3'] ? 'client.player.sendOverlayMessage(message)'
             : 'client.gui.setOverlayMessage(message, false)',
+        wardrobeFont: minecraftVersion == '1.21.8' ? 'Platform.id(fontName)'
+            : 'new net.minecraft.network.chat.FontDescription.Resource(Platform.id(fontName))',
         wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
         wardrobeAvatarState: minecraftVersion == '1.21.8' ? 'PlayerRenderState' : 'AvatarRenderState',
         wardrobeCreateSkin: minecraftVersion == '1.21.8'
@@ -185,7 +187,8 @@ tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
     def modernDataFormat = minecraftVersion == '26.3'
-    filesMatching('assets/nina_mc_mod/shaders/core/minimap_portrait.fsh') {
+    filesMatching(['assets/nina_mc_mod/shaders/core/minimap_portrait.fsh',
+                   'assets/nina_mc_mod/shaders/core/wardrobe_preview.fsh']) {
         expand(
             portraitGlslVersion: minecraftVersion == '1.21.8' ? '150' : '330',
             portraitInterfaceExtension: modernDataFormat ? '#extension GL_ARB_separate_shader_objects : require' : '',

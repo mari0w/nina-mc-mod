@@ -6,7 +6,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.${hudGraphics};
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.entity.state.${wardrobeAvatarState};
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import ${wardrobeSkinPackage}.PlayerSkin;
 import net.minecraft.network.chat.Component;
@@ -19,12 +18,12 @@ ${mouseButtonEventImport}
 
 final class WardrobeScreen extends Screen {
     private static final int GAP = 3;
-    private static final int LIGHT_EDGE = 0xFFEDECE6;
-    private static final int DARK_EDGE = 0xFF484742;
-    private static final int PANEL = 0xFFBDBCB4;
-    private static final int SLOT = 0xFF8C8B82;
-    private static final int PREVIEW = 0xFF575951;
-    private static final int FOCUS = 0xFFB7E9A5;
+    private static final int LIGHT_EDGE = 0xFFFCF8EB;
+    private static final int DARK_EDGE = 0xFF55534B;
+    private static final int PANEL = 0xFFE4DFD0;
+    private static final int SLOT = 0xFFB1AFA3;
+    private static final int PREVIEW = 0xFF6C7065;
+    private static final int FOCUS = 0xFF47785D;
 
     private final Wardrobe.Open opened;
     private final WardrobeGrid grid;
@@ -41,7 +40,7 @@ final class WardrobeScreen extends Screen {
     private int previewWidth;
     private int right;
     private int bottom;
-    private float rotation = -20f;
+    private float rotation = -27f;
     private boolean rotating;
     private boolean scrolling;
 
@@ -74,12 +73,12 @@ final class WardrobeScreen extends Screen {
         previewWidth = Math.clamp(width - cellsWidth - 36, 63, 100);
         int panelWidth = cellsWidth + previewWidth + 31;
         left = (width - panelWidth) / 2;
-        top = (height - cellsHeight - 45) / 2;
+        top = (height - cellsHeight - 53) / 2;
         cellsX = left + 9;
-        cellsY = top + 25;
+        cellsY = top + 32;
         previewX = cellsX + cellsWidth + 13;
         right = left + panelWidth;
-        bottom = cellsY + cellsHeight + 12;
+        bottom = cellsY + cellsHeight + 17;
     }
 
     @Override
@@ -87,7 +86,8 @@ final class WardrobeScreen extends Screen {
         super.${containerRender}(graphics, mouseX, mouseY, delta);
         graphics.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFF252622);
         frame(graphics, left, top, right, bottom, PANEL, LIGHT_EDGE, DARK_EDGE);
-        graphics.${hudText}(font, getTitle(), left + 9, top + 9, 0xFF292B25, false);
+        graphics.${hudText}(font, label(getTitle(), "wardrobe_heading"), left + 10, top + 10, 0xFF252A24, false);
+        graphics.fill(left + 9, top + 27, right - 9, top + 28, 0xFFB7AB93);
 
         for (int index = grid.first(); index < grid.last(); index++) {
             int cell = index - grid.first();
@@ -96,9 +96,13 @@ final class WardrobeScreen extends Screen {
             boolean active = index == grid.selected();
             boolean hovered = contains(mouseX, mouseY, x, y, cardWidth, cardHeight);
             frame(graphics, x, y, x + cardWidth, y + cardHeight,
-                active ? 0xFF757F6D : hovered ? 0xFF98988F : SLOT,
-                active ? FOCUS : DARK_EDGE, active ? FOCUS : LIGHT_EDGE);
-            figure(graphics, skins.get(index), -12f, x + 2, y + 2, x + cardWidth - 2, y + cardHeight - 2);
+                active ? 0xFFD2DECC : hovered ? 0xFFC8C7BB : SLOT,
+                active ? FOCUS : 0xFF777569, active ? FOCUS : LIGHT_EDGE);
+            if (active) {
+                graphics.fill(x + 1, y + 1, x + cardWidth - 1, y + 2, FOCUS);
+                graphics.fill(x + 1, y + cardHeight - 2, x + cardWidth - 1, y + cardHeight - 1, FOCUS);
+            }
+            figure(graphics, skins.get(index), -18f, x + 3, y + 3, x + cardWidth - 3, y + cardHeight - 3);
         }
 
         int trackX = cellsX + cellsWidth + 4;
@@ -110,21 +114,27 @@ final class WardrobeScreen extends Screen {
 
         frame(graphics, previewX, cellsY, previewX + previewWidth, cellsY + cellsHeight, PREVIEW, DARK_EDGE, LIGHT_EDGE);
         int buttonY = buttonY();
+        graphics.fillGradient(previewX + 1, cellsY + 1, previewX + previewWidth - 1, buttonY - 3,
+            0xFF7E8276, 0xFF535A50);
         figure(graphics, skins.get(grid.selected()), rotation, previewX + 4, cellsY + 4,
             previewX + previewWidth - 4, buttonY - 5);
-        var apply = Component.translatable("nina_mc_mod.wardrobe.apply");
+        var apply = label(Component.translatable("nina_mc_mod.wardrobe.apply"), "wardrobe");
         boolean hover = contains(mouseX, mouseY, previewX + 4, buttonY, previewWidth - 8, 17);
         frame(graphics, previewX + 4, buttonY, previewX + previewWidth - 4, buttonY + 17,
-            hover ? 0xFFE0E0D5 : PANEL, LIGHT_EDGE, DARK_EDGE);
-        graphics.${hudText}(font, apply, previewX + (previewWidth - font.width(apply)) / 2, buttonY + 4,
-            0xFF292B25, false);
-        var turn = Component.translatable("nina_mc_mod.wardrobe.rotate");
-        graphics.${hudText}(font, turn, previewX + (previewWidth - font.width(turn)) / 2, bottom - 10,
-            0xFF454640, false);
+            hover ? 0xFFDEECD9 : 0xFFC2D7BB, 0xFFF2F9EE, FOCUS);
+        graphics.${hudText}(font, apply, previewX + (previewWidth - font.width(apply)) / 2, buttonY + 3,
+            0xFF1E3527, false);
+        var turn = label(Component.translatable("nina_mc_mod.wardrobe.rotate"), "wardrobe");
+        graphics.${hudText}(font, turn, previewX + (previewWidth - font.width(turn)) / 2, bottom - 14,
+            0xFF3A3C35, false);
+    }
+
+    private static Component label(Component component, String fontName) {
+        return component.copy().withStyle(style -> style.withFont(${wardrobeFont}));
     }
 
     private static void figure(${hudGraphics} graphics, PlayerSkin skin, float yaw, int x, int y, int right, int bottom) {
-        var state = new ${wardrobeAvatarState}();
+        var state = new WardrobePreviewState();
         state.skin = skin;
         state.pose = Pose.STANDING;
         state.scale = 1f;
@@ -141,7 +151,7 @@ final class WardrobeScreen extends Screen {
         ${portraitStateLighting}
         float scale = Math.min((bottom - y) / 2.03f, (right - x) / 1.04f);
         graphics.${submitPortraitEntity}(state, scale, new Vector3f(0, 0.92f, 0),
-            new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, right, bottom);
+            new Quaternionf().rotateZ((float) Math.PI).rotateX(0.09f), new Quaternionf(), x, y, right, bottom);
     }
 
     private static void frame(${hudGraphics} graphics, int x, int y, int right, int bottom, int color, int topEdge, int bottomEdge) {
