@@ -1,4 +1,8 @@
 {
+  "toilet.flush": {
+    "subtitle": "subtitles.nina_mc_mod.toilet.flush",
+    "sounds": ["nina_mc_mod:toilet/flush"]
+  },
   "waystone.charge": {
     "subtitle": "subtitles.nina_mc_mod.waystone.charge",
     "sounds": ["nina_mc_mod:waystone/charge"]
