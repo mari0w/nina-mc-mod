@@ -1,4 +1,9 @@
 {
+  "block.nina_mc_mod.refrigerator": "现代冰箱",
+  "nina_mc_mod.furniture.refrigerator.cream_single": "奶油白单门",
+  "nina_mc_mod.furniture.refrigerator.glass_single": "烟灰玻璃单门",
+  "nina_mc_mod.furniture.refrigerator.stacked_double": "雾蓝上下双门",
+  "nina_mc_mod.furniture.refrigerator.side_by_side": "拉丝钢对开双门",
   "nina_mc_mod.furniture.kitchen.blocked": "扩宽需要旁边空出一格，烟机还需要安装面。",
   "nina_mc_mod.furniture.kitchen.size": "宽 %s 格",
   "nina_mc_mod.furniture.range_hood.enamel_box_wide": "宽版奶油方箱烟机",

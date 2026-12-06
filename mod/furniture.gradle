@@ -5,6 +5,8 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 apply from: 'src/main/furniture/curtain.gradle'
+def refrigeratorModelFile = file('src/main/furniture/refrigerator.gradle')
+apply from: refrigeratorModelFile
 
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
@@ -56,7 +58,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), kitchenModelFile, kitchenDesignFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), refrigeratorModelFile, kitchenModelFile, kitchenDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -223,6 +225,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     }
                     inventoryModel = "item/furniture/${kind}/${style}"
                     writeJson("models/${inventoryModel}", diningItemModel(kind, style))
+                } else if (kind == 'refrigerator') {
+                    def refrigerator = refrigeratorModels(style)
+                    styleModels.eachWithIndex { model, index -> writeJson("models/${model}", refrigerator.parts[index]) }
+                    inventoryModel = "item/furniture/${kind}/${style}"
+                    writeJson("models/${inventoryModel}", refrigerator.item)
                 } else if (design.stacked) {
                     if (styleIndex == 0) {
                         inventoryModel = design.itemModel

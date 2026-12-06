@@ -1,4 +1,9 @@
 {
+  "block.nina_mc_mod.refrigerator": "Modern Refrigerator",
+  "nina_mc_mod.furniture.refrigerator.cream_single": "Cream Single Door",
+  "nina_mc_mod.furniture.refrigerator.glass_single": "Smoked Glass Single Door",
+  "nina_mc_mod.furniture.refrigerator.stacked_double": "Mist Blue Top-and-Bottom Double Door",
+  "nina_mc_mod.furniture.refrigerator.side_by_side": "Brushed Steel Side-by-Side",
   "nina_mc_mod.furniture.kitchen.blocked": "The additional block requires clear space and a mounting surface for the hood.",
   "nina_mc_mod.furniture.kitchen.size": "%s block(s) wide",
   "nina_mc_mod.furniture.range_hood.enamel_box_wide": "Wide Ivory Box Hood",

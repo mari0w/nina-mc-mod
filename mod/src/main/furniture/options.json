@@ -94,6 +94,14 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "refrigerator": {
+      "stacked": true,
+      "styles": ["cream_single", "glass_single", "stacked_double", "side_by_side"],
+      "tints": {
+        "face": ["refrigerator_cream", 0],
+        "case": ["refrigerator_ivory_case", -19]
+      }
+    },
     "cooktop": {
       "styles": ["glass_duo", "steel_quad", "enamel_trio", "glass_duo_wide", "steel_quad_wide", "enamel_trio_wide"],
       "tints": {
