@@ -1,4 +1,12 @@
 {
+  "block.nina_mc_mod.television": "LCD Television",
+  "nina_mc_mod.furniture.television.compact_stand": "Compact Pedestal",
+  "nina_mc_mod.furniture.television.compact_wall": "Compact Wall Mount",
+  "nina_mc_mod.furniture.television.wide_stand": "Widescreen Dual Stand",
+  "nina_mc_mod.furniture.television.wide_wall": "Slim Widescreen Wall Mount",
+  "nina_mc_mod.furniture.television.ultrawide_stand": "Ultrawide Dual Stand",
+  "nina_mc_mod.furniture.television.cinema_wall": "Cinema Wall Mount",
+  "nina_mc_mod.furniture.television.blocked": "The television needs enough clear space and support for this style.",
   "block.nina_mc_mod.refrigerator": "Modern Refrigerator",
   "nina_mc_mod.furniture.refrigerator.cream_single": "Cream Single Door",
   "nina_mc_mod.furniture.refrigerator.glass_single": "Smoked Glass Single Door",

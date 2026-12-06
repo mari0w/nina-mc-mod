@@ -94,6 +94,9 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "television": {
+      "styles": ["compact_stand", "compact_wall", "wide_stand", "wide_wall", "ultrawide_stand", "cinema_wall"]
+    },
     "washing_machine": {
       "styles": ["front_load", "top_load", "silver_dryer", "square_dryer", "cream_combo", "graphite_combo"]
     },

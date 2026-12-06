@@ -1,4 +1,12 @@
 {
+  "block.nina_mc_mod.television": "液晶电视",
+  "nina_mc_mod.furniture.television.compact_stand": "小型单底座",
+  "nina_mc_mod.furniture.television.compact_wall": "小型壁挂",
+  "nina_mc_mod.furniture.television.wide_stand": "宽屏双支脚",
+  "nina_mc_mod.furniture.television.wide_wall": "超薄宽屏壁挂",
+  "nina_mc_mod.furniture.television.ultrawide_stand": "超宽屏双支脚",
+  "nina_mc_mod.furniture.television.cinema_wall": "影院大屏壁挂",
+  "nina_mc_mod.furniture.television.blocked": "这个电视款式需要足够的空间和支撑。",
   "block.nina_mc_mod.refrigerator": "现代冰箱",
   "nina_mc_mod.furniture.refrigerator.cream_single": "奶油白单门",
   "nina_mc_mod.furniture.refrigerator.glass_single": "烟灰玻璃单门",
