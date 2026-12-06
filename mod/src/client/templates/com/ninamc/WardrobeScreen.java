@@ -18,13 +18,16 @@ ${mouseButtonEventImport}
 
 final class WardrobeScreen extends Screen {
     private static final int GAP = 3;
-    private static final int BUTTON_HEIGHT = 17;
-    private static final int LIGHT_EDGE = 0xFFFCF8EB;
-    private static final int DARK_EDGE = 0xFF55534B;
-    private static final int PANEL = 0xFFE4DFD0;
-    private static final int SLOT = 0xFFB1AFA3;
-    private static final int PREVIEW = 0xFF5A635E;
-    private static final int FOCUS = 0xFF47785D;
+    private static final int PADDING = 12;
+    private static final int COLUMN_GAP = 12;
+    private static final int HEADING_HEIGHT = 32;
+    private static final int FOOTER_HEIGHT = 22;
+    private static final int BUTTON_HEIGHT = 20;
+    private static final int BUTTON_INSET = 5;
+    private static final int BORDER = 0xFFACA797;
+    private static final int PANEL = 0xFFF0EBDE;
+    private static final int SLOT = 0xFFE2DDD0;
+    private static final int FOCUS = 0xFF647D65;
 
     private final Wardrobe.Open opened;
     private final WardrobeGrid grid;
@@ -76,23 +79,25 @@ final class WardrobeScreen extends Screen {
         cellsWidth = columns * (cardWidth + GAP) - GAP;
         cellsHeight = rows * (cardHeight + GAP) - GAP;
         previewWidth = Math.clamp(width - cellsWidth - 36, 63, single ? 126 : 100);
-        int panelWidth = cellsWidth + previewWidth + 31;
+        int panelWidth = cellsWidth + previewWidth + PADDING * 2 + COLUMN_GAP;
+        int panelHeight = cellsHeight + HEADING_HEIGHT + FOOTER_HEIGHT;
         left = (width - panelWidth) / 2;
-        top = (height - cellsHeight - 53) / 2;
-        cellsX = left + 9;
-        cellsY = top + 32;
-        previewX = cellsX + cellsWidth + 13;
+        top = (height - panelHeight) / 2;
+        cellsX = left + PADDING;
+        cellsY = top + HEADING_HEIGHT;
+        previewX = cellsX + cellsWidth + COLUMN_GAP;
         right = left + panelWidth;
-        bottom = cellsY + cellsHeight + 17;
+        bottom = top + panelHeight;
     }
 
     @Override
     public void ${containerRender}(${hudGraphics} graphics, int mouseX, int mouseY, float delta) {
         super.${containerRender}(graphics, mouseX, mouseY, delta);
-        graphics.fill(left - 2, top - 2, right + 2, bottom + 2, 0xFF252622);
-        frame(graphics, left, top, right, bottom, PANEL, LIGHT_EDGE, DARK_EDGE);
-        graphics.${hudText}(font, label(getTitle(), "wardrobe_heading"), left + 10, top + 10, 0xFF252A24, false);
-        graphics.fill(left + 9, top + 27, right - 9, top + 28, 0xFFB7AB93);
+        graphics.fill(left + 2, top + 3, right + 2, bottom + 3, 0x66221D18);
+        frame(graphics, left, top, right, bottom, PANEL, BORDER);
+        var heading = label(getTitle(), "wardrobe_heading");
+        graphics.${hudText}(font, heading, cellsX, top + 9, 0xFF302E27, false);
+        graphics.fill(cellsX, top + 25, right - PADDING, top + 26, 0xFFCEC6B6);
 
         for (int index = grid.first(); index < grid.last(); index++) {
             int cell = index - grid.first();
@@ -101,12 +106,7 @@ final class WardrobeScreen extends Screen {
             boolean active = index == grid.selected();
             boolean hovered = contains(mouseX, mouseY, x, y, cardWidth, cardHeight);
             frame(graphics, x, y, x + cardWidth, y + cardHeight,
-                active ? 0xFFD5DFCD : hovered ? 0xFFC8C7BB : SLOT,
-                active ? FOCUS : 0xFF777569, active ? FOCUS : LIGHT_EDGE);
-            if (active) {
-                graphics.fill(x + 1, y + 1, x + cardWidth - 1, y + 2, FOCUS);
-                graphics.fill(x + 1, y + cardHeight - 2, x + cardWidth - 1, y + cardHeight - 1, FOCUS);
-            }
+                active ? 0xFFDBE4D5 : hovered ? 0xFFE8E3D6 : SLOT, active ? FOCUS : BORDER);
             int thumbnailHeight = Math.min(cardHeight - 6, 104);
             int thumbnailTop = y + (cardHeight - thumbnailHeight) / 2;
             figure(graphics, skins.get(index), -10f, x + 3, thumbnailTop, x + cardWidth - 3, thumbnailTop + thumbnailHeight);
@@ -114,37 +114,45 @@ final class WardrobeScreen extends Screen {
 
         if (canScroll()) {
             int trackX = cellsX + cellsWidth + 4;
-            graphics.fill(trackX, cellsY, trackX + 5, cellsY + cellsHeight, DARK_EDGE);
+            graphics.fill(trackX, cellsY, trackX + 5, cellsY + cellsHeight, BORDER);
             int thumb = Math.max(8, cellsHeight * WardrobeGrid.ROWS / grid.totalRows());
             int travel = cellsHeight - thumb;
             int offset = travel * grid.topRow() / (grid.totalRows() - WardrobeGrid.ROWS);
-            graphics.fill(trackX + 1, cellsY + offset, trackX + 4, cellsY + offset + thumb, LIGHT_EDGE);
+            graphics.fill(trackX + 1, cellsY + offset, trackX + 4, cellsY + offset + thumb, FOCUS);
         }
 
-        frame(graphics, previewX, cellsY, previewX + previewWidth, cellsY + cellsHeight, PREVIEW, DARK_EDGE, LIGHT_EDGE);
-        int buttonY = buttonY();
-        graphics.fillGradient(previewX + 1, cellsY + 1, previewX + previewWidth - 1, buttonY - 3,
-            0xFF707A72, 0xFF45514B);
+        int previewRight = previewX + previewWidth;
+        int actionY = buttonY();
+        frame(graphics, previewX, cellsY, previewRight, actionY - 3, 0xFF6B756E, 0xFF7E8A7D);
+        graphics.fillGradient(previewX + 1, cellsY + 1, previewRight - 1, actionY - 4,
+            0xFF788579, 0xFF4B5851);
         figure(graphics, skins.get(grid.selected()), rotation, previewX + 4, cellsY + 5,
-            previewX + previewWidth - 4, buttonY - 7);
-        int applyRight = canRestore() ? splitButtons() - 1 : previewX + previewWidth - 4;
-        actionButton(graphics, "nina_mc_mod.wardrobe.apply", previewX + 4, applyRight, mouseX, mouseY, true);
+            previewRight - 4, actionY - 7);
+
+        int applyRight = canRestore() ? splitButtons() - 2 : previewRight - BUTTON_INSET;
+        actionButton(graphics, "nina_mc_mod.wardrobe.apply", previewX + BUTTON_INSET, applyRight, mouseX, mouseY, true);
         if (canRestore()) {
-            actionButton(graphics, "nina_mc_mod.wardrobe.restore", splitButtons() + 1,
-                previewX + previewWidth - 4, mouseX, mouseY, false);
+            actionButton(graphics, "nina_mc_mod.wardrobe.restore", splitButtons() + 2,
+                previewRight - BUTTON_INSET, mouseX, mouseY, false);
         }
-        var turn = label(Component.translatable("nina_mc_mod.wardrobe.rotate"), "wardrobe");
-        graphics.${hudText}(font, turn, previewX + (previewWidth - font.width(turn)) / 2, bottom - 14,
-            0xFF3A3C35, false);
+        var turn = label(Component.translatable("nina_mc_mod.wardrobe.rotate"), "wardrobe_hint");
+        centeredText(graphics, turn, previewX, previewRight, cellsY + cellsHeight, bottom, 0xFF5C6054);
     }
 
     private void actionButton(${hudGraphics} graphics, String key, int x, int right, int mouseX, int mouseY, boolean primary) {
         int y = buttonY();
         boolean hover = contains(mouseX, mouseY, x, y, right - x, BUTTON_HEIGHT);
-        int color = hover ? 0xFFDEECD9 : primary ? 0xFFC2D7BB : PANEL;
-        frame(graphics, x, y, right, y + BUTTON_HEIGHT, color, LIGHT_EDGE, FOCUS);
+        int fill = primary ? (hover ? 0xFF446D50 : 0xFF355740) : (hover ? 0xFFF8F4EA : 0xFFE8E5D8);
+        int border = primary ? 0xFF2C4B36 : 0xFFA3A696;
+        frame(graphics, x, y, right, y + BUTTON_HEIGHT, fill, border);
         var text = label(Component.translatable(key), "wardrobe");
-        graphics.${hudText}(font, text, x + (right - x - font.width(text)) / 2, y + 3, 0xFF1E3527, false);
+        centeredText(graphics, text, x, right, y, y + BUTTON_HEIGHT, primary ? 0xFFFAF6E9 : 0xFF344737);
+    }
+
+    private void centeredText(${hudGraphics} graphics, Component text, int left, int right, int top, int bottom, int color) {
+        int x = left + (right - left - font.width(text)) / 2;
+        int y = top + Math.round((bottom - top - font.lineHeight) / 2f) + 1;
+        graphics.${hudText}(font, text, x, y, color, false);
     }
 
     private static Component label(Component component, String fontName) {
@@ -172,12 +180,9 @@ final class WardrobeScreen extends Screen {
             new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, right, bottom);
     }
 
-    private static void frame(${hudGraphics} graphics, int x, int y, int right, int bottom, int color, int topEdge, int bottomEdge) {
-        graphics.fill(x, y, right, bottom, color);
-        graphics.fill(x, y, right, y + 1, topEdge);
-        graphics.fill(x, y, x + 1, bottom, topEdge);
-        graphics.fill(x, bottom - 1, right, bottom, bottomEdge);
-        graphics.fill(right - 1, y, right, bottom, bottomEdge);
+    private static void frame(${hudGraphics} graphics, int x, int y, int right, int bottom, int color, int border) {
+        graphics.fill(x, y, right, bottom, border);
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, color);
     }
 
     @Override
@@ -201,13 +206,16 @@ final class WardrobeScreen extends Screen {
             scrollbar(mouseY);
             return true;
         }
-        if (contains(mouseX, mouseY, previewX + 4, buttonY(), previewWidth - 8, BUTTON_HEIGHT)) {
-            if (canRestore() && mouseX >= splitButtons()) {
-                restoreSkin();
-            } else {
-                applySkin();
-            }
+        int buttonLeft = previewX + BUTTON_INSET;
+        int buttonRight = previewX + previewWidth - BUTTON_INSET;
+        int applyRight = canRestore() ? splitButtons() - 2 : buttonRight;
+        if (contains(mouseX, mouseY, buttonLeft, buttonY(), applyRight - buttonLeft, BUTTON_HEIGHT)) {
+            applySkin();
             return true;
+        }
+        int restoreLeft = splitButtons() + 2;
+        if (canRestore() && contains(mouseX, mouseY, restoreLeft, buttonY(), buttonRight - restoreLeft, BUTTON_HEIGHT)) {
+            return restoreSkin();
         }
         rotating = contains(mouseX, mouseY, previewX, cellsY, previewWidth, buttonY() - cellsY);
         return rotating;
@@ -318,7 +326,7 @@ final class WardrobeScreen extends Screen {
     }
 
     private int buttonY() {
-        return cellsY + cellsHeight - 21;
+        return cellsY + cellsHeight - BUTTON_HEIGHT;
     }
 
     private static boolean contains(double x, double y, int left, int top, int width, int height) {
