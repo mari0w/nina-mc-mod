@@ -113,7 +113,7 @@ def bedResources = tasks.register('generateBedResources') {
             }
             writeJson("models/${icon}", [textures: materials, elements: bed.elements.collect {
                 elementModel([from: miniature(it.take(3)), to: miniature(it[3..5]), material: it[6], faces: faces])
-            }, display: [gui: [rotation: [30, 225, 0], translation: [0, 0, 0],
+            }, display: [gui: [rotation: [30, 45, 0], translation: [0, 0, 0],
                 scale: bed.width == 2 ? [0.78, 0.78, 0.78] : [0.92, 0.92, 0.92]]]])
 
             def paletteModels = options.palettes.collect { palette ->

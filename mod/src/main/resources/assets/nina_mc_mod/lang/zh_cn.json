@@ -1,4 +1,9 @@
 {
+  "subtitles.nina_mc_mod.toilet.flush": "马桶冲水",
+  "block.nina_mc_mod.toilet": "马桶",
+  "nina_mc_mod.furniture.toilet.classic": "经典分体式",
+  "nina_mc_mod.furniture.toilet.one_piece": "圆润一体式",
+  "nina_mc_mod.furniture.toilet.compact": "低背无水箱",
   "nina_mc_mod.furniture.furniture_bed.size": "占地 %s × 2 格",
   "block.nina_mc_mod.furniture_bed": "家具床",
   "nina_mc_mod.furniture.furniture_bed.oak": "浅橡木单人床",

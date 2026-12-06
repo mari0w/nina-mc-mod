@@ -1,4 +1,9 @@
 {
+  "subtitles.nina_mc_mod.toilet.flush": "Toilet flushes",
+  "block.nina_mc_mod.toilet": "Toilet",
+  "nina_mc_mod.furniture.toilet.classic": "Classic Two-Piece",
+  "nina_mc_mod.furniture.toilet.one_piece": "Rounded One-Piece",
+  "nina_mc_mod.furniture.toilet.compact": "Low-Profile Tankless",
   "nina_mc_mod.furniture.furniture_bed.size": "%s × 2 blocks",
   "block.nina_mc_mod.furniture_bed": "Furniture Bed",
   "nina_mc_mod.furniture.furniture_bed.oak": "Natural Oak Single",

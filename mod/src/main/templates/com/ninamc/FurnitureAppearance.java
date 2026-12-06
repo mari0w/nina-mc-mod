@@ -140,6 +140,7 @@ final class FurnitureAppearance {
         TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
+        TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
         FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
 
         final String id;

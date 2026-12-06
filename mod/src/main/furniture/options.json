@@ -21,6 +21,14 @@
     "christmas_tree": {
       "styles": ["natural", "classic", "snowy", "frost", "candy", "party"]
     },
+    "toilet": {
+      "styles": ["classic", "one_piece", "compact"],
+      "tints": {
+        "ceramic": ["toilet_ceramic", 0],
+        "seat": ["toilet_seat", 18],
+        "interior": ["toilet_interior", -13]
+      }
+    },
     "furniture_bed": {
       "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
     },

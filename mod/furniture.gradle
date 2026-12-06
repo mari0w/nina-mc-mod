@@ -4,6 +4,9 @@ import groovy.json.JsonSlurper
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
+def toiletModelFile = file('src/main/furniture/toilet.gradle')
+apply from: toiletModelFile
+
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
 ext.furniturePaletteValues = options.palettes.collect {
@@ -26,7 +29,7 @@ ext.christmasTreeParts = tree.parts.collect { part ->
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -84,6 +87,9 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 def styleModels = parts.collect { part ->
                     styleIndex == 0 ? "block/${kind}${part}".toString()
                         : "block/furniture/${kind}/${style}${part}".toString()
+                }
+                if (kind == 'toilet') {
+                    writeJson("models/${styleModels.first()}", toiletModel(style))
                 }
                 def inventoryModel = styleModels.first()
                 if (design.stacked) {

@@ -46,6 +46,7 @@ public final class NinaMod implements ModInitializer {
         InventoryTrash.register();
         TrashCan.register();
         ChristmasTree.register();
+        Toilet.register();
         FurnitureBed.register();
         FurnitureAppearance.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
