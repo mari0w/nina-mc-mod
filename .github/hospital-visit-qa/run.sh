@@ -60,26 +60,8 @@ touch "$qa/wake"
 await_log 15 HOSPITAL_RESTRICTED_OK "$qa/server.log"
 printf 'test_hospital_boundary\n' >&8
 await_log 12 HOSPITAL_BOUNDARY_OK "$qa/server.log"
-inventory_shot() {
- printf '%s' "$1" > "$qa/open-inventory"
- await_log 15 "HOSPITAL_INVENTORY_OK $1" "$qa/client.log"
- sleep 1
- screenshot "Nina-Injured-$1"
- touch "$qa/close-inventory"
- sleep .65
-}
-printf 'tp NinaQA 2.5 80 -2.3 0 5\n' >&8
-inventory_shot Adult-No-Armor
-equip() {
- local material="$1"
- printf 'item replace entity NinaQA armor.head with %s\nitem replace entity NinaQA armor.chest with %s\nitem replace entity NinaQA armor.legs with %s\nitem replace entity NinaQA armor.feet with %s\n' "$material" "$material" "$material" "$material" >&8
-}
-printf 'item replace entity NinaQA armor.head with minecraft:iron_helmet\nitem replace entity NinaQA armor.chest with minecraft:iron_chestplate\nitem replace entity NinaQA armor.legs with minecraft:iron_leggings\nitem replace entity NinaQA armor.feet with minecraft:iron_boots\n' >&8
-inventory_shot Adult-With-Armor
-printf 'test_hospital_baby\n' >&8
-inventory_shot Baby-With-Armor
-equip minecraft:air
-inventory_shot Baby-No-Armor
+printf 'test_hospital_actions_locked\n' >&8
+await_log 15 HOSPITAL_ACTIONS_LOCKED_OK "$qa/server.log"
 printf 'test_hospital_consult\ntp NinaQA 2.5 80 -2.3 0 5\n' >&8
 sleep 1.5
 touch "$qa/consult"
@@ -87,10 +69,12 @@ await_log 14 HOSPITAL_INTERACTED_OK "$qa/client.log"
 sleep 1.5
 touch "$qa/start-treatment"
 await_log 15 HOSPITAL_PROGRESS_SYNC_OK "$qa/client.log"
-screenshot Nina-Treatment-Countdown-Start
+printf 'test_hospital_actions_locked\n' >&8
 await_log 16 'HOSPITAL_COUNTDOWN 21$' "$qa/client.log"
-screenshot Nina-Treatment-Countdown-Later
 await_log 44 HOSPITAL_RECOVERY_OK "$qa/server.log"
+test "$(grep -c HOSPITAL_ACTIONS_LOCKED_OK "$qa/server.log")" = 2
+printf 'test_hospital_actions_recovered\n' >&8
+await_log 15 HOSPITAL_ACTIONS_RECOVERED_OK "$qa/server.log"
 grep -Eo 'HOSPITAL_[A-Z_]+' "$qa/server.log" "$qa/client.log"
 printf 'stop\n' >&8
 wait "$spid"

@@ -6,7 +6,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -63,6 +71,18 @@ public final class HospitalServerSmoke implements ModInitializer {
                 phase = 3;
                 return 1;
             }));
+            dispatcher.register(Commands.literal("test_hospital_actions_locked").executes(context -> {
+                var player = context.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
+                verifyActions(player, true);
+                System.out.println("HOSPITAL_ACTIONS_LOCKED_OK");
+                return 1;
+            }));
+            dispatcher.register(Commands.literal("test_hospital_actions_recovered").executes(context -> {
+                var player = context.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
+                verifyActions(player, false);
+                System.out.println("HOSPITAL_ACTIONS_RECOVERED_OK");
+                return 1;
+            }));
             dispatcher.register(Commands.literal("test_hospital_consult").executes(context -> {
                 var player = context.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
                 require(HospitalRecovery.isPatient(player), "must be a patient before treatment");
@@ -101,6 +121,66 @@ public final class HospitalServerSmoke implements ModInitializer {
                 System.out.println("HOSPITAL_RECOVERY_OK");
             }
         });
+    }
+
+    private static void verifyActions(ServerPlayer player, boolean injured) {
+        require(HospitalRecovery.isPatient(player) == injured, "expected hospital status");
+        var level = player.level();
+        var block = new BlockPos(4, 80, -4);
+        var wheat = (CropBlock) Blocks.WHEAT;
+        var previousMain = player.getMainHandItem();
+        var previousOff = player.getOffhandItem();
+        var oldMode = player.gameMode.getGameModeForPlayer();
+        var target = EntityType.COW.create(level, EntitySpawnReason.TRIGGERED);
+        require(target != null, "create test target");
+        target.setPos(player.getX() + 1, player.getY(), player.getZ());
+        require(level.addFreshEntity(target), "spawn test target");
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+            float health = target.getHealth();
+            player.attack(target);
+            require(injured ? target.getHealth() == health : target.getHealth() < health, "melee attack");
+            if (injured) {
+                require(!target.hurtServer(level, level.damageSources().playerAttack(player), 1),
+                    "patient-attributed damage is rejected");
+            }
+
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            for (var mode : new GameType[] {GameType.SURVIVAL, GameType.CREATIVE}) {
+                player.setGameMode(mode);
+                for (var candidate : new Block[] {Blocks.DIRT, Blocks.OAK_LOG}) {
+                    level.setBlockAndUpdate(block, candidate.defaultBlockState());
+                    var result = AttackBlockCallback.EVENT.invoker().interact(
+                        player, level, InteractionHand.MAIN_HAND, block, Direction.UP);
+                    require(result == (injured ? InteractionResult.FAIL : InteractionResult.PASS), "block swing");
+                    require(player.gameMode.destroyBlock(block) != injured, "server block break");
+                    require(level.getBlockState(block).is(candidate) == injured, "block remains when injured");
+                }
+            }
+
+            player.setGameMode(GameType.SURVIVAL);
+            level.setBlockAndUpdate(block.below(), Blocks.FARMLAND.defaultBlockState());
+            level.setBlockAndUpdate(block, wheat.getStateForAge(wheat.getMaxAge()));
+            require(CropHarvesting.predictsHarvest(player, level, InteractionHand.MAIN_HAND, block) != injured,
+                "right-click harvest eligibility");
+
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.ARROW));
+            for (var item : new net.minecraft.world.item.Item[] {Items.BOW, Items.CROSSBOW}) {
+                var weapon = new ItemStack(item);
+                player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+                var result = player.gameMode.useItem(player, level, weapon, InteractionHand.MAIN_HAND);
+                require(injured ? result == InteractionResult.FAIL && !player.isUsingItem() : player.isUsingItem(),
+                    "projectile weapon use");
+                player.stopUsingItem();
+            }
+        } finally {
+            target.discard();
+            level.removeBlock(block, false);
+            level.setBlockAndUpdate(block.below(), Blocks.POLISHED_DIORITE.defaultBlockState());
+            player.setItemInHand(InteractionHand.MAIN_HAND, previousMain);
+            player.setItemInHand(InteractionHand.OFF_HAND, previousOff);
+            player.setGameMode(oldMode);
+        }
     }
 
     private static void require(boolean valid, String description) {
