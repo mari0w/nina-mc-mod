@@ -1,4 +1,9 @@
 {
+  "block.nina_mc_mod.refrigerator": "Modern Refrigerator",
+  "nina_mc_mod.furniture.refrigerator.cream_single": "Cream Single Door",
+  "nina_mc_mod.furniture.refrigerator.glass_single": "Smoked Glass Single Door",
+  "nina_mc_mod.furniture.refrigerator.stacked_double": "Mist Blue Top-and-Bottom Double Door",
+  "nina_mc_mod.furniture.refrigerator.side_by_side": "Brushed Steel Side-by-Side",
   "block.nina_mc_mod.xiaobai_bowls": "Xiaobai’s Double Bowl",
   "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "Ceramic",
   "nina_mc_mod.furniture.xiaobai_bowls.oak": "Oak Tray",
