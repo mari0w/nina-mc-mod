@@ -6,6 +6,16 @@ import org.junit.jupiter.api.Test;
 
 final class WardrobeGridTest {
     @Test
+    void oneOutfitRemainsSelectedWhileNavigatingOrScrolling() {
+        var grid = new WardrobeGrid(1, -1);
+        grid.scroll(1);
+        grid.move(1, 1);
+        assertEquals(0, grid.selected());
+        assertEquals(0, grid.first());
+        assertEquals(1, grid.last());
+    }
+
+    @Test
     void movingDownRevealsTheThirdRowAndPreservesTheColumn() {
         var grid = new WardrobeGrid(12, 2);
         grid.move(0, 1);

@@ -196,6 +196,9 @@ final class NinaController {
             if (Math.abs(sample.look().x()) > 0.18f) {
                 wardrobe.rotate(sample.look().x() * 5.5f);
             }
+            if (pressed.contains(GamepadButton.Y) && wardrobe.restoreSkin()) {
+                return;
+            }
             if (pressed.contains(GamepadButton.A)) {
                 wardrobe.applySkin();
             }

@@ -100,5 +100,6 @@
   "nina_mc_mod.chest.place_blocked": "你还抱着箱子。请换个空位再放下。",
   "block.nina_mc_mod.wardrobe": "衣柜",
   "nina_mc_mod.wardrobe.apply": "穿上",
-  "nina_mc_mod.wardrobe.rotate": "拖动或右摇杆旋转"
+  "nina_mc_mod.wardrobe.rotate": "拖动或右摇杆旋转",
+  "nina_mc_mod.wardrobe.restore": "恢复原样"
 }

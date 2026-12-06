@@ -18,6 +18,7 @@ ${mouseButtonEventImport}
 
 final class WardrobeScreen extends Screen {
     private static final int GAP = 3;
+    private static final int BUTTON_HEIGHT = 17;
     private static final int LIGHT_EDGE = 0xFFFCF8EB;
     private static final int DARK_EDGE = 0xFF55534B;
     private static final int PANEL = 0xFFE4DFD0;
@@ -66,11 +67,15 @@ final class WardrobeScreen extends Screen {
             }
             skins = List.copyOf(options);
         }
-        cardWidth = Math.clamp((width - 118) / WardrobeGrid.COLUMNS - GAP, 25, 45);
-        cardHeight = Math.clamp((height - 54) / WardrobeGrid.ROWS, 44, 74);
-        cellsWidth = WardrobeGrid.COLUMNS * (cardWidth + GAP) - GAP;
-        cellsHeight = WardrobeGrid.ROWS * (cardHeight + GAP) - GAP;
-        previewWidth = Math.clamp(width - cellsWidth - 36, 63, 100);
+        int columns = Math.min(WardrobeGrid.COLUMNS, skins.size());
+        int rows = Math.min(WardrobeGrid.ROWS, grid.totalRows());
+        boolean single = skins.size() == 1;
+        cardWidth = single ? 76 : Math.clamp((width - 118) / WardrobeGrid.COLUMNS - GAP, 25, 45);
+        cardHeight = single ? Math.clamp(height - 62, 72, 126)
+            : Math.clamp((height - 54) / WardrobeGrid.ROWS, 44, 74);
+        cellsWidth = columns * (cardWidth + GAP) - GAP;
+        cellsHeight = rows * (cardHeight + GAP) - GAP;
+        previewWidth = Math.clamp(width - cellsWidth - 36, 63, single ? 114 : 100);
         int panelWidth = cellsWidth + previewWidth + 31;
         left = (width - panelWidth) / 2;
         top = (height - cellsHeight - 53) / 2;
@@ -105,12 +110,14 @@ final class WardrobeScreen extends Screen {
             figure(graphics, skins.get(index), -18f, x + 3, y + 3, x + cardWidth - 3, y + cardHeight - 3);
         }
 
-        int trackX = cellsX + cellsWidth + 4;
-        graphics.fill(trackX, cellsY, trackX + 5, cellsY + cellsHeight, DARK_EDGE);
-        int thumb = Math.max(8, cellsHeight * WardrobeGrid.ROWS / grid.totalRows());
-        int travel = cellsHeight - thumb;
-        int offset = travel * grid.topRow() / Math.max(1, grid.totalRows() - WardrobeGrid.ROWS);
-        graphics.fill(trackX + 1, cellsY + offset, trackX + 4, cellsY + offset + thumb, LIGHT_EDGE);
+        if (canScroll()) {
+            int trackX = cellsX + cellsWidth + 4;
+            graphics.fill(trackX, cellsY, trackX + 5, cellsY + cellsHeight, DARK_EDGE);
+            int thumb = Math.max(8, cellsHeight * WardrobeGrid.ROWS / grid.totalRows());
+            int travel = cellsHeight - thumb;
+            int offset = travel * grid.topRow() / (grid.totalRows() - WardrobeGrid.ROWS);
+            graphics.fill(trackX + 1, cellsY + offset, trackX + 4, cellsY + offset + thumb, LIGHT_EDGE);
+        }
 
         frame(graphics, previewX, cellsY, previewX + previewWidth, cellsY + cellsHeight, PREVIEW, DARK_EDGE, LIGHT_EDGE);
         int buttonY = buttonY();
@@ -118,15 +125,24 @@ final class WardrobeScreen extends Screen {
             0xFF7E8276, 0xFF535A50);
         figure(graphics, skins.get(grid.selected()), rotation, previewX + 4, cellsY + 4,
             previewX + previewWidth - 4, buttonY - 5);
-        var apply = label(Component.translatable("nina_mc_mod.wardrobe.apply"), "wardrobe");
-        boolean hover = contains(mouseX, mouseY, previewX + 4, buttonY, previewWidth - 8, 17);
-        frame(graphics, previewX + 4, buttonY, previewX + previewWidth - 4, buttonY + 17,
-            hover ? 0xFFDEECD9 : 0xFFC2D7BB, 0xFFF2F9EE, FOCUS);
-        graphics.${hudText}(font, apply, previewX + (previewWidth - font.width(apply)) / 2, buttonY + 3,
-            0xFF1E3527, false);
+        int applyRight = canRestore() ? splitButtons() - 1 : previewX + previewWidth - 4;
+        actionButton(graphics, "nina_mc_mod.wardrobe.apply", previewX + 4, applyRight, mouseX, mouseY, true);
+        if (canRestore()) {
+            actionButton(graphics, "nina_mc_mod.wardrobe.restore", splitButtons() + 1,
+                previewX + previewWidth - 4, mouseX, mouseY, false);
+        }
         var turn = label(Component.translatable("nina_mc_mod.wardrobe.rotate"), "wardrobe");
         graphics.${hudText}(font, turn, previewX + (previewWidth - font.width(turn)) / 2, bottom - 14,
             0xFF3A3C35, false);
+    }
+
+    private void actionButton(${hudGraphics} graphics, String key, int x, int right, int mouseX, int mouseY, boolean primary) {
+        int y = buttonY();
+        boolean hover = contains(mouseX, mouseY, x, y, right - x, BUTTON_HEIGHT);
+        int color = hover ? 0xFFDEECD9 : primary ? 0xFFC2D7BB : PANEL;
+        frame(graphics, x, y, right, y + BUTTON_HEIGHT, color, LIGHT_EDGE, FOCUS);
+        var text = label(Component.translatable(key), "wardrobe");
+        graphics.${hudText}(font, text, x + (right - x - font.width(text)) / 2, y + 3, 0xFF1E3527, false);
     }
 
     private static Component label(Component component, String fontName) {
@@ -178,13 +194,17 @@ final class WardrobeScreen extends Screen {
             }
             return true;
         }
-        if (contains(mouseX, mouseY, cellsX + cellsWidth, cellsY, 12, cellsHeight)) {
+        if (canScroll() && contains(mouseX, mouseY, cellsX + cellsWidth, cellsY, 12, cellsHeight)) {
             scrolling = true;
             scrollbar(mouseY);
             return true;
         }
-        if (contains(mouseX, mouseY, previewX + 4, buttonY(), previewWidth - 8, 17)) {
-            applySkin();
+        if (contains(mouseX, mouseY, previewX + 4, buttonY(), previewWidth - 8, BUTTON_HEIGHT)) {
+            if (canRestore() && mouseX >= splitButtons()) {
+                restoreSkin();
+            } else {
+                applySkin();
+            }
             return true;
         }
         rotating = contains(mouseX, mouseY, previewX, cellsY, previewWidth, buttonY() - cellsY);
@@ -214,7 +234,7 @@ final class WardrobeScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (vertical == 0 || !contains(mouseX, mouseY, left, top, right - left, bottom - top)) {
+        if (vertical == 0 || !canScroll() || !contains(mouseX, mouseY, left, top, right - left, bottom - top)) {
             return false;
         }
         grid.scroll(vertical > 0 ? -1 : 1);
@@ -229,6 +249,10 @@ final class WardrobeScreen extends Screen {
         }
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_SPACE) {
             applySkin();
+            return true;
+        }
+        if (key == InputConstants.KEY_R && canRestore()) {
+            restoreSkin();
             return true;
         }
         if (key == InputConstants.KEY_Q || key == InputConstants.KEY_E) {
@@ -251,8 +275,28 @@ final class WardrobeScreen extends Screen {
     }
 
     void applySkin() {
+        choose(Wardrobe.SKINS.get(grid.selected()));
+    }
+
+    boolean restoreSkin() {
+        if (!canRestore()) {
+            return false;
+        }
+        choose(Wardrobe.ORIGINAL);
+        return true;
+    }
+
+    private boolean canRestore() {
+        return !Wardrobe.ORIGINAL.equals(opened.skin());
+    }
+
+    private boolean canScroll() {
+        return grid.totalRows() > WardrobeGrid.ROWS;
+    }
+
+    private void choose(String id) {
         if (ClientPlayNetworking.canSend(Wardrobe.Choose.TYPE)) {
-            ClientPlayNetworking.send(new Wardrobe.Choose(opened.position(), Wardrobe.SKINS.get(grid.selected())));
+            ClientPlayNetworking.send(new Wardrobe.Choose(opened.position(), id));
             onClose();
         }
     }
@@ -265,6 +309,10 @@ final class WardrobeScreen extends Screen {
         int range = Math.max(0, grid.totalRows() - WardrobeGrid.ROWS);
         int row = (int) Math.round((y - cellsY) * range / cellsHeight);
         grid.scroll(row - grid.topRow());
+    }
+
+    private int splitButtons() {
+        return previewX + previewWidth / 2;
     }
 
     private int buttonY() {

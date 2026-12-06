@@ -19,8 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class Wardrobe {
     public static final String ORIGINAL = "original";
-    public static final List<String> SKINS = List.of(ORIGINAL, "olive", "overalls", "raincoat", "stripes", "charcoal",
-        "hoodie", "lilac", "teal", "umber", "navy", "plum");
+    public static final List<String> SKINS = List.of("olive");
     private static final AttachmentType<String> WORN = AttachmentRegistry.create(Platform.id("wardrobe_skin"),
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> SKIN = ByteBufCodecs.stringUtf8(24);
@@ -55,7 +54,7 @@ public final class Wardrobe {
 
     private static void choose(ServerPlayer player, Choose request) {
         double reach = player.blockInteractionRange() + 1;
-        if (!SKINS.contains(request.skin()) || player.isSpectator()
+        if (!canWear(request.skin()) || player.isSpectator()
             || player.getEyePosition().distanceToSqr(Vec3.atCenterOf(request.position())) > reach * reach
             || !player.level().isLoaded(request.position())
             || !player.level().getBlockState(request.position()).is(WardrobeBlock.BLOCK)) {
@@ -75,7 +74,11 @@ public final class Wardrobe {
 
     private static String skin(ServerPlayer player) {
         String value = ((AttachmentTarget) player).getAttachedOrElse(WORN, ORIGINAL);
-        return SKINS.contains(value) ? value : ORIGINAL;
+        return canWear(value) ? value : ORIGINAL;
+    }
+
+    private static boolean canWear(String style) {
+        return ORIGINAL.equals(style) || SKINS.contains(style);
     }
 
     private static void send(ServerPlayer recipient, UUID player, String skin) {
