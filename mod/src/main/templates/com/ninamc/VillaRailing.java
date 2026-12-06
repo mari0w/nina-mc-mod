@@ -36,6 +36,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -246,18 +247,22 @@ final class VillaRailing extends Block {
         public InteractionResult useOn(UseOnContext context) {
             var level = context.getLevel();
             var support = context.getClickedPos();
-            if (context.getClickedFace() != Direction.UP || level.getBlockState(support).is(BLOCK)) {
+            var profile = profileAt(level, support);
+            var player = context.getPlayer();
+            var face = context.getClickedFace();
+            if (profile == null || player == null || face == Direction.DOWN
+                || face != Direction.UP && profile == Profile.FLAT) {
                 return InteractionResult.PASS;
             }
             var pos = support.above();
             var placed = level.getBlockState(pos);
-            if (!placed.is(BLOCK)) {
-                return super.useOn(context);
-            }
-            var player = context.getPlayer();
-            var profile = profileAt(level, support);
-            if (profile == null || player == null || !level.mayInteract(player, pos) || !level.mayInteract(player, support)) {
+            if (!level.mayInteract(player, pos) || !level.mayInteract(player, support)) {
                 return InteractionResult.FAIL;
+            }
+            if (!placed.is(BLOCK)) {
+                // A click on the front riser attaches to the stair above the same block footprint.
+                var top = new BlockHitResult(context.getClickLocation(), Direction.UP, support, context.isInside());
+                return place(new BlockPlaceContext(player, context.getHand(), context.getItemInHand(), top));
             }
             int mask = edges(placed);
             int edge = 1 << edgeAt(pos, context.getClickLocation(), profile);

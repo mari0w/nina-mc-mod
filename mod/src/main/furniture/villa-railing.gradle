@@ -1,3 +1,22 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.generateVillaRailingGlass = { File output ->
+    def glass = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+    for (int y = 0; y < 64; y++) {
+        for (int x = 0; x < 64; x++) {
+            int diagonal = x + y
+            boolean reflection = diagonal in 38..42 || diagonal in 49..50
+            int opacity = reflection ? 111 : 59 + y.intdiv(5)
+            int color = reflection ? 0xe6f5f5 : 0x81acb8
+            glass.setRGB(x, y, (opacity << 24) | color)
+        }
+    }
+    def target = new File(output, 'textures/block/villa_railing_glass.png')
+    target.parentFile.mkdirs()
+    ImageIO.write(glass, 'PNG', target)
+}
+
 ext.generateVillaRailing = { options, imagePaths, writeJson, selection ->
     def id = 'villa_railing'
     def design = options.furniture[id]
@@ -23,7 +42,7 @@ ext.generateVillaRailing = { options, imagePaths, writeJson, selection ->
             particle: "#${post}".toString()
         ]
         if (glass) {
-            textures.glass = [sprite: 'nina_mc_mod:block/kitchen_cabinet/glass', force_translucent: true]
+            textures.glass = [sprite: 'nina_mc_mod:block/villa_railing_glass', force_translucent: true]
         }
 
         def makeMesh = { profile ->
@@ -65,7 +84,9 @@ ext.generateVillaRailing = { options, imagePaths, writeJson, selection ->
                     double left = strip * (16.0 / 24)
                     double right = (strip + 1) * (16.0 / 24)
                     double top = heightAt((left + right) / 2) - .23
-                    box([center - .065, top - 13.15, left], [center + .065, top, right], 'glass', ['west', 'east'])
+                    def panel = box([center - .065, top - 13.15, left], [center + .065, top, right], 'glass', ['west', 'east'])
+                    panel.faces.west.uv = [left, 0, right, 16]
+                    panel.faces.east.uv = [16 - right, 0, 16 - left, 16]
                 }
                 if (slope == 0) {
                     rail(-13.39, .41, .66, 'metal')

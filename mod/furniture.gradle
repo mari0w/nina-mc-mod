@@ -103,6 +103,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             }
         }
         generateCabinetMaterials(output)
+        generateVillaRailingGlass(output)
         def imagePaths = [:]
         generateLampResources(options, output, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
