@@ -165,6 +165,11 @@ final class FurnitureAppearance {
             if (!FurnitureBed.complete(level, pos)) {
                 return;
             }
+        } else if (kind == Kind.TELEVISION) {
+            pos = Television.root(hit, state);
+            if (!level.isLoaded(pos) || !Television.canEdit(level, pos, level.getBlockState(pos), player)) {
+                return;
+            }
         } else if (state.getBlock() instanceof KitchenAppliance appliance) {
             pos = KitchenAppliance.root(hit, state);
             if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
@@ -175,7 +180,8 @@ final class FurnitureAppearance {
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
-        var anchor = table != null || sofa != null || state.getBlock() instanceof KitchenAppliance ? hit : pos;
+        var anchor = table != null || sofa != null || kind == Kind.TELEVISION || state.getBlock() instanceof KitchenAppliance
+            ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
         }
@@ -187,6 +193,11 @@ final class FurnitureAppearance {
         BlockEntity adjustablePart = null;
         int firstDimension = sofa != null ? sofa.seats() : table == null ? 0 : table.length();
         int secondDimension = table == null ? 0 : table.width();
+        if (kind == Kind.TELEVISION) {
+            var size = Television.size(base);
+            firstDimension = size.width();
+            secondDimension = size.height();
+        }
         if (kind == Kind.CURTAIN) {
             if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
                 return;
@@ -310,6 +321,14 @@ final class FurnitureAppearance {
             KitchenCabinet.changeAppearance(level, player, pos, state, request.style, palette);
             return;
         }
+        if (kind == Kind.TELEVISION) {
+            var anchorState = level.getBlockState(editing.anchor);
+            if (anchorState.is(Television.BLOCK) && Television.root(editing.anchor, anchorState).equals(pos)) {
+                Television.changeAppearance(level, pos, state, player, request.style, palette,
+                    request.firstDimension, request.secondDimension);
+            }
+            return;
+        }
         if (kind == Kind.WASHING_MACHINE) {
             WashingMachine.applyAppearance(level, player, pos, state, request.style, palette);
             return;
@@ -365,7 +384,8 @@ final class FurnitureAppearance {
         MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
         VILLA_RAILING("villa_railing", () -> VillaRailing.BLOCK, List.of(${villaRailingStyles}), false),
         FIREPLACE("fireplace", () -> Fireplace.BLOCK, List.of(${fireplaceStyles}), false),
-        BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false);
+        BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false),
+        TELEVISION("television", () -> Television.BLOCK, List.of(${televisionStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
