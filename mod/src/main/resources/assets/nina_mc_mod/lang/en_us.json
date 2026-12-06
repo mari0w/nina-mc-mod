@@ -1,4 +1,6 @@
 {
+  "block.nina_mc_mod.trash_can": "Trash Can",
+  "nina_mc_mod.trash_can.discard": "Permanently discards the whole stack",
   "block.nina_mc_mod.storage_hub": "Storage Hub",
   "nina_mc_mod.storage.category.all": "All",
   "nina_mc_mod.storage.category.building": "Blocks",
