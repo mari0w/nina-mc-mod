@@ -178,7 +178,7 @@ public final class NinaGamepadScreen extends KeyboardBindingScreen {
         var updated = new Settings(current.chainLimit(), current.treeLimit(), current.sortKey(), current.chainKey(),
             current.sortGamepad(), current.chainGamepad(), current.minimapEnabled(),
             new GamepadControls(enabled, rumbleEnabled, draft), current.lightLevelsKey(), current.lightLevelsEnabled(),
-            current.friendlyFireEnabled());
+            current.friendlyFireEnabled(), current.blockOutlineEnabled());
         try {
             NinaMod.saveSettings(updated);
             onClose();

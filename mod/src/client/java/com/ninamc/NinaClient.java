@@ -187,6 +187,10 @@ public final class NinaClient implements ClientModInitializer {
         };
     }
 
+    public static boolean blockOutlineEnabled() {
+        return NinaMod.settings().blockOutlineEnabled();
+    }
+
     public static boolean controllerHeld(KeyMapping mapping) {
         return CONTROLLER.held(mapping) && Minecraft.getInstance().isWindowActive()
             && ClientPlatform.screen(Minecraft.getInstance()) == null;

@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_${javaRelease}",
   "client": [
     "NinaOptionsScreenMixin",
+    "NinaBlockOutlineMixin",
     "NinaControllerKeyMixin",
     "NinaControllerMovementMixin",
     "NinaControllerFrameMixin",

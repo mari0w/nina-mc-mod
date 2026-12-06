@@ -125,6 +125,18 @@ final class SettingsTest {
     }
 
     @Test
+    void preservesAnExplicitlyHiddenBlockOutlineAcrossOtherSettingChanges() {
+        var values = new Properties();
+        assertTrue(Settings.from(values).blockOutlineEnabled());
+        values.setProperty("blockOutlineEnabled", " FALSE ");
+        var settings = Settings.from(values).withLightLevelsEnabled(true);
+
+        assertFalse(settings.blockOutlineEnabled());
+        assertFalse(Settings.from(settings.toProperties()).blockOutlineEnabled());
+        assertTrue(Settings.from(Settings.defaults()).blockOutlineEnabled());
+    }
+
+    @Test
     void friendlyFireDefaultsToOffAndKeepsAnExplicitOptIn() {
         assertFalse(Settings.from(Settings.defaults()).friendlyFireEnabled());
         assertFalse(Settings.from(new Properties()).friendlyFireEnabled());

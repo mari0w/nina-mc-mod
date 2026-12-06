@@ -19,7 +19,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     public static final Component TITLE = Component.translatable("nina_mc_mod.settings.title");
     private static final int PANEL_WIDTH = 300;
     private static final int INPUT_WIDTH = 150;
-    private static final int ROW_HEIGHT = 21;
+    private static final int ROW_HEIGHT = 20;
     private static final int WIDGET_HEIGHT = 20;
 
     private final Screen parent;
@@ -33,6 +33,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private boolean minimapEnabled;
     private boolean lightLevelsEnabled;
     private boolean friendlyFireEnabled;
+    private boolean blockOutlineEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
     private Button lightLevelsKeyButton;
@@ -44,6 +45,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private Button minimapToggle;
     private Button lightLevelsToggle;
     private Button friendlyFireToggle;
+    private Button blockOutlineToggle;
     private StringWidget status;
 
     private NinaSettingsScreen(Screen parent) {
@@ -59,7 +61,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     @Override
     protected void init() {
         int left = (width - PANEL_WIDTH) / 2;
-        int top = Math.max(24, (height - 208) / 2);
+        int top = Math.max(23, (height - 193) / 2);
         int inputX = left + PANEL_WIDTH - INPUT_WIDTH;
         capturing = null;
 
@@ -99,14 +101,23 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         }).bounds(inputX + 78, lightRow, INPUT_WIDTH - 78, WIDGET_HEIGHT).build());
         lightLevelsToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.light_levels_help")));
 
+        int outlineRow = top + ROW_HEIGHT * 8;
+        addLabel("block_outline", left, outlineRow);
+        blockOutlineToggle = addRenderableWidget(Button.builder(blockOutlineToggleText(), button -> {
+            blockOutlineEnabled = !blockOutlineEnabled;
+            button.setMessage(blockOutlineToggleText());
+        }).bounds(inputX, outlineRow, INPUT_WIDTH, WIDGET_HEIGHT).build());
+        blockOutlineToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.block_outline_help")));
+
         Tooltip controllerHelp = Tooltip.create(Component.translatable("nina_mc_mod.settings.gamepad_help"));
         sortGamepadBox.setTooltip(controllerHelp);
         chainGamepadBox.setTooltip(controllerHelp);
         limitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.limit_help")));
         treeLimitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.tree_limit_help")));
 
-        status = addRenderableWidget(new StringWidget(left, top + 170, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
-        int footer = top + 188;
+        int statusRow = top + ROW_HEIGHT * 9;
+        status = addRenderableWidget(new StringWidget(left, statusRow, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
+        int footer = statusRow + 16;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> resetDraft())
             .bounds(left, footer, 96, WIDGET_HEIGHT).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
@@ -125,6 +136,10 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
 
     private Component friendlyFireToggleText() {
         return Component.translatable(friendlyFireEnabled ? "options.on" : "options.off");
+    }
+
+    private Component blockOutlineToggleText() {
+        return Component.translatable(blockOutlineEnabled ? "options.on" : "options.off");
     }
 
     private void addLabel(String name, int left, int y) {
@@ -188,6 +203,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         minimapEnabled = settings.minimapEnabled();
         lightLevelsEnabled = settings.lightLevelsEnabled();
         friendlyFireEnabled = settings.friendlyFireEnabled();
+        blockOutlineEnabled = settings.blockOutlineEnabled();
     }
 
     private void resetDraft() {
@@ -199,6 +215,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         minimapToggle.setMessage(minimapToggleText());
         lightLevelsToggle.setMessage(lightLevelsToggleText());
         friendlyFireToggle.setMessage(friendlyFireToggleText());
+        blockOutlineToggle.setMessage(blockOutlineToggleText());
         capturing = null;
         updateKeyLabels();
         status.setMessage(CommonComponents.EMPTY);
@@ -220,7 +237,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
                 minimapEnabled, NinaMod.settings().gamepadControls(), lightLevelsKey.getName(),
-                lightLevelsEnabled, friendlyFireEnabled);
+                lightLevelsEnabled, friendlyFireEnabled, blockOutlineEnabled);
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;
