@@ -152,9 +152,12 @@ final class ChristmasTree extends Block {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer viewer && level instanceof ServerLevel world) {
-            var style = FurnitureAppearance.Kind.CHRISTMAS_TREE.style;
-            changeAppearance(viewer, world, root(pos, state), (state.getValue(style) + 1) % style.getPossibleValues().size(),
-                state.getValue(FurnitureAppearance.COLOR));
+            var kind = FurnitureAppearance.Kind.CHRISTMAS_TREE;
+            var anchor = root(pos, state);
+            int style = (state.getValue(kind.style) + 1) % kind.styles.size();
+            var palette = state.getValue(FurnitureAppearance.COLOR);
+            changeAppearance(viewer, world, anchor, style, palette);
+            FurnitureAppearance.rememberApplied(viewer, kind, anchor, style, palette);
         }
         return InteractionResult.SUCCESS;
     }

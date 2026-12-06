@@ -152,7 +152,7 @@ final class Television extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        var appearance = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        var appearance = FurnitureAppearance.placementProperties(context, KIND);
         var style = appearance.get(KIND.style);
         var color = appearance.get(FurnitureAppearance.COLOR);
         var face = context.getClickedFace();

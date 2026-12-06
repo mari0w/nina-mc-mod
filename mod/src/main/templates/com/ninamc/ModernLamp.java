@@ -5,7 +5,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -117,12 +115,8 @@ class ModernLamp extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        var appearance = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        var style = appearance.get(STYLE);
-        var color = appearance.get(FurnitureAppearance.COLOR);
-        var state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
-            .setValue(STYLE, style == null ? 0 : style)
-            .setValue(FurnitureAppearance.COLOR, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);
+        var state = FurnitureAppearance.placementAppearance(defaultBlockState(), context)
+            .setValue(FACING, context.getHorizontalDirection().getOpposite());
         return hasSpace(context.getLevel(), context.getClickedPos(), context.getPlayer(), state, 1) ? state : null;
     }
 
