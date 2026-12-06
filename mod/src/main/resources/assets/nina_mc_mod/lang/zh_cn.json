@@ -97,5 +97,8 @@
   "nina_mc_mod.light_levels.disabled": "地面光照数字已关闭",
   "nina_mc_mod.chest.picked_up": "已抱起箱子。结束潜行后，右键点击方块放下。",
   "nina_mc_mod.chest.placed": "已放下箱子。",
-  "nina_mc_mod.chest.place_blocked": "你还抱着箱子。请换个空位再放下。"
+  "nina_mc_mod.chest.place_blocked": "你还抱着箱子。请换个空位再放下。",
+  "block.nina_mc_mod.wardrobe": "衣柜",
+  "nina_mc_mod.wardrobe.apply": "穿上",
+  "nina_mc_mod.wardrobe.rotate": "拖动或右摇杆旋转"
 }

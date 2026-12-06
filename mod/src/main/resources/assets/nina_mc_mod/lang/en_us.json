@@ -97,5 +97,8 @@
   "nina_mc_mod.light_levels.disabled": "Ground light levels off",
   "nina_mc_mod.chest.picked_up": "Carrying a chest. Stop sneaking and right-click a block to put it down.",
   "nina_mc_mod.chest.placed": "Chest placed.",
-  "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot."
+  "nina_mc_mod.chest.place_blocked": "You are still carrying this chest. Choose an open spot.",
+  "block.nina_mc_mod.wardrobe": "Wardrobe",
+  "nina_mc_mod.wardrobe.apply": "Wear",
+  "nina_mc_mod.wardrobe.rotate": "Drag to turn"
 }

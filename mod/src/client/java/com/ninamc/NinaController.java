@@ -187,6 +187,20 @@ final class NinaController {
             ClientPlatform.menuKey(screen, InputConstants.KEY_ESCAPE);
             return;
         }
+        if (screen instanceof WardrobeScreen wardrobe) {
+            int direction = direction(sample);
+            if (direction != 0 && direction != menuDirection) {
+                wardrobe.keyDirection(direction);
+            }
+            menuDirection = direction;
+            if (Math.abs(sample.look().x()) > 0.18f) {
+                wardrobe.rotate(sample.look().x() * 5.5f);
+            }
+            if (pressed.contains(GamepadButton.A)) {
+                wardrobe.applySkin();
+            }
+            return;
+        }
         if (screen instanceof AbstractContainerScreen<?> container) {
             containerMenu(client, container, pressed);
             return;

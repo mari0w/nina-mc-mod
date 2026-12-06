@@ -53,7 +53,14 @@ public final class NinaClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(WaystonePackets.Menu.TYPE,
             (payload, context) -> ClientPlatform.setScreen(context.client(), new WaystoneScreen(payload)));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> harvestConnection = null);
+        ClientPlayNetworking.registerGlobalReceiver(Wardrobe.Open.TYPE,
+            (payload, context) -> ClientPlatform.setScreen(context.client(), new WardrobeScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(Wardrobe.Worn.TYPE,
+            (payload, context) -> WardrobeClientSkin.receive(payload));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            harvestConnection = null;
+            WardrobeClientSkin.clear();
+        });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!level.isClientSide() || !ClientPlayNetworking.canSend(CropHarvesting.HeldItemsPayload.TYPE)
                 || !CropHarvesting.predictsHarvest(player, level, hand, hit.getBlockPos())) {

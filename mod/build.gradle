@@ -90,6 +90,11 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
         actionBar: minecraftVersion in ['26.2', '26.3'] ? 'client.player.sendOverlayMessage(message)'
             : 'client.gui.setOverlayMessage(message, false)',
+        wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
+        wardrobeAvatarState: minecraftVersion == '1.21.8' ? 'PlayerRenderState' : 'AvatarRenderState',
+        wardrobeCreateSkin: minecraftVersion == '1.21.8'
+            ? 'new PlayerSkin(Platform.id("textures/" + texture.getPath() + ".png"), null, original.capeTexture(), original.elytraTexture(), PlayerSkin.Model.WIDE, false)'
+            : 'PlayerSkin.insecure(new net.minecraft.core.ClientAsset.ResourceTexture(texture), original.cape(), original.elytra(), net.minecraft.world.entity.player.PlayerModelType.WIDE)',
         submitPortraitEntity: remapped ? 'submitEntityRenderState' : 'entity',
         guiStatePackage: remapped ? 'net.minecraft.client.gui.render.state' : 'net.minecraft.client.renderer.state.gui',
         submitPortraitBlit: remapped ? 'submitBlitToCurrentLayer' : 'addBlitToCurrentLayer',
@@ -122,6 +127,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         containerReleaseParameters: minecraftVersion == '1.21.8' ? 'double x, double y, int button'
             : 'MouseButtonEvent event',
         mouseButtonCode: minecraftVersion == '1.21.8' ? 'button' : 'event.button()',
+        mousePositionX: minecraftVersion == '1.21.8' ? 'x' : 'event.x()',
+        mousePositionY: minecraftVersion == '1.21.8' ? 'y' : 'event.y()',
         mousePosition: minecraftVersion == '1.21.8' ? 'x, y' : 'event.x(), event.y()',
         containerClickType: remapped ? 'ClickType' : 'ContainerInput',
         menuMouseClick: minecraftVersion == '1.21.8'
@@ -193,6 +200,15 @@ tasks.named('processResources') {
             rename { "${name}.json" }
             expand(size: veinSize)
         }
+    }
+    from('src/main/loot/wardrobe.json.template') {
+        into('data/nina_mc_mod/loot_table/blocks')
+        rename { 'wardrobe.json' }
+        expand(survival: modernDataFormat ? '"condition": {"type":"minecraft:survives_explosion"}'
+            : '"conditions":[{"condition":"minecraft:survives_explosion"}]',
+            lowerHalf: modernDataFormat
+                ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
+                : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
     ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'].each { name ->
         from('src/main/loot/drop_self.json.template') {
