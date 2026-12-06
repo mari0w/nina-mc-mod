@@ -125,15 +125,15 @@ final class SettingsTest {
     }
 
     @Test
-    void preservesAnExplicitlyHiddenBlockOutlineAcrossOtherSettingChanges() {
+    void furnitureOutlineDefaultsToOffAndKeepsAnExplicitOptIn() {
         var values = new Properties();
-        assertTrue(Settings.from(values).blockOutlineEnabled());
-        values.setProperty("blockOutlineEnabled", " FALSE ");
+        assertFalse(Settings.from(values).furnitureOutlineEnabled());
+        values.setProperty("furnitureOutlineEnabled", " TRUE ");
         var settings = Settings.from(values).withLightLevelsEnabled(true);
 
-        assertFalse(settings.blockOutlineEnabled());
-        assertFalse(Settings.from(settings.toProperties()).blockOutlineEnabled());
-        assertTrue(Settings.from(Settings.defaults()).blockOutlineEnabled());
+        assertTrue(settings.furnitureOutlineEnabled());
+        assertTrue(Settings.from(settings.toProperties()).furnitureOutlineEnabled());
+        assertFalse(Settings.from(Settings.defaults()).furnitureOutlineEnabled());
     }
 
     @Test

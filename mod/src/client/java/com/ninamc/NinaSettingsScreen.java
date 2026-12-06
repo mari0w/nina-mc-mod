@@ -33,7 +33,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private boolean minimapEnabled;
     private boolean lightLevelsEnabled;
     private boolean friendlyFireEnabled;
-    private boolean blockOutlineEnabled;
+    private boolean furnitureOutlineEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
     private Button lightLevelsKeyButton;
@@ -45,7 +45,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private Button minimapToggle;
     private Button lightLevelsToggle;
     private Button friendlyFireToggle;
-    private Button blockOutlineToggle;
+    private Button furnitureOutlineToggle;
     private StringWidget status;
 
     private NinaSettingsScreen(Screen parent) {
@@ -102,12 +102,12 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         lightLevelsToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.light_levels_help")));
 
         int outlineRow = top + ROW_HEIGHT * 8;
-        addLabel("block_outline", left, outlineRow);
-        blockOutlineToggle = addRenderableWidget(Button.builder(blockOutlineToggleText(), button -> {
-            blockOutlineEnabled = !blockOutlineEnabled;
-            button.setMessage(blockOutlineToggleText());
+        addLabel("furniture_outline", left, outlineRow);
+        furnitureOutlineToggle = addRenderableWidget(Button.builder(furnitureOutlineToggleText(), button -> {
+            furnitureOutlineEnabled = !furnitureOutlineEnabled;
+            button.setMessage(furnitureOutlineToggleText());
         }).bounds(inputX, outlineRow, INPUT_WIDTH, WIDGET_HEIGHT).build());
-        blockOutlineToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.block_outline_help")));
+        furnitureOutlineToggle.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.furniture_outline_help")));
 
         Tooltip controllerHelp = Tooltip.create(Component.translatable("nina_mc_mod.settings.gamepad_help"));
         sortGamepadBox.setTooltip(controllerHelp);
@@ -138,8 +138,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         return Component.translatable(friendlyFireEnabled ? "options.on" : "options.off");
     }
 
-    private Component blockOutlineToggleText() {
-        return Component.translatable(blockOutlineEnabled ? "options.on" : "options.off");
+    private Component furnitureOutlineToggleText() {
+        return Component.translatable(furnitureOutlineEnabled ? "options.on" : "options.off");
     }
 
     private void addLabel(String name, int left, int y) {
@@ -203,7 +203,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         minimapEnabled = settings.minimapEnabled();
         lightLevelsEnabled = settings.lightLevelsEnabled();
         friendlyFireEnabled = settings.friendlyFireEnabled();
-        blockOutlineEnabled = settings.blockOutlineEnabled();
+        furnitureOutlineEnabled = settings.furnitureOutlineEnabled();
     }
 
     private void resetDraft() {
@@ -215,7 +215,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         minimapToggle.setMessage(minimapToggleText());
         lightLevelsToggle.setMessage(lightLevelsToggleText());
         friendlyFireToggle.setMessage(friendlyFireToggleText());
-        blockOutlineToggle.setMessage(blockOutlineToggleText());
+        furnitureOutlineToggle.setMessage(furnitureOutlineToggleText());
         capturing = null;
         updateKeyLabels();
         status.setMessage(CommonComponents.EMPTY);
@@ -237,7 +237,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
                 minimapEnabled, NinaMod.settings().gamepadControls(), lightLevelsKey.getName(),
-                lightLevelsEnabled, friendlyFireEnabled, blockOutlineEnabled);
+                lightLevelsEnabled, friendlyFireEnabled, furnitureOutlineEnabled);
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;
