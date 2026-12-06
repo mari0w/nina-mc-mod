@@ -173,9 +173,12 @@ final class FurnitureAppearanceScreen extends Screen {
         graphics.fill(x, y, x + PANEL_WIDTH, y + 2, 0xff91b4a4);
         graphics.fill(x + 90, y + 34, x + 286, y + 139, 0xff171e1c);
         graphics.${hudText}(font, getTitle(), x + 12, y + 12, 0xfff5efe2, false);
-        if (kind == FurnitureAppearance.Kind.FURNITURE_BED) {
+        var appliance = kind.block() instanceof KitchenAppliance kitchen ? kitchen : null;
+        if (kind == FurnitureAppearance.Kind.FURNITURE_BED || appliance != null) {
             var name = Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style));
-            var size = Component.translatable(PREFIX + kind.id + ".size", FurnitureBedModels.isDouble(style) ? 2 : 1);
+            var size = appliance == null
+                ? Component.translatable(PREFIX + kind.id + ".size", FurnitureBedModels.isDouble(style) ? 2 : 1)
+                : Component.translatable(PREFIX + "kitchen.size", appliance.width(style));
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, size, x + 188 - font.width(size) / 2, y + 127, 0xffd4e0d6, false);
         } else if (kind == FurnitureAppearance.Kind.WASHING_MACHINE) {

@@ -21,6 +21,9 @@ apply from: bowlsModelFile
 def lampModelFile = file('src/main/furniture/lamp.gradle')
 def lampDesignFile = file('src/main/furniture/lamp.json')
 apply from: lampModelFile
+def kitchenModelFile = file('src/main/furniture/kitchen.gradle')
+def kitchenDesignFile = file('src/main/furniture/kitchen.json')
+apply from: kitchenModelFile
 
 def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
 apply from: cabinetModelFile
@@ -62,7 +65,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -128,6 +131,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            boolean kitchen = kind in ['cooktop', 'range_hood']
+            def activeOverlays = []
             def variants = [:]
             def styleChoices = []
             def table = kind == 'dining_table'
@@ -177,12 +182,29 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     styleChoices.add([when: styleIndex.toString(), model: selection('color', colors, colors.first().model)])
                     return
                 }
-                def styleModels = parts.collect { part ->
+                def modelParts = kitchen ? (0..<kitchenWidth(style)).collect { "_${it}" } : parts
+                def styleModels = modelParts.collect { part ->
                     styleIndex == 0 ? "block/${kind}${part}".toString()
                         : "block/furniture/${kind}/${style}${part}".toString()
                 }
                 def flowingModel = null
-                if (kind == 'toilet') {
+                def inventoryModel = styleModels.first()
+                if (kitchen) {
+                    inventoryModel = "item/furniture/${kind}/${style}"
+                    writeJson("models/${inventoryModel}", kitchenModel(kind, style, null).body)
+                    styleModels.eachWithIndex { base, part ->
+                        def model = kitchenModel(kind, style, part)
+                        def active = "${base}_active"
+                        writeJson("models/${base}", model.body)
+                        if (!model.active.elements.isEmpty()) {
+                            writeJson("models/${active}", model.active)
+                            ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                                activeOverlays.add([when: [lit: 'true', style: styleIndex.toString(), facing: facing,
+                                    wing: (part == 1).toString()], apply: [model: "nina_mc_mod:${active}", y: direction * 90]])
+                            }
+                        }
+                    }
+                } else if (kind == 'toilet') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 } else if (kind == 'xiaobai_bowls') {
                     writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
@@ -202,7 +224,6 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     writeJson("models/${flowingModel}", [parent: "nina_mc_mod:${closed}",
                         elements: model.elements + basinModel(washbasin.flow)])
                 }
-                def inventoryModel = styleModels.first()
                 if (kind == 'shower') {
                     def shower = showerModels(style)
                     styleModels.eachWithIndex { model, index -> writeJson("models/${model}", shower.parts[index]) }
@@ -252,12 +273,15 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         writeJson("models/${name}", [parent: "nina_mc_mod:${base}", textures: textures])
                         return "nina_mc_mod:${name}"
                     }
-                    parts.eachWithIndex { part, index ->
+                    modelParts.eachWithIndex { part, index ->
                         def model = modelFor(styleModels[index], part)
                         def flowing = flowingModel == null ? null : modelFor(flowingModel, '_flowing')
                         ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
                             def section = table ? ",length_edge=${diningTableParts[index][0]},width_edge=${diningTableParts[index][1]}"
                                 : kind == 'shower' ? ",part=${index}" : design.stacked ? ",half=${part.substring(1)}" : ''
+                            if (kitchen) {
+                                section = ",wing=${index == 1}"
+                            }
                             def key = "color=${palette.id},facing=${facing},style=${styleIndex}${section}".toString()
                             if (flowing != null) {
                                 variants["${key},flowing=false".toString()] = [model: model, y: direction * 90]
@@ -273,7 +297,18 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 styleChoices.add([when: styleIndex.toString(),
                     model: selection('color', paletteChoices, paletteChoices.first().model)])
             }
-            writeJson("blockstates/${kind}", [variants: variants])
+            if (kitchen) {
+                def bases = variants.collect { key, model ->
+                    def conditions = key.split(',').collectEntries { property ->
+                        def (name, value) = property.split('=')
+                        [(name): value]
+                    }
+                    [when: conditions, apply: model]
+                }
+                writeJson("blockstates/${kind}", [multipart: bases + activeOverlays])
+            } else {
+                writeJson("blockstates/${kind}", [variants: variants])
+            }
             writeJson("items/${kind}", [model: selection('style', styleChoices, styleChoices.first().model)])
         }
 
