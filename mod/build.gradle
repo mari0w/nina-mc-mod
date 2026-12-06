@@ -78,6 +78,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<TrashCan> CODEC = simpleCodec(TrashCan::new);',
         trashCanScreenInit: remapped ? 'super(menu, inventory, title);\n        imageHeight = HEIGHT;' :
             'super(menu, inventory, title, 176, HEIGHT);',
+        showerWaterParticle: sdlInput ? 'DROP' : 'net.minecraft.core.particles.ParticleTypes.FALLING_WATER',
+        showerClientParticles: sdlInput ? 'ShowerDrop.register();' : '',
         showerCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Shower> CODEC = simpleCodec(Shower::new);',
         toiletCodecField: sdlInput ? '' :
@@ -199,7 +201,7 @@ dependencies {
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
     ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-entity-events-v1', 'fabric-events-interaction-v0',
         'fabric-item-api-v1', 'fabric-lifecycle-events-v1', 'fabric-networking-api-v1', 'fabric-object-builder-api-v1',
-        'fabric-rendering-v1'].each { module ->
+        'fabric-particles-v1', 'fabric-rendering-v1'].each { module ->
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (remapped) {

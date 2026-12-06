@@ -2,10 +2,11 @@ package com.ninamc;
 
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -50,6 +51,7 @@ final class Shower extends HorizontalDirectionalBlock {
         Shapes.rotateHorizontal(Shapes.or(box(7.25, 0, 13.8, 8.75, 11.5, 15.5),
             box(7.15, 9.7, 6.65, 8.85, 11.5, 15.5), box(3.1, 8.7, 2.7, 12.9, 10.5, 12.25)))
     );
+    static final SimpleParticleType DROP = FabricParticleTypes.simple();
     static final Shower BLOCK = create();
 
     private Shower(Properties properties) {
@@ -72,6 +74,7 @@ final class Shower extends HorizontalDirectionalBlock {
         var item = new BlockItem(BLOCK, new Item.Properties().setId(key).useBlockDescriptionPrefix());
         Registry.register(BuiltInRegistries.ITEM, key, item);
         item.registerBlocks(Item.BY_BLOCK, item);
+        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Platform.id("shower_drop"), DROP);
     }
 
     ${blockCodec}
@@ -205,7 +208,7 @@ final class Shower extends HorizontalDirectionalBlock {
         var facing = state.getValue(FACING);
         double x = pos.getX() + 0.5 + facing.getStepX() * 0.055;
         double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.055;
-        level.sendParticles(ParticleTypes.FALLING_WATER, x, pos.getY() + 0.535, z, 18, 0.12, 0.025, 0.12, 0);
-        level.scheduleTick(pos, this, 2);
+        level.sendParticles(${showerWaterParticle}, x, pos.getY() + 0.535, z, 10, 0.12, 0.023, 0.12, 0);
+        level.scheduleTick(pos, this, 1);
     }
 }
