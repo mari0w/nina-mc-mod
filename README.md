@@ -1,6 +1,6 @@
 # Nina
 
-Nina 是 Minecraft **Java 版**的个人启动器和内置模组，默认使用 Minecraft 26.3。
+Nina 是 Minecraft **Java 版**的个人启动器和内置模组，当前使用 Minecraft 26.3。
 
 ## 启动器
 
@@ -17,7 +17,7 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 ## 单独安装模组
 
-游戏使用 Fabric Loader 0.20.1 或以上。把与游戏版本对应的 Nina 和 Fabric API 放进 `mods`。升级时用新版 JAR 替换旧版。单人游戏装在客户端即可。联机时，客户端和服务器都要安装。
+Minecraft 26.3 使用 Fabric Loader 0.20.1 或以上。把 Nina 和对应的 Fabric API 放进 `mods`。升级时用新版 JAR 替换旧版。单人游戏装在客户端即可。联机前，客户端和服务器都要更新到同一个最新发布版 Nina。
 
 | 功能 | 键盘默认键 | 手柄默认键 |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Tab 或手柄 LB / RB 切换男、女、宝宝。键盘或手柄方向键可以�
 
 常用默认键位参照 [Controlify 3.5.3](https://modrinth.com/mod/controlify/version/3.5.3%2Bmc26.3)。左摇杆移动，右摇杆转视角，A 跳跃，RT 攻击或挖掘，LT 使用或放置，Y 打开背包，L3 疾跑，R3 切换潜行，X 交换主副手，Start 暂停。按一下 R3 持续潜行，再按一下站起来。LB 和 RB 选择前后快捷栏。方向键下丢弃物品、上打开聊天、左选取方块，View（Back）切换视角。
 
-菜单里用方向键或左摇杆选择，A 确认，B 返回。有页签栏的菜单用 LB 和 RB 切换页签。背包和箱子里用左摇杆移动指针，方向键跳到相邻物品格，A 拿取或放置，X 拆半或单个放置，Y 快速搬运。支持滚动的容器可用右摇杆上下滚动。按钮以 Xbox 名称显示，PlayStation 对应 A／×、B／○、X／□、Y／△。26.3 使用 SDL3，其他构建目标使用 GLFW。
+菜单里用方向键或左摇杆选择，A 确认，B 返回。有页签栏的菜单用 LB 和 RB 切换页签。背包和箱子里用左摇杆移动指针，方向键跳到相邻物品格，A 拿取或放置，X 拆半或单个放置，Y 快速搬运。支持滚动的容器可用右摇杆上下滚动。按钮以 Xbox 名称显示，PlayStation 对应 A／×、B／○、X／□、Y／△。26.3 使用 SDL3。
 
 26.3 默认开启手柄震动。被攻击时短震一次，摔到掉血时震得稍重，走路、跑步和小跳保持安静。可在「手柄设置」关闭震动。需要手柄和当前连接方式支持震动。
 
@@ -127,7 +127,7 @@ friendlyFireEnabled=false
 
 ## 构建与测试
 
-使用 JDK 25 构建。默认构建生成可以直接分享的 `build/launcher/Nina.jar`。
+开发、构建和验收统一使用 Minecraft 26.3 和 JDK 25。默认构建生成可以直接分享的 `build/launcher/Nina.jar`。
 
 发布时在主分支更新模组版本，提交后给该主分支提交推送同版本的 `v主版本.次版本.修订号` 标签。GitHub Actions 在 Windows 上构建并验证安装包和启动入口，再将 `NinaSetup.exe` 和 `Nina.jar` 上传到 Releases。
 
@@ -135,9 +135,8 @@ friendlyFireEnabled=false
 
 ```sh
 ./gradlew build
-./gradlew :mod:build -PmcVersion=1.21.8
 ```
 
-模组 JAR 在 `build/<Minecraft版本>/libs/`。支持 `1.21.8`、`1.21.9`、`1.21.10`、`1.21.11`、`26.1`、`26.1.1`、`26.1.2`、`26.2` 和 `26.3`。每个 JAR 的 Minecraft 版本要求精确匹配。1.21.x 游戏使用 Java 21 或以上，26.x 使用 Java 25 或以上。
+Minecraft 26.3 的模组 JAR 在 `build/26.3/libs/`。游戏使用 Java 25 或以上。
 
 JaCoCo 检查模组核心和启动器的安装、启动逻辑，行覆盖率与分支覆盖率门槛均为 80%。默认构建运行这两套测试，报告分别在 `core/build/reports/jacoco/test/` 和 `launcher/build/reports/jacoco/test/`。构建和单元测试无需启动游戏。
