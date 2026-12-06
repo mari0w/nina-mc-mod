@@ -1,9 +1,12 @@
-name: Publish Nina
+name: Publish Nina v0.10.28
 
 on:
   push:
-    tags:
-      - 'v[0-9]*'
+    branches:
+      - 'codex/release-nina-0.10.28'
+
+concurrency:
+  group: publish-nina-v0.10.28
 
 jobs:
   publish:
@@ -12,11 +15,12 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: v0.10.28
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: c5ec47102d1d406a40693ab7ecef61e1ea363ef1
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release source
@@ -92,6 +96,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git fetch origin $env:DEFAULT_BRANCH
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current default branch.' }
+          $commit = (git rev-parse HEAD).Trim()
+          if ($commit -ne (git rev-parse FETCH_HEAD).Trim()) {
+            throw 'The default branch advanced during the release. Build its current HEAD before publishing.'
+          }
+          gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$env:RELEASE_TAG" -f "sha=$commit"
+          if ($LASTEXITCODE -ne 0) { throw 'The release tag could not be created.' }
           gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
             --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
-            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
+            --notes '启动器在已有更新就绪时继续检查最新版本。新版下载并校验成功后替换待安装包。Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
