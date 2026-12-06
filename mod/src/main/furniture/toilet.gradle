@@ -4,15 +4,14 @@ ext.toiletModel = { String style ->
     def textures = ['ceramic', 'seat', 'interior', 'water', 'chrome', 'base'].collectEntries { [(it): texture(it)] }
     textures.particle = textures.ceramic
     def box = { x1, y1, z1, x2, y2, z2, String material,
-                List sides = ['north', 'east', 'south', 'west', 'up', 'down'], String innerFace = '' ->
+                List sides = ['north', 'east', 'south', 'west', 'up', 'down'] ->
         if (z2 - z1 < 0.0001) {
             return
         }
         def faces = sides.collectEntries { face ->
             // Match the top texture across neighbouring strips.
             def uv = face == 'up' || face == 'down' ? [x1, z1, x2, z2] : [0, 16-y2, 16, 16-y1]
-            def layer = face == innerFace ? 'interior' : material
-            [(face): [uv: uv, texture: "#${layer}".toString()]]
+            [(face): [uv: uv, texture: "#${material}".toString()]]
         }
         elements.add([from: [x1, y1, z1], to: [x2, y2, z2], shade: false, faces: faces])
     }
@@ -20,41 +19,47 @@ ext.toiletModel = { String style ->
         double ratio = Math.abs(dx / radiusX)
         ratio >= 1 ? 0 : radiusZ * Math.pow(1 - Math.pow(ratio, exponent), 1 / exponent)
     }
-    // Adjacent strips form the rounded footprint. Leaving a centre gap forms the inside of the bowl.
+    def sideWall = { cx, cz, rx, rz, exponent, low, high, material, inside ->
+        def points = (0..<48).collect { i ->
+            double angle = i * 2 * Math.PI / 48
+            double x = Math.cos(angle)
+            double z = Math.sin(angle)
+            [cx + Math.copySign(rx * Math.pow(Math.abs(x), 2 / exponent), x),
+             cz + Math.copySign(rz * Math.pow(Math.abs(z), 2 / exponent), z)]
+        }
+        points.eachWithIndex { point, i ->
+            def next = points[(i + 1) % points.size()]
+            double dx = next[0] - point[0]
+            double dz = next[1] - point[1]
+            double x = (point[0] + next[0]) / 2
+            double z = (point[1] + next[1]) / 2
+            double width = Math.hypot(dx, dz)
+            String face = inside ? 'south' : 'north'
+            box(x - width / 2, low, z - 0.001, x + width / 2, high, z + 0.001, material, [face])
+            elements.last().rotation = [origin: [x, low, z], y: Math.toDegrees(Math.atan2(-dz, dx))]
+        }
+    }
+    // Thin horizontal strips fill the lip. Angled faces form a continuous curved wall.
     def section = { cx, cz, rx, rz, exponent, low, high, String material, holeX = 0, holeZ = 0 ->
-        int count = 28
+        String outerMaterial = material == 'interior' ? 'ceramic' : material
+        int count = 48
         double step = 2 * rx / count
-        def spans = (0..<count).collect { i ->
-            double x = -rx + step * (i + 0.5)
+        (0..<count).each { i ->
+            double x1 = cx - rx + i * step
+            double x2 = cx - rx + (i + 1) * step
+            double x = (x1 + x2) / 2 - cx
             double outer = halfDepth(x, rx, rz, exponent)
             double inner = holeX > 0 ? halfDepth(x, holeX, holeZ, exponent) : 0
-            inner < 0.01 ? [[cz - outer, cz + outer]] : [[cz - outer, cz - inner], [cz + inner, cz + outer]]
-        }
-        spans.eachWithIndex { segments, i ->
-            double x1 = cx - rx + step * i
-            double x2 = x1 + step
-            segments.eachWithIndex { span, segmentIndex ->
-                def wall = material == 'interior' ? 'ceramic' : material
-                def inner = material == 'interior' && segments.size() == 2
-                    ? (segmentIndex == 0 ? 'south' : 'north') : ''
-                box(x1, low, span[0], x2, high, span[1], wall, ['north', 'south', 'up', 'down'], inner)
-                for (int side : [-1, 1]) {
-                    int neighbour = i + side
-                    def uncovered = [span]
-                    if (neighbour >= 0 && neighbour < count) {
-                        for (def covered : spans[neighbour]) {
-                            uncovered = uncovered.collectMany { piece ->
-                                [[piece[0], Math.min(piece[1], covered[0])],
-                                 [Math.max(piece[0], covered[1]), piece[1]]].findAll { it[1] > it[0] }
-                            }
-                        }
-                    }
-                    double edge = side < 0 ? x1 : x2
-                    uncovered.each { segment ->
-                        box(edge, low, segment[0], edge, high, segment[1], wall, [side < 0 ? 'west' : 'east'])
-                    }
-                }
+            if (inner < 0.01) {
+                box(x1, low, cz - outer, x2, high, cz + outer, outerMaterial, ['up', 'down'])
+            } else {
+                box(x1, low, cz - outer, x2, high, cz - inner, outerMaterial, ['up', 'down'])
+                box(x1, low, cz + inner, x2, high, cz + outer, outerMaterial, ['up', 'down'])
             }
+        }
+        sideWall(cx, cz, rx, rz, exponent, low, high, outerMaterial, false)
+        if (holeX > 0) {
+            sideWall(cx, cz, holeX, holeZ, exponent, low, high, material, true)
         }
     }
 
