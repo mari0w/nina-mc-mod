@@ -56,7 +56,7 @@ final class TrashCan extends HorizontalDirectionalBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, FurnitureAppearance.Kind.TRASH_CAN.style, FurnitureAppearance.COLOR);
     }
 
     @Override

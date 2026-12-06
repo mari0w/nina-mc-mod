@@ -1,0 +1,32 @@
+{
+  "palettes": [
+    {"id": "original", "rgb": "D6A471"},
+    {"id": "cream", "rgb": "E8E3D9"},
+    {"id": "charcoal", "rgb": "51575B"},
+    {"id": "sand", "rgb": "CFB48F"},
+    {"id": "walnut", "rgb": "85624D"},
+    {"id": "sage", "rgb": "8FA58E"},
+    {"id": "mist_blue", "rgb": "8AAECA"},
+    {"id": "blush", "rgb": "D19E99"},
+    {"id": "slate", "rgb": "84898F"}
+  ],
+  "furniture": {
+    "trash_can": {
+      "styles": ["pedal", "round", "swing"],
+      "tints": {
+        "body": ["trash_can_body", 0],
+        "lid": ["trash_can_lid", 9]
+      }
+    },
+    "wardrobe": {
+      "stacked": true,
+      "itemModel": "item/wardrobe",
+      "styles": ["classic", "panel", "slatted"],
+      "tints": {
+        "oak": ["wardrobe_oak", 0],
+        "frame": ["wardrobe_frame", -18],
+        "cap": ["wardrobe_cap", -10]
+      }
+    }
+  }
+}
