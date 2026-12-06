@@ -21,6 +21,9 @@
     "christmas_tree": {
       "styles": ["natural", "classic", "snowy", "frost", "candy", "party"]
     },
+    "furniture_bed": {
+      "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

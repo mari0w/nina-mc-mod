@@ -1,4 +1,13 @@
 {
+  "nina_mc_mod.furniture.furniture_bed.size": "%s × 2 blocks",
+  "block.nina_mc_mod.furniture_bed": "Furniture Bed",
+  "nina_mc_mod.furniture.furniture_bed.oak": "Natural Oak Single",
+  "nina_mc_mod.furniture.furniture_bed.slatted": "Slatted Walnut Single",
+  "nina_mc_mod.furniture.furniture_bed.upholstered": "Upholstered Double",
+  "nina_mc_mod.furniture.furniture_bed.walnut": "Walnut Double",
+  "nina_mc_mod.furniture.furniture_bed.platform": "Low Platform Double",
+  "nina_mc_mod.furniture.furniture_bed.blocked": "The bed needs two clear blocks on its right.",
+  "nina_mc_mod.furniture.furniture_bed.occupied": "Wait until the bed is empty.",
   "block.nina_mc_mod.christmas_tree": "Christmas Tree",
   "nina_mc_mod.furniture.christmas_tree.natural": "Natural Fir",
   "nina_mc_mod.furniture.christmas_tree.classic": "Red and Gold",

@@ -65,6 +65,11 @@ final class FurnitureAppearance {
         var pos = hit;
         if (kind == Kind.CHRISTMAS_TREE) {
             pos = ChristmasTree.root(hit, state);
+        } else if (kind == Kind.FURNITURE_BED) {
+            pos = FurnitureBed.root(hit, state);
+            if (!FurnitureBed.complete(level, pos)) {
+                return;
+            }
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
@@ -107,6 +112,10 @@ final class FurnitureAppearance {
             ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.FURNITURE_BED) {
+            FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -130,7 +139,8 @@ final class FurnitureAppearance {
     enum Kind {
         TRASH_CAN("trash_can", () -> TrashCan.BLOCK, List.of(${trashCanStyles}), false),
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
-        CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false);
+        CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
+        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

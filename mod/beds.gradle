@@ -1,0 +1,158 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+def optionsFile = file('src/main/furniture/options.json')
+def bedsFile = file('src/main/furniture/beds.json')
+def options = new JsonSlurper().parse(optionsFile)
+def beds = new JsonSlurper().parse(bedsFile).styles
+def styles = options.furniture.furniture_bed.styles
+def directions = ['north', 'east', 'south', 'west']
+def faces = ['north', 'east', 'south', 'west', 'up', 'down']
+
+def slice = { List element, int column, int row ->
+    def origin = [column * 16, 0, row * 16]
+    def from = (0..2).collect { Math.max((double) (element[it] - origin[it]), 0.0) }
+    def to = (0..2).collect { Math.min((double) (element[it + 3] - origin[it]), 16.0) }
+    if ((0..2).any { from[it] >= to[it] }) {
+        return null
+    }
+    def visible = faces.findAll { face ->
+        switch (face) {
+            case 'west': return element[0] >= origin[0]
+            case 'east': return element[3] <= origin[0] + 16
+            case 'north': return element[2] >= origin[2]
+            case 'south': return element[5] <= origin[2] + 16
+            default: return true
+        }
+    }
+    [from: from, to: to, material: element[6], faces: visible]
+}
+def pieces = styles.collectEntries { style ->
+    def bed = beds[style]
+    def parts = (0..<bed.width).collectMany { column ->
+        (0..1).collect { row -> bed.elements.collect { slice(it, column, row) }.findAll { it != null } }
+    }
+    [(style): parts]
+}
+
+ext.furnitureBedWidths = styles.collect { beds[it].width == 2 }.join(', ')
+ext.furnitureBedShapes = styles.collect { style ->
+    def parts = pieces[style].collect { elements ->
+        def bounds = elements.collect { "box(${(it.from + it.to).join(', ')})" }
+        "part(${bounds.join(', ')})"
+    }
+    "List.of(${parts.join(', ')})"
+}.join(",\n        ")
+
+def output = layout.buildDirectory.dir('generated/beds')
+def bedResources = tasks.register('generateBedResources') {
+    inputs.files(optionsFile, bedsFile)
+    outputs.dir(output)
+
+    doLast {
+        delete(output.get().asFile)
+        def assets = output.get().dir('assets/nina_mc_mod').asFile
+        def writeJson = { String name, value ->
+            def path = new File(assets, name + '.json')
+            path.parentFile.mkdirs()
+            path.text = JsonOutput.toJson(value) + '\n'
+        }
+        def select = { String property, List cases ->
+            [type: 'minecraft:select', property: 'minecraft:block_state', block_state_property: property,
+                cases: cases, fallback: cases.first().model]
+        }
+        def elementModel = { element ->
+            [from: element.from, to: element.to, faces: element.faces.collectEntries { face ->
+                [(face): [uv: [0, 0, 16, 16], texture: "#${element.material}"]]
+            }]
+        }
+        def texture = { String name, int rgb, String surface ->
+            def image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_RGB)
+            for (int y = 0; y < image.height; y++) {
+                for (int x = 0; x < image.width; x++) {
+                    double grain = switch (surface) {
+                        case 'wood' -> 5 * Math.sin(y * 2.2 + 0.43 * Math.sin(x / 5.0)) + 2.5 * Math.cos(y * 0.61)
+                        case 'fabric' -> ((x + y) % 2 == 0 ? 2 : -2) + 1.5 * Math.cos(x * 2.7)
+                        default -> 2.0 * Math.cos(y * 0.25)
+                    }
+                    int shade = Math.round(grain + ((x * 19 + y * 37 + x * y) % 5 - 2))
+                    int pixel = 0
+                    [16, 8, 0].each { shift ->
+                        pixel |= Math.clamp(((rgb >> shift) & 255) + shade, 0, 255) << shift
+                    }
+                    image.setRGB(x, y, pixel)
+                }
+            }
+            def file = new File(assets, "textures/${name}.png")
+            file.parentFile.mkdirs()
+            ImageIO.write(image, 'PNG', file)
+            "nina_mc_mod:${name}".toString()
+        }
+
+        def variants = [:]
+        def styleModels = []
+        styles.eachWithIndex { style, styleIndex ->
+            def bed = beds[style]
+            def base = "block/furniture/furniture_bed/${style}"
+            def materials = bed.materials.collectEntries { key, spec ->
+                [(key): texture("${base}/${key}", Integer.parseInt(spec[0], 16), spec[1])]
+            }
+            materials.particle = materials.wood
+            def partModels = pieces[style].indices.collect { index ->
+                def name = "${base}/piece_${index}"
+                writeJson("models/${name}", [textures: materials, elements: pieces[style][index].collect(elementModel)])
+                name
+            }
+
+            def icon = "item/furniture/furniture_bed/${style}"
+            def miniature = { List point ->
+                [8 + (point[0] - bed.width * 8) * 0.47, 8 + (point[1] - 6) * 0.47, 8 + (point[2] - 16) * 0.47]
+            }
+            writeJson("models/${icon}", [textures: materials, elements: bed.elements.collect {
+                elementModel([from: miniature(it.take(3)), to: miniature(it[3..5]), material: it[6], faces: faces])
+            }, display: [gui: [rotation: [30, 225, 0], translation: [0, 0, 0],
+                scale: bed.width == 2 ? [0.78, 0.78, 0.78] : [0.92, 0.92, 0.92]]]])
+
+            def paletteModels = options.palettes.collect { palette ->
+                def overrides = bed.materials.findAll { key, spec ->
+                    palette.id != 'original' && spec.size() == 3
+                }.collectEntries { key, spec ->
+                    int rgb = Integer.parseInt(palette.rgb, 16)
+                    int tinted = [16, 8, 0].sum { shift ->
+                        Math.clamp(((rgb >> shift) & 255) + spec[2], 0, 255) << shift
+                    }
+                    [(key): texture("${base}/${palette.id}/${key}", tinted, spec[1])]
+                }
+                def model = { String original ->
+                    if (overrides.isEmpty()) {
+                        return "nina_mc_mod:${original}".toString()
+                    }
+                    def name = "${original}_${palette.id}"
+                    writeJson("models/${name}", [parent: "nina_mc_mod:${original}", textures: overrides])
+                    "nina_mc_mod:${name}".toString()
+                }
+                def coloredParts = partModels.collect(model)
+                directions.eachWithIndex { facing, direction ->
+                    [false, true].each { wing ->
+                        ['head', 'foot'].eachWithIndex { part, row ->
+                            int index = row + (wing && bed.width == 2 ? 2 : 0)
+                            def key = "color=${palette.id},facing=${facing},part=${part},style=${styleIndex},wing=${wing}"
+                            variants[key.toString()] = [model: coloredParts[index], y: direction * 90]
+                        }
+                    }
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: model(icon)]]
+            }
+            styleModels.add([when: styleIndex.toString(), model: select('color', paletteModels)])
+        }
+        writeJson('blockstates/furniture_bed', [variants: variants])
+        writeJson('items/furniture_bed', [model: select('style', styleModels)])
+    }
+}
+
+tasks.named('processResources') {
+    from(bedResources)
+}
