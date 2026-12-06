@@ -52,6 +52,18 @@
     "furniture_bed": {
       "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
     },
+    "ceiling_lamp": {
+      "styles": ["disc", "panel", "bar"]
+    },
+    "pendant_lamp": {
+      "styles": ["cone", "globe", "cage"]
+    },
+    "floor_lamp": {
+      "styles": ["reading", "drum", "street"]
+    },
+    "table_lamp": {
+      "styles": ["linen", "mushroom", "task"]
+    },
     "curtain": {
       "styles": ["pinch_pleat", "blackout", "linen_tieback", "oak_valance"],
       "tints": {
