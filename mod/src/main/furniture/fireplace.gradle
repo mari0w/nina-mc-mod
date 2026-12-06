@@ -1,0 +1,170 @@
+def finishes = [
+    christmas_brick: [face: 'travertine', beam: 'walnut', trim: 'brass'],
+    limestone: [face: 'limestone', beam: 'light_stone', trim: 'dark_metal'],
+    white_mantel: [face: 'ivory', beam: 'ivory', trim: 'brass'],
+    graphite_linear: [face: 'graphite', beam: 'dark_metal', trim: 'steel'],
+    modern_concrete: [face: 'concrete', beam: 'graphite', trim: 'dark_metal'],
+    medieval_arch: [face: 'ashlar', beam: 'limestone', trim: 'dark_metal'],
+    walnut_joinery: [face: 'walnut', beam: 'light_stone', trim: 'brass']
+]
+
+ext.fireplaceModel = { String style, String column, String row, boolean lit ->
+    boolean upper = row == 'upper_hearth'
+    boolean modern = style in ['graphite_linear', 'modern_concrete']
+    boolean medieval = style == 'medieval_arch'
+    boolean walnut = style == 'walnut_joinery'
+    def lining = !lit ? 'liner_stone' : upper ? 'liner_upper' : 'liner_glow'
+    def textures = (finishes[style] + [liner: lining, logs: 'logs', coals: 'coals']).collectEntries { key, name ->
+        [(key): "nina_mc_mod:block/fireplace_${name}"]
+    }
+    textures.particle = textures.face
+    textures.flame = 'minecraft:block/campfire_fire'
+    textures.glass = [sprite: 'nina_mc_mod:block/fireplace_glass', force_translucent: true]
+    def elements = []
+    def box = { x, y, z, right, top, back, material ->
+        def uv = [north: [16 - right, 16 - top, 16 - x, 16 - y], south: [x, 16 - top, right, 16 - y],
+            west: [z, 16 - top, back, 16 - y], east: [16 - back, 16 - top, 16 - z, 16 - y],
+            up: [x, z, right, back], down: [x, 16 - back, right, 16 - z]]
+        boolean glow = material == 'coals'
+        def element = [from: [x, y, z], to: [right, top, back], faces: uv.collectEntries { face, coordinates ->
+            [(face): [uv: glow ? [0, 0, 16, 16] : coordinates, texture: "#${material}"]]
+        }]
+        if (glow) element.light_emission = 8
+        if (material == 'liner' && lit) element.light_emission = upper ? 3 : 6
+        elements << element
+    }
+    def sheet = { x, y, right, top, depth, material, u0, v0, u1, v1 ->
+        def element = [from: [x, y, depth], to: [right, top, depth], faces: [
+            north: [uv: [u0, v0, u1, v1], texture: "#${material}"],
+            south: [uv: [u1, v0, u0, v1], texture: "#${material}"]]]
+        if (material == 'flame') {
+            element.shade = false
+            element.light_emission = 13
+        }
+        elements << element
+        element
+    }
+    boolean left = column in ['left', 'single']
+    boolean right = column in ['right', 'single']
+    def outerX = right ? 0.3 : 0
+    def outerRight = left ? 15.7 : 16
+    def bodyFront = modern ? 4.18 : 5.15
+    if (row == 'chimney') {
+        box(outerX, 0, bodyFront, outerRight, 16, 15.96, 'face')
+        if (style == 'white_mantel') {
+            if (right) box(0.65, 0, 4.83, 2.65, 16, 5.16, 'beam')
+            if (left) box(13.35, 0, 4.83, 15.35, 16, 5.16, 'beam')
+        }
+    } else if (row == 'mantel') {
+        box(outerX, 0, 5.15, outerRight, 15.96, 16, 'face')
+        if (style == 'modern_concrete') {
+            box(outerX, 0, 3.15, outerRight, 1.15, 5.17, 'trim')
+            box(outerX, 1.15, 2.15, outerRight, 3.45, 5.18, 'face')
+            box(outerX, 14.35, 3.95, outerRight, 15.85, 5.17, 'face')
+        } else if (style == 'graphite_linear') {
+            box(outerX, 0, 3.55, outerRight, 1.15, 5.18, 'trim')
+            box(outerX, 1.15, 2.95, outerRight, 2.85, 5.19, 'beam')
+            box(outerX, 5.2, 4.12, outerRight, 15.88, 5.16, 'beam')
+        } else if (medieval) {
+            box(outerX, 0, 3.25, outerRight, 2.9, 5.22, 'face')
+            box(outerX, 2.9, 2.35, outerRight, 4.45, 5.31, 'beam')
+            box(outerX, 4.45, 1.15, outerRight, 6.0, 5.46, 'beam')
+            if (right) box(0.8, 6.0, 4.75, 3.1, 15.95, 5.16, 'face')
+            if (left) box(12.9, 6.0, 4.75, 15.2, 15.95, 5.16, 'face')
+        } else if (walnut) {
+            box(outerX, 0, 3.12, outerRight, 2.35, 5.21, 'face')
+            box(outerX, 2.35, 1.48, outerRight, 3.85, 5.36, 'beam')
+            box(outerX, 4.3, 4.85, outerRight, 4.65, 5.17, 'trim')
+        } else {
+            box(outerX, 0, 3.4, outerRight, 3.35, 5.23, 'face')
+            box(outerX, 3.35, 2.1, outerRight, 4.4, 5.35, 'beam')
+            box(right ? 0.08 : 0, 4.4, 1.25, left ? 15.92 : 16, 5.4, 5.65, 'beam')
+            if (style == 'white_mantel') {
+                box(outerX, 5.4, 3.95, outerRight, 6.65, 5.45, 'beam')
+                if (right) box(0.78, 6.7, 4.67, 2.5, 15.86, 5.16, 'beam')
+                if (left) box(13.5, 6.7, 4.67, 15.22, 15.86, 5.16, 'beam')
+            }
+        }
+    } else {
+        def innerX = right ? 3.6 : 0
+        def innerRight = left ? 12.4 : 16
+        boolean glazed = row == 'glazed_hearth'
+        def floorTop = upper ? 0 : modern ? 1.45 : medieval ? 2.2 : 1.96
+        if (!upper) box(outerX, 0, 1.05, outerRight, floorTop, 15.98, 'beam')
+        box(innerX, floorTop, 13.8, innerRight, 15.98, 16, 'liner')
+        if (right) box(outerX, floorTop, 3.05, innerX, 16, 16, 'face')
+        if (left) box(innerRight, floorTop, 3.05, outerRight, 16, 16, 'face')
+        if (style == 'white_mantel') {
+            if (right) box(0.62, floorTop, 2.67, 2.55, 15.97, 3.08, 'beam')
+            if (left) box(13.45, floorTop, 2.67, 15.38, 15.97, 3.08, 'beam')
+        }
+        if (modern || walnut || style == 'white_mantel') {
+            if (right) box(3.34, floorTop, 3.0, 3.62, 15.95, 4.2, 'trim')
+            if (left) box(12.38, floorTop, 3.0, 12.66, 15.95, 4.2, 'trim')
+        }
+        if (upper) {
+            box(innerX, 9.0, 3.05, innerRight, 16, 13.8, 'face')
+            if (medieval) {
+                // Shorter voussoirs towards the centre keep the arch open above every fire.
+                [[3.6, 6.3, 1.7], [6.3, 9.0, 4.1], [9.0, 11.4, 6.5]].each { start, end, rise ->
+                    if (right) box(start, rise, 2.75, end, 9.0, 13.8, 'beam')
+                    if (left) box(16 - end, rise, 2.75, 16 - start, 9.0, 13.8, 'beam')
+                }
+            } else if (modern) {
+                box(innerX, 8.25, 2.75, innerRight, 9.45, 3.22, 'trim')
+            }
+        }
+        if (glazed) {
+            sheet(innerX, 2.56, innerRight, 15.52, 3.32, 'glass', 0, 0, 16, 16)
+            box(innerX, 2.24, 3.01, innerRight, 2.65, 3.55, 'trim')
+            box(innerX, 15.51, 3.01, innerRight, 16, 3.55, 'trim')
+        }
+        if (row == 'short') {
+            box(outerX, 12.6, 3.05, outerRight, 15.1, 15.98, 'face')
+            box(outerX, 15.1, 1.82, outerRight, 15.95, 16, 'beam')
+        }
+        def span = innerRight - innerX
+        if (!upper) {
+            def center = (innerX + innerRight) / 2
+            def emberHalfWidth = span * 0.34
+            box(center - emberHalfWidth, floorTop, 7.35, center + emberHalfWidth, floorTop + 0.39, 11.8,
+                lit ? 'coals' : 'liner')
+            box(innerX + span * 0.06, floorTop + 0.28, 6.92, innerRight - span * 0.07, floorTop + 2.05, 8.86, 'logs')
+            box(innerX + span * 0.09, floorTop + 0.42, 10.18, innerRight - span * 0.24, floorTop + 2.04, 11.83, 'logs')
+            box(innerX + span * 0.52, floorTop + 1.28, 8.63, innerX + span * 0.75, floorTop + 2.88, 11.30, 'logs')
+            if (lit) {
+                def radius = Math.min(6d, span.doubleValue() * 0.66d)
+                [-45, 45].each { angle ->
+                    def quad = sheet(center - radius, floorTop + 0.5, center + radius, 12.2, 8.95,
+                        'flame', 0, 0, 16, 16)
+                    quad.rotation = [origin: [center, 8, 8.95], axis: 'y', angle: angle]
+                }
+            }
+        }
+    }
+    [textures: textures, elements: elements]
+}
+
+ext.fireplaceItemModel = { String style ->
+    def textures = fireplaceModel(style, 'right', 'glazed_hearth', true).textures
+    def elements = []
+    ['glazed_hearth', 'upper_hearth', 'mantel'].eachWithIndex { row, y ->
+        ['right', 'left'].eachWithIndex { column, x ->
+            fireplaceModel(style, column, row, true).elements.each { element ->
+                [element.from, element.to].each { point ->
+                    point[0] = 4 + (point[0] + 16 * x) * 0.25
+                    point[1] = 2 + (point[1] + 16 * y) * 0.25
+                    point[2] = 6 + point[2] * 0.25
+                }
+                element.rotation?.origin?.with { point ->
+                    point[0] = 4 + (point[0] + 16 * x) * 0.25
+                    point[1] = 2 + (point[1] + 16 * y) * 0.25
+                    point[2] = 6 + point[2] * 0.25
+                }
+                elements << element
+            }
+        }
+    }
+    [textures: textures, elements: elements, display: [gui: [rotation: [13, 206, 0], translation: [0, 0, 0],
+        scale: [0.91, 0.91, 0.91]]]]
+}

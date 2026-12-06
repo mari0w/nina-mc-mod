@@ -142,6 +142,13 @@
         "paint": ["washbasin_porcelain", 0]
       }
     },
+    "fireplace": {
+      "styles": ["christmas_brick", "limestone", "white_mantel", "graphite_linear", "modern_concrete", "medieval_arch", "walnut_joinery"],
+      "tints": {
+        "face": ["fireplace_limestone", 0],
+        "beam": ["fireplace_light_stone", -17]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

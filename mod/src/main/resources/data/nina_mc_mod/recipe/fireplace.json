@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "BCB",
+    "SSS"
+  ],
+  "key": {
+    "B": "minecraft:bricks",
+    "C": "minecraft:campfire",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "nina_mc_mod:fireplace"
+  }
+}

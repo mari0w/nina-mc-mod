@@ -84,10 +84,10 @@ final class FurnitureAppearanceScreen extends Screen {
                 value -> secondDimensionText = value);
             addDimension(x + 243, y + 175, 34, 4, "dining_table.length_input", firstDimensionText,
                 value -> firstDimensionText = value);
-        } else if (kind == FurnitureAppearance.Kind.CURTAIN) {
-            addDimension(x + 137, y + 178, 26, 1, "curtain.width", firstDimensionText,
+        } else if (isVerticalFurniture()) {
+            addDimension(x + 137, y + 178, 26, 1, kind.id + ".width", firstDimensionText,
                 value -> firstDimensionText = value);
-            addDimension(x + 216, y + 178, 26, 1, "curtain.height", secondDimensionText,
+            addDimension(x + 216, y + 178, 26, 1, kind.id + ".height", secondDimensionText,
                 value -> secondDimensionText = value);
         } else if (isSofa()) {
             twoSeats = sofaSizeButton(x + 90, y + 175, 2);
@@ -125,11 +125,15 @@ final class FurnitureAppearanceScreen extends Screen {
         return kind == FurnitureAppearance.Kind.DINING_TABLE;
     }
 
+    private boolean isVerticalFurniture() {
+        return kind == FurnitureAppearance.Kind.CURTAIN || kind == FurnitureAppearance.Kind.FIREPLACE;
+    }
+
     private int dimensionRowHeight() {
         return switch (kind) {
             case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
             case MODERN_SOFA -> SOFA_DIMENSION_ROW_HEIGHT;
-            case CURTAIN -> CURTAIN_DIMENSION_ROW_HEIGHT;
+            case CURTAIN, FIREPLACE -> CURTAIN_DIMENSION_ROW_HEIGHT;
             default -> 0;
         };
     }
@@ -171,6 +175,7 @@ final class FurnitureAppearanceScreen extends Screen {
         applyButton.active = switch (kind) {
             case DINING_TABLE -> DiningTable.validDimensions(first, second);
             case CURTAIN -> Curtain.validSize(first) && Curtain.validSize(second);
+            case FIREPLACE -> Fireplace.validDimensions(first, second);
             default -> true;
         };
     }
@@ -224,10 +229,12 @@ final class FurnitureAppearanceScreen extends Screen {
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }
-        if (kind == FurnitureAppearance.Kind.CURTAIN) {
-            graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.width"), x + 90, y + 183, 0xffd4e0d6, false);
-            graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.height"), x + 168, y + 183, 0xffd4e0d6, false);
-            graphics.${hudText}(font, Component.literal("1–" + Curtain.MAX_SIZE), x + 250, y + 183, 0xff9aaa9e, false);
+        if (isVerticalFurniture()) {
+            graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".width"), x + 90, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".height"), x + 168, y + 183, 0xffd4e0d6, false);
+            var limits = kind == FurnitureAppearance.Kind.FIREPLACE
+                ? "1–" + Fireplace.MAX_WIDTH + " / 1–" + Fireplace.MAX_HEIGHT : "1–" + Curtain.MAX_SIZE;
+            graphics.${hudText}(font, Component.literal(limits), x + 248, y + 183, 0xff9aaa9e, false);
         }
     }
 
