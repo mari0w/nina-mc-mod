@@ -178,6 +178,10 @@ final class FurnitureAppearance {
             }
             return;
         }
+        if (kind == Kind.KITCHEN_CABINET) {
+            KitchenCabinet.changeAppearance(level, player, pos, state, request.style, palette);
+            return;
+        }
         if (kind == Kind.WASHING_MACHINE) {
             WashingMachine.applyAppearance(level, player, pos, state, request.style, palette);
             return;
