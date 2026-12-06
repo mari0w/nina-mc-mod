@@ -1,4 +1,12 @@
 {
+  "block.nina_mc_mod.xiaobai_bowls": "Xiaobai’s Double Bowl",
+  "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "Ceramic",
+  "nina_mc_mod.furniture.xiaobai_bowls.oak": "Oak Tray",
+  "nina_mc_mod.furniture.xiaobai_bowls.steel": "Brushed Steel",
+  "block.nina_mc_mod.shower": "Shower",
+  "nina_mc_mod.furniture.shower.round": "Chrome Round",
+  "nina_mc_mod.furniture.shower.square": "Matte Square",
+  "nina_mc_mod.furniture.shower.dual": "Bronze Dual Shower",
   "subtitles.nina_mc_mod.toilet.flush": "Toilet flushes",
   "block.nina_mc_mod.toilet": "Toilet",
   "nina_mc_mod.furniture.toilet.classic": "Classic Two-Piece",

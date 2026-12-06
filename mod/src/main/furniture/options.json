@@ -36,6 +36,19 @@
         "pedestal": ["washbasin_porcelain", 4]
       }
     },
+    "shower": {
+      "styles": ["round", "square", "dual"],
+      "tints": {
+        "metal": ["shower_chrome", 0],
+        "trim": ["shower_chrome", -24]
+      }
+    },
+    "xiaobai_bowls": {
+      "styles": ["ceramic", "oak", "steel"],
+      "tints": {
+        "body": ["toilet_ceramic", 0]
+      }
+    },
     "furniture_bed": {
       "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
     },

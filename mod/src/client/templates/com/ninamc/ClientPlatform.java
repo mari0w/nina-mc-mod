@@ -30,6 +30,10 @@ final class ClientPlatform {
         ${actionBar};
     }
 
+    static void registerShowerParticles() {
+        ${showerClientParticles}
+    }
+
     static void registerWaystoneRendering() {
         ${waystoneRenderLayer}
     }

@@ -65,6 +65,8 @@ final class FurnitureAppearance {
         var pos = hit;
         if (kind == Kind.CHRISTMAS_TREE) {
             pos = ChristmasTree.root(hit, state);
+        } else if (kind == Kind.SHOWER) {
+            pos = Shower.root(hit, state);
         } else if (kind == Kind.FURNITURE_BED) {
             pos = FurnitureBed.root(hit, state);
             if (!FurnitureBed.complete(level, pos)) {
@@ -112,6 +114,10 @@ final class FurnitureAppearance {
             ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.SHOWER) {
+            Shower.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
         if (kind == Kind.FURNITURE_BED) {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
             return;
@@ -142,6 +148,8 @@ final class FurnitureAppearance {
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
         TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
+        SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
+        XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false),
         FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
 
         final String id;
