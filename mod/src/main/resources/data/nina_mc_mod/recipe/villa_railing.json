@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NPN",
+    "S S",
+    "NPN"
+  ],
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "nina_mc_mod:villa_railing",
+    "count": 4
+  }
+}
