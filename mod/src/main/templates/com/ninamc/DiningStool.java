@@ -98,7 +98,7 @@ final class DiningStool extends HorizontalDirectionalBlock {
             return InteractionResult.PASS;
         }
         if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer && world.mayInteract(viewer, pos)) {
-            DiningSeat.sit(world, pos, state.getValue(FACING), viewer);
+            DiningSeat.sit(world, pos, state.getValue(FACING), viewer, SEAT_HEIGHT, 0);
         }
         return InteractionResult.SUCCESS;
     }

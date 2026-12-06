@@ -56,10 +56,14 @@ ext.washbasinShapes = options.furniture.washbasin.styles.collect { style ->
 def diningModelFile = file('src/main/furniture/dining.gradle')
 apply from: diningModelFile
 
+def sofaModelFile = file('src/main/furniture/sofa.gradle')
+apply from: sofaModelFile
+ext.modernSofaShapes = sofaShapes(options.furniture.modern_sofa.styles)
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, sofaModelFile, sofaFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -122,6 +126,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     ImageIO.write(texture, 'PNG', destination)
                     imagePaths[[kind, palette.id, textureKey]] = "nina_mc_mod:${name}".toString()
                 }
+            }
+
+            if (kind == 'modern_sofa') {
+                generateSofaResources(options, imagePaths, writeJson, selection)
+                return
             }
 
             def variants = [:]

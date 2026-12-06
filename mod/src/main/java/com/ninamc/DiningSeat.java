@@ -40,10 +40,14 @@ final class DiningSeat extends Entity {
         Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY, TYPE);
     }
 
-    static void sit(ServerLevel level, BlockPos pos, Direction facing, ServerPlayer player) {
-        var seatPosition = Vec3.atBottomCenterOf(pos).add(0, DiningStool.SEAT_HEIGHT, 0);
+    static boolean occupied(ServerLevel level, BlockPos pos) {
+        return !level.getEntitiesOfClass(DiningSeat.class, new AABB(pos), Entity::isVehicle).isEmpty();
+    }
+
+    static void sit(ServerLevel level, BlockPos pos, Direction facing, ServerPlayer player, double height, double forward) {
+        var seatPosition = Vec3.atBottomCenterOf(pos).add(0, height, 0).relative(facing, forward);
         if (player.isPassenger() || !player.isAlive() || player.isSleeping()
-            || !level.getEntitiesOfClass(DiningSeat.class, new AABB(pos), Entity::isVehicle).isEmpty()
+            || occupied(level, pos)
             || !level.noCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(seatPosition))) {
             return;
         }
@@ -60,9 +64,12 @@ final class DiningSeat extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && (!isVehicle() || !level().getBlockState(blockPosition()).is(DiningStool.BLOCK))) {
-            ejectPassengers();
-            discard();
+        if (!level().isClientSide()) {
+            var state = level().getBlockState(blockPosition());
+            if (!isVehicle() || !state.is(DiningStool.BLOCK) && !ModernSofa.hasSeat(state)) {
+                ejectPassengers();
+                discard();
+            }
         }
     }
 

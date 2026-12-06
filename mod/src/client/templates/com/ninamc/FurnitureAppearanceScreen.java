@@ -18,6 +18,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private static final String PREFIX = "nina_mc_mod.furniture.";
     private static final int PANEL_WIDTH = 300;
     private static final int PANEL_HEIGHT = 204;
+    private static final int SOFA_DIMENSION_ROW_HEIGHT = 25;
     private static final int DINING_DIMENSION_ROW_HEIGHT = 25;
     private static final int CURTAIN_DIMENSION_ROW_HEIGHT = 34;
     private static final int STYLES_PER_PAGE = 3;
@@ -39,6 +40,9 @@ final class FurnitureAppearanceScreen extends Screen {
     private Button applyButton;
     private String firstDimensionText;
     private String secondDimensionText;
+    private int sofaSeats;
+    private Button twoSeats;
+    private Button threeSeats;
 
     FurnitureAppearanceScreen(FurnitureAppearance.Open open) {
         super(Component.translatable(PREFIX + "title"));
@@ -50,6 +54,7 @@ final class FurnitureAppearanceScreen extends Screen {
         colorPage = color.ordinal() / COLORS_PER_PAGE;
         firstDimensionText = Integer.toString(open.firstDimension());
         secondDimensionText = Integer.toString(open.secondDimension());
+        sofaSeats = open.firstDimension();
     }
 
     @Override
@@ -84,6 +89,9 @@ final class FurnitureAppearanceScreen extends Screen {
                 value -> firstDimensionText = value);
             addDimension(x + 216, y + 178, 26, 1, "curtain.height", secondDimensionText,
                 value -> secondDimensionText = value);
+        } else if (isSofa()) {
+            twoSeats = sofaSizeButton(x + 90, y + 175, 2);
+            threeSeats = sofaSizeButton(x + 192, y + 175, 3);
         }
         if (kind.styles.size() > STYLES_PER_PAGE) {
             previousStyles = addRenderableWidget(Button.builder(Component.literal("‹"), button -> {
@@ -120,9 +128,22 @@ final class FurnitureAppearanceScreen extends Screen {
     private int dimensionRowHeight() {
         return switch (kind) {
             case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
+            case MODERN_SOFA -> SOFA_DIMENSION_ROW_HEIGHT;
             case CURTAIN -> CURTAIN_DIMENSION_ROW_HEIGHT;
             default -> 0;
         };
+    }
+
+    private boolean isSofa() {
+        return kind == FurnitureAppearance.Kind.MODERN_SOFA;
+    }
+
+    private Button sofaSizeButton(int x, int y, int seats) {
+        return addRenderableWidget(Button.builder(Component.translatable(PREFIX + "modern_sofa.seats_" + seats), button -> {
+            sofaSeats = seats;
+            updatePreview();
+            setFocused(seats == 2 ? threeSeats : twoSeats);
+        }).bounds(x, y, 96, 18).build());
     }
 
     private int panelHeight() {
@@ -184,7 +205,8 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
-            var name = Component.translatable("block.nina_mc_mod." + kind.id);
+            var name = isSofa() ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
+                : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
         }
         if (isDiningTable()) {
@@ -256,20 +278,24 @@ final class FurnitureAppearanceScreen extends Screen {
             previousColors.active = colorPage > 0;
             nextColors.active = (colorPage + 1) * COLORS_PER_PAGE < palettes.length;
         }
+        if (isSofa()) {
+            twoSeats.active = sofaSeats != 2;
+            threeSeats.active = sofaSeats != 3;
+        }
         preview = previewStack(style, color);
     }
 
     private ItemStack previewStack(int style, FurnitureAppearance.Palette color) {
         var stack = new ItemStack(kind.block());
-        stack.set(DataComponents.BLOCK_STATE,
-            BlockItemStateProperties.EMPTY.with(kind.style, style).with(FurnitureAppearance.COLOR, color));
+        var properties = BlockItemStateProperties.EMPTY.with(kind.style, style).with(FurnitureAppearance.COLOR, color);
+        stack.set(DataComponents.BLOCK_STATE, isSofa() ? properties.with(ModernSofa.SEATS, sofaSeats) : properties);
         return stack;
     }
 
     private void apply() {
         if (ClientPlayNetworking.canSend(FurnitureAppearance.Apply.TYPE)) {
             ClientPlayNetworking.send(new FurnitureAppearance.Apply(open.pos(), style, color.ordinal(),
-                dimension(firstDimensionText), dimension(secondDimensionText)));
+                isSofa() ? sofaSeats : dimension(firstDimensionText), dimension(secondDimensionText)));
             onClose();
         }
     }

@@ -105,6 +105,14 @@
         "case": ["refrigerator_ivory_case", -19]
       }
     },
+    "modern_sofa": {
+      "styles": ["linen", "oak_frame", "channel", "floating"],
+      "tints": {
+        "fabric": ["sofa/fabric", 0],
+        "fabric_edge": ["sofa/fabric_edge", -15],
+        "piping": ["sofa/piping", -8]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

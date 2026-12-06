@@ -1,0 +1,120 @@
+import groovy.json.JsonSlurper
+
+ext.sofaFile = file('src/main/furniture/sofa.json')
+def design = new JsonSlurper().parse(sofaFile)
+ext.sofaSeatHeight = design.seatHeight
+
+def sections = ['left', 'middle', 'right']
+def directions = ['north', 'east', 'south', 'west', 'up', 'down']
+def originalTextures = ['fabric', 'fabric_edge', 'piping', 'oak', 'frame', 'brass', 'walnut'].collectEntries { material ->
+    [(material): "nina_mc_mod:block/sofa/${material}".toString()]
+}
+originalTextures.particle = originalTextures.fabric
+
+// In the north-facing model, each seat is one block and the sofa extends east.
+def seatBoxes = { String style, String section ->
+    def spec = design.styles[style]
+    boolean left = section == 'left'
+    boolean right = section == 'right'
+    def rails = spec.rails.collect { rail ->
+        def (x1, y1, z1, x2, y2, z2, material) = rail
+        def hidden = []
+        if (!left) hidden.add('west')
+        if (!right) hidden.add('east')
+        [left ? x1 + 0.75 : x1, y1, z1, right ? x2 - 0.75 : x2, y2, z2, material, hidden]
+    }
+    def cushions = spec.cushions.collect { cushion ->
+        def (x1, y1, z1, x2, y2, z2, material) = cushion
+        [left && x1 < spec.innerEdge ? spec.innerEdge : x1, y1, z1,
+            right && x2 > 16 - spec.innerEdge ? 16 - spec.innerEdge : x2, y2, z2, material, []]
+    }.findAll { it[0] < it[3] }
+    def arms = section == 'middle' ? [] : spec.arms.collect { arm ->
+        def (x1, y1, z1, x2, y2, z2, material) = arm
+        [right ? 16 - x2 : x1, y1, z1, right ? 16 - x1 : x2, y2, z2, material, []]
+    }
+    rails + cushions + arms
+}
+
+ext.sofaShapes = { List<String> styles ->
+    styles.collect { style ->
+        def shapes = sections.collect { section ->
+            def boxes = seatBoxes(style, section).collect { "box(${it.take(6).join(', ')})" }.join(', ')
+            "Shapes.rotateHorizontal(Shapes.or(${boxes}))"
+        }
+        "List.of(${shapes.join(', ')})"
+    }.join(',\n        ')
+}
+
+ext.generateSofaResources = { options, imagePaths, writeJson, selection ->
+    def kind = 'modern_sofa'
+    def spec = options.furniture[kind]
+    def variantModels = [:]
+    def itemStyles = []
+    def bake = { boxes, transform ->
+        def axes = [north: [0, 1], south: [0, 1], east: [2, 1], west: [2, 1], up: [0, 2], down: [0, 2]]
+        [textures: originalTextures, elements: boxes.collect { box ->
+            def faces = directions.findAll { !box[7].contains(it) }.collectEntries { face ->
+                def (u, v) = axes[face]
+                def uv = v == 1 ? [box[u], 16 - box[v + 3], box[u + 3], 16 - box[v]]
+                    : [box[u], box[v], box[u + 3], box[v + 3]]
+                [(face): [texture: "#${box[6]}", uv: uv]]
+            }
+            [from: transform(box.take(3)), to: transform(box.drop(3).take(3)), faces: faces]
+        }]
+    }
+    def itemDisplay = [
+        gui: [rotation: [29, 221, 0], scale: [0.98, 0.98, 0.98]],
+        ground: [translation: [0, 2, 0], scale: [0.52, 0.52, 0.52]],
+        fixed: [rotation: [0, 180, 0], scale: [0.94, 0.94, 0.94]],
+        firstperson_righthand: [rotation: [0, 225, 0], scale: [0.65, 0.65, 0.65]],
+        firstperson_lefthand: [rotation: [0, 45, 0], scale: [0.65, 0.65, 0.65]],
+        thirdperson_righthand: [rotation: [75, 225, 0], translation: [0, 2.5, 0], scale: [0.53, 0.53, 0.53]],
+        thirdperson_lefthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.53, 0.53, 0.53]]
+    ]
+    spec.styles.eachWithIndex { style, styleIndex ->
+        def modelStem = "block/furniture/${kind}/${style}"
+        sections.each { section ->
+            writeJson("models/${modelStem}/${section}", bake(seatBoxes(style, section)) { it })
+        }
+        def sizeCases = [2, 3].collect { int seats ->
+            def seatSections = seats == 2 ? ['left', 'right'] : sections
+            def inventoryModel = "item/furniture/${kind}/${style}_${seats}"
+            def itemElements = []
+            seatSections.eachWithIndex { section, index ->
+                // Narrow the width in the inventory so fabric and arms remain readable.
+                def miniature = bake(seatBoxes(style, section)) { point ->
+                    [8 + (index * 16 + point[0] - seats * 8) * (17 / (seats * 16)),
+                        4.6 + point[1] * 0.46, 8 + (point[2] - 8) * 0.49]
+                }
+                itemElements.addAll(miniature.elements)
+            }
+            writeJson("models/${inventoryModel}", [textures: originalTextures, elements: itemElements, display: itemDisplay])
+            def paletteCases = options.palettes.collect { palette ->
+                def paletteModel = { String path ->
+                    if (palette.id == 'original') {
+                        return "nina_mc_mod:${path}"
+                    }
+                    def target = "${path}/${palette.id}"
+                    def colors = spec.tints.keySet().collectEntries { material ->
+                        [(material): imagePaths[[kind, palette.id, material]]]
+                    }
+                    colors.particle = colors.fabric
+                    writeJson("models/${target}", [parent: "nina_mc_mod:${path}", textures: colors])
+                    "nina_mc_mod:${target}"
+                }
+                (0..<3).each { int part ->
+                    def model = part < seats ? paletteModel("${modelStem}/${seatSections[part]}") : 'minecraft:block/air'
+                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, rotation ->
+                        def key = "color=${palette.id},facing=${facing},part=${part},seats=${seats},style=${styleIndex}".toString()
+                        variantModels[key] = rotation == 0 ? [model: model] : [model: model, y: rotation * 90]
+                    }
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: paletteModel(inventoryModel)]]
+            }
+            [when: seats.toString(), model: selection('color', paletteCases, paletteCases.first().model)]
+        }
+        itemStyles.add([when: styleIndex.toString(), model: selection('seats', sizeCases, sizeCases.first().model)])
+    }
+    writeJson("blockstates/${kind}", [variants: variantModels])
+    writeJson("items/${kind}", [model: selection('style', itemStyles, itemStyles.first().model)])
+}

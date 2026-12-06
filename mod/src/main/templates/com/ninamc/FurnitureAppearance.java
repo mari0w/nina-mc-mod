@@ -64,12 +64,19 @@ final class FurnitureAppearance {
         }
         var pos = hit;
         DiningTable.Layout table = null;
+        ModernSofa.Layout sofa = null;
         if (kind == Kind.DINING_TABLE) {
             table = DiningTable.findLayout(level, hit, state);
             if (table == null || !DiningTable.canEdit(player, level, table)) {
                 return;
             }
             pos = table.root();
+        } else if (kind == Kind.MODERN_SOFA) {
+            sofa = ModernSofa.findLayout(level, hit, state);
+            if (sofa == null || !ModernSofa.canEdit(player, level, sofa)) {
+                return;
+            }
+            pos = sofa.root();
         } else if (kind == Kind.CHRISTMAS_TREE) {
             pos = ChristmasTree.root(hit, state);
         } else if (kind == Kind.SHOWER) {
@@ -84,7 +91,7 @@ final class FurnitureAppearance {
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
-        var anchor = table == null ? pos : hit;
+        var anchor = table == null && sofa == null ? pos : hit;
         if (!canEdit(player, level, anchor)) {
             return;
         }
@@ -94,7 +101,7 @@ final class FurnitureAppearance {
         }
 
         CurtainPart curtain = null;
-        int firstDimension = table == null ? 0 : table.length();
+        int firstDimension = sofa != null ? sofa.seats() : table == null ? 0 : table.length();
         int secondDimension = table == null ? 0 : table.width();
         if (kind == Kind.CURTAIN) {
             if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
@@ -104,7 +111,7 @@ final class FurnitureAppearance {
             firstDimension = part.layout().width();
             secondDimension = part.layout().height();
         }
-        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain));
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain, sofa));
         ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal(),
             firstDimension, secondDimension));
     }
@@ -166,6 +173,13 @@ final class FurnitureAppearance {
             WashingMachine.applyAppearance(level, player, pos, state, request.style, palette);
             return;
         }
+        if (kind == Kind.MODERN_SOFA) {
+            var sofa = ModernSofa.findLayout(level, editing.anchor, level.getBlockState(editing.anchor));
+            if (editing.sofa.equals(sofa)) {
+                ModernSofa.apply(player, level, sofa, request.firstDimension, request.style, palette);
+            }
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -203,7 +217,8 @@ final class FurnitureAppearance {
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
         CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
         REFRIGERATOR("refrigerator", () -> Refrigerator.BLOCK, List.of(${refrigeratorStyles}), true),
-        WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false);
+        WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false),
+        MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
@@ -263,7 +278,8 @@ final class FurnitureAppearance {
         }
     }
 
-    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table, CurtainPart curtain) {
+    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind,
+                           DiningTable.Layout table, CurtainPart curtain, ModernSofa.Layout sofa) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {
