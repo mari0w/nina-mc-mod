@@ -1,0 +1,98 @@
+import groovy.json.JsonSlurper
+
+def kitchenDesign = new JsonSlurper().parse(file('src/main/furniture/kitchen.json'))
+ext.kitchenShapes = { String kind ->
+    new JsonSlurper().parse(file('src/main/furniture/options.json')).furniture[kind].styles.collect { style ->
+        def outline = kitchenDesign[kind][style].bounds.collect { bounds -> "box(${bounds.join(', ')})" }
+        "oriented(${outline.join(', ')})"
+    }.join(', ')
+}
+
+ext.kitchenModel = { String kind, String style ->
+    def design = kitchenDesign[kind][style]
+    def materials = kitchenDesign.textures
+    def textures = materials.collectEntries { key, value -> [(key): value] }
+    textures.particle = textures[design.bodyMaterial]
+    def body = []
+    def active = []
+    def box = { List target, List bounds, String material, int glow = 0, List visible = null ->
+        def (x, y, z, right, top, back) = bounds
+        def uvs = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
+            north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
+            west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
+        def faces = (visible ?: uvs.keySet()).collectEntries { face ->
+            [(face): [uv: material == 'flame' ? [0, 0, 16, 16] : uvs[face], texture: "#${material}"]]
+        }
+        def element = [from: bounds.take(3), to: bounds.drop(3), faces: faces]
+        if (glow > 0) {
+            element.light_emission = glow
+            element.shade = false
+        }
+        target.add(element)
+    }
+    design.boxes.each { part -> box(body, part.take(6), part[6]) }
+
+    if (kind == 'cooktop') {
+        design.burners.each { burner ->
+            def (x, z, radius) = burner
+            double cap = radius * 0.68
+            double edge = radius * 0.31
+            // Two nested octagons give the burner its metal ring and cap.
+            for (def layer in [[radius, 14.86, 15.01, 'burner'], [cap, 15.01, 15.16, 'cast']]) {
+                def (r, low, top, material) = layer
+                box(body, [x-r, low, z-r*0.58, x+r, top, z+r*0.58], material)
+                box(body, [x-r*0.58, low, z-r, x+r*0.58, top, z-r*0.58], material)
+                box(body, [x-r*0.58, low, z+r*0.58, x+r*0.58, top, z+r], material)
+            }
+            double rail = radius * 1.7
+            def rails = [
+                [x-rail, 15.20, z-rail, x+rail, 15.54, z-rail+0.23],
+                [x-rail, 15.20, z+rail-0.23, x+rail, 15.54, z+rail],
+                [x-rail, 15.20, z-rail+0.23, x-rail+0.23, 15.54, z+rail-0.23],
+                [x+rail-0.23, 15.20, z-rail+0.23, x+rail, 15.54, z+rail-0.23],
+                [x-edge, 15.51, z-rail, x+edge, 15.91, z-radius*0.84],
+                [x-edge, 15.51, z+radius*0.84, x+edge, 15.91, z+rail]
+            ]
+            rails.each { box(body, it, 'cast') }
+            // Short flame jets emerge around the burner cap.
+            for (int angle in [0, 60, 120, 180, 240, 300]) {
+                double theta = Math.toRadians(angle)
+                double flameX = x + radius * 0.78 * Math.sin(theta)
+                double flameZ = z + radius * 0.78 * Math.cos(theta)
+                double halfWidth = radius * 0.24
+                double peak = angle % 120 == 0 ? 16.0 : 15.85
+                box(active, [flameX-halfWidth, 15.05, flameZ, flameX+halfWidth, peak, flameZ],
+                    'flame', 12, ['north', 'south'])
+                if (angle != 0) {
+                    active.last().rotation = [origin: [flameX, 15.05, flameZ], y: angle]
+                }
+            }
+        }
+        design.knobs.each { x ->
+            box(body, [x-0.56, 12.77, 0.24, x+0.56, 13.84, 0.86], 'cast')
+            box(body, [x-0.41, 12.89, 0.09, x+0.41, 13.71, 0.28], 'knob')
+            box(body, [x-0.055, 13.35, 0.08, x+0.055, 13.62, 0.10], 'dial')
+        }
+        box(active, [13.82, 13.17, 0.23, 14.20, 13.47, 0.24], 'pilot', 8, ['north'])
+    } else {
+        def (x, y, z, right, back) = design.light
+        double middle = (x + right) / 2
+        for (def ends in [[x, middle-1.05], [middle+1.05, right]]) {
+            box(body, [ends[0], y, z, ends[1], y+0.09, back], 'lens')
+            box(active, [ends[0], y-0.01, z, ends[1], y, back], 'lamp', 15, ['down'])
+        }
+        def (controlX, controlY, controlZ) = design.control
+        box(body, [controlX, controlY, controlZ, controlX+0.74, controlY+0.26, controlZ+0.10], 'dial')
+        box(active, [controlX+0.12, controlY+0.06, controlZ-0.01,
+            controlX+0.36, controlY+0.20, controlZ], 'pilot', 8, ['north'])
+    }
+
+    [body: [textures: textures, elements: body, display: [
+        gui: [rotation: [26, 154, 0], translation: kind == 'range_hood' ? [0, -1.4, 0] : [0, 0, 0],
+            scale: [0.69, 0.69, 0.69]],
+        ground: [translation: [0, 2, 0], scale: [0.36, 0.36, 0.36]],
+        fixed: [rotation: [0, 180, 0], scale: [0.68, 0.68, 0.68]],
+        firstperson_righthand: [rotation: [0, 135, 0], scale: [0.46, 0.46, 0.46]],
+        thirdperson_righthand: [rotation: [72, 40, 0], translation: [0, 2, 1], scale: [0.31, 0.31, 0.31]]
+    ]], active: [textures: textures, ambientocclusion: false, elements: active]]
+}

@@ -1,4 +1,12 @@
 {
+  "block.nina_mc_mod.cooktop": "Cooktop",
+  "block.nina_mc_mod.range_hood": "Range Hood",
+  "nina_mc_mod.furniture.cooktop.glass_duo": "Black Glass Two-Burner",
+  "nina_mc_mod.furniture.cooktop.steel_quad": "Stainless Steel Four-Burner",
+  "nina_mc_mod.furniture.cooktop.enamel_trio": "Ivory Enamel Three-Burner",
+  "nina_mc_mod.furniture.range_hood.glass_canopy": "Glass Canopy",
+  "nina_mc_mod.furniture.range_hood.slanted_glass": "Angled Black Glass",
+  "nina_mc_mod.furniture.range_hood.enamel_box": "Ivory Box Hood",
   "block.nina_mc_mod.xiaobai_bowls": "Xiaobai’s Double Bowl",
   "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "Ceramic",
   "nina_mc_mod.furniture.xiaobai_bowls.oak": "Oak Tray",

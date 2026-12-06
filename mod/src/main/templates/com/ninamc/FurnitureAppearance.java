@@ -197,7 +197,9 @@ final class FurnitureAppearance {
         TABLE_LAMP("table_lamp", () -> ModernLamp.TABLE_LAMP, List.of(${tableLampStyles}), ModernLamp.STYLE),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
-        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false);
+        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
+        COOKTOP("cooktop", () -> KitchenAppliance.COOKTOP, List.of(${cooktopStyles}), KitchenAppliance.STYLE),
+        RANGE_HOOD("range_hood", () -> KitchenAppliance.RANGE_HOOD, List.of(${rangeHoodStyles}), KitchenAppliance.STYLE);
 
         final String id;
         private final Supplier<Block> block;

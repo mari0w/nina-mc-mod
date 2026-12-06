@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "QFQ",
+    " R "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:black_stained_glass",
+    "Q": "minecraft:smooth_quartz",
+    "F": "minecraft:furnace",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nina_mc_mod:cooktop"
+  }
+}

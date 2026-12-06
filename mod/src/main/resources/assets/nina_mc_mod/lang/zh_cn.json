@@ -1,4 +1,12 @@
 {
+  "block.nina_mc_mod.cooktop": "燃气灶",
+  "block.nina_mc_mod.range_hood": "抽油烟机",
+  "nina_mc_mod.furniture.cooktop.glass_duo": "黑晶双头灶",
+  "nina_mc_mod.furniture.cooktop.steel_quad": "不锈钢四头灶",
+  "nina_mc_mod.furniture.cooktop.enamel_trio": "奶油珐琅三头灶",
+  "nina_mc_mod.furniture.range_hood.glass_canopy": "薄翼玻璃烟机",
+  "nina_mc_mod.furniture.range_hood.slanted_glass": "黑玻璃斜吸烟机",
+  "nina_mc_mod.furniture.range_hood.enamel_box": "奶油方箱烟机",
   "block.nina_mc_mod.xiaobai_bowls": "小白的双碗饭盆",
   "nina_mc_mod.furniture.xiaobai_bowls.ceramic": "奶白陶瓷",
   "nina_mc_mod.furniture.xiaobai_bowls.oak": "浅橡木托盘",

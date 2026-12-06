@@ -16,6 +16,9 @@ apply from: bowlsModelFile
 def lampModelFile = file('src/main/furniture/lamp.gradle')
 def lampDesignFile = file('src/main/furniture/lamp.json')
 apply from: lampModelFile
+def kitchenModelFile = file('src/main/furniture/kitchen.gradle')
+def kitchenDesignFile = file('src/main/furniture/kitchen.json')
+apply from: kitchenModelFile
 
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
@@ -53,7 +56,7 @@ apply from: diningModelFile
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'))
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), kitchenModelFile, kitchenDesignFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -117,6 +120,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            boolean kitchen = kind in ['cooktop', 'range_hood']
+            def activeOverlays = []
             def variants = [:]
             def styleChoices = []
             def table = kind == 'dining_table'
@@ -171,7 +176,17 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         : "block/furniture/${kind}/${style}${part}".toString()
                 }
                 def flowingModel = null
-                if (kind == 'toilet') {
+                if (kitchen) {
+                    def model = kitchenModel(kind, style)
+                    def base = styleModels.first()
+                    def active = "${base}_active"
+                    writeJson("models/${base}", model.body)
+                    writeJson("models/${active}", model.active)
+                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                        activeOverlays.add([when: [lit: 'true', style: styleIndex.toString(), facing: facing],
+                            apply: [model: "nina_mc_mod:${active}", y: direction * 90]])
+                    }
+                } else if (kind == 'toilet') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
                 } else if (kind == 'xiaobai_bowls') {
                     writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
@@ -255,7 +270,18 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 styleChoices.add([when: styleIndex.toString(),
                     model: selection('color', paletteChoices, paletteChoices.first().model)])
             }
-            writeJson("blockstates/${kind}", [variants: variants])
+            if (kitchen) {
+                def bases = variants.collect { key, model ->
+                    def conditions = key.split(',').collectEntries { property ->
+                        def (name, value) = property.split('=')
+                        [(name): value]
+                    }
+                    [when: conditions, apply: model]
+                }
+                writeJson("blockstates/${kind}", [multipart: bases + activeOverlays])
+            } else {
+                writeJson("blockstates/${kind}", [variants: variants])
+            }
             writeJson("items/${kind}", [model: selection('style', styleChoices, styleChoices.first().model)])
         }
 

@@ -94,6 +94,18 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "cooktop": {
+      "styles": ["glass_duo", "steel_quad", "enamel_trio"],
+      "tints": {
+        "cabinet": ["kitchen_charcoal", 0]
+      }
+    },
+    "range_hood": {
+      "styles": ["glass_canopy", "slanted_glass", "enamel_box"],
+      "tints": {
+        "cabinet": ["kitchen_charcoal", 0]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

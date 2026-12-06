@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IGI",
+    "BTB"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:glass_pane",
+    "B": "minecraft:iron_bars",
+    "T": "minecraft:redstone_torch"
+  },
+  "result": {
+    "id": "nina_mc_mod:range_hood"
+  }
+}
