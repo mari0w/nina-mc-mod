@@ -1,0 +1,83 @@
+ext.generateGarlandResources = { options, writeJson, selection ->
+    def kind = 'neon_garland'
+    def design = options.furniture[kind]
+    def mesh = { List boxes, Map textures ->
+        [
+            textures: textures + [particle: textures.metal],
+            elements: boxes.collect { box ->
+                def (x, y, z, right, top, back, surface) = box
+                [from: [x, y, z], to: [right, top, back],
+                    faces: ['north', 'east', 'south', 'west', 'up', 'down'].collectEntries { face ->
+                        [(face): [uv: [0, 0, 16, 16], texture: "#${surface}"]]
+                    }]
+            }
+        ]
+    }
+    def anchor = mesh([
+        [5.5, 0, 5.5, 10.5, 1.1, 10.5, 'metal'],
+        [6.2, 1.1, 6.2, 9.8, 3.6, 9.8, 'base'],
+        [6.8, 3.6, 6.8, 9.2, 5.4, 9.2, 'metal']
+    ], [metal: 'nina_mc_mod:block/shower_silver', base: 'nina_mc_mod:block/shower_graphite'])
+    writeJson("models/block/${kind}", anchor)
+    def model = [model: "nina_mc_mod:block/${kind}"]
+    writeJson("blockstates/${kind}", [variants: [
+        'facing=up': model, 'facing=down': model + [x: 180],
+        'facing=north': model + [x: 90], 'facing=east': model + [x: 90, y: 90],
+        'facing=south': model + [x: 90, y: 180], 'facing=west': model + [x: 90, y: 270]
+    ]])
+
+    def styles = []
+    design.styles.eachWithIndex { style, index ->
+        def colors = options.palettes.collect { palette ->
+            def slots = [[1.5, 8.0, 6.9, 3.65, 10.25, 9.1, 'metal'], [12.35, 8.0, 6.9, 14.5, 10.25, 9.1, 'metal']]
+            def textures = [metal: 'nina_mc_mod:block/shower_silver', cord: 'nina_mc_mod:block/shower_graphite',
+                glow: "nina_mc_mod:block/garland/${palette.id}"]
+            for (int part = 0; part < 12; part++) {
+                double x = 2 + part
+                double t = (part + 0.5) / 12
+                double y = 8.8 - 3.25 * 4 * t * (1 - t)
+                slots.add([x, y, 7.53, x + 1.04, y + 0.45, 8.47, style == 'ribbon' ? 'glow' : 'cord'])
+                if (style == 'bulbs' && part % 3 == 1) {
+                    String bulb = palette.id == 'original' ? "bulb_${part.intdiv(3)}" : 'glow'
+                    if (palette.id == 'original') {
+                        textures[bulb] = "nina_mc_mod:block/garland/${bulb}"
+                    }
+                    slots.add([x + 0.04, y - 1.08, 7.14, x + 0.96, y + 0.1, 8.86, bulb])
+                }
+            }
+            def icon = "item/furniture/${kind}/${style}/${palette.id}"
+            def item = mesh(slots, textures)
+            item.display = [gui: [rotation: [7, 0, 0], translation: [0, 2, 0], scale: [0.96, 0.96, 0.96]]]
+            writeJson("models/${icon}", item)
+            [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}"]]
+        }
+        styles.add([when: index.toString(), model: selection('color', colors, colors.first().model)])
+    }
+    writeJson("items/${kind}", [model: selection('style', styles, styles.first().model)])
+}
+
+ext.generateGarlandSwatches = { options, output ->
+    def design = options.furniture.neon_garland
+    def swatches = options.palettes.collectEntries { palette ->
+        [(palette.id): palette.id == 'original' ? design.neonRgb : palette.rgb]
+    }
+    design.bulbRgb.eachWithIndex { color, index -> swatches["bulb_${index}"] = color }
+    swatches.each { name, hex ->
+        int color = Integer.parseInt(hex, 16)
+        def texture = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB)
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                float glow = 0.34f + 0.29f * (1 - Math.abs(x - 7.5f) / 7.5f)
+                int pixel = 0
+                for (int shift in [16, 8, 0]) {
+                    int channel = (color >> shift) & 255
+                    pixel |= Math.round(channel + (255 - channel) * glow) << shift
+                }
+                texture.setRGB(x, y, pixel)
+            }
+        }
+        def file = new File(output, "textures/block/garland/${name}.png")
+        file.parentFile.mkdirs()
+        javax.imageio.ImageIO.write(texture, 'PNG', file)
+    }
+}

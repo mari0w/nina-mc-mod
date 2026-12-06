@@ -115,6 +115,9 @@ final class FurnitureAppearance {
         BlockEntity adjustablePart = null;
         int firstDimension = sofa != null ? sofa.seats() : table == null ? 0 : table.length();
         int secondDimension = table == null ? 0 : table.width();
+        if (kind == Kind.NEON_GARLAND && NeonGarland.editablePeer(level, pos, player) == null) {
+            return;
+        }
         if (kind == Kind.CURTAIN) {
             if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
                 return;
@@ -205,6 +208,10 @@ final class FurnitureAppearance {
             }
             return;
         }
+        if (kind == Kind.NEON_GARLAND) {
+            NeonGarland.changeAppearance(level, pos, player, request.style, palette);
+            return;
+        }
         if (kind == Kind.CURTAIN) {
             if (editing.adjustablePart instanceof CurtainPart part && level.getBlockEntity(pos) == part) {
                 Curtain.changeAppearance(level, player, part, state, request.style, palette,
@@ -278,7 +285,8 @@ final class FurnitureAppearance {
         MODERN_SOFA("modern_sofa", () -> ModernSofa.BLOCK, List.of(${modernSofaStyles}), false),
         VILLA_RAILING("villa_railing", () -> VillaRailing.BLOCK, List.of(${villaRailingStyles}), false),
         FIREPLACE("fireplace", () -> Fireplace.BLOCK, List.of(${fireplaceStyles}), false),
-        BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false);
+        BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false),
+        NEON_GARLAND("neon_garland", () -> NeonGarland.BLOCK, List.of(${neonGarlandStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

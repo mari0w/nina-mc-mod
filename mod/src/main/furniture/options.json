@@ -152,6 +152,11 @@
         "beam": ["fireplace_light_stone", -17]
       }
     },
+    "neon_garland": {
+      "styles": ["ribbon", "bulbs"],
+      "neonRgb": "FF78D6",
+      "bulbRgb": ["FFDA97", "96EAFE", "FFA0B2", "BBEEA8"]
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

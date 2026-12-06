@@ -30,6 +30,10 @@ final class ClientPlatform {
         ${actionBar};
     }
 
+    static void registerGarlandRenderer() {
+        ${garlandClientRenderer}
+    }
+
     static void registerShowerParticles() {
         ${showerClientParticles}
     }
