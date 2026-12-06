@@ -107,11 +107,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
     }
 
     final BlockState placementState(BlockPlaceContext context) {
-        var appearance = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        var style = appearance.get(STYLE);
-        var color = appearance.get(FurnitureAppearance.COLOR);
-        return defaultBlockState().setValue(STYLE, style == null ? 0 : style)
-            .setValue(FurnitureAppearance.COLOR, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);
+        return FurnitureAppearance.placementAppearance(defaultBlockState(), context);
     }
 
     final boolean canPlaceAssembly(BlockPlaceContext context, BlockState state) {

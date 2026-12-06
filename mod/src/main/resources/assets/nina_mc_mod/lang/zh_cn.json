@@ -101,6 +101,8 @@
   "nina_mc_mod.furniture.table_lamp.mushroom": "蘑菇灯",
   "nina_mc_mod.furniture.table_lamp.task": "桌面阅读灯",
   "container.nina_mc_mod.double_kitchen_cabinet": "双联厨房橱柜",
+  "nina_mc_mod.furniture.villa_railing.unavailable": "请确认整段相连的栏杆已加载，并且你有修改权限。",
+  "nina_mc_mod.furniture.villa_railing.too_long": "相连的栏杆太长，超出一次修改的范围。",
   "block.nina_mc_mod.villa_railing": "别墅栏杆",
   "nina_mc_mod.furniture.villa_railing.glass": "细黑框玻璃",
   "nina_mc_mod.furniture.villa_railing.oak_iron": "原木黑铁",

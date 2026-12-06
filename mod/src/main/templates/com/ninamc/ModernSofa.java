@@ -86,14 +86,10 @@ final class ModernSofa extends HorizontalDirectionalBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         var appearance = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        var styleProperty = FurnitureAppearance.Kind.MODERN_SOFA.style;
-        Integer style = appearance.get(styleProperty);
         Integer seats = appearance.get(SEATS);
-        var color = appearance.get(FurnitureAppearance.COLOR);
-        var base = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
-            .setValue(styleProperty, style == null ? 0 : style)
-            .setValue(SEATS, seats == null ? 2 : seats)
-            .setValue(FurnitureAppearance.COLOR, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);
+        var base = FurnitureAppearance.placementAppearance(defaultBlockState(), context)
+            .setValue(FACING, context.getHorizontalDirection().getOpposite())
+            .setValue(SEATS, seats == null ? 2 : seats);
         var layout = new Layout(context.getClickedPos(), base);
         return canAddParts(context.getLevel(), layout, context.getPlayer(), 1) ? base : null;
     }

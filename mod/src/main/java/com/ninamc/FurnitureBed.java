@@ -76,7 +76,8 @@ final class FurnitureBed extends BedBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        var state = placementState(context.getItemInHand(), context.getHorizontalDirection());
+        var state = FurnitureAppearance.placementAppearance(defaultBlockState(), context)
+            .setValue(FACING, context.getHorizontalDirection());
         var level = context.getLevel();
         var root = context.getClickedPos();
         for (var part : parts(state)) {
@@ -87,20 +88,13 @@ final class FurnitureBed extends BedBlock {
         return state;
     }
 
-    private BlockState placementState(ItemStack stack, Direction facing) {
-        var appearance = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        var style = appearance.get(KIND.style);
-        var color = appearance.get(FurnitureAppearance.COLOR);
-        return defaultBlockState().setValue(FACING, facing)
-            .setValue(KIND.style, style == null ? 0 : style)
-            .setValue(FurnitureAppearance.COLOR, color == null ? FurnitureAppearance.Palette.ORIGINAL : color);
-    }
-
     @Override
     public void setPlacedBy(Level level, BlockPos root, BlockState state, LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide()) {
             var facing = placer == null ? state.getValue(FACING) : placer.getDirection();
-            write(level, root, placementState(stack, facing));
+            var base = defaultBlockState().setValue(FACING, facing).setValue(KIND.style, state.getValue(KIND.style))
+                .setValue(FurnitureAppearance.COLOR, state.getValue(FurnitureAppearance.COLOR));
+            write(level, root, base);
         }
     }
 

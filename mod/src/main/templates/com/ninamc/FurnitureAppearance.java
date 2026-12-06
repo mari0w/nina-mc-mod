@@ -1,13 +1,19 @@
 package com.ninamc;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -17,6 +23,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,6 +39,12 @@ final class FurnitureAppearance {
     static final EnumProperty<Palette> COLOR = EnumProperty.create("color", Palette.class);
     private static final AttachmentType<Editing> EDITING =
         AttachmentRegistry.create(Platform.id("furniture_editing"));
+    private static final Codec<Map<String, Preference>> PREFERENCES_CODEC =
+        Codec.unboundedMap(Codec.STRING, Preference.CODEC);
+    private static final AttachmentType<Map<String, Preference>> PREFERENCES =
+        AttachmentRegistry.create(Platform.id("furniture_appearance_preferences"), builder -> builder
+            .persistent(PREFERENCES_CODEC).copyOnDeath()
+            .syncWith(ByteBufCodecs.fromCodec(PREFERENCES_CODEC), AttachmentSyncPredicate.targetOnly()));
 
     static void register() {
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
@@ -56,6 +71,63 @@ final class FurnitureAppearance {
             }
             return InteractionResult.SUCCESS;
         });
+    }
+
+    static BlockState placementAppearance(BlockState state, BlockPlaceContext context) {
+        if (state == null || !state.hasProperty(COLOR)) {
+            return state;
+        }
+        var kind = Kind.of(state);
+        if (kind == null) {
+            return state;
+        }
+
+        var appearance = placementProperties(context, kind);
+        var style = appearance.get(kind.style);
+        var palette = appearance.get(COLOR);
+        if (style != null) {
+            state = state.setValue(kind.style, style);
+        }
+        return palette == null ? state : state.setValue(COLOR, palette);
+    }
+
+    static BlockItemStateProperties placementProperties(UseOnContext context, Kind kind) {
+        var component = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        if (context.getPlayer() == null || component.get(kind.style) != null || component.get(COLOR) != null) {
+            return component;
+        }
+
+        var preferences = ((AttachmentTarget) context.getPlayer()).getAttached(PREFERENCES);
+        var preference = preferences == null ? null : preferences.get(kind.id);
+        if (preference == null) {
+            return component;
+        }
+        int style = kind.styles.indexOf(preference.style);
+        var palette = Palette.byId(preference.color);
+        if (style >= 0) {
+            component = component.with(kind.style, style);
+        }
+        return palette == null ? component : component.with(COLOR, palette);
+    }
+
+    static void rememberApplied(ServerPlayer player, Kind kind, BlockPos pos, int style, Palette palette) {
+        var applied = player.level().getBlockState(pos);
+        if (!applied.is(kind.block()) || applied.getValue(kind.style) != style || applied.getValue(COLOR) != palette) {
+            return;
+        }
+        remember(player, kind, style, palette);
+    }
+
+    private static void remember(ServerPlayer player, Kind kind, int style, Palette palette) {
+        var owner = (AttachmentTarget) player;
+        var previous = owner.getAttached(PREFERENCES);
+        var preference = new Preference(kind.styles.get(style), palette.id);
+        if (previous != null && preference.equals(previous.get(kind.id))) {
+            return;
+        }
+        var updated = previous == null ? new HashMap<String, Preference>() : new HashMap<>(previous);
+        updated.put(kind.id, preference);
+        owner.setAttached(PREFERENCES, Map.copyOf(updated));
     }
 
     private static void open(ServerPlayer player, BlockPos hit) {
@@ -166,6 +238,7 @@ final class FurnitureAppearance {
         if (kind == Kind.BABY_STROLLER) {
             if (editing.stroller.canCustomize(player)) {
                 editing.stroller.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
             }
             return;
         }
@@ -178,6 +251,20 @@ final class FurnitureAppearance {
         if (!state.is(kind.block())) {
             return;
         }
+        if (kind == Kind.VILLA_RAILING) {
+            if (VillaRailing.changeConnectedAppearance(level, player, pos, request.style, palette)) {
+                rememberApplied(player, kind, pos, request.style, palette);
+            }
+            return;
+        }
+        applyToFurniture(player, editing, state, request, palette);
+        rememberApplied(player, kind, pos, request.style, palette);
+    }
+
+    private static void applyToFurniture(ServerPlayer player, Editing editing, BlockState state, Apply request, Palette palette) {
+        var kind = editing.kind;
+        var level = editing.level;
+        var pos = editing.pos;
         if (kind == Kind.CHRISTMAS_TREE) {
             ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
             return;
@@ -333,9 +420,25 @@ final class FurnitureAppearance {
             return id;
         }
 
+        static Palette byId(String id) {
+            for (var palette : VALUES) {
+                if (palette.id.equals(id)) {
+                    return palette;
+                }
+            }
+            return null;
+        }
+
         static Palette byIndex(int index) {
             return index >= 0 && index < VALUES.length ? VALUES[index] : null;
         }
+    }
+
+    private record Preference(String style, String color) {
+        private static final Codec<Preference> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            Codec.STRING.fieldOf("style").forGetter(Preference::style),
+            Codec.STRING.fieldOf("color").forGetter(Preference::color)
+        ).apply(instance, Preference::new));
     }
 
     private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table,
