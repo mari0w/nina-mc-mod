@@ -65,6 +65,8 @@ final class FurnitureAppearance {
         var pos = hit;
         if (kind == Kind.CHRISTMAS_TREE) {
             pos = ChristmasTree.root(hit, state);
+        } else if (kind == Kind.SHOWER) {
+            pos = Shower.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
@@ -107,6 +109,10 @@ final class FurnitureAppearance {
             ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.SHOWER) {
+            Shower.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -132,7 +138,8 @@ final class FurnitureAppearance {
         WARDROBE("wardrobe", () -> WardrobeBlock.BLOCK, List.of(${wardrobeStyles}), true),
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
         TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
-        WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false);
+        WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
+        SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

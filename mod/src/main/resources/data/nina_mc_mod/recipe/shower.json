@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IIC",
+    "  C",
+    " WL"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "W": "minecraft:water_bucket",
+    "L": "minecraft:lever"
+  },
+  "result": {
+    "id": "nina_mc_mod:shower"
+  }
+}

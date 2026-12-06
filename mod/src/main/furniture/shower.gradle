@@ -1,0 +1,123 @@
+ext.showerModels = { String style ->
+    boolean square = style == 'square'
+    boolean dual = style == 'dual'
+    def path = { name -> "nina_mc_mod:block/shower_${name}".toString() }
+    def textures = [
+        metal: path(square ? 'black' : dual ? 'bronze' : 'chrome'),
+        trim: path(square ? 'graphite' : dual ? 'bronze_trim' : 'silver'),
+        spray: path('rubber')
+    ]
+    textures.particle = textures.metal
+    def parts = [[], [], []]
+    def allFaces = ['north', 'east', 'south', 'west', 'up', 'down']
+    def box = { part, from, to, material, faces = allFaces ->
+        def element = [from: from, to: to,
+            faces: faces.collectEntries { face -> [(face): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]] }]
+        parts[part].add(element)
+        element
+    }
+    // Straight links with soft metal highlights join the arms and the handheld hose.
+    def link = { part, a, b, width, thickness, material ->
+        double dx = b[0] - a[0]
+        double dy = b[1] - a[1]
+        double dz = b[2] - a[2]
+        double length = Math.hypot(Math.hypot(dx, dy), dz)
+        def center = (0..2).collect { (a[it] + b[it]) / 2 }
+        def half = [width / 2, thickness / 2, length / 2 + 0.035]
+        def from = (0..2).collect { center[it] - half[it] }
+        def to = (0..2).collect { center[it] + half[it] }
+        box(part, from, to, material).rotation = [origin: center,
+            x: Math.toDegrees(-Math.asin(dy / length)), y: Math.toDegrees(Math.atan2(dx, dz))]
+    }
+    def disk = { part, x, z, radius, low, high, material ->
+        int strips = 18
+        (0..<strips).each { i ->
+            double a = 2 * radius * i / strips - radius
+            double b = 2 * radius * (i + 1) / strips - radius
+            double d = Math.sqrt(radius * radius - ((a + b) / 2) ** 2)
+            box(part, [x + a, low, z - d], [x + b, high, z + d], material, ['up', 'down'])
+        }
+        (0..<24).each { i ->
+            double a = 2 * Math.PI * i / 24
+            double b = 2 * Math.PI * (i + 1) / 24
+            double ax = x + radius * Math.cos(a)
+            double az = z + radius * Math.sin(a)
+            double bx = x + radius * Math.cos(b)
+            double bz = z + radius * Math.sin(b)
+            double width = Math.hypot(bx - ax, bz - az)
+            double cx = (ax + bx) / 2
+            double cz = (az + bz) / 2
+            box(part, [cx - width / 2, low, cz], [cx + width / 2, high, cz + 0.002], material, ['north'])
+                .rotation = [origin: [cx, low, cz], y: Math.toDegrees(Math.atan2(az - bz, bx - ax))]
+        }
+    }
+
+    // The floor collar and dark gasket hold the slim riser against the back wall.
+    box(0, [6.1, 0, 13.25], [9.9, 0.22, 15.85], 'trim')
+    box(0, [6.42, 0.22, 13.58], [9.58, 0.55, 15.55], 'metal')
+    def pipeWidth = square ? 1.31 : 1.10
+    [0, 1, 2].each { part ->
+        double low = part == 0 ? 0.55 : 0
+        double high = part == 2 ? 10.7 : 16
+        box(part, [8 - pipeWidth / 2, low, 14.75 - pipeWidth / 2],
+            [8 + pipeWidth / 2, high, 14.75 + pipeWidth / 2], 'metal')
+    }
+
+    // Valve body, escutcheons and short handle at hand height.
+    box(1, [4.7, 1.26, 14.95], [11.3, 3.34, 15.81], 'trim')
+    box(1, [4.98, 1.52, 13.02], [11.02, 3.08, 15.18], 'metal')
+    box(1, [7.22, 1.72, 12.19], [8.78, 2.90, 13.27], 'trim')
+    box(1, [7.56, 2.23, 11.96], [10.30, 2.60, 12.47], 'metal')
+    box(1, [6.95, 10.7, 14.85], [9.05, 12.0, 15.84], 'trim')
+    if (dual) {
+        def hose = [[9.35, 1.43, 14.46], [9.70, .38, 14.38], [10.20, .30, 14.27],
+                    [11.95, .90, 14.14], [12.27, 2.94, 13.99], [12.08, 6.95, 13.88]]
+        hose.collate(2, 1, false).each { segment ->
+            link(1, segment[0], segment[1], .30, .30, 'trim')
+        }
+        box(1, [10.64, 7.8, 14.55], [12.84, 9.14, 15.58], 'trim')
+        link(1, [12.08, 6.95, 13.88], [11.96, 10.20, 13.24], .56, .54, 'metal')
+        link(1, [11.96, 10.20, 13.24], [11.91, 11.29, 12.45], 1.70, .54, 'metal')
+    }
+
+    box(2, [7.35, 10.02, 7.05], [8.65, 11.11, 15.38], 'metal')
+    box(2, [7.38, 9.65, 6.45], [8.62, 10.55, 8.09], 'trim')
+    if (square) {
+        box(2, [3.35, 9.24, 2.62], [12.65, 9.93, 11.93], 'metal')
+        box(2, [3.55, 8.92, 2.82], [12.45, 9.26, 11.73], 'trim')
+    } else {
+        double radius = dual ? 4.22 : 4.58
+        disk(2, 8, 7.25, radius - .25, 9.68, 10.04, 'metal')
+        disk(2, 8, 7.25, radius, 9.18, 9.70, 'metal')
+        disk(2, 8, 7.25, radius - .19, 8.92, 9.18, 'trim')
+    }
+    for (int x : [-3, -2, -1, 0, 1, 2, 3]) {
+        for (int z : [-3, -2, -1, 0, 1, 2, 3]) {
+            if (square || x * x + z * z <= (dual ? 10 : 13)) {
+                def dx = 8 + 1.06 * x
+                def dz = 7.25 + 1.06 * z
+                box(2, [dx - .13, 8.79, dz - .13], [dx + .13, 8.94, dz + .13], 'spray')
+            }
+        }
+    }
+
+    def transform = { point, layer ->
+        [8 + (point[0] - 8) * .35, (point[1] + layer * 16) * .35, 8 + (point[2] - 8) * .35]
+    }
+    def icon = []
+    parts.eachWithIndex { elements, layer ->
+        elements.each { original ->
+            def element = original + [from: transform(original.from, layer), to: transform(original.to, layer)]
+            if (original.rotation) {
+                element.rotation = original.rotation + [origin: transform(original.rotation.origin, layer)]
+            }
+            icon.add(element)
+        }
+    }
+    [parts: parts.collect { [textures: textures, elements: it] },
+     item: [textures: textures, elements: icon, display: [
+        gui: [rotation: [19, 138, 0], translation: [0, .25, 0], scale: [.78, .78, .78]],
+        ground: [translation: [0, 2, 0], scale: [.41, .41, .41]],
+        fixed: [rotation: [0, 180, 0], scale: [.72, .72, .72]]
+    ]]]
+}
