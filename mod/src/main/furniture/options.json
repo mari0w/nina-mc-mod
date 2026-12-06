@@ -105,6 +105,15 @@
         "case": ["refrigerator_ivory_case", -19]
       }
     },
+    "kitchen_cabinet": {
+      "styles": ["oak_glass", "graphite_glass", "cream_panel", "walnut_drawers"],
+      "tints": {
+        "oak": ["dining/oak", 0],
+        "slate": ["dining/slate", -8],
+        "paint": ["washbasin_porcelain", 0],
+        "walnut": ["dining/walnut", 0]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

@@ -203,7 +203,8 @@ final class FurnitureAppearance {
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
         CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
         REFRIGERATOR("refrigerator", () -> Refrigerator.BLOCK, List.of(${refrigeratorStyles}), true),
-        WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false);
+        WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false),
+        KITCHEN_CABINET("kitchen_cabinet", () -> KitchenCabinet.BLOCK, List.of(${kitchenCabinetStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
