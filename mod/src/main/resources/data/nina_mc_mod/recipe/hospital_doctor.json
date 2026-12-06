@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "WPW",
+    " I "
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "W": "minecraft:white_wool",
+    "P": "minecraft:paper",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_doctor"
+  }
+}

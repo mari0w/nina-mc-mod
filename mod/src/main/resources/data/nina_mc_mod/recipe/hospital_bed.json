@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "QBQ",
+    "IRI"
+  ],
+  "key": {
+    "W": "minecraft:white_wool",
+    "Q": "minecraft:smooth_quartz",
+    "B": "minecraft:white_bed",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:cyan_dye"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_bed"
+  }
+}

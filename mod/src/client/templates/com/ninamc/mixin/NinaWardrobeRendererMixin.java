@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.ninamc.HospitalClient;
 import com.ninamc.StrollerPlayerPose;
 import com.ninamc.WardrobeBabyModel;
 import com.ninamc.WardrobeClientSkin;
@@ -33,6 +34,7 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
                                          CallbackInfo info) {
         StrollerPlayerPose.extract(entity, state, partialTick);
         WardrobeBabyModel.extractSeat(entity, state);
+        HospitalClient.hideEquipment(entity, state);
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;)V",
