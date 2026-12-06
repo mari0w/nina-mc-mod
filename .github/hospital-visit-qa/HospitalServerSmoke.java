@@ -10,7 +10,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -131,8 +133,10 @@ public final class HospitalServerSmoke implements ModInitializer {
         var previousMain = player.getMainHandItem();
         var previousOff = player.getOffhandItem();
         var oldMode = player.gameMode.getGameModeForPlayer();
-        var target = EntityType.COW.create(level, EntitySpawnReason.TRIGGERED);
-        require(target != null, "create test target");
+        var cow = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("cow"));
+        if (!(cow.create(level, EntitySpawnReason.TRIGGERED) instanceof LivingEntity target)) {
+            throw new IllegalStateException("Could not create test target");
+        }
         target.setPos(player.getX() + 1, player.getY(), player.getZ());
         require(level.addFreshEntity(target), "spawn test target");
         try {
