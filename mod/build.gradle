@@ -96,6 +96,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         washbasinStyles: furnitureStyles('washbasin'),
         curtainStyles: furnitureStyles('curtain'),
         washbasinShapes: washbasinShapes,
+        kitchenStyleCount: kitchenStyleCount,
         cooktopStyles: furnitureStyles('cooktop'),
         rangeHoodStyles: furnitureStyles('range_hood'),
         cooktopShapes: kitchenShapes('cooktop'),

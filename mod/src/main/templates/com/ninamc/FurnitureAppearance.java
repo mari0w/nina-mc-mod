@@ -79,12 +79,17 @@ final class FurnitureAppearance {
             if (!FurnitureBed.complete(level, pos)) {
                 return;
             }
+        } else if (state.getBlock() instanceof KitchenAppliance appliance) {
+            pos = KitchenAppliance.root(hit, state);
+            if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
+                return;
+            }
         } else if (state.getBlock() instanceof ModernLamp lamp) {
             pos = lamp.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
-        var anchor = table == null ? pos : hit;
+        var anchor = table != null || state.getBlock() instanceof KitchenAppliance ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
         }
@@ -142,6 +147,10 @@ final class FurnitureAppearance {
         }
         if (kind == Kind.FURNITURE_BED) {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
+            return;
+        }
+        if (state.getBlock() instanceof KitchenAppliance appliance) {
+            appliance.changeAppearance(level, pos, state, player, request.style, palette);
             return;
         }
         if (state.getBlock() instanceof ModernLamp lamp) {

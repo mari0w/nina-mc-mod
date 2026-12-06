@@ -1,15 +1,36 @@
 import groovy.json.JsonSlurper
 
 def kitchenDesign = new JsonSlurper().parse(file('src/main/furniture/kitchen.json'))
+def kitchenOptions = new JsonSlurper().parse(file('src/main/furniture/options.json')).furniture
+ext.kitchenWidth = { String style -> style.endsWith('_wide') ? 2 : 1 }
+def designFor = { String kind, String style ->
+    kitchenDesign[kind][style.replaceFirst(/_wide$/, '')]
+}
+
+ext.kitchenStyleCount = kitchenOptions.cooktop.styles.size()
+assert kitchenStyleCount == kitchenOptions.range_hood.styles.size()
 ext.kitchenShapes = { String kind ->
-    new JsonSlurper().parse(file('src/main/furniture/options.json')).furniture[kind].styles.collect { style ->
-        def outline = kitchenDesign[kind][style].bounds.collect { bounds -> "box(${bounds.join(', ')})" }
-        "oriented(${outline.join(', ')})"
+    kitchenOptions[kind].styles.collect { style ->
+        def design = designFor(kind, style)
+        int width = kitchenWidth(style)
+        def parts = (0..<width).collect { part ->
+            int offset = part * 16
+            def outline = design.bounds.collect { bounds ->
+                def (x, y, z, right, top, back) = bounds
+                x = [x * width - offset, 0].max()
+                right = [right * width - offset, 16].min()
+                x < right ? "box(${[x, y, z, right, top, back].join(', ')})" : null
+            }.findAll()
+            "oriented(${outline.join(', ')})"
+        }
+        "List.of(${parts.join(', ')})"
     }.join(', ')
 }
 
-ext.kitchenModel = { String kind, String style ->
-    def design = kitchenDesign[kind][style]
+ext.kitchenModel = { String kind, String style, Integer part ->
+    def design = designFor(kind, style)
+    int width = kitchenWidth(style)
+    int offset = part == null ? (width - 1) * 8 : part * 16
     def materials = kitchenDesign.textures
     def textures = materials.collectEntries { key, value -> [(key): value] }
     textures.particle = textures[design.bodyMaterial]
@@ -17,24 +38,45 @@ ext.kitchenModel = { String kind, String style ->
     def active = []
     def box = { List target, List bounds, String material, int glow = 0, List visible = null ->
         def (x, y, z, right, top, back) = bounds
-        def uvs = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
-            north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
+        def surfaces = visible ?: ['down', 'up', 'north', 'south', 'west', 'east']
+        if (part != null) {
+            if (right <= offset || x >= offset + 16) {
+                return null
+            }
+            if (x < offset) {
+                x = offset
+                surfaces = surfaces - 'west'
+            }
+            if (right > offset + 16) {
+                right = offset + 16
+                surfaces = surfaces - 'east'
+            }
+        }
+        def u = x / width
+        def uRight = right / width
+        def uvs = [down: [u, 16-back, uRight, 16-z], up: [u, z, uRight, back],
+            north: [16-uRight, 16-top, 16-u, 16-y], south: [u, 16-top, uRight, 16-y],
             west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
-        def faces = (visible ?: uvs.keySet()).collectEntries { face ->
+        def faces = surfaces.collectEntries { face ->
             [(face): [uv: material == 'flame' ? [0, 0, 16, 16] : uvs[face], texture: "#${material}"]]
         }
-        def element = [from: bounds.take(3), to: bounds.drop(3), faces: faces]
+        def element = [from: [x-offset, y, z], to: [right-offset, top, back], faces: faces]
         if (glow > 0) {
             element.light_emission = glow
             element.shade = false
         }
         target.add(element)
+        element
     }
-    design.boxes.each { part -> box(body, part.take(6), part[6]) }
+    design.boxes.each { piece ->
+        def (x, y, z, right, top, back, material) = piece
+        box(body, [x*width, y, z, right*width, top, back], material)
+    }
 
     if (kind == 'cooktop') {
-        design.burners.each { burner ->
-            def (x, z, radius) = burner
+        for (int cell in 0..<width) {
+            def x = cell * 16 + 8
+            def (z, radius) = design.burner
             double cap = radius * 0.68
             double edge = radius * 0.31
             // Two nested octagons give the burner its metal ring and cap.
@@ -61,35 +103,41 @@ ext.kitchenModel = { String kind, String style ->
                 double flameZ = z + radius * 0.78 * Math.cos(theta)
                 double halfWidth = radius * 0.24
                 double peak = angle % 120 == 0 ? 16.0 : 15.85
-                box(active, [flameX-halfWidth, 15.05, flameZ, flameX+halfWidth, peak, flameZ],
+                def jet = box(active, [flameX-halfWidth, 15.05, flameZ, flameX+halfWidth, peak, flameZ],
                     'flame', 12, ['north', 'south'])
-                if (angle != 0) {
-                    active.last().rotation = [origin: [flameX, 15.05, flameZ], y: angle]
+                if (jet != null && angle != 0) {
+                    jet.rotation = [origin: [flameX-offset, 15.05, flameZ], y: angle]
                 }
             }
         }
-        design.knobs.each { x ->
+        for (int cell in 0..<width) {
+            def x = 8 + 16 * cell
             box(body, [x-0.56, 12.77, 0.24, x+0.56, 13.84, 0.86], 'cast')
             box(body, [x-0.41, 12.89, 0.09, x+0.41, 13.71, 0.28], 'knob')
             box(body, [x-0.055, 13.35, 0.08, x+0.055, 13.62, 0.10], 'dial')
         }
-        box(active, [13.82, 13.17, 0.23, 14.20, 13.47, 0.24], 'pilot', 8, ['north'])
+        int controls = (width - 1) * 16
+        box(active, [13.82+controls, 13.17, 0.23, 14.20+controls, 13.47, 0.24], 'pilot', 8, ['north'])
     } else {
         def (x, y, z, right, back) = design.light
+        x *= width
+        right *= width
         double middle = (x + right) / 2
         for (def ends in [[x, middle-1.05], [middle+1.05, right]]) {
             box(body, [ends[0], y, z, ends[1], y+0.09, back], 'lens')
             box(active, [ends[0], y-0.01, z, ends[1], y, back], 'lamp', 15, ['down'])
         }
         def (controlX, controlY, controlZ) = design.control
+        controlX *= width
         box(body, [controlX, controlY, controlZ, controlX+0.74, controlY+0.26, controlZ+0.10], 'dial')
         box(active, [controlX+0.12, controlY+0.06, controlZ-0.01,
             controlX+0.36, controlY+0.20, controlZ], 'pilot', 8, ['north'])
     }
 
+    def guiScale = width == 2 ? 0.53 : 0.70
     [body: [textures: textures, elements: body, display: [
         gui: [rotation: [26, 154, 0], translation: kind == 'range_hood' ? [0, -1.4, 0] : [0, 0, 0],
-            scale: [0.69, 0.69, 0.69]],
+            scale: [guiScale, guiScale, guiScale]],
         ground: [translation: [0, 2, 0], scale: [0.36, 0.36, 0.36]],
         fixed: [rotation: [0, 180, 0], scale: [0.68, 0.68, 0.68]],
         firstperson_righthand: [rotation: [0, 135, 0], scale: [0.46, 0.46, 0.46]],

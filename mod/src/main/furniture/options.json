@@ -95,13 +95,13 @@
       }
     },
     "cooktop": {
-      "styles": ["glass_duo", "steel_quad", "enamel_trio"],
+      "styles": ["glass_duo", "steel_quad", "enamel_trio", "glass_duo_wide", "steel_quad_wide", "enamel_trio_wide"],
       "tints": {
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
     "range_hood": {
-      "styles": ["glass_canopy", "slanted_glass", "enamel_box"],
+      "styles": ["glass_canopy", "slanted_glass", "enamel_box", "glass_canopy_wide", "slanted_glass_wide", "enamel_box_wide"],
       "tints": {
         "cabinet": ["kitchen_charcoal", 0]
       }
