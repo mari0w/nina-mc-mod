@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "QQQ",
+    "SQS"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Q": "minecraft:smooth_quartz",
+    "S": "minecraft:smooth_stone_slab"
+  },
+  "result": {
+    "id": "nina_mc_mod:washbasin"
+  }
+}
