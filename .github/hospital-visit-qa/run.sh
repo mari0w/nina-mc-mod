@@ -45,10 +45,11 @@ await_log 70 'Done \(' "$qa/server.log"
 printf 'forceload add -6 -8 7 6\nsetworldspawn 4 80 -5\ngamerule minecraft:keep_inventory true\ntime set 2400\nweather clear\n' >&8
 (
  cd "$qa/client"
- exec "$jdk/java" -Xmx1200m -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=client-gc.log -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfabric.gameJarPath="$base/client.jar" -cp "$base/client.jar:$base/lib/*" net.fabricmc.loader.impl.launch.knot.KnotClient --username NinaQA --accessToken 0 --version 26.3 --gameDir "$qa/client" --assetsDir "$base/asset-store" --assetIndex 34 --width 1200 --height 680 --userType legacy --quickPlayMultiplayer 127.0.0.1:25682
+ exec "$jdk/java" -Xmx1200m -XX:+ExitOnOutOfMemoryError -Xlog:gc:file=client-gc.log -XX:+UseSerialGC -XX:ActiveProcessorCount=2 -Dfabric.gameJarPath="$base/client.jar" -cp "$base/client.jar:$base/lib/*" net.fabricmc.loader.impl.launch.knot.KnotClient --username NinaQA --accessToken 0 --version 26.3 --gameDir "$qa/client" --assetsDir "$base/asset-store" --assetIndex 34 --width 1200 --height 680 --userType legacy
 ) >"$qa/client.log" 2>&1 &
 cpid=$!
-await_log 100 'NinaQA joined' "$qa/server.log"
+(sleep 45; if ! grep -q "NinaQA joined" "$qa/server.log"; then kill -QUIT "$cpid" 2>/dev/null || true; fi) &
+await_log 95 'NinaQA joined' "$qa/server.log"
 printf 'fill -5 79 -7 7 79 4 minecraft:polished_diorite\nfill -5 80 4 7 84 4 minecraft:smooth_quartz\nfill -5 80 -7 -5 84 4 minecraft:smooth_quartz\nfill -5 81 4 7 81 4 minecraft:cyan_terracotta\nfill -5 81 -7 -5 81 4 minecraft:cyan_terracotta\nfill -3 83 4 0 84 4 minecraft:light_gray_stained_glass\nsetblock -1 80 3 minecraft:flower_pot\nsetblock 3 80 3 minecraft:barrel[facing=north]\nsetblock 4 80 3 minecraft:barrel[facing=north]\nsetblock 4 81 3 minecraft:flower_pot\nkill @e[type=nina_mc_mod:hospital_doctor]\nfill 0 80 0 0 80 1 minecraft:air\ntest_hospital_prepare\ntp NinaQA 4.4 80 -4.0 39 13\n' >&8
 await_log 14 HOSPITAL_SCENE_OK "$qa/server.log"
 sleep 2
@@ -91,8 +92,7 @@ touch "$qa/start-treatment"
 await_log 15 HOSPITAL_PROGRESS_SYNC_OK "$qa/client.log"
 sleep 6
 screenshot Nina-Treatment-Progress
-touch "$qa/close"
-sleep 1.6
+sleep 5
 screenshot Nina-Treatment-HUD
 await_log 44 HOSPITAL_RECOVERY_OK "$qa/server.log"
 grep -Eo 'HOSPITAL_[A-Z_]+' "$qa/server.log" "$qa/client.log"

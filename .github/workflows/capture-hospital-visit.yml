@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: d414b880eb91f776651d358196d7cba5253ef7d3
+          ref: f906ae5b405161ee27998e0dce5b79394bac9798
           persist-credentials: false
           path: nina
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c

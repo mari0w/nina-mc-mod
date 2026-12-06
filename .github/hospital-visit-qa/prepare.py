@@ -27,7 +27,7 @@ for libspec in release['libraries']:
         downloads.append((artifact['url'],'lib/'+Path(artifact['path']).name))
 assets=json.loads(fetch(release['assetIndex']['url'],f"asset-store/indexes/{release['assetIndex']['id']}.json").read_text())
 for name,item in assets['objects'].items():
-    if name.endswith('/zh_cn.json') or any(token in name for token in ('font/','pack.mcmeta','/resourcepacks/','panorama','icons/','/textures/environment/')):
+    if name.endswith(('/en_us.json','/zh_cn.json','.png','.mcmeta','.zip')) or any(token in name for token in ('font/','pack.mcmeta','/resourcepacks/','panorama','icons/','/textures/environment/')):
         h=item['hash']
         downloads.append((f'https://resources.download.minecraft.net/{h[:2]}/{h}',f'asset-store/objects/{h[:2]}/{h}'))
 maven='https://maven.fabricmc.net/'

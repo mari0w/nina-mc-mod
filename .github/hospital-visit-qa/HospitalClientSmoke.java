@@ -8,7 +8,13 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.PopupScreen;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.InBedChatScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -18,13 +24,21 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 public final class HospitalClientSmoke implements ClientModInitializer {
     private static final Path DIR = Path.of("/tmp/nina-hospital-tools/visit");
+    private boolean connecting;
     private boolean sleeping;
+    private java.lang.reflect.Field actionBar;
     private boolean care;
     private boolean done;
     private String identity;
 
     @Override
     public void onInitializeClient() {
+        try {
+            actionBar = Hud.class.getDeclaredField("overlayMessageString");
+            actionBar.setAccessible(true);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException(failure);
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 step(client);
@@ -35,8 +49,15 @@ public final class HospitalClientSmoke implements ClientModInitializer {
     }
 
     private void step(Minecraft client) throws ReflectiveOperationException, java.io.IOException {
-        if (client.player == null) return;
         var screen = ClientPlatform.screen(client);
+        if (!connecting && screen instanceof TitleScreen) {
+            connecting = true;
+            var address = "127.0.0.1:25682";
+            ConnectScreen.startConnecting(screen, client, ServerAddress.parseString(address),
+                new ServerData("Nina", address, ServerData.Type.LAN), false, null);
+            System.out.println("HOSPITAL_CONNECT_SENT");
+        }
+        if (client.player == null) return;
         if (!sleeping) {
             identity = client.player.getSkin().body().texturePath().toString();
         }
@@ -76,12 +97,18 @@ public final class HospitalClientSmoke implements ClientModInitializer {
             care = true;
             System.out.println("HOSPITAL_INTERACTED_OK");
         }
-        if (Files.deleteIfExists(DIR.resolve("start-treatment")) && screen instanceof HospitalDoctorScreen menu) {
-            menu.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
-                .filter(button -> button.active && button.getMessage().equals(HospitalClient.text("start_treatment")))
-                .findFirst().orElseThrow().onPress(null);
+        if (care && screen instanceof PopupScreen popup) {
+            if (Files.deleteIfExists(DIR.resolve("start-treatment"))) {
+                var buttons = popup.children().stream().filter(Button.class::isInstance)
+                    .map(Button.class::cast).toList();
+                require(buttons.size() == 1 && buttons.getFirst().active
+                    && buttons.getFirst().getMessage().equals(HospitalClient.text("start_treatment")),
+                    "single native start treatment button");
+                buttons.getFirst().onPress(null);
+            }
         }
-        if (care && !done && HospitalHud.remaining(client) > 0) {
+        if (care && !done && screen == null && actionBar.get(client.gui.hud) instanceof Component message
+            && message.getString().equals("■■■■■■■■■■")) {
             done = true;
             System.out.println("HOSPITAL_PROGRESS_SYNC_OK");
         }
