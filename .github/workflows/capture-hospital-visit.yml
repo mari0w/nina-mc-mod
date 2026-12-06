@@ -1,0 +1,53 @@
+name: Capture Nina hospital visit
+on:
+  push:
+    branches:
+      - 'codex/verify-hospital-26.3'
+    paths:
+      - '.github/workflows/capture-hospital-visit.yml'
+      - '.github/hospital-visit-qa/**'
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: d414b880eb91f776651d358196d7cba5253ef7d3
+          persist-credentials: false
+          path: nina
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build Nina for Minecraft 26.3
+        working-directory: nina
+        run: ./gradlew --no-daemon :mod:jar
+      - name: Prepare vanilla game and software graphics
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y xvfb x11-utils libgl1-mesa-dri mesa-vulkan-drivers
+          jarfile=$(find nina/build/26.3/libs -maxdepth 1 -name '*.jar' ! -name '*sources*' | head -n 1)
+          test -n "$jarfile"
+          python3 .github/hospital-visit-qa/prepare.py "$jarfile"
+      - name: Test hospital and capture screenshots
+        run: |
+          bash /tmp/nina-hospital-tools/visit/run.sh 93 || {
+            tail -n 100 /tmp/nina-hospital-tools/visit/client.log
+            tail -n 80 /tmp/nina-hospital-tools/visit/server.log
+            exit 1
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hospital-visit-screenshots
+          path: |
+            /tmp/nina-hospital-tools/visit/screenshots/*.png
+            /tmp/nina-hospital-tools/visit/client.log
+            /tmp/nina-hospital-tools/visit/server.log
+          retention-days: 5
