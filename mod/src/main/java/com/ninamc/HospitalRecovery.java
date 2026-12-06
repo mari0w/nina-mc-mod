@@ -36,6 +36,7 @@ public final class HospitalRecovery {
         builder -> builder.persistent(Patient.CODEC).copyOnDeath());
     private static final AttachmentType<Boolean> BANDAGED = AttachmentRegistry.create(Platform.id("hospital_bandaged"),
         builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+    private static final Map<ServerPlayer, Admission> PENDING_ADMISSIONS = new WeakHashMap<>();
     private static final Map<ServerPlayer, Vec3> LAST_IN_RANGE = new WeakHashMap<>();
 
     private HospitalRecovery() {
@@ -47,15 +48,20 @@ public final class HospitalRecovery {
         HospitalVisit.register();
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, player, alive) -> {
             LAST_IN_RANGE.remove(oldPlayer);
+            PENDING_ADMISSIONS.remove(oldPlayer);
             if (alive) {
                 restore(player);
             } else {
                 clear(player);
-                admit(player, oldPlayer.level().dimension(), oldPlayer.position());
+                // The connection still points to the old player until the respawn handler returns.
+                PENDING_ADMISSIONS.put(player, new Admission(oldPlayer.level().dimension(), oldPlayer.position()));
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> restore(handler.player));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST_IN_RANGE.remove(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            LAST_IN_RANGE.remove(handler.player);
+            PENDING_ADMISSIONS.remove(handler.player);
+        });
         ServerTickEvents.END_SERVER_TICK.register(HospitalRecovery::tick);
     }
 
@@ -138,11 +144,18 @@ public final class HospitalRecovery {
 
     private static void tick(MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers()) {
+            var admission = PENDING_ADMISSIONS.remove(player);
+            if (admission != null && player.isAlive() && !player.isSpectator()) {
+                admit(player, admission.dimension(), admission.position());
+            }
             var patient = patient(player);
             if (patient != null && player.isAlive() && !player.isSpectator()) {
                 tickPatient(player, patient);
             }
         }
+    }
+
+    private record Admission(ResourceKey<Level> dimension, Vec3 position) {
     }
 
     private static void tickPatient(ServerPlayer player, Patient patient) {
