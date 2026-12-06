@@ -43,6 +43,12 @@
         "trim": ["shower_chrome", -24]
       }
     },
+    "xiaobai_bowls": {
+      "styles": ["ceramic", "oak", "steel"],
+      "tints": {
+        "body": ["toilet_ceramic", 0]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

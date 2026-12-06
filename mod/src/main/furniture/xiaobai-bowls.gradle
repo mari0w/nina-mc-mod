@@ -1,0 +1,65 @@
+ext.xiaobaiBowlsModel = { String style ->
+    boolean oak = style == 'oak'
+    boolean steel = style == 'steel'
+    def textures = [
+        body: "nina_mc_mod:block/${oak ? 'washbasin_oak' : steel ? 'shower_graphite' : 'toilet_ceramic'}",
+        bowl: "nina_mc_mod:block/${steel ? 'shower_chrome' : 'toilet_seat'}",
+        water: 'nina_mc_mod:block/toilet_water',
+        food: 'nina_mc_mod:block/xiaobai_kibble',
+        feet: 'nina_mc_mod:block/shower_rubber'
+    ]
+    textures.particle = textures.body
+    def elements = []
+    def cube = { from, to, material, faces = ['north', 'east', 'south', 'west', 'up', 'down'] ->
+        def element = [from: from, to: to, faces: faces.collectEntries { side ->
+            [(side): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]]
+        }]
+        elements.add(element)
+        element
+    }
+
+    double base = oak ? .88 : steel ? .60 : .38
+    cube([1.55, .12, 4.40], [14.45, base, 11.60], 'body')
+    if (oak || steel) {
+        for (int x : [2, 12]) {
+            cube([x, 0, 4.75], [x + 2, .17, 11.25], 'feet')
+        }
+    }
+
+    // Narrow walls form two low bowls. The food and water sit below their rims.
+    [5.08, 10.92].eachWithIndex { center, index ->
+        double radius = oak ? 2.57 : 2.77
+        double rim = steel ? 2.15 : 2.32
+        (0..<20).each { i ->
+            double start = i * 2 * Math.PI / 20
+            double end = (i + 1) * 2 * Math.PI / 20
+            double ax = center + radius * Math.cos(start)
+            double az = 8 + radius * Math.sin(start)
+            double bx = center + radius * Math.cos(end)
+            double bz = 8 + radius * Math.sin(end)
+            double x = (ax + bx) / 2
+            double z = (az + bz) / 2
+            double half = Math.hypot(bx - ax, bz - az) / 2
+            cube([x - half, base - 0.02, z - .16], [x + half, rim, z + .16], 'bowl')
+                .rotation = [origin: [x, base, z], y: Math.toDegrees(Math.atan2(az - bz, bx - ax))]
+        }
+        double surface = index == 0 ? 1.30 : 1.28
+        double inset = radius - .23
+        (0..<20).each { strip ->
+            double x1 = center - inset + inset * strip / 10
+            double x2 = x1 + inset / 10
+            double offset = (x1 + x2) / 2 - center
+            double depth = Math.sqrt(inset * inset - offset * offset)
+            cube([x1, surface - .09, 8 - depth], [x2, surface, 8 + depth], index == 0 ? 'water' : 'food', ['up'])
+        }
+    }
+    for (def crumb : [[9.55,7.1],[10.26,8.66],[11.00,7.52],[11.95,8.27],[11.1,9.21],[12.24,7.47]]) {
+        cube([crumb[0], 1.28, crumb[1]], [crumb[0]+.43, 1.55, crumb[1]+.43], 'food')
+    }
+
+    [textures: textures, elements: elements, display: [
+        gui: [rotation: [31, 135, 0], translation: [0, 3.1, 0], scale: [.83, .83, .83]],
+        ground: [translation: [0, 2, 0], scale: [.42, .42, .42]],
+        fixed: [rotation: [0, 180, 0], scale: [.74, .74, .74]]
+    ]]
+}

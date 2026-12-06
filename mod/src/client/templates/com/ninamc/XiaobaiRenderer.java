@@ -28,6 +28,7 @@ final class XiaobaiRenderer extends MobRenderer<XiaobaiDog, XiaobaiModel.State, 
         state.resting = dog.isResting();
         state.wagging = dog.isWagging();
         state.sniffing = dog.isSniffing();
+        state.eating = dog.isEating();
     }
 
     @Override

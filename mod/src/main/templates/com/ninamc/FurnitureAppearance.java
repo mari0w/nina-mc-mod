@@ -139,7 +139,8 @@ final class FurnitureAppearance {
         CHRISTMAS_TREE("christmas_tree", () -> ChristmasTree.BLOCK, List.of(${christmasTreeStyles}), false),
         TOILET("toilet", () -> Toilet.BLOCK, List.of(${toiletStyles}), false),
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
-        SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false);
+        SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
+        XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

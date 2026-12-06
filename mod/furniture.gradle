@@ -8,6 +8,8 @@ def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
 apply from: showerModelFile
+def bowlsModelFile = file('src/main/furniture/xiaobai-bowls.gradle')
+apply from: bowlsModelFile
 
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
@@ -39,7 +41,7 @@ ext.washbasinShapes = options.furniture.washbasin.styles.collect { style ->
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -113,6 +115,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 def flowingModel = null
                 if (kind == 'toilet') {
                     writeJson("models/${styleModels.first()}", toiletModel(style))
+                } else if (kind == 'xiaobai_bowls') {
+                    writeJson("models/${styleModels.first()}", xiaobaiBowlsModel(style))
                 } else if (kind == 'washbasin') {
                     def basin = washbasin.styles[style]
                     def boxes = basin.boxes + washbasin.bowls[basin.bowl] + washbasin.tap
