@@ -93,9 +93,20 @@ final class FurnitureAppearance {
             return;
         }
 
-        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table));
+        CurtainPart curtain = null;
+        int firstDimension = table == null ? 0 : table.length();
+        int secondDimension = table == null ? 0 : table.width();
+        if (kind == Kind.CURTAIN) {
+            if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
+                return;
+            }
+            curtain = part;
+            firstDimension = part.layout().width();
+            secondDimension = part.layout().height();
+        }
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, curtain));
         ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal(),
-            table == null ? 0 : table.length(), table == null ? 0 : table.width()));
+            firstDimension, secondDimension));
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -140,7 +151,14 @@ final class FurnitureAppearance {
         if (kind == Kind.DINING_TABLE) {
             var table = DiningTable.findLayout(level, editing.anchor, level.getBlockState(editing.anchor));
             if (editing.table.equals(table)) {
-                DiningTable.apply(player, level, table, request.length, request.width, request.style, palette);
+                DiningTable.apply(player, level, table, request.firstDimension, request.secondDimension, request.style, palette);
+            }
+            return;
+        }
+        if (kind == Kind.CURTAIN) {
+            if (level.getBlockEntity(pos) == editing.curtain) {
+                Curtain.changeAppearance(level, player, editing.curtain, state, request.style, palette,
+                    request.firstDimension, request.secondDimension);
             }
             return;
         }
@@ -178,7 +196,8 @@ final class FurnitureAppearance {
         FLOOR_LAMP("floor_lamp", () -> ModernLamp.FLOOR_LAMP, List.of(${floorLampStyles}), ModernLamp.STYLE),
         TABLE_LAMP("table_lamp", () -> ModernLamp.TABLE_LAMP, List.of(${tableLampStyles}), ModernLamp.STYLE),
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
-        DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false);
+        DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
+        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
@@ -238,7 +257,7 @@ final class FurnitureAppearance {
         }
     }
 
-    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table) {
+    private record Editing(ServerLevel level, BlockPos pos, BlockPos anchor, Kind kind, DiningTable.Layout table, CurtainPart curtain) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {
@@ -252,11 +271,11 @@ final class FurnitureAppearance {
         }
     }
 
-    record Apply(BlockPos pos, int style, int color, int length, int width) implements CustomPacketPayload {
+    record Apply(BlockPos pos, int style, int color, int firstDimension, int secondDimension) implements CustomPacketPayload {
         static final Type<Apply> TYPE = new Type<>(Platform.id("furniture_apply"));
         static final StreamCodec<RegistryFriendlyByteBuf, Apply> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, Apply::pos, ByteBufCodecs.VAR_INT, Apply::style, ByteBufCodecs.VAR_INT, Apply::color,
-            ByteBufCodecs.VAR_INT, Apply::length, ByteBufCodecs.VAR_INT, Apply::width, Apply::new);
+            ByteBufCodecs.VAR_INT, Apply::firstDimension, ByteBufCodecs.VAR_INT, Apply::secondDimension, Apply::new);
 
         @Override
         public Type<Apply> type() {
@@ -264,12 +283,12 @@ final class FurnitureAppearance {
         }
     }
 
-    record Open(BlockPos pos, int kind, int style, int color, int length, int width) implements CustomPacketPayload {
+    record Open(BlockPos pos, int kind, int style, int color, int firstDimension, int secondDimension) implements CustomPacketPayload {
         static final Type<Open> TYPE = new Type<>(Platform.id("furniture_open"));
         static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, Open::pos, ByteBufCodecs.VAR_INT, Open::kind,
             ByteBufCodecs.VAR_INT, Open::style, ByteBufCodecs.VAR_INT, Open::color,
-            ByteBufCodecs.VAR_INT, Open::length, ByteBufCodecs.VAR_INT, Open::width, Open::new);
+            ByteBufCodecs.VAR_INT, Open::firstDimension, ByteBufCodecs.VAR_INT, Open::secondDimension, Open::new);
 
         @Override
         public Type<Open> type() {

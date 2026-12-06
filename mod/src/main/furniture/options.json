@@ -87,6 +87,13 @@
         "fabric": ["dining/fabric", 0]
       }
     },
+    "curtain": {
+      "styles": ["pinch_pleat", "blackout", "linen_tieback", "oak_valance"],
+      "tints": {
+        "cloth": ["curtain_ivory", 0],
+        "hem": ["curtain_ivory", -17]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SIS",
+    "WWW",
+    "W W"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "I": "minecraft:iron_nugget",
+    "W": "#minecraft:wool"
+  },
+  "result": {
+    "id": "nina_mc_mod:curtain"
+  }
+}
