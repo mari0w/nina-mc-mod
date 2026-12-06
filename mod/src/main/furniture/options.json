@@ -36,8 +36,14 @@
         "pedestal": ["washbasin_porcelain", 4]
       }
     },
+    "shower": {
+      "styles": ["round", "square", "dual"],
+      "tints": {
+        "metal": ["shower_chrome", 0],
+        "trim": ["shower_chrome", -24]
+      }
+    },
     "dining_table": {
-      "horizontal": true,
       "styles": ["oak", "graphite", "stone", "walnut"],
       "tints": {
         "oak": ["dining/oak", 0],
@@ -50,7 +56,7 @@
       }
     },
     "dining_stool": {
-      "styles": ["oak", "graphite", "stone", "walnut"],
+      "styles": ["oak", "graphite", "stone", "walnut", "oak_slatted", "graphite_sled", "cream_upholstered", "walnut_lowback"],
       "tints": {
         "oak": ["dining/oak", 0],
         "oak_edge": ["dining/oak_edge", -15],

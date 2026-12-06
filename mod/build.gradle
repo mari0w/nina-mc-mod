@@ -55,12 +55,16 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         furniturePaletteValues: furniturePaletteValues,
         trashCanStyles: furnitureStyles('trash_can'),
         toiletStyles: furnitureStyles('toilet'),
+        showerStyles: furnitureStyles('shower'),
         wardrobeStyles: furnitureStyles('wardrobe'),
         diningTableStyles: furnitureStyles('dining_table'),
         diningStoolStyles: furnitureStyles('dining_stool'),
-        diningTableShapes: diningShapes('dining_table'),
-        diningStoolShapes: diningShapes('dining_stool'),
+        diningTableShapes: diningShapes('dining_table', diningStyles('dining_table')),
+        diningStoolShapes: diningShapes('dining_stool', diningStyles('dining_stool')),
         diningStoolSeatHeight: diningStoolSeatHeight,
+        diningTableDefaultLength: diningTableDefaultLength,
+        diningTableDefaultWidth: diningTableDefaultWidth,
+        diningTableEdges: diningTableEdges,
         diningTableCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<DiningTable> CODEC = simpleCodec(DiningTable::new);',
         diningStoolCodecField: sdlInput ? '' :
@@ -90,6 +94,10 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<Washbasin> CODEC = simpleCodec(Washbasin::new);',
         trashCanScreenInit: remapped ? 'super(menu, inventory, title);\n        imageHeight = HEIGHT;' :
             'super(menu, inventory, title, 176, HEIGHT);',
+        showerWaterParticle: sdlInput ? 'DROP' : 'net.minecraft.core.particles.ParticleTypes.FALLING_WATER',
+        showerClientParticles: sdlInput ? 'ShowerDrop.register();' : '',
+        showerCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<Shower> CODEC = simpleCodec(Shower::new);',
         toiletCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Toilet> CODEC = simpleCodec(Toilet::new);',
         storageCodecField: sdlInput ? '' :
@@ -209,7 +217,7 @@ dependencies {
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
     ['fabric-biome-api-v1', 'fabric-data-attachment-api-v1', 'fabric-entity-events-v1', 'fabric-events-interaction-v0',
         'fabric-item-api-v1', 'fabric-lifecycle-events-v1', 'fabric-networking-api-v1', 'fabric-object-builder-api-v1',
-        'fabric-rendering-v1'].each { module ->
+        'fabric-particles-v1', 'fabric-rendering-v1'].each { module ->
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (remapped) {
@@ -265,11 +273,11 @@ tasks.named('processResources') {
                 ? '"condition":{"type":"minecraft:match_block","blocks":"nina_mc_mod:wardrobe","state":{"half":"lower"}}'
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
-    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'dining_table', 'dining_stool'].each { name ->
+    ['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'dining_table', 'dining_stool'].each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
-            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
+            expand(blockName: name, appearance: name in ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'dining_table', 'dining_stool'] ? copyFurnitureAppearance(name) : '',
                 explosionCondition: modernDataFormat
                 ? '"condition": { "type": "minecraft:survives_explosion" }'
                 : '"conditions": [{ "condition": "minecraft:survives_explosion" }]')
