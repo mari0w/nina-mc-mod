@@ -1,7 +1,7 @@
 package com.ninamc;
 
 final class WardrobeGrid {
-    static final int COLUMNS = 4;
+    static final int COLUMNS = 2;
     static final int ROWS = 2;
     private final int size;
     private int selected;

@@ -17,17 +17,17 @@ final class WardrobeGridTest {
 
     @Test
     void movingDownRevealsTheThirdRowAndPreservesTheColumn() {
-        var grid = new WardrobeGrid(12, 2);
+        var grid = new WardrobeGrid(12, 1);
         grid.move(0, 1);
-        assertEquals(6, grid.selected());
+        assertEquals(3, grid.selected());
         assertEquals(0, grid.first());
         grid.move(0, 1);
-        assertEquals(10, grid.selected());
-        assertEquals(4, grid.first());
-        assertEquals(12, grid.last());
+        assertEquals(5, grid.selected());
+        assertEquals(2, grid.first());
+        assertEquals(6, grid.last());
         grid.move(0, -1);
         grid.move(0, -1);
-        assertEquals(2, grid.selected());
+        assertEquals(1, grid.selected());
         assertEquals(0, grid.first());
     }
 
@@ -35,8 +35,10 @@ final class WardrobeGridTest {
     void wheelScrollsWithoutEquippingAStyleAndStopsAtTheLastRow() {
         var grid = new WardrobeGrid(12, 1);
         grid.scroll(1);
-        grid.scroll(1);
-        assertEquals(4, grid.first());
+        assertEquals(2, grid.first());
+        grid.scroll(10);
+        assertEquals(8, grid.first());
+        assertEquals(12, grid.last());
         assertEquals(1, grid.selected());
         grid.select(11);
         assertEquals(11, grid.selected());
@@ -47,9 +49,9 @@ final class WardrobeGridTest {
 
     @Test
     void partiallyFilledLastRowClampsToAnAvailableSkin() {
-        var grid = new WardrobeGrid(10, 7);
+        var grid = new WardrobeGrid(5, 3);
         grid.move(0, 1);
-        assertEquals(9, grid.selected());
-        assertEquals(10, grid.last());
+        assertEquals(4, grid.selected());
+        assertEquals(5, grid.last());
     }
 }
