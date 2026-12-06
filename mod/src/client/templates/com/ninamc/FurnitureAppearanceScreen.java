@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.${hudGraphics};
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.CommonComponents;
@@ -30,6 +31,9 @@ final class FurnitureAppearanceScreen extends Screen {
     private Button nextStyles;
     private Button previousColors;
     private Button nextColors;
+    private Button applyButton;
+    private String curtainWidth;
+    private String curtainHeight;
     private FurnitureAppearance.Palette color;
     private ItemStack preview;
 
@@ -41,6 +45,8 @@ final class FurnitureAppearanceScreen extends Screen {
         stylePage = style / STYLES_PER_PAGE;
         color = FurnitureAppearance.Palette.byIndex(open.color());
         colorPage = color.ordinal() / COLORS_PER_PAGE;
+        curtainWidth = Integer.toString(open.width());
+        curtainHeight = Integer.toString(open.height());
     }
 
     @Override
@@ -48,7 +54,7 @@ final class FurnitureAppearanceScreen extends Screen {
         styles.clear();
         colors.clear();
         int x = (width - PANEL_WIDTH) / 2;
-        int y = (height - PANEL_HEIGHT) / 2;
+        int y = (height - panelHeight()) / 2;
         for (int index = 0; index < Math.min(STYLES_PER_PAGE, kind.styles.size()); index++) {
             int slot = index;
             styles.add(addRenderableWidget(new Tile(x + 12, y + 34 + index * 47, 66, 43, button -> {
@@ -84,11 +90,42 @@ final class FurnitureAppearanceScreen extends Screen {
                 updatePreview();
             }).bounds(x + 115, y + 177, 22, 18).build());
         }
-        addRenderableWidget(Button.builder(Component.translatable(PREFIX + "apply"), button -> apply())
-            .bounds(x + 167, y + 176, 58, 20).build());
+        int buttonY = y + 176;
+        if (kind == FurnitureAppearance.Kind.CURTAIN) {
+            addDimension(x + 137, y + 178, "width", curtainWidth, value -> curtainWidth = value);
+            addDimension(x + 216, y + 178, "height", curtainHeight, value -> curtainHeight = value);
+            buttonY += 32;
+        }
+        applyButton = addRenderableWidget(Button.builder(Component.translatable(PREFIX + "apply"), button -> apply())
+            .bounds(x + 167, buttonY, 58, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-            .bounds(x + 230, y + 176, 58, 20).build());
+            .bounds(x + 230, buttonY, 58, 20).build());
+        validateDimensions();
         updatePreview();
+    }
+
+    private void addDimension(int x, int y, String id, String value, java.util.function.Consumer<String> save) {
+        var input = new EditBox(font, x, y, 26, 18, Component.translatable(PREFIX + "curtain." + id));
+        input.setMaxLength(1);
+        input.setValue(value);
+        input.setResponder(text -> {
+            save.accept(text);
+            validateDimensions();
+        });
+        addRenderableWidget(input);
+    }
+
+    private int panelHeight() {
+        return kind == FurnitureAppearance.Kind.CURTAIN ? PANEL_HEIGHT + 34 : PANEL_HEIGHT;
+    }
+
+    private void validateDimensions() {
+        applyButton.active = kind != FurnitureAppearance.Kind.CURTAIN
+            || Curtain.validSize(dimension(curtainWidth)) && Curtain.validSize(dimension(curtainHeight));
+    }
+
+    private static int dimension(String text) {
+        return text.length() == 1 ? Character.digit(text.charAt(0), 10) : 0;
     }
 
     @Override
@@ -105,8 +142,8 @@ final class FurnitureAppearanceScreen extends Screen {
     public void ${screenBackground}(${hudGraphics} graphics, int mouseX, int mouseY, float delta) {
         super.${screenBackground}(graphics, mouseX, mouseY, delta);
         int x = (width - PANEL_WIDTH) / 2;
-        int y = (height - PANEL_HEIGHT) / 2;
-        graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xff232a28);
+        int y = (height - panelHeight()) / 2;
+        graphics.fill(x, y, x + PANEL_WIDTH, y + panelHeight(), 0xff232a28);
         graphics.fill(x, y, x + PANEL_WIDTH, y + 2, 0xff91b4a4);
         graphics.fill(x + 90, y + 34, x + 286, y + 139, 0xff171e1c);
         graphics.${hudText}(font, getTitle(), x + 12, y + 12, 0xfff5efe2, false);
@@ -120,6 +157,11 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
         }
         drawItem(graphics, preview, x + 188, y + 91, 4.8f);
+        if (kind == FurnitureAppearance.Kind.CURTAIN) {
+            graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.width"), x + 90, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + "curtain.height"), x + 168, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.literal("1–" + Curtain.MAX_SIZE), x + 250, y + 183, 0xff9aaa9e, false);
+        }
     }
 
     private void updatePreview() {
@@ -166,7 +208,8 @@ final class FurnitureAppearanceScreen extends Screen {
 
     private void apply() {
         if (ClientPlayNetworking.canSend(FurnitureAppearance.Apply.TYPE)) {
-            ClientPlayNetworking.send(new FurnitureAppearance.Apply(open.pos(), style, color.ordinal()));
+            ClientPlayNetworking.send(new FurnitureAppearance.Apply(open.pos(), style, color.ordinal(),
+                dimension(curtainWidth), dimension(curtainHeight)));
             onClose();
         }
     }

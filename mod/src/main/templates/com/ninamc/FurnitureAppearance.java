@@ -83,8 +83,20 @@ final class FurnitureAppearance {
             return;
         }
 
-        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), kind));
-        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal()));
+        CurtainPart curtain = null;
+        int width = 0;
+        int height = 0;
+        if (kind == Kind.CURTAIN) {
+            if (!(level.getBlockEntity(pos) instanceof CurtainPart part) || part.layout() == null) {
+                return;
+            }
+            curtain = part;
+            width = part.layout().width();
+            height = part.layout().height();
+        }
+        ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), kind, curtain));
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style),
+            base.getValue(COLOR).ordinal(), width, height));
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -122,6 +134,13 @@ final class FurnitureAppearance {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (kind == Kind.CURTAIN) {
+            if (level.getBlockEntity(pos) == editing.curtain) {
+                Curtain.changeAppearance(level, player, editing.curtain, state, request.style, palette,
+                    request.width, request.height);
+            }
+            return;
+        }
         if (kind.stacked) {
             var top = upperHalf(level, pos, state);
             if (top == null || !level.mayInteract(player, pos.above())) {
@@ -150,7 +169,8 @@ final class FurnitureAppearance {
         WASHBASIN("washbasin", () -> Washbasin.BLOCK, List.of(${washbasinStyles}), false),
         SHOWER("shower", () -> Shower.BLOCK, List.of(${showerStyles}), false),
         XIAOBAI_BOWLS("xiaobai_bowls", () -> XiaobaiBowls.BLOCK, List.of(${xiaobaiBowlsStyles}), false),
-        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false);
+        FURNITURE_BED("furniture_bed", () -> FurnitureBed.BLOCK, List.of(${furnitureBedStyles}), false),
+        CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
@@ -202,7 +222,7 @@ final class FurnitureAppearance {
         }
     }
 
-    private record Editing(ServerLevel level, BlockPos pos, Kind kind) {
+    private record Editing(ServerLevel level, BlockPos pos, Kind kind, CurtainPart curtain) {
     }
 
     record Request(BlockPos pos) implements CustomPacketPayload {
@@ -216,10 +236,11 @@ final class FurnitureAppearance {
         }
     }
 
-    record Apply(BlockPos pos, int style, int color) implements CustomPacketPayload {
+    record Apply(BlockPos pos, int style, int color, int width, int height) implements CustomPacketPayload {
         static final Type<Apply> TYPE = new Type<>(Platform.id("furniture_apply"));
         static final StreamCodec<RegistryFriendlyByteBuf, Apply> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, Apply::pos, ByteBufCodecs.VAR_INT, Apply::style, ByteBufCodecs.VAR_INT, Apply::color, Apply::new);
+            BlockPos.STREAM_CODEC, Apply::pos, ByteBufCodecs.VAR_INT, Apply::style, ByteBufCodecs.VAR_INT, Apply::color,
+            ByteBufCodecs.VAR_INT, Apply::width, ByteBufCodecs.VAR_INT, Apply::height, Apply::new);
 
         @Override
         public Type<Apply> type() {
@@ -227,11 +248,12 @@ final class FurnitureAppearance {
         }
     }
 
-    record Open(BlockPos pos, int kind, int style, int color) implements CustomPacketPayload {
+    record Open(BlockPos pos, int kind, int style, int color, int width, int height) implements CustomPacketPayload {
         static final Type<Open> TYPE = new Type<>(Platform.id("furniture_open"));
         static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, Open::pos, ByteBufCodecs.VAR_INT, Open::kind,
-            ByteBufCodecs.VAR_INT, Open::style, ByteBufCodecs.VAR_INT, Open::color, Open::new);
+            ByteBufCodecs.VAR_INT, Open::style, ByteBufCodecs.VAR_INT, Open::color,
+            ByteBufCodecs.VAR_INT, Open::width, ByteBufCodecs.VAR_INT, Open::height, Open::new);
 
         @Override
         public Type<Open> type() {

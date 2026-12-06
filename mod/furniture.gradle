@@ -4,6 +4,8 @@ import groovy.json.JsonSlurper
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
+apply from: 'src/main/furniture/curtain.gradle'
+
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
@@ -41,7 +43,7 @@ ext.washbasinShapes = options.furniture.washbasin.styles.collect { style ->
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, file('src/main/furniture/curtain.gradle'))
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png'
     })
@@ -108,6 +110,49 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             def styleChoices = []
             def parts = kind == 'shower' ? ['_lower', '_middle', '_upper'] : design.stacked ? ['_lower', '_upper'] : ['']
             design.styles.eachWithIndex { style, styleIndex ->
+                if (kind == 'curtain') {
+                    def root = "block/furniture/curtain/${style}"
+                    def icon = "item/furniture/curtain/${style}"
+                    def iconMesh = curtainModel(style, 'single', 'short', false)
+                    iconMesh.elements.each { element ->
+                        [element.from, element.to].each { point ->
+                            point[1] = 1 + (point[1] - 1) * 2.15
+                            point[2] -= 4.25
+                        }
+                    }
+                    iconMesh.display = [gui: [rotation: [12, 202, 0], translation: [0, 0, 0], scale: [0.91, 0.91, 0.91]]]
+                    writeJson("models/${icon}", iconMesh)
+                    def tinted = { String path, palette ->
+                        if (palette.id == 'original') return "nina_mc_mod:${path}".toString()
+                        def textures = design.tints.keySet().collectEntries { key ->
+                            [(key): imagePaths[[kind, palette.id, key]]]
+                        }
+                        textures.particle = textures.cloth
+                        def name = "${path}/${palette.id}"
+                        writeJson("models/${name}", [parent: "nina_mc_mod:${path}", textures: textures])
+                        return "nina_mc_mod:${name}".toString()
+                    }
+                    ['left', 'middle', 'right', 'single'].each { column ->
+                        ['top', 'middle', 'tie', 'hem', 'short'].each { row ->
+                            [false, true].each { open ->
+                                def model = "${root}/${column}_${row}_${open}".toString()
+                                writeJson("models/${model}", curtainModel(style, column, row, open))
+                                options.palettes.each { palette ->
+                                    def appearance = tinted(model, palette)
+                                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                                        def key = "color=${palette.id},column=${column},facing=${facing},open=${open},row=${row},style=${styleIndex}"
+                                        variants[key.toString()] = [model: appearance, y: direction * 90]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    def colors = options.palettes.collect { palette ->
+                        [when: palette.id, model: [type: 'minecraft:model', model: tinted(icon, palette)]]
+                    }
+                    styleChoices.add([when: styleIndex.toString(), model: selection('color', colors, colors.first().model)])
+                    return
+                }
                 def styleModels = parts.collect { part ->
                     styleIndex == 0 ? "block/${kind}${part}".toString()
                         : "block/furniture/${kind}/${style}${part}".toString()

@@ -1,0 +1,88 @@
+// Curtain segments use the same 16-unit grid as the rest of the furniture.
+// The rail and loops fit below the middle of the top block.
+def profiles = [
+    pinch_pleat: [cloth: 'ivory', hem: 'ivory_hem', rod: 'nickel', step: 2, depth: 0.35],
+    blackout: [cloth: 'slate', hem: 'slate_hem', rod: 'graphite', step: 4, depth: 0.55],
+    linen_tieback: [cloth: 'linen', hem: 'linen_hem', rod: 'brass', step: 2, depth: 0.45],
+    oak_valance: [cloth: 'sage', hem: 'sage_hem', rod: 'oak', step: 2, depth: 0.3]
+]
+
+ext.curtainModel = { String style, String column, String row, boolean open ->
+    def profile = profiles[style]
+    def textures = ['cloth', 'hem', 'rod'].collectEntries { key ->
+        [(key): "nina_mc_mod:block/curtain_${profile[key]}"]
+    }
+    textures.particle = textures.cloth
+    def elements = []
+    def box = { x, y, z, right, top, back, material, List hidden = [] ->
+        def uv = [north: [16 - right, 16 - top, 16 - x, 16 - y], south: [x, 16 - top, right, 16 - y],
+            west: [z, 16 - top, back, 16 - y], east: [16 - back, 16 - top, 16 - z, 16 - y],
+            up: [x, z, right, back], down: [x, 16 - back, right, 16 - z]]
+        elements << [from: [x, y, z], to: [right, top, back], faces: uv.findAll { face, _ ->
+            !hidden.contains(face)
+        }.collectEntries { face, coordinates ->
+            [(face): [uv: coordinates, texture: "#${material}"]]
+        }]
+    }
+
+    boolean left = column in ['left', 'single']
+    boolean right = column in ['right', 'single']
+    boolean top = row in ['top', 'short']
+    boolean bottom = row in ['hem', 'short']
+    def railStart = right ? 0.4 : 0
+    def railEnd = left ? 15.6 : 16
+    if (top) {
+        if (style == 'oak_valance') {
+            box(railStart, 5.4, 11.35, railEnd, 7.4, 15.9, 'rod')
+            box(railStart, 5.45, 11.05, railEnd, 5.76, 11.35, 'rod')
+        } else {
+            box(railStart, 6.25, 13, railEnd, 7, 13.85, 'rod')
+            if (right) {
+                box(0.4, 5.95, 12.65, 0.95, 7.3, 14.2, 'rod')
+                box(0.9, 6.05, 13.85, 1.7, 7.15, 16, 'rod')
+            }
+            if (left) {
+                box(15.05, 5.95, 12.65, 15.6, 7.3, 14.2, 'rod')
+                box(14.3, 6.05, 13.85, 15.1, 7.15, 16, 'rod')
+            }
+        }
+    }
+
+    def sections = open ? [] : [[right ? 0.8 : 0, left ? 15.2 : 16]]
+    if (open && right) sections << [0.8, 5.35]
+    if (open && left) sections << [10.65, 15.2]
+    def yMin = bottom ? 1.35 : 0
+    def yMax = top ? 5.72 : 16
+    sections.each { section ->
+        def (start, end) = section
+        int folds = open ? 4 : (int) (16 / profile.step)
+        def foldWidth = (end - start) / folds
+        def verticalSeams = []
+        if (!bottom) verticalSeams << 'down'
+        if (!top) verticalSeams << 'up'
+        def clothSeams = verticalSeams + (start == 0 ? ['west'] : []) + (end == 16 ? ['east'] : [])
+        box(start, yMin, 13.12, end, yMax, 14.75, 'cloth', clothSeams)
+        for (int i = 0; i < folds; i++) {
+            def from = start + i * foldWidth
+            def lower = bottom ? yMin + (style == 'blackout' ? 0.95 : 0.42) : yMin
+            def depth = 12.7 - (i % 2) * profile.depth - (open ? 0.25 : 0)
+            box(from + foldWidth * 0.12, lower, depth, from + foldWidth * 0.53, yMax, 13.24,
+                'cloth', verticalSeams)
+            box(from + foldWidth * 0.55, lower, depth + 0.22, from + foldWidth * 0.72, yMax, 13.19,
+                'hem', verticalSeams)
+            if (top && style != 'oak_valance' && (i % 2 == 0 || open && i == folds - 1)) {
+                box(from + foldWidth * 0.28, 5.72, 12.88, from + foldWidth * 0.65, 6.62, 13.64, 'rod')
+            }
+        }
+        if (bottom) {
+            def hemTop = yMin + (style == 'blackout' ? 0.95 : 0.42)
+            box(start, yMin, 12.24, end, hemTop, 13.18, 'hem', clothSeams - 'up')
+        }
+        if (style == 'linen_tieback' && open && row == 'tie') {
+            box(start - 0.08, 7.1, 11.45, end + 0.08, 8.2, 14.61, 'hem')
+            def clasp = (start + end) / 2
+            box(clasp - 0.39, 7.26, 11.21, clasp + 0.39, 8.04, 11.45, 'rod')
+        }
+    }
+    [textures: textures, elements: elements]
+}
