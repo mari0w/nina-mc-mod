@@ -97,6 +97,14 @@
     "washing_machine": {
       "styles": ["front_load", "top_load", "silver_dryer", "square_dryer", "cream_combo", "graphite_combo"]
     },
+    "refrigerator": {
+      "stacked": true,
+      "styles": ["cream_single", "glass_single", "stacked_double", "side_by_side"],
+      "tints": {
+        "face": ["refrigerator_cream", 0],
+        "case": ["refrigerator_ivory_case", -19]
+      }
+    },
     "wardrobe": {
       "stacked": true,
       "itemModel": "item/wardrobe",

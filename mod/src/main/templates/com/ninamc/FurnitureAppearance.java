@@ -202,6 +202,7 @@ final class FurnitureAppearance {
         DINING_TABLE("dining_table", () -> DiningTable.BLOCK, List.of(${diningTableStyles}), false),
         DINING_STOOL("dining_stool", () -> DiningStool.BLOCK, List.of(${diningStoolStyles}), false),
         CURTAIN("curtain", () -> Curtain.BLOCK, List.of(${curtainStyles}), false),
+        REFRIGERATOR("refrigerator", () -> Refrigerator.BLOCK, List.of(${refrigeratorStyles}), true),
         WASHING_MACHINE("washing_machine", () -> WashingMachine.BLOCK, List.of(${washingMachineStyles}), false);
 
         final String id;
