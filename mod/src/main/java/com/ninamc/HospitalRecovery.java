@@ -11,19 +11,29 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -49,6 +59,16 @@ public final class HospitalRecovery {
         HospitalBed.register();
         HospitalDoctor.register();
         HospitalVisit.register();
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, face) -> attackResult(player));
+        AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> attackResult(player));
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isPatient(player));
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            var item = player.getItemInHand(hand);
+            return item.getItem() instanceof ProjectileWeaponItem || item.is(Items.TRIDENT)
+                || item.has(DataComponents.KINETIC_WEAPON) ? attackResult(player) : InteractionResult.PASS;
+        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((target, source, amount) ->
+            !(source.getEntity() instanceof Player attacker && attacker != target && isPatient(attacker)));
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, player, alive) -> {
             if (!alive) {
                 // Save the death location before the vanilla respawn sends its teleport.
@@ -73,6 +93,10 @@ public final class HospitalRecovery {
 
     public static boolean isPatient(Entity entity) {
         return entity != null && ((AttachmentTarget) entity).getAttachedOrElse(BANDAGED, false);
+    }
+
+    private static InteractionResult attackResult(Player player) {
+        return isPatient(player) ? InteractionResult.FAIL : InteractionResult.PASS;
     }
 
     public static boolean isResting(ServerPlayer player) {
