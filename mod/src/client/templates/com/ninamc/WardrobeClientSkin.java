@@ -14,7 +14,7 @@ public final class WardrobeClientSkin {
     static void receive(Wardrobe.Worn payload) {
         if (Wardrobe.ORIGINAL.equals(payload.skin())) {
             WORN.remove(payload.player());
-        } else if (Wardrobe.SKINS.contains(payload.skin())) {
+        } else if (Wardrobe.canWear(payload.skin())) {
             WORN.put(payload.player(), payload.skin());
         }
     }
@@ -33,5 +33,15 @@ public final class WardrobeClientSkin {
         }
         var texture = Platform.id("entity/wardrobe/" + id);
         return ${wardrobeCreateSkin};
+    }
+
+    static String wardrobeId(PlayerSkin skin) {
+        var texture = ${wardrobeSkinTexture};
+        String path = texture.getPath();
+        String directory = "textures/entity/wardrobe/";
+        if (texture.getNamespace().equals(NinaMod.MOD_ID) && path.startsWith(directory) && path.endsWith(".png")) {
+            return path.substring(directory.length(), path.length() - 4);
+        }
+        return Wardrobe.ORIGINAL;
     }
 }

@@ -17,7 +17,8 @@
     "NinaPortraitStateMixin",
     "NinaRenderPipelinesAccessor",
     "NinaPortraitBlitMixin",
-    "NinaWardrobeSkinMixin"
+    "NinaWardrobeSkinMixin",
+    "NinaWardrobeRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

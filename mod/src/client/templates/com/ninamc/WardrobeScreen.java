@@ -29,13 +29,16 @@ final class WardrobeScreen extends Screen {
     private static final int HEADING_HEIGHT = 17;
     private static final int BUTTON_HEIGHT = 12;
     private static final int BUTTON_INSET = 7;
+    private static final int GENDER_WIDTH = 25;
     private static final int CONTENT_HEIGHT = CARD_HEIGHT * WardrobeGrid.ROWS + GAP + 8;
     private static final int BRASS_TEXT = 0xFFF0D4A5;
     private static final ${identifier} ART = Platform.id("textures/gui/wardrobe.png");
 
     private final Wardrobe.Open opened;
     private final WardrobeGrid grid;
+    private PlayerSkin original;
     private List<PlayerSkin> skins = List.of();
+    private boolean female;
     private int left;
     private int top;
     private int cellsX;
@@ -53,24 +56,21 @@ final class WardrobeScreen extends Screen {
     WardrobeScreen(Wardrobe.Open opened) {
         super(Component.translatable("block.nina_mc_mod.wardrobe"));
         this.opened = opened;
-        grid = new WardrobeGrid(Wardrobe.SKINS.size(), Wardrobe.SKINS.indexOf(opened.skin()));
+        female = Wardrobe.isFemale(opened.skin());
+        grid = new WardrobeGrid(Wardrobe.SKINS.size(), Wardrobe.SKINS.indexOf(Wardrobe.outfit(opened.skin())));
     }
 
     @Override
     protected void init() {
         if (skins.isEmpty()) {
-            PlayerSkin original = DefaultPlayerSkin.getDefaultSkin();
+            original = DefaultPlayerSkin.getDefaultSkin();
             if (minecraft.player != null && minecraft.getConnection() != null) {
                 var info = minecraft.getConnection().getPlayerInfo(minecraft.player.getUUID());
                 if (info != null) {
                     original = info.getSkin();
                 }
             }
-            List<PlayerSkin> options = new ArrayList<>(Wardrobe.SKINS.size());
-            for (String id : Wardrobe.SKINS) {
-                options.add(WardrobeClientSkin.option(id, original));
-            }
-            skins = List.copyOf(options);
+            updateSkins();
         }
         int columns = Math.min(WardrobeGrid.COLUMNS, skins.size());
         int rows = Math.min(WardrobeGrid.ROWS, grid.totalRows());
@@ -105,6 +105,8 @@ final class WardrobeScreen extends Screen {
         Art.PIN.draw(graphics, right - 7, bottom - 7, right - 3, bottom - 3);
         var heading = label(getTitle(), "wardrobe_heading");
         graphics.${hudText}(font, heading, left + 12, top + 5, BRASS_TEXT, false);
+        genderButton(graphics, false, genderX(), mouseX, mouseY);
+        genderButton(graphics, true, genderX() + GENDER_WIDTH + GAP, mouseX, mouseY);
 
         int previewRight = previewX + PREVIEW_WIDTH;
         int contentBottom = contentY + CONTENT_HEIGHT;
@@ -155,6 +157,17 @@ final class WardrobeScreen extends Screen {
         graphics.${hudText}(font, text, textX, textY, enabled ? BRASS_TEXT : 0xFFB5A083, false);
     }
 
+    private void genderButton(${hudGraphics} graphics, boolean femaleOption, int x, int mouseX, int mouseY) {
+        int y = top + 3;
+        boolean selected = female == femaleOption;
+        boolean hovered = contains(mouseX, mouseY, x, y, GENDER_WIDTH, BUTTON_HEIGHT);
+        Art button = selected ? Art.SELECTED_CARD : hovered ? Art.HOVERED_BUTTON : Art.BUTTON;
+        button.draw(graphics, x, y, x + GENDER_WIDTH, y + BUTTON_HEIGHT);
+        var name = label(Component.translatable(femaleOption ? "nina_mc_mod.wardrobe.female" : "nina_mc_mod.wardrobe.male"), "wardrobe");
+        graphics.${hudText}(font, name, x + (GENDER_WIDTH - font.width(name)) / 2,
+            y + (BUTTON_HEIGHT - font.lineHeight) / 2, BRASS_TEXT, false);
+    }
+
     private static Component label(Component component, String fontName) {
         return component.copy().withStyle(style -> style.withFont(${wardrobeFont}));
     }
@@ -175,8 +188,8 @@ final class WardrobeScreen extends Screen {
         state.showLeftSleeve = true;
         state.showRightSleeve = true;
         ${portraitStateLighting}
-        float scale = Math.min((bottom - y) / 2.06f, (right - x) / 1.02f);
-        graphics.${submitPortraitEntity}(state, scale, new Vector3f(0, 0.91f, 0),
+        float scale = Math.min((bottom - y) / 2.37f, (right - x) / 1.02f);
+        graphics.${submitPortraitEntity}(state, scale, new Vector3f(0, 1.03f, 0),
             new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, right, bottom);
     }
 
@@ -186,6 +199,12 @@ final class WardrobeScreen extends Screen {
         double mouseY = ${mousePositionY};
         if (${mouseButtonCode} != InputConstants.MOUSE_BUTTON_LEFT) {
             return false;
+        }
+        for (int index = 0; index < 2; index++) {
+            if (contains(mouseX, mouseY, genderX() + index * (GENDER_WIDTH + GAP), top + 3, GENDER_WIDTH, BUTTON_HEIGHT)) {
+                setFemale(index == 1);
+                return true;
+            }
         }
         if (contains(mouseX, mouseY, cellsX, cellsY, cellsWidth, cellsHeight)) {
             int offsetX = (int) (mouseX - cellsX);
@@ -254,6 +273,10 @@ final class WardrobeScreen extends Screen {
         if (keyDirection(key)) {
             return true;
         }
+        if (key == InputConstants.KEY_TAB) {
+            setFemale(!female);
+            return true;
+        }
         if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_SPACE) {
             applySkin();
             return true;
@@ -282,7 +305,22 @@ final class WardrobeScreen extends Screen {
     }
 
     void applySkin() {
-        choose(Wardrobe.SKINS.get(grid.selected()));
+        choose(Wardrobe.variant(Wardrobe.SKINS.get(grid.selected()), female));
+    }
+
+    void setFemale(boolean female) {
+        if (this.female != female) {
+            this.female = female;
+            updateSkins();
+        }
+    }
+
+    private void updateSkins() {
+        List<PlayerSkin> options = new ArrayList<>(Wardrobe.SKINS.size());
+        for (String id : Wardrobe.SKINS) {
+            options.add(WardrobeClientSkin.option(Wardrobe.variant(id, female), original));
+        }
+        skins = List.copyOf(options);
     }
 
     boolean restoreSkin() {
@@ -324,6 +362,10 @@ final class WardrobeScreen extends Screen {
 
     private int buttonY() {
         return contentY + CONTENT_HEIGHT - BUTTON_HEIGHT - 7;
+    }
+
+    private int genderX() {
+        return right - 11 - 2 * GENDER_WIDTH - GAP;
     }
 
     private static boolean contains(double x, double y, int left, int top, int width, int height) {

@@ -188,6 +188,12 @@ final class NinaController {
             return;
         }
         if (screen instanceof WardrobeScreen wardrobe) {
+            if (pressed.contains(GamepadButton.LEFT_BUMPER)) {
+                wardrobe.setFemale(false);
+            }
+            if (pressed.contains(GamepadButton.RIGHT_BUMPER)) {
+                wardrobe.setFemale(true);
+            }
             int direction = direction(sample);
             if (direction != 0 && direction != menuDirection) {
                 wardrobe.keyDirection(direction);

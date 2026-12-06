@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Wardrobe {
     public static final String ORIGINAL = "original";
     public static final List<String> SKINS = List.of("rainbow_crown", "midnight_black", "pink_blossom", "olive");
+    private static final String FEMALE_SUFFIX = "_female";
     private static final AttachmentType<String> WORN = AttachmentRegistry.create(Platform.id("wardrobe_skin"),
         builder -> builder.persistent(Codec.STRING).copyOnDeath());
     private static final StreamCodec<io.netty.buffer.ByteBuf, String> SKIN = ByteBufCodecs.stringUtf8(24);
@@ -77,8 +78,20 @@ public final class Wardrobe {
         return canWear(value) ? value : ORIGINAL;
     }
 
-    private static boolean canWear(String style) {
-        return ORIGINAL.equals(style) || SKINS.contains(style);
+    static boolean canWear(String skin) {
+        return ORIGINAL.equals(skin) || SKINS.contains(outfit(skin));
+    }
+
+    static boolean isFemale(String skin) {
+        return skin.endsWith(FEMALE_SUFFIX);
+    }
+
+    static String outfit(String skin) {
+        return isFemale(skin) ? skin.substring(0, skin.length() - FEMALE_SUFFIX.length()) : skin;
+    }
+
+    static String variant(String outfit, boolean female) {
+        return female ? outfit + FEMALE_SUFFIX : outfit;
     }
 
     private static void send(ServerPlayer recipient, UUID player, String skin) {
