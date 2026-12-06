@@ -20,7 +20,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private static final int PANEL_HEIGHT = 204;
     private static final int SOFA_DIMENSION_ROW_HEIGHT = 25;
     private static final int DINING_DIMENSION_ROW_HEIGHT = 25;
-    private static final int CURTAIN_DIMENSION_ROW_HEIGHT = 34;
+    private static final int WIDTH_HEIGHT_ROW = 34;
     private static final int STYLES_PER_PAGE = 3;
     private static final int COLORS_PER_PAGE = 9;
 
@@ -43,6 +43,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private int sofaSeats;
     private Button twoSeats;
     private Button threeSeats;
+    private EditBox televisionWidth;
 
     FurnitureAppearanceScreen(FurnitureAppearance.Open open) {
         super(Component.translatable(PREFIX + "title"));
@@ -66,8 +67,7 @@ final class FurnitureAppearanceScreen extends Screen {
         for (int index = 0; index < Math.min(STYLES_PER_PAGE, kind.styles.size()); index++) {
             int slot = index;
             styles.add(addRenderableWidget(new Tile(x + 12, y + 34 + index * 47, 66, 43, button -> {
-                style = stylePage * STYLES_PER_PAGE + slot;
-                updatePreview();
+                selectStyle(stylePage * STYLES_PER_PAGE + slot);
             })));
         }
         var palettes = FurnitureAppearance.Palette.values();
@@ -89,6 +89,15 @@ final class FurnitureAppearanceScreen extends Screen {
                 value -> firstDimensionText = value);
             addDimension(x + 216, y + 178, 26, 1, kind.id + ".height", secondDimensionText,
                 value -> secondDimensionText = value);
+        } else if (isTelevision()) {
+            televisionWidth = addDimension(x + 137, y + 178, 26, 1, "television.width", firstDimensionText, value -> {
+                firstDimensionText = value;
+                updatePreview();
+            });
+            addDimension(x + 216, y + 178, 26, 1, "television.height", secondDimensionText, value -> {
+                secondDimensionText = value;
+                updatePreview();
+            });
         } else if (isSofa()) {
             twoSeats = sofaSizeButton(x + 90, y + 175, 2);
             threeSeats = sofaSizeButton(x + 192, y + 175, 3);
@@ -129,11 +138,25 @@ final class FurnitureAppearanceScreen extends Screen {
         return kind == FurnitureAppearance.Kind.CURTAIN || kind == FurnitureAppearance.Kind.FIREPLACE;
     }
 
+    private boolean isTelevision() {
+        return kind == FurnitureAppearance.Kind.TELEVISION;
+    }
+
+    private void selectStyle(int selected) {
+        boolean usePresetWidth = isTelevision() && dimension(firstDimensionText) == Television.presetWidth(style)
+            && dimension(secondDimensionText) == 1;
+        style = selected;
+        if (usePresetWidth) {
+            televisionWidth.setValue(Integer.toString(Television.presetWidth(style)));
+        }
+        updatePreview();
+    }
+
     private int dimensionRowHeight() {
         return switch (kind) {
             case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
             case MODERN_SOFA -> SOFA_DIMENSION_ROW_HEIGHT;
-            case CURTAIN, FIREPLACE -> CURTAIN_DIMENSION_ROW_HEIGHT;
+            case CURTAIN, FIREPLACE, TELEVISION -> WIDTH_HEIGHT_ROW;
             default -> 0;
         };
     }
@@ -154,7 +177,7 @@ final class FurnitureAppearanceScreen extends Screen {
         return PANEL_HEIGHT + dimensionRowHeight();
     }
 
-    private void addDimension(int x, int y, int fieldWidth, int digits, String label, String value, Consumer<String> save) {
+    private EditBox addDimension(int x, int y, int fieldWidth, int digits, String label, String value, Consumer<String> save) {
         var field = new EditBox(font, x, y, fieldWidth, 18, Component.translatable(PREFIX + label));
         field.setMaxLength(digits);
         field.setValue(value);
@@ -162,7 +185,7 @@ final class FurnitureAppearanceScreen extends Screen {
             save.accept(text);
             updateApplyButton();
         });
-        addRenderableWidget(field);
+        return addRenderableWidget(field);
     }
 
     private static int dimension(String value) {
@@ -176,6 +199,7 @@ final class FurnitureAppearanceScreen extends Screen {
             case DINING_TABLE -> DiningTable.validDimensions(first, second);
             case CURTAIN -> Curtain.validSize(first) && Curtain.validSize(second);
             case FIREPLACE -> Fireplace.validDimensions(first, second);
+            case TELEVISION -> Television.validSize(first, second);
             default -> true;
         };
     }
@@ -213,7 +237,7 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
-            var name = isSofa() || kind == FurnitureAppearance.Kind.BABY_STROLLER
+            var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.BABY_STROLLER
                 ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
                 : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
@@ -234,11 +258,14 @@ final class FurnitureAppearanceScreen extends Screen {
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }
-        if (isVerticalFurniture()) {
+        if (isVerticalFurniture() || isTelevision()) {
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".width"), x + 90, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".height"), x + 168, y + 183, 0xffd4e0d6, false);
-            var limits = kind == FurnitureAppearance.Kind.FIREPLACE
-                ? "1–" + Fireplace.MAX_WIDTH + " / 1–" + Fireplace.MAX_HEIGHT : "1–" + Curtain.MAX_SIZE;
+            var limits = switch (kind) {
+                case FIREPLACE -> "1–" + Fireplace.MAX_WIDTH + " / 1–" + Fireplace.MAX_HEIGHT;
+                case TELEVISION -> "1–" + Television.MAX_WIDTH + " × 1–" + Television.MAX_HEIGHT;
+                default -> "1–" + Curtain.MAX_SIZE;
+            };
             graphics.${hudText}(font, Component.literal(limits), x + 248, y + 183, 0xff9aaa9e, false);
         }
     }
@@ -312,7 +339,13 @@ final class FurnitureAppearanceScreen extends Screen {
         }
         var stack = new ItemStack(kind.block());
         var properties = BlockItemStateProperties.EMPTY.with(kind.style, style).with(FurnitureAppearance.COLOR, color);
-        stack.set(DataComponents.BLOCK_STATE, isSofa() ? properties.with(ModernSofa.SEATS, sofaSeats) : properties);
+        if (isSofa()) {
+            properties = properties.with(ModernSofa.SEATS, sofaSeats);
+        } else if (isTelevision() && style == this.style) {
+            properties = properties.with(Television.PART,
+                Television.itemPart(style, dimension(firstDimensionText), dimension(secondDimensionText)));
+        }
+        stack.set(DataComponents.BLOCK_STATE, properties);
         return stack;
     }
 

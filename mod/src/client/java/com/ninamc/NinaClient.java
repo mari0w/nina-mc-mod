@@ -85,6 +85,7 @@ public final class NinaClient implements ClientModInitializer {
             }
             return InteractionResult.SUCCESS;
         });
+        TelevisionColors.register();
         ClientTickEvents.START_CLIENT_TICK.register(this::tick);
         ClientTickEvents.END_CLIENT_TICK.register(ClientTorchLight::tick);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> GAMEPADS.close());
