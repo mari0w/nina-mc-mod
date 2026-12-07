@@ -47,6 +47,7 @@ public final class NinaMod implements ModInitializer {
         InventoryTrash.register();
         TrashCan.register();
         ChristmasTree.register();
+        ChristmasMusicDisc.register();
         Toilet.register();
         Washbasin.register();
         Shower.register();

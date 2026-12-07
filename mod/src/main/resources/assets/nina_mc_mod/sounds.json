@@ -1,4 +1,12 @@
 {
+  "music_disc.jingle_bells": {
+    "sounds": [
+      {
+        "name": "nina_mc_mod:records/jingle_bells",
+        "stream": true
+      }
+    ]
+  },
   "piano.upright": {
     "subtitle": "subtitles.nina_mc_mod.piano.upright",
     "sounds": [
