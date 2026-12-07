@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WPS",
+    "PPP",
+    " P "
+  ],
+  "key": {
+    "W": "minecraft:quartz",
+    "S": "minecraft:flint",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "nina_mc_mod:gomoku_table",
+    "count": 1
+  }
+}
