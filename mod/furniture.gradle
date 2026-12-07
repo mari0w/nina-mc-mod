@@ -615,12 +615,19 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             treeBands.eachWithIndex { scale, band ->
                 // Reuse the original lower branches, without their smallest needles, for the added tiers.
                 def tier = elements.findAll { box ->
-                    box[1] >= 12 && box[1] <= 22 && box[3] >= 1.2 && box[4] >= 1.0 && !box[9].startsWith('bark')
+                    box[1] >= 12 && box[1] <= 24 && !box[9].startsWith('bark')
+                        && (box[3] >= 1.2 && box[4] >= 1.0 || animatedBulbs.contains(box[9]))
                 }.collect { box ->
-                    [8 + (box[0] - 8) * scale, 8 + (box[1] - 17) * 0.63, 8 + (box[2] - 8) * scale,
+                    [8 + (box[0] - 8) * scale, 2 + (box[1] - 12) * 1.1, 8 + (box[2] - 8) * scale,
                         box[3] * scale, box[4], box[5] * scale] + box.drop(6)
                 }
                 tier.add([8, 8, 8, 5.9, 16, 5.9, 0, 0, 0, 'bark'])
+                def needles = elements.find { it[9] in ['pine', 'spruce', 'blue_fir'] }[9]
+                (0..<6).each { i ->
+                    double angle = Math.PI * i / 3
+                    tier.add([8 + Math.sin(angle) * 4, 12, 8 + Math.cos(angle) * 4,
+                        4, 4, 8 * scale, 35, i * 60, 0, needles])
+                }
                 def byCell = tier.groupBy { box -> [(int) Math.floor(box[0] / 16), 0, (int) Math.floor(box[2] / 16)] }
                 bandCells.eachWithIndex { cell, index ->
                     def pieces = (byCell[cell] ?: []).collect { modelElement(it, cell.collect { it * 16 }, false) }
