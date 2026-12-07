@@ -34,6 +34,9 @@ public final class HospitalServerSmoke implements ModInitializer {
     static final Vec3 DOCTOR = new Vec3(2.5, 80, 0.5);
     private int phase;
     private Vec3 last;
+    private HospitalDoctor clinician;
+    private HospitalDoctor otherDoctor;
+    private Vec3 celebrationPosition;
 
     @Override
     public void onInitialize() {
@@ -45,7 +48,17 @@ public final class HospitalServerSmoke implements ModInitializer {
                 level.setBlock(HEAD, base.setValue(HospitalBed.PART, BedPart.HEAD), Block.UPDATE_ALL);
                 require(HospitalBed.complete(level, HEAD), "head and foot");
                 require(HospitalDoctor.place(level, DOCTOR, 180), "doctor spawned");
+                require(HospitalDoctor.place(level, new Vec3(-2.5, 80, 0.5), 180), "other doctor spawned");
+                for (var doctor : level.getEntitiesOfClass(HospitalDoctor.class,
+                    new net.minecraft.world.phys.AABB(-4, 79, -1, 4, 83, 2))) {
+                    if (doctor.getX() > 0) clinician = doctor;
+                    else otherDoctor = doctor;
+                }
+                require(clinician != null && otherDoctor != null, "both doctors found");
                 var player = context.getSource().getServer().getPlayerList().getPlayerByName("NinaQA");
+                HospitalRecovery.consult(player, clinician, true);
+                require(!HospitalRecovery.isPatient(player)
+                    && clinician.celebrationAge(0) == HospitalDoctor.CELEBRATION_TICKS, "healthy confirmation rejected");
                 var vanillaSpawn = player.getRespawnConfig();
                 HospitalBed.BLOCK.useWithoutItem(level.getBlockState(HEAD), level, HEAD, player,
                     new BlockHitResult(Vec3.atCenterOf(HEAD), Direction.UP, HEAD, false));
@@ -119,8 +132,19 @@ public final class HospitalServerSmoke implements ModInitializer {
                 require(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > .08, "speed should recover");
                 require(!player.hasEffect(MobEffects.MINING_FATIGUE), "harmful effect should be cleared");
                 require(player.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "armor must be preserved");
+                require(clinician.celebrationAge(0) < HospitalDoctor.CELEBRATION_TICKS,
+                    "the attending doctor celebrates");
+                require(otherDoctor.celebrationAge(0) == HospitalDoctor.CELEBRATION_TICKS,
+                    "the other doctor stays idle");
+                celebrationPosition = clinician.position();
                 phase = 6;
                 System.out.println("HOSPITAL_RECOVERY_OK");
+            }
+            if (phase == 6 && clinician.celebrationAge(0) >= HospitalDoctor.CELEBRATION_TICKS) {
+                require(clinician.position().distanceToSqr(celebrationPosition) < 0.0001,
+                    "celebration must stay in place");
+                phase = 7;
+                System.out.println("HOSPITAL_CHEER_SERVER_OK");
             }
         });
     }

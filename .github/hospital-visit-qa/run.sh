@@ -45,13 +45,11 @@ printf 'forceload add -6 -8 7 6\nsetworldspawn 4 80 -5\ngamerule minecraft:keep_
 cpid=$!
 (sleep 45; if ! grep -q "NinaQA joined" "$qa/server.log"; then kill -QUIT "$cpid" 2>/dev/null || true; fi) &
 await_log 95 'NinaQA joined' "$qa/server.log"
-printf 'fill -5 79 -7 7 79 4 minecraft:polished_diorite\nfill -5 80 4 7 84 4 minecraft:smooth_quartz\nfill -5 80 -7 -5 84 4 minecraft:smooth_quartz\nfill -5 81 4 7 81 4 minecraft:cyan_terracotta\nfill -5 81 -7 -5 81 4 minecraft:cyan_terracotta\nfill -3 83 4 0 84 4 minecraft:light_gray_stained_glass\nsetblock -1 80 3 minecraft:flower_pot\nsetblock 3 80 3 minecraft:barrel[facing=north]\nsetblock 4 80 3 minecraft:barrel[facing=north]\nsetblock 4 81 3 minecraft:flower_pot\nkill @e[type=nina_mc_mod:hospital_doctor]\nfill 0 80 0 0 80 1 minecraft:air\ntest_hospital_prepare\ntp NinaQA 4.4 80 -4.0 39 13\n' >&8
+printf 'fill -5 79 -7 7 79 4 minecraft:polished_diorite\nfill -5 80 4 7 84 4 minecraft:smooth_quartz\nfill -5 80 -7 -5 84 4 minecraft:smooth_quartz\nfill -5 81 4 7 81 4 minecraft:cyan_terracotta\nfill -5 81 -7 -5 81 4 minecraft:cyan_terracotta\nfill -3 83 4 0 84 4 minecraft:light_gray_stained_glass\nsetblock -1 80 3 minecraft:flower_pot\nsetblock 3 80 3 minecraft:barrel[facing=north]\nsetblock 4 80 3 minecraft:barrel[facing=north]\nsetblock 4 81 3 minecraft:flower_pot\nkill @e[type=nina_mc_mod:hospital_doctor]\nfill 0 80 0 0 80 1 minecraft:air\ntest_hospital_prepare\ntp NinaQA 2.5 80 -2.3 0 5\n' >&8
 await_log 14 HOSPITAL_SCENE_OK "$qa/server.log"
 sleep 2
-screenshot() {
- printf '%s' "$1" > "$qa/screenshot.txt"
- await_log 30 "HOSPITAL_SAVED_SHOT $1" "$qa/client.log"
-}
+touch "$qa/healthy-visit"
+await_log 14 HOSPITAL_HEALTHY_REJECTED_OK "$qa/client.log"
 printf 'kill NinaQA\n' >&8
 await_log 30 HOSPITAL_RESTING_OK "$qa/server.log"
 await_log 12 HOSPITAL_CLIENT_RESTING_OK "$qa/client.log"
@@ -72,6 +70,9 @@ await_log 15 HOSPITAL_PROGRESS_SYNC_OK "$qa/client.log"
 printf 'test_hospital_actions_locked\n' >&8
 await_log 16 'HOSPITAL_COUNTDOWN 21$' "$qa/client.log"
 await_log 44 HOSPITAL_RECOVERY_OK "$qa/server.log"
+await_log 12 HOSPITAL_CHEER_CLIENT_OK "$qa/client.log"
+await_log 12 HOSPITAL_CHEER_ENDED_OK "$qa/client.log"
+await_log 12 HOSPITAL_CHEER_SERVER_OK "$qa/server.log"
 test "$(grep -c HOSPITAL_ACTIONS_LOCKED_OK "$qa/server.log")" = 2
 printf 'test_hospital_actions_recovered\n' >&8
 await_log 15 HOSPITAL_ACTIONS_RECOVERED_OK "$qa/server.log"
