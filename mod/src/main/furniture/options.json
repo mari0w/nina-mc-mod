@@ -41,7 +41,7 @@
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
     "floor_fan": {
-      "styles": ["pedestal", "tripod", "box"],
+      "styles": ["pedestal", "tripod", "box", "tall_pedestal"],
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
     "wall_air_conditioner": {

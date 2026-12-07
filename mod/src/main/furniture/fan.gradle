@@ -9,7 +9,8 @@ def rotorDesigns = [
     caged:       [count: 5, color: 0xBCAB87, width: .114, sweep: .35],
     pedestal:    [count: 5, color: 0xCACFD0, width: .143, sweep: .38],
     tripod:      [count: 3, color: 0xD7A85C, width: .154, sweep: .29],
-    box:         [count: 5, color: 0x788C94, width: .158, sweep: .35]
+    box:           [count: 5, color: 0x788C94, width: .158, sweep: .35],
+    tall_pedestal: [count: 5, color: 0xBBD2D5, width: .146, sweep: .38]
 ]
 
 def writeRotor = { File output, String kind, String style, boolean running ->
@@ -103,7 +104,8 @@ def modelElements = { String kind, String style ->
     } else {
         boolean tripod = style == 'tripod'
         boolean square = style == 'box'
-        double center = square ? 7.1 : tripod ? 10.6 : 10.5
+        boolean tall = style == 'tall_pedestal'
+        double center = tall ? 24.6 : square ? 7.1 : tripod ? 10.6 : 10.5
         if (square) {
             box([1.4, 1.0, 3.1], [14.6, 2.1, 12.8], 'case')
             box([1.4, 12.2, 3.1], [14.6, 13.7, 12.8], 'case')
@@ -118,7 +120,15 @@ def modelElements = { String kind, String style ->
             }
             box([2.62, center - .11, 3.53], [13.38, center + .11, 3.81], 'trim')
         } else {
-            if (tripod) {
+            if (tall) {
+                box([2.05, 0, 2.7], [13.95, .62, 13.7], 'trim')
+                box([2.6, .56, 3.2], [13.4, 1.5, 13.2], 'case')
+                box([6.55, 1.4, 7.2], [9.45, 6.25, 10.05], 'case')
+                box([7.1, 6.2, 7.9], [8.90, 16, 9.7], 'trim', [:], faces - 'up')
+                box([7.1, 16, 7.9], [8.90, 23.8, 9.7], 'trim', [:], faces - 'down')
+                box([6.8, 18.1, 7.15], [9.2, 20.15, 9.6], 'case')
+                box([7.25, 18.65, 7.07], [8.75, 19.55, 7.23], 'accent')
+            } else if (tripod) {
                 [0, 120, 240].each { angle ->
                     box([7.45, 0, 8.2], [8.55, .68, 13.4], 'case', [origin: [8, .3, 8.35], y: angle])
                 }
@@ -127,16 +137,19 @@ def modelElements = { String kind, String style ->
                 box([2.7, 0, 4.0], [13.3, .66, 12.9], 'trim')
                 box([3.2, .61, 3.55], [12.8, 1.35, 13.35], 'case')
             }
-            box([7.25, 1.05, 7.5], [8.75, center - 1.01, 9.0], 'trim')
-            box([6.43, 3.85, 7.21], [9.57, 5.7, 9.35], 'case')
-            ring([8, center, 4.7], 4.96, .55, 2.16, 'case', false)
+            if (!tall) {
+                box([7.25, 1.05, 7.5], [8.75, center - 1.01, 9.0], 'trim')
+                box([6.43, 3.85, 7.21], [9.57, 5.7, 9.35], 'case')
+            }
+            double cageRadius = tall ? 5.65 : 4.96
+            ring([8, center, 4.7], cageRadius, .55, 2.16, 'case', false)
             [0, 45, 90, 135].each { angle ->
-                box([3.18, center - .09, 3.65], [12.82, center + .09, 3.87], 'trim',
+                box([8 - cageRadius + .14, center - .09, 3.65], [8 + cageRadius - .14, center + .09, 3.87], 'trim',
                     [origin: [8, center, 3.76], z: angle])
             }
-            ring([8, center, 3.77], 3.30, .15, .20, 'trim', false)
+            ring([8, center, 3.77], tall ? 3.81 : 3.30, .15, .20, 'trim', false)
         }
-        double radius = square ? 4.95 : 4.74
+        double radius = tall ? 5.42 : square ? 4.95 : 4.74
         box([8 - radius, center - radius, 4.60], [8 + radius, center + radius, 4.64],
             'rotor', [:], ['north', 'south'])
         box([6.82, center - 1.18, 4.14], [9.18, center + 1.18, 7.2], 'accent')
@@ -151,6 +164,7 @@ ext.generateFanResources = { String kind, design, List palettes, Map imagePaths,
     design.styles.eachWithIndex { String style, int index ->
         boolean ceiling = kind == 'ceiling_fan'
         boolean walnut = style == 'walnut'
+        boolean tall = style == 'tall_pedestal'
         boolean retro = style in ['caged', 'tripod']
         String base = "block/furniture/${kind}/${style}"
         String item = "item/furniture/${kind}/${style}"
@@ -162,12 +176,31 @@ ext.generateFanResources = { String kind, design, List palettes, Map imagePaths,
             trim: 'nina_mc_mod:block/air_conditioner/trim',
             accent: "nina_mc_mod:block/air_conditioner/${walnut || retro ? 'copper' : 'dark'}"]
         def elements = modelElements(kind, style)
-        writeJson("models/${base}", [ambientocclusion: false, textures: textures, elements: elements])
-        writeJson("models/${base}_running", [parent: "nina_mc_mod:${base}", textures: [rotor: running]])
-        writeJson("models/${item}", [parent: "nina_mc_mod:${base}", display: [
-            gui: [rotation: [ceiling ? -34 : 14, 145, 0], translation: [0, ceiling ? -1.9 : 0, 0], scale: [.81, .81, .81]],
-            fixed: [rotation: [0, 180, 0], scale: [.85, .85, .85]],
-            ground: [translation: [0, 2, 0], scale: [.48, .48, .48]]
+        String head = tall ? "${base}_upper" : base
+        def designModel = [ambientocclusion: false, textures: textures]
+        if (tall) {
+            def lower = elements.findAll { it.from[1] < 16 }
+            def upper = elements.findAll { it.from[1] >= 16 }.collect { element ->
+                def lowerY = { point -> [point[0], point[1] - 16, point[2]] }
+                def part = element + [from: lowerY(element.from), to: lowerY(element.to)]
+                if (element.rotation) {
+                    part.rotation = element.rotation + [origin: lowerY(element.rotation.origin)]
+                }
+                part
+            }
+            writeJson("models/${base}", designModel + [elements: lower])
+            writeJson("models/${head}", designModel + [elements: upper])
+        } else {
+            writeJson("models/${base}", designModel + [elements: elements])
+        }
+        writeJson("models/${head}_running", [parent: "nina_mc_mod:${head}", textures: [rotor: running]])
+        double scale = tall ? .48 : .81
+        def itemModel = tall ? designModel + [elements: elements] : [parent: "nina_mc_mod:${base}"]
+        writeJson("models/${item}", itemModel + [display: [
+            gui: [rotation: [ceiling ? -34 : 14, 145, 0], translation: [0, tall ? -3.3 : ceiling ? -1.9 : 0, 0],
+                scale: [scale, scale, scale]],
+            fixed: [rotation: [0, 180, 0], translation: [0, tall ? -3.3 : 0, 0], scale: [scale, scale, scale]],
+            ground: [translation: [0, 2, 0], scale: tall ? [.32, .32, .32] : [.48, .48, .48]]
         ]])
         def colors = palettes.collect { palette ->
             String id = palette.id
@@ -178,10 +211,16 @@ ext.generateFanResources = { String kind, design, List palettes, Map imagePaths,
                 writeJson("models/${tinted}", [parent: "nina_mc_mod:${source}", textures: [case: paint, particle: paint]])
                 "nina_mc_mod:${tinted}".toString()
             }
-            def off = model(base)
-            def on = model("${base}_running")
+            def body = model(base)
+            def off = tall ? model(head) : body
+            def on = model("${head}_running")
             ['north', 'east', 'south', 'west'].eachWithIndex { facing, turn ->
                 def key = "color=${id},facing=${facing},style=${index}"
+                if (!ceiling) {
+                    variants["${key},half=lower,powered=false".toString()] = [model: body, y: turn * 90]
+                    variants["${key},half=lower,powered=true".toString()] = [model: tall ? body : on, y: turn * 90]
+                    key += ',half=upper'
+                }
                 variants["${key},powered=false".toString()] = [model: off, y: turn * 90]
                 variants["${key},powered=true".toString()] = [model: on, y: turn * 90]
             }

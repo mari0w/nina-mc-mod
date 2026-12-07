@@ -135,6 +135,8 @@
   "nina_mc_mod.furniture.floor_fan.pedestal": "Pedestal Fan",
   "nina_mc_mod.furniture.floor_fan.tripod": "Tripod Fan",
   "nina_mc_mod.furniture.floor_fan.box": "Box Fan",
+  "nina_mc_mod.furniture.floor_fan.tall_pedestal": "Tall Pedestal Fan",
+  "nina_mc_mod.furniture.floor_fan.needs_space": "The tall pedestal fan needs one empty block above it.",
   "block.nina_mc_mod.wall_air_conditioner": "Wall Air Conditioner",
   "nina_mc_mod.furniture.wall_air_conditioner.slim": "Slim Wall Unit",
   "nina_mc_mod.furniture.wall_air_conditioner.rounded": "Rounded Champagne",
