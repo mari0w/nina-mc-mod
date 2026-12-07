@@ -202,6 +202,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     }
 ''',
         christmasTreeParts: christmasTreeParts,
+        christmasTreeLayouts: christmasTreeLayouts,
+        christmasTreeOutlines: christmasTreeOutlines,
+        christmasTreeMaxHeight: christmasTreeMaxHeight,
         furnitureBedStyles: furnitureStyles('furniture_bed'),
         furnitureBedWidths: furnitureBedWidths,
         furnitureBedShapes: furnitureBedShapes,

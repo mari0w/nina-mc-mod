@@ -205,7 +205,8 @@ final class FurnitureAppearance {
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
-        var anchor = table != null || sofa != null || kind == Kind.TELEVISION || state.getBlock() instanceof KitchenAppliance
+        var anchor = table != null || sofa != null || kind == Kind.TELEVISION || kind == Kind.CHRISTMAS_TREE
+            || state.getBlock() instanceof KitchenAppliance
             || state.getBlock() instanceof Fan.FloorFan || state.getBlock() instanceof SlidingDoor
             ? hit : pos;
         if (!canEdit(player, level, anchor)) {
@@ -223,6 +224,9 @@ final class FurnitureAppearance {
             var size = Television.size(base);
             firstDimension = size.width();
             secondDimension = size.height();
+        }
+        if (kind == Kind.CHRISTMAS_TREE) {
+            firstDimension = ChristmasTree.height(base);
         }
         if (kind == Kind.NEON_GARLAND && NeonGarland.editablePeer(level, pos, player) == null) {
             return;
@@ -397,6 +401,12 @@ final class FurnitureAppearance {
             }
             return;
         }
+        if (kind == Kind.CHRISTMAS_TREE) {
+            if (ChristmasTree.configure(player, level, pos, request.firstDimension, request.style, palette)) {
+                rememberApplied(player, kind, pos, request.style, palette);
+            }
+            return;
+        }
         applyToFurniture(player, editing, state, request, palette);
         rememberApplied(player, kind, pos, request.style, palette);
     }
@@ -405,10 +415,6 @@ final class FurnitureAppearance {
         var kind = editing.kind;
         var level = editing.level;
         var pos = editing.pos;
-        if (kind == Kind.CHRISTMAS_TREE) {
-            ChristmasTree.changeAppearance(player, level, pos, request.style, palette);
-            return;
-        }
         if (kind == Kind.SHOWER) {
             Shower.changeAppearance(player, level, pos, request.style, palette);
             return;

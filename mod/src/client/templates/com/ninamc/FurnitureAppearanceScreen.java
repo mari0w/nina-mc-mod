@@ -96,6 +96,9 @@ final class FurnitureAppearanceScreen extends Screen {
                 value -> secondDimensionText = value);
             addDimension(x + 243, y + 175, 34, 4, "dining_table.length_input", firstDimensionText,
                 value -> firstDimensionText = value);
+        } else if (kind == FurnitureAppearance.Kind.CHRISTMAS_TREE) {
+            addDimension(x + 148, y + 178, 28, 2, "christmas_tree.height", firstDimensionText,
+                value -> firstDimensionText = value);
         } else if (isVerticalFurniture()) {
             addDimension(x + 137, y + 178, 26, 1, kind.id + ".width", firstDimensionText,
                 value -> firstDimensionText = value);
@@ -181,7 +184,7 @@ final class FurnitureAppearanceScreen extends Screen {
         return switch (kind) {
             case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
             case MODERN_SOFA -> SOFA_DIMENSION_ROW_HEIGHT;
-            case CURTAIN, FIREPLACE, TELEVISION, GARDEN_SWING -> WIDTH_HEIGHT_ROW;
+            case CURTAIN, FIREPLACE, TELEVISION, GARDEN_SWING, CHRISTMAS_TREE -> WIDTH_HEIGHT_ROW;
             default -> 0;
         };
     }
@@ -217,15 +220,23 @@ final class FurnitureAppearanceScreen extends Screen {
         return value.length() == 1 ? Character.digit(value.charAt(0), 10) : -1;
     }
 
+    private int firstDimension() {
+        if (kind == FurnitureAppearance.Kind.CHRISTMAS_TREE) {
+            return firstDimensionText.matches("[0-9]{1,2}") ? Integer.parseInt(firstDimensionText) : -1;
+        }
+        return dimension(firstDimensionText);
+    }
+
     private int swingArc() {
         return swingArcText != null && swingArcText.matches("[0-9]{2}") ? Integer.parseInt(swingArcText) : -1;
     }
 
     private void updateApplyButton() {
-        int first = dimension(firstDimensionText);
+        int first = firstDimension();
         int second = dimension(secondDimensionText);
         applyButton.active = switch (kind) {
             case DINING_TABLE -> DiningTable.validDimensions(first, second);
+            case CHRISTMAS_TREE -> ChristmasTree.validHeight(first);
             case CURTAIN -> Curtain.validSize(first) && Curtain.validSize(second);
             case FIREPLACE -> Fireplace.validDimensions(first, second);
             case TELEVISION -> Television.validSize(first, second);
@@ -298,6 +309,10 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.height"), x + 152, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.arc"), x + 214, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.limits"), x + 90, y + 197, 0xff9aaa9e, false);
+        } else if (kind == FurnitureAppearance.Kind.CHRISTMAS_TREE) {
+            graphics.${hudText}(font, Component.translatable(PREFIX + "christmas_tree.height"), x + 90, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.literal(ChristmasTree.MIN_HEIGHT + "–" + ChristmasTree.MAX_HEIGHT),
+                x + 185, y + 183, 0xff9aaa9e, false);
         } else if (isVerticalFurniture() || isTelevision()) {
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".width"), x + 90, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".height"), x + 168, y + 183, 0xffd4e0d6, false);
@@ -420,7 +435,7 @@ final class FurnitureAppearanceScreen extends Screen {
 
     private void apply() {
         if (ClientPlayNetworking.canSend(FurnitureAppearance.Apply.TYPE)) {
-            int first = isSofa() ? sofaSeats : dimension(firstDimensionText);
+            int first = isSofa() ? sofaSeats : firstDimension();
             int second = dimension(secondDimensionText);
             if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
                 int arc = swingArc();
