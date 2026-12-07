@@ -36,6 +36,19 @@
         "pedestal": ["washbasin_porcelain", 4]
       }
     },
+    "wall_air_conditioner": {
+      "styles": ["slim", "rounded", "dual_slot"],
+      "tints": { "case": ["air_conditioner/ivory", 0] }
+    },
+    "floor_air_conditioner": {
+      "styles": ["panel", "tower", "twin_vent"],
+      "stacked": true,
+      "tints": { "case": ["air_conditioner/ivory", 0] }
+    },
+    "air_conditioner_outdoor_unit": {
+      "styles": ["round_grille", "square_grille", "twin_fan"],
+      "tints": { "case": ["air_conditioner/ivory", 0] }
+    },
     "shower": {
       "styles": ["round", "square", "dual"],
       "tints": {

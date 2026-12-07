@@ -15,6 +15,8 @@ apply from: washerModelFile
 
 def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
+def airConditionerModelFile = file('src/main/furniture/air-conditioner.gradle')
+apply from: airConditionerModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
 apply from: showerModelFile
 def bowlsModelFile = file('src/main/furniture/xiaobai-bowls.gradle')
@@ -89,7 +91,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -326,6 +328,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                     styleModels.eachWithIndex { model, index -> writeJson("models/${model}", refrigerator.parts[index]) }
                     inventoryModel = "item/furniture/${kind}/${style}"
                     writeJson("models/${inventoryModel}", refrigerator.item)
+                } else if (kind in ['wall_air_conditioner', 'floor_air_conditioner', 'air_conditioner_outdoor_unit']) {
+                    def airConditioner = airConditionerModels(kind, style)
+                    styleModels.eachWithIndex { model, index -> writeJson("models/${model}", airConditioner.parts[index]) }
+                    inventoryModel = "item/furniture/${kind}/${style}"
+                    writeJson("models/${inventoryModel}", airConditioner.item)
                 } else if (design.stacked) {
                     if (styleIndex == 0) {
                         inventoryModel = design.itemModel

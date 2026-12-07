@@ -439,7 +439,13 @@ final class FurnitureAppearance {
         TELEVISION("television", () -> Television.BLOCK, List.of(${televisionStyles}), false),
         NEON_GARLAND("neon_garland", () -> NeonGarland.BLOCK, List.of(${neonGarlandStyles}), false),
         HOSPITAL_DOCTOR("hospital_doctor", null, List.of(${hospitalDoctorStyles}), false),
-        GARDEN_SWING("garden_swing", null, List.of(${gardenSwingStyles}), false);
+        GARDEN_SWING("garden_swing", null, List.of(${gardenSwingStyles}), false),
+        WALL_AIR_CONDITIONER("wall_air_conditioner", () -> AirConditioner.WALL,
+            List.of(${wallAirConditionerStyles}), AirConditioner.STYLE),
+        FLOOR_AIR_CONDITIONER("floor_air_conditioner", () -> AirConditioner.FLOOR,
+            List.of(${floorAirConditionerStyles}), true, AirConditioner.STYLE),
+        AIR_CONDITIONER_OUTDOOR_UNIT("air_conditioner_outdoor_unit", () -> AirConditioner.OUTDOOR,
+            List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE);
 
         final String id;
         private final Supplier<Block> block;

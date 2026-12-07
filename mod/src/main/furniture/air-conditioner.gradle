@@ -1,0 +1,143 @@
+ext.airConditionerModels = { String kind, String style ->
+    def elements = []
+    def faces = ['north', 'east', 'south', 'west', 'up', 'down']
+    def box = { List from, List to, String material, List sides = faces ->
+        elements.add([from: from, to: to, faces: sides.collectEntries { side ->
+            [(side): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]]
+        }])
+    }
+    def horizontalVent = { Number left, Number right, Number bottom, Number top, Number front, int louvres ->
+        box([left, bottom, front], [right, top, front + .4], 'dark')
+        double spacing = (top - bottom) / (louvres + 1)
+        (1..louvres).each { i ->
+            double line = bottom + i * spacing
+            box([left + .18, line - .10, front - .16], [right - .18, line + .10, front + .08], 'grille')
+        }
+    }
+    def status = { Number x, Number y, Number front ->
+        box([x - .95, y - .28, front], [x + .95, y + .28, front + .13], 'dark')
+        box([x + .15, y - .08, front - .04], [x + .64, y + .08, front + .02], 'led')
+    }
+    def foot = { Number x, Number z, Number width, Number depth ->
+        box([x, 0, z], [x + width, 1.05, z + depth], 'rubber')
+    }
+    String finish = 'ivory'
+    if (kind == 'wall_air_conditioner') {
+        finish = style == 'rounded' ? 'champagne' : style == 'dual_slot' ? 'silver' : 'ivory'
+        box([.65, 5.85, 10.15], [15.35, 11.95, 15.55], 'case')
+        box([2.10, 6.40, 14.10], [13.90, 11.40, 16], 'rubber')
+        switch (style) {
+            case 'rounded':
+                box([.91, 6.12, 9.74], [15.09, 11.67, 10.32], 'trim')
+                box([1.36, 6.57, 9.31], [14.64, 11.23, 9.90], 'case')
+                box([1.88, 10.87, 9.42], [14.12, 11.76, 10.10], 'case')
+                horizontalVent(1.90, 14.10, 6.53, 7.90, 9.24, 2)
+                status(12.34, 8.88, 9.22)
+                break
+            case 'dual_slot':
+                box([.76, 5.45, 9.62], [15.24, 12.30, 10.21], 'case')
+                box([.93, 6.65, 9.38], [15.07, 11.86, 9.72], 'dark')
+                horizontalVent(1.58, 7.70, 6.72, 7.97, 9.23, 2)
+                horizontalVent(8.30, 14.42, 6.72, 7.97, 9.23, 2)
+                status(8, 10.16, 9.24)
+                box([.97, 11.97, 9.42], [15.03, 12.55, 10.39], 'trim')
+                break
+            default:
+                box([.92, 6.94, 9.61], [15.08, 11.76, 10.36], 'case')
+                box([1.42, 11.82, 10.26], [14.58, 12.25, 15.17], 'case')
+                horizontalVent(1.46, 14.54, 6.03, 7.36, 9.37, 2)
+                box([1.30, 5.62, 9.85], [14.70, 6, 14.76], 'trim')
+                status(12.56, 9.38, 9.51)
+        }
+    } else if (kind == 'floor_air_conditioner') {
+        finish = style == 'tower' ? 'champagne' : style == 'twin_vent' ? 'silver' : 'ivory'
+        foot(2.1, 2.05, 11.8, 12.2)
+        box([1.8, 1.0, 1.78], [14.2, 2.18, 14.44], 'trim')
+        if (style == 'tower') {
+            box([3.40, 2.10, 4.06], [12.60, 28.30, 13.30], 'case')
+            box([4.03, 2.18, 3.03], [11.97, 28.37, 4.18], 'case')
+            box([4.28, 28.28, 3.46], [11.72, 29.45, 12.97], 'trim')
+            box([5.08, 14.95, 2.73], [10.92, 27.75, 3.13], 'dark')
+            (0..9).each { i ->
+                double x = 5.37 + i * .56
+                box([x, 15.20, 2.61], [x + .15, 27.48, 2.94], 'grille')
+            }
+            status(8, 12.78, 2.94)
+            horizontalVent(5.0, 11.0, 3.38, 7.55, 2.89, 5)
+        } else {
+            box([2.12, 2.08, 3.23], [13.88, 28.44, 13.95], 'case')
+            box([2.68, 2.20, 2.41], [13.32, 28.32, 3.38], 'case')
+            box([2.25, 28.32, 2.66], [13.75, 29.35, 13.72], 'trim')
+            if (style == 'twin_vent') {
+                horizontalVent(3.52, 12.48, 22.14, 27.46, 2.30, 7)
+                horizontalVent(3.52, 12.48, 15.37, 20.69, 2.30, 7)
+                box([3.79, 11.06, 2.28], [12.21, 13.49, 2.49], 'smoked')
+                status(8, 12.27, 2.20)
+            } else {
+                horizontalVent(3.35, 12.65, 19.04, 27.38, 2.31, 9)
+                box([3.77, 14.18, 2.24], [12.23, 16.55, 2.51], 'smoked')
+                status(10.62, 15.38, 2.15)
+            }
+            horizontalVent(4.0, 12.0, 3.85, 8.17, 2.27, 5)
+        }
+    } else {
+        finish = style == 'square_grille' ? 'silver' : 'ivory'
+        foot(1.75, 2.05, 2.6, 13.95)
+        foot(11.65, 2.05, 2.6, 13.95)
+        box([.78, 1.03, 2.33], [15.22, 12.51, 14.44], 'case')
+        box([.57, 12.43, 2.23], [15.43, 13.07, 14.54], 'trim')
+        box([12.48, 2.03, 11.1], [15.42, 8.10, 14.64], 'trim')
+        for (int y = 3; y < 11; y++) {
+            double line = y + .25
+            box([.65, line, 4.10], [.82, line + .22, 12.60], 'grille', ['west'])
+            box([15.18, line, 4.10], [15.36, line + .22, 10.65], 'grille', ['east'])
+        }
+        if (style == 'twin_fan') {
+            box([1.20, 3.31, 2.13], [14.80, 11.75, 2.45], 'trim')
+            [[1.47, 7.95], [8.05, 14.53]].each { pair ->
+                box([pair[0], 4.26, 2.06], [pair[1], 10.74, 2.40], 'fan_round', ['north'])
+            }
+        } else {
+            box([1.14, 2.00, 2.14], [11.97, 11.91, 2.51], 'trim')
+            box([1.49, 2.30, 2.06], [11.61, 11.60, 2.40],
+                style == 'square_grille' ? 'fan_square' : 'fan_round', ['north'])
+            box([12.24, 2.75, 2.14], [14.67, 11.11, 2.42], 'case')
+            horizontalVent(12.59, 14.30, 3.34, 5.43, 2.11, 3)
+            box([12.55, 9.08, 2.08], [14.32, 9.56, 2.19], 'smoked')
+        }
+        box([13.82, 4.07, 14.32], [14.77, 4.94, 15.37], 'copper')
+        box([13.82, 6.02, 14.32], [14.77, 6.86, 15.37], 'copper')
+    }
+    def textures = [case: finish, trim: 'trim', dark: 'dark', rubber: 'rubber', grille: 'grille',
+        smoked: 'smoked', led: 'led', fan_round: 'fan_round', fan_square: 'fan_square', copper: 'copper']
+        .collectEntries { key, value -> [(key): "nina_mc_mod:block/air_conditioner/${value}".toString()] }
+    textures.particle = textures.case
+
+    boolean stacked = kind == 'floor_air_conditioner'
+    def createPart = { int half ->
+        double low = half * 16
+        double high = low + 16
+        def pieces = elements.findAll { it.to[1] > low && it.from[1] < high }.collect { element ->
+            def start = [element.from[0], Math.max(element.from[1].doubleValue(), low) - low, element.from[2]]
+            def end = [element.to[0], Math.min(element.to[1].doubleValue(), high) - low, element.to[2]]
+            def sides = element.faces.findAll { side, face ->
+                !(side == 'up' && element.to[1] > high || side == 'down' && element.from[1] < low)
+            }
+            [from: start, to: end, faces: sides]
+        }
+        [ambientocclusion: false, textures: textures, elements: pieces]
+    }
+    def minimum = (0..2).collect { axis -> elements.collect { it.from[axis] }.min() }
+    def maximum = (0..2).collect { axis -> elements.collect { it.to[axis] }.max() }
+    double scale = stacked ? .48 : .90
+    def centerItem = { point -> (0..2).collect { axis ->
+        8 + (point[axis] - (minimum[axis] + maximum[axis]) / 2) * scale
+    } }
+    def icon = elements.collect { element -> element + [from: centerItem(element.from), to: centerItem(element.to)] }
+    [parts: stacked ? [createPart(0), createPart(1)] : [createPart(0)],
+     item: [textures: textures, elements: icon, display: [
+         gui: [rotation: [18, 154, 0], scale: [.82, .82, .82]],
+         ground: [translation: [0, 2, 0], scale: [.48, .48, .48]],
+         fixed: [rotation: [0, 180, 0], scale: [.85, .85, .85]]
+     ]]]
+}
