@@ -1,9 +1,12 @@
-name: Publish Nina
+name: Publish Nina v0.10.29
 
 on:
   push:
-    tags:
-      - 'v[0-9]*'
+    branches:
+      - 'codex/release-nina-0.10.29'
+
+concurrency:
+  group: publish-nina-v0.10.29
 
 jobs:
   publish:
@@ -12,11 +15,12 @@ jobs:
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
+      RELEASE_TAG: v0.10.29
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: eab3c63a6a11873424ec944d80809043437eb350
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release source
@@ -88,10 +92,51 @@ jobs:
             if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
             if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
           }
+      - name: Check the hospital feature in the packaged mod
+        run: |
+          $launcher = [IO.Compression.ZipFile]::OpenRead((Resolve-Path 'build/launcher/Nina.jar').Path)
+          $nestedMod = Join-Path $env:RUNNER_TEMP 'nina-packaged-mod.jar'
+          try {
+            $entry = $launcher.GetEntry('mods/Nina.jar')
+            if ($null -eq $entry) { throw 'The launcher is missing its bundled Nina mod.' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $nestedMod, $true)
+          } finally { $launcher.Dispose() }
+          $files = @(jar tf $nestedMod)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the packaged mod.' }
+          foreach ($file in @('com/ninamc/HospitalRecovery.class', 'com/ninamc/HospitalDoctor.class', 'data/nina_mc_mod/recipe/hospital_bed.json')) {
+            if ($file -notin $files) { throw "Missing hospital feature file: $file" }
+          }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git fetch origin $env:DEFAULT_BRANCH
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current default branch.' }
+          $commit = (git rev-parse HEAD).Trim()
+          if ($commit -ne (git rev-parse FETCH_HEAD).Trim()) {
+            throw 'The default branch advanced during the release. Build its current HEAD before publishing.'
+          }
+          $tag = @(git ls-remote origin "refs/tags/$env:RELEASE_TAG")
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check for an existing release tag.' }
+          if ($tag.Count -eq 0) {
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$env:RELEASE_TAG" -f "sha=$commit" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'The release tag could not be created.' }
+          } elseif (($tag[0] -split '\s+')[0] -ne $commit) {
+            throw 'The existing release tag points to a different commit.'
+          }
           gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
             --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
-            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
+            --notes '新增病床复活、医生治疗和 30 秒倒计时。受伤期间移速降低、不能破坏方块或攻击，治疗后恢复。Windows 64 位下载并双击 NinaSetup.exe。启动器使用电脑上已安装的 Java 25。macOS 可以用 Java 25 打开 Nina.jar。'
+      - name: Verify the published release and downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.tag_name -ne $env:RELEASE_TAG -or $release.draft -or $release.prerelease) {
+            throw 'The latest published release does not match the requested build.'
+          }
+          foreach ($file in @('NinaSetup.exe', 'Nina.jar')) {
+            $asset = $release.assets | Where-Object { $_.name -eq $file -and $_.size -gt 0 -and $_.state -eq 'uploaded' }
+            if (-not $asset) { throw "Missing release download: $file" }
+            Write-Output $asset.browser_download_url
+          }
