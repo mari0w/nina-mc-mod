@@ -62,12 +62,15 @@ final class XiaobaiCompanion {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> INSTANCE.reset());
     }
 
-    static void offerBall(ServerPlayer player, ServerLevel level, XiaobaiBall ball) {
+    static boolean isReadyForThrow(ServerLevel level, ServerPlayer player) {
         Home home = ((AttachmentTarget) level).getAttached(HOME);
-        if (home != null && !home.needsRest() && INSTANCE.guarding == null
-            && player.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE) {
-            INSTANCE.fetch.offer(player, ball, level.getServer().getTickCount());
-        }
+        var dog = INSTANCE.dogIn(level);
+        return home != null && !home.needsRest() && INSTANCE.guarding == null && !INSTANCE.fetch.isActive()
+            && canWatchBall(home, dog) && dog.isLookingAtThrower(player) && canWatchPlayer(home, dog, player);
+    }
+
+    static void offerBall(ServerPlayer player, ServerLevel level, XiaobaiBall ball) {
+        INSTANCE.fetch.offer(player, ball, level.getServer().getTickCount());
     }
 
     static void chooseHome(ServerPlayer resident, ServerLevel world, BlockPos bedPosition) {
@@ -161,7 +164,7 @@ final class XiaobaiCompanion {
             return;
         }
         var atHome = dogIn(world);
-        if (fetch.tick(world, home.bed(), atHome, now)) {
+        if (fetch.tick(world, home.bed(), atHome, now) || watchForThrow(world, home, atHome)) {
             meals.interrupt(atHome);
             return;
         }
@@ -444,6 +447,46 @@ final class XiaobaiCompanion {
             }
         }
         return true;
+    }
+
+    private static boolean watchForThrow(ServerLevel world, Home home, XiaobaiDog dog) {
+        if (!canWatchBall(home, dog)) {
+            return false;
+        }
+        var watching = dog.waitingForThrowFrom();
+        if (watching != null) {
+            if (canWatchPlayer(home, dog, watching)) {
+                if (XiaobaiBall.isHeldBy(watching)) {
+                    dog.waitForThrowFrom(watching);
+                }
+                return true;
+            }
+            dog.stopAttention();
+        }
+        ServerPlayer closest = null;
+        double distance = Double.POSITIVE_INFINITY;
+        for (var player : world.players()) {
+            double toDog = dog.distanceToSqr(player);
+            if (toDog < distance && XiaobaiBall.isHeldBy(player) && canWatchPlayer(home, dog, player)) {
+                distance = toDog;
+                closest = player;
+            }
+        }
+        if (closest == null) {
+            return false;
+        }
+        dog.waitForThrowFrom(closest);
+        return true;
+    }
+
+    private static boolean canWatchBall(Home home, XiaobaiDog dog) {
+        return dog != null && dog.getTarget() == null && !dog.isEating()
+            && dog.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE;
+    }
+
+    private static boolean canWatchPlayer(Home home, XiaobaiDog dog, ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.isRemoved() && player.level() == dog.level()
+            && player.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE && dog.hasLineOfSight(player);
     }
 
     private void wanderNearHome(ServerLevel world, Home home, XiaobaiDog atHome, long now) {

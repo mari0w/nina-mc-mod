@@ -19,6 +19,10 @@ final class XiaobaiFetch {
     private long deadline;
     private boolean started;
 
+    boolean isActive() {
+        return ball != null;
+    }
+
     void offer(ServerPlayer player, XiaobaiBall thrown, long now) {
         if (ball == null) {
             ball = thrown;
@@ -50,9 +54,11 @@ final class XiaobaiFetch {
         if (ball.carriedBy(dog)) {
             dog.getLookControl().setLookAt(thrower, 35, 35);
             if (dog.distanceToSqr(thrower) <= RETURN_DISTANCE_SQUARED && dog.hasLineOfSight(thrower)) {
-                ball.returnToPlayer(dog, thrower);
+                var player = thrower;
+                ball.returnToPlayer(dog, player);
                 cancel(dog);
-                return false;
+                dog.waitForThrowFrom(player);
+                return true;
             }
             walkTo(level, dog, thrower, RETURN_DISTANCE_SQUARED, 1.27, now);
         } else {
