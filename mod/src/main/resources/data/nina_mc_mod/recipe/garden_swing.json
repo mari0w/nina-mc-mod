@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "L L",
+    "PSP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "L": "minecraft:lead",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "result": {
+    "id": "nina_mc_mod:garden_swing"
+  }
+}

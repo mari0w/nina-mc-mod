@@ -61,6 +61,8 @@ final class FurnitureAppearance {
                 openStroller(player, stroller);
             } else if (entity instanceof HospitalDoctor doctor) {
                 openDoctor(player, doctor);
+            } else if (entity instanceof GardenSwing swing) {
+                openSwing(player, swing);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -238,6 +240,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openSwing(ServerPlayer player, GardenSwing swing) {
+        if (swing.canCustomize(player)) {
+            openEntity(player, swing, Kind.GARDEN_SWING, swing.style(), swing.palette());
+        }
+    }
+
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
         if (!ServerPlayNetworking.canSend(player, Open.TYPE)) {
             return;
@@ -268,6 +276,13 @@ final class FurnitureAppearance {
         if (editing.entity instanceof BabyStroller stroller) {
             if (stroller.canCustomize(player)) {
                 stroller.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof GardenSwing swing) {
+            if (swing.canCustomize(player)) {
+                swing.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
             }
             return;
@@ -417,7 +432,8 @@ final class FurnitureAppearance {
         BABY_STROLLER("baby_stroller", null, List.of(${babyStrollerStyles}), false),
         TELEVISION("television", () -> Television.BLOCK, List.of(${televisionStyles}), false),
         NEON_GARLAND("neon_garland", () -> NeonGarland.BLOCK, List.of(${neonGarlandStyles}), false),
-        HOSPITAL_DOCTOR("hospital_doctor", null, List.of(${hospitalDoctorStyles}), false);
+        HOSPITAL_DOCTOR("hospital_doctor", null, List.of(${hospitalDoctorStyles}), false),
+        GARDEN_SWING("garden_swing", null, List.of(${gardenSwingStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

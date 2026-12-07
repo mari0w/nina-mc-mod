@@ -1,4 +1,12 @@
 {
+  "item.nina_mc_mod.garden_swing": "Garden Swing",
+  "entity.nina_mc_mod.garden_swing": "Garden Swing",
+  "nina_mc_mod.furniture.garden_swing.timber": "Timber Rope Swing",
+  "nina_mc_mod.furniture.garden_swing.slatted": "Graphite Slatted Swing",
+  "nina_mc_mod.furniture.garden_swing.cushioned": "Cushioned Swing",
+  "nina_mc_mod.garden_swing.occupied": "Someone is already on this swing.",
+  "nina_mc_mod.garden_swing.seated": "The swing is moving. Sneak to get off.",
+  "nina_mc_mod.garden_swing.blocked": "Choose level ground with space around the swing.",
   "block.nina_mc_mod.television": "LCD Television",
   "nina_mc_mod.furniture.television.compact_stand": "Compact Pedestal",
   "nina_mc_mod.furniture.television.compact_wall": "Compact Wall Mount",

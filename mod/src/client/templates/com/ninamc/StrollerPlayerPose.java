@@ -15,9 +15,10 @@ public final class StrollerPlayerPose {
     public static void extract(Entity rider, ${wardrobeAvatarState} state, float partialTick) {
         boolean pushing = BabyStroller.isHoldingHandle(rider);
         ((FabricRenderState) state).setData(HOLDING_HANDLE, pushing ? Boolean.TRUE : null);
-        if (rider.getVehicle() instanceof BabyStroller stroller) {
+        var vehicle = rider.getVehicle();
+        if (vehicle instanceof BabyStroller || vehicle instanceof GardenSwing) {
             float headYaw = state.bodyRot + state.yRot;
-            state.bodyRot = Mth.rotLerp(partialTick, stroller.yRotO, stroller.getYRot());
+            state.bodyRot = Mth.rotLerp(partialTick, vehicle.yRotO, vehicle.getYRot());
             state.yRot = Mth.clamp(Mth.wrapDegrees(headYaw - state.bodyRot), -75.0F, 75.0F);
         } else if (pushing) {
             float headYaw = state.bodyRot + state.yRot;

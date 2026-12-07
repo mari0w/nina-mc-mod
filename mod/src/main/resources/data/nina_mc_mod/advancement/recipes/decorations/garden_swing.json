@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lead": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:lead"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_lead"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:garden_swing"
+    ]
+  }
+}

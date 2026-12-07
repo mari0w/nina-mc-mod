@@ -1,0 +1,110 @@
+ext.generateSwingResources = { options, writeJson, selection ->
+    def design = options.furniture.garden_swing
+    def asset = 'item/garden_swing'
+    def textures = [
+        timber: 'nina_mc_mod:block/wardrobe_oak',
+        steel: 'nina_mc_mod:block/shower_graphite',
+        fittings: 'nina_mc_mod:block/shower_silver',
+        rope: 'nina_mc_mod:block/wardrobe_weave',
+        cushion: 'nina_mc_mod:block/wardrobe_linen',
+        particle: '#timber'
+    ]
+    def faces = ['north', 'east', 'south', 'west', 'up', 'down']
+    def box = { from, to, material, int tint = -1, rotation = null ->
+        def element = [from: from, to: to, faces: faces.collectEntries { face ->
+            def data = [uv: [0, 0, 16, 16], texture: '#' + material]
+            if (tint >= 0) {
+                data.tintindex = tint
+            }
+            [(face): data]
+        }]
+        if (rotation != null) {
+            element.rotation = rotation
+        }
+        element
+    }
+    def display = [
+        gui: [rotation: [15, 34, 0], translation: [0, -3.0, 0], scale: [0.42, 0.42, 0.42]],
+        ground: [translation: [0, 1.8, 0], scale: [0.27, 0.27, 0.27]],
+        fixed: [translation: [0, -2, 0], scale: [0.45, 0.45, 0.45]],
+        thirdperson_righthand: [rotation: [6, 145, 0], translation: [0, 1, 0], scale: [0.28, 0.28, 0.28]],
+        firstperson_righthand: [rotation: [0, 145, 0], scale: [0.34, 0.34, 0.34]]
+    ]
+    display.thirdperson_lefthand = display.thirdperson_righthand
+    display.firstperson_lefthand = display.firstperson_righthand
+
+    def parts = [full: [], frame: [], seat: []]
+    design.styles.eachWithIndex { style, index ->
+        boolean metal = style == 'slatted'
+        boolean upholstered = style == 'cushioned'
+        def structure = metal ? 'steel' : 'timber'
+        double post = metal ? 0.65 : 1.0
+        def frame = [box([-6.8, 30.15, 6.85], [22.8, 32, 9.15], structure, 0)]
+        for (double x : [-5.15, 21.15]) {
+            if (metal) {
+                frame.add(box([x - post, 0.5, 7.1], [x + post, 31, 8.9], structure, 0))
+                frame.add(box([x - 1.3, 0, -5], [x + 1.3, 0.55, 21], structure))
+                frame.add(box([x - 0.92, 25.4, 6.9], [x + 0.92, 30.4, 9.1], 'fittings'))
+            } else {
+                for (int sign : [-1, 1]) {
+                    double foot = 8 + sign * 12.15
+                    frame.add(box([x - post, -2.15, 7.1], [x + post, 29.95, 8.9], structure, 0,
+                        [origin: [x, 29.8, 8], axis: 'x', angle: sign * -22.5]))
+                    frame.add(box([x - 1.28, 0, foot - 1.25], [x + 1.28, 0.58, foot + 1.25], 'steel'))
+                }
+                frame.add(box([x - 0.75, 10.0, 0.35], [x + 0.75, 11.35, 15.65], structure, 0))
+                frame.add(box([x - 1.26, 27.9, 6.58], [x + 1.26, 30.25, 9.42], 'fittings'))
+            }
+        }
+
+        def seat = []
+        for (double x : [1.65, 14.35]) {
+            def suspension = metal ? 'fittings' : 'rope'
+            seat.add(box([x - 0.24, 9.65, 7.75], [x + 0.24, 32, 8.25], suspension))
+            seat.add(box([x - 0.57, 29.5, 7.45], [x + 0.57, 31.1, 8.55], 'fittings'))
+            seat.add(box([x - 0.50, 9.82, 7.48], [x + 0.50, 10.66, 8.52], 'fittings'))
+        }
+
+        if (metal) {
+            for (int slat = 0; slat < 4; slat++) {
+                double z = 2.3 + slat * 2.55
+                seat.add(box([0.5, 9.28, z], [15.5, 10.4, z + 2.32], 'steel', 0))
+            }
+            for (double x : [1.65, 14.35]) {
+                seat.add(box([x - 0.49, 8.93, 2.1], [x + 0.49, 9.35, 12.28], 'steel'))
+            }
+        } else if (upholstered) {
+            seat.add(box([0.1, 8.75, 2.1], [15.9, 9.44, 12.1], 'timber', 0))
+            seat.add(box([0.9, 9.41, 2.43], [15.1, 10.4, 11.78], 'cushion', 1))
+            seat.add(box([0.1, 9.44, 11.4], [15.9, 16.2, 12.45], 'timber', 0))
+            seat.add(box([0.9, 10.2, 10.65], [15.1, 15.5, 11.42], 'cushion', 1))
+            for (double x : [0.12, 15.04]) {
+                seat.add(box([x, 10.0, 3.72], [x + 0.84, 12.9, 11.85], 'timber', 0))
+            }
+        } else {
+            seat.add(box([0.30, 9, 2.28], [15.7, 10.4, 12.2], 'timber', 0))
+            seat.add(box([0.82, 8.62, 3.22], [15.18, 9.08, 11.23], 'timber', 0))
+        }
+
+        [full: frame + seat, frame: frame, seat: seat].each { part, elements ->
+            def path = "${asset}/${style}/${part}"
+            def model = [textures: textures, elements: elements]
+            if (part == 'full') {
+                model.display = display
+            }
+            writeJson('models/' + path, model)
+            def colors = options.palettes.collect { palette ->
+                def tints = [palette.id == 'original' ? 'FFFFFF' : palette.rgb,
+                    palette.id == 'original' ? design.cushionRgb : palette.rgb].collect { rgb ->
+                    [type: 'minecraft:constant', value: (int) (0xff000000 | Integer.parseInt(rgb, 16))]
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: 'nina_mc_mod:' + path, tints: tints]]
+            }
+            parts[part].add([when: index.toString(), model: selection('color', colors.drop(1), colors.first().model)])
+        }
+    }
+    parts.each { part, styles ->
+        def item = part == 'full' ? 'garden_swing' : "garden_swing_${part}"
+        writeJson('items/' + item, [model: selection('style', styles.drop(1), styles.first().model)])
+    }
+}
