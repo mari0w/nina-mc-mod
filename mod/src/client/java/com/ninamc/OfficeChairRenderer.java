@@ -19,7 +19,7 @@ final class OfficeChairRenderer extends EntityRenderer<OfficeChair, OfficeChairR
     private static final int COLORS = FurnitureAppearance.Palette.values().length;
     private final ItemModelResolver models;
     private final ItemStack[] seats = new ItemStack[FurnitureAppearance.Kind.OFFICE_CHAIR.styles.size() * COLORS];
-    private final ItemStack base = OfficeChair.appearanceStack(0, FurnitureAppearance.Palette.ORIGINAL);
+    private ItemStack base;
 
     static void register() {
         EntityRendererRegistry.register(OfficeChair.TYPE, OfficeChairRenderer::new);
@@ -29,7 +29,6 @@ final class OfficeChairRenderer extends EntityRenderer<OfficeChair, OfficeChairR
         super(context);
         models = context.getItemModelResolver();
         shadowRadius = 0.35F;
-        base.set(DataComponents.ITEM_MODEL, Platform.id("office_chair_base"));
     }
 
     @Override
@@ -42,6 +41,10 @@ final class OfficeChairRenderer extends EntityRenderer<OfficeChair, OfficeChairR
         super.extractRenderState(chair, state, tick);
         state.yaw = chair.getYRot();
         state.swivel = chair.renderedAngle(tick);
+        if (base == null) {
+            base = OfficeChair.appearanceStack(0, FurnitureAppearance.Palette.ORIGINAL);
+            base.set(DataComponents.ITEM_MODEL, Platform.id("office_chair_base"));
+        }
         var palette = chair.palette();
         int index = chair.style() * COLORS + palette.ordinal();
         if (seats[index] == null) {
