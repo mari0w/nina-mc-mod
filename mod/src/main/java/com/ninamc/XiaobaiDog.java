@@ -44,6 +44,8 @@ public final class XiaobaiDog extends PathfinderMob {
             .noSummon().noSave().fireImmune().build(KEY));
     private static final EntityDataAccessor<Boolean> EATING =
         SynchedEntityData.defineId(XiaobaiDog.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CARRYING_BALL =
+        SynchedEntityData.defineId(XiaobaiDog.class, EntityDataSerializers.BOOLEAN);
     private int excitedUntil;
     private int nextHop;
     private int nextGreeting;
@@ -86,6 +88,7 @@ public final class XiaobaiDog extends PathfinderMob {
         builder.define(WAGGING, false);
         builder.define(SNIFFING, false);
         builder.define(EATING, false);
+        builder.define(CARRYING_BALL, false);
     }
 
     public boolean isResting() {
@@ -270,6 +273,14 @@ public final class XiaobaiDog extends PathfinderMob {
         stopSniffing();
         getNavigation().stop();
         entityData.set(WAGGING, true);
+    }
+
+    public boolean isCarryingBall() {
+        return entityData.get(CARRYING_BALL);
+    }
+
+    void setCarryingBall(boolean carrying) {
+        entityData.set(CARRYING_BALL, carrying);
     }
 
     void endFetch() {
