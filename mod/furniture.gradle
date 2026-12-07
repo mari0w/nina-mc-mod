@@ -64,8 +64,7 @@ ext.furnitureStyles = { String kind ->
 }
 
 ext.hospitalDoctorSwatches = options.furniture.hospital_doctor.originalSwatches.collect { "0x${it}" }.join(', ')
-ext.garlandNeonRgb = "0x${options.furniture.neon_garland.neonRgb}"
-ext.garlandBulbRgb = options.furniture.neon_garland.bulbRgb.collect { "0x${it}" }.join(', ')
+ext.garlandRainbowRgb = options.furniture.neon_garland.rainbowRgb.collect { "0x${it}" }.join(', ')
 ext.modernLampDefinitions = lampShapes(options)
 ext.diningStyles = { String kind -> options.furniture[kind].styles }
 ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.styles)
