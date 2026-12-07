@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PCN",
+    "P P"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "N": "minecraft:iron_nugget"
+  },
+  "result": {
+    "id": "nina_mc_mod:nightstand"
+  }
+}

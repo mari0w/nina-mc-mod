@@ -1,0 +1,88 @@
+import groovy.json.JsonSlurper
+
+def designs = [
+    oak_drawers: [body: 'washbasin_oak', front: 'washbasin_oak', hardware: 'washbasin_graphite', inset: 'washbasin_inner'],
+    cream_arch: [body: 'washbasin_porcelain', front: 'refrigerator_cream', hardware: 'washbasin_bronze', inset: 'washbasin_inner'],
+    walnut_vintage: [body: 'washbasin_walnut', front: 'washbasin_walnut', hardware: 'washbasin_bronze', inset: 'washbasin_graphite'],
+    open_shelf: [body: 'washbasin_graphite', front: 'washbasin_oak', hardware: 'washbasin_chrome', inset: 'washbasin_graphite']
+]
+
+def parts = { String style ->
+    def mesh = []
+    def box = { x, y, z, right, top, back, String material ->
+        mesh.add([x, y, z, right, top, back, material])
+    }
+    def drawer = { left, right, bottom, top, boolean knob ->
+        box(left, bottom, 1.70, right, top, 2.15, 'front')
+        def center = (bottom + top) / 2
+        if (knob) {
+            box(7.59, center - .4, 1.11, 8.41, center + .4, 1.72, 'hardware')
+        } else {
+            box(5.9, center - .17, 1.12, 10.1, center + .17, 1.71, 'hardware')
+        }
+    }
+    if (style == 'oak_drawers') {
+        box(1.9, .0, 2.55, 14.1, 1.35, 13.45, 'body')
+        box(.85, 1.3, 2, 15.15, 9.35, 14.1, 'body')
+        box(.6, 9.32, 1.6, 15.4, 10.2, 14.4, 'body')
+        box(1.7, 1.7, 1.82, 14.3, 9.1, 2.03, 'inset')
+        drawer(2, 14, 2.0, 5.15, false)
+        drawer(2, 14, 5.48, 8.84, false)
+    } else if (style == 'cream_arch') {
+        box(2.0, 0, 3.05, 14, 1.0, 12.95, 'hardware')
+        box(1.2, .95, 2.25, 14.8, 9.85, 13.75, 'body')
+        box(1.75, 9.75, 2.02, 14.25, 10.42, 13.98, 'body')
+        box(1.98, 1.28, 1.98, 14.02, 9.55, 2.26, 'inset')
+        box(2.37, 1.65, 1.62, 13.63, 8.35, 2.02, 'front')
+        box(3.07, 8.35, 1.62, 12.93, 9.05, 2.02, 'front')
+        box(4.07, 9.05, 1.62, 11.93, 9.42, 2.02, 'front')
+        box(11.55, 5.23, 1.0, 12.17, 6.52, 1.65, 'hardware')
+    } else if (style == 'walnut_vintage') {
+        for (def x : [1.65, 12.95]) {
+            for (def z : [2.55, 12.05]) {
+                box(x + .18, 0, z + .18, x + 1.2, 1.05, z + 1.2, 'hardware')
+                box(x, 1.05, z, x + 1.4, 3.22, z + 1.4, 'body')
+            }
+        }
+        box(.95, 3.15, 2.05, 15.05, 9.52, 14, 'body')
+        box(.66, 9.52, 1.6, 15.34, 10.38, 14.35, 'body')
+        box(1.76, 3.48, 1.83, 14.24, 9.22, 2.08, 'inset')
+        drawer(2.18, 13.82, 3.76, 6.14, true)
+        drawer(2.18, 13.82, 6.48, 8.95, true)
+    } else {
+        box(1.22, 0, 2.32, 2.28, 10.1, 13.85, 'body')
+        box(13.72, 0, 2.32, 14.78, 10.1, 13.85, 'body')
+        box(2.25, 1.12, 2.37, 13.75, 1.83, 13.85, 'body')
+        box(2.25, 1.83, 12.95, 13.75, 9.96, 13.85, 'inset')
+        box(2.25, 6.07, 2.24, 13.75, 6.79, 13.82, 'body')
+        box(2.25, 6.79, 2.12, 13.75, 9.9, 12.96, 'inset')
+        box(2.55, 7.05, 1.65, 13.45, 9.76, 2.13, 'front')
+        box(6.18, 8.22, 1.19, 9.82, 8.53, 1.68, 'hardware')
+        box(.93, 9.95, 1.76, 15.07, 10.74, 14.12, 'body')
+    }
+    mesh
+}
+
+ext.nightstandShapes = new JsonSlurper().parse(file('src/main/furniture/options.json')).furniture.nightstand.styles
+    .collect { style ->
+        "oriented(${parts(style).collect { "box(${it.take(6).join(', ')})" }.join(', ')})"
+    }.join(',\n        ')
+
+ext.nightstandModel = { String style ->
+    def textures = designs[style].collectEntries { name, value -> [(name): "nina_mc_mod:block/${value}"] }
+    textures.particle = textures.body
+    def elements = parts(style).collect { box ->
+        def (x, y, z, right, top, back, material) = box
+        def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
+            north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
+            west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
+        [from: [x, y, z], to: [right, top, back], faces: uv.collectEntries { face, coords ->
+            [(face): [texture: "#${material}".toString(), uv: coords]]
+        }]
+    }
+    [textures: textures, elements: elements, display: [
+        gui: [rotation: [18, 147, 0], translation: [0, 2.2, 0], scale: [.74, .74, .74]],
+        ground: [translation: [0, 2, 0], scale: [.45, .45, .45]],
+        fixed: [rotation: [0, 180, 0], translation: [0, 2, 0], scale: [.73, .73, .73]]
+    ]]
+}

@@ -9,28 +9,32 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-final class RefrigeratorStorage extends BaseContainerBlockEntity {
-    private static final int SIZE = 27;
-    private NonNullList<ItemStack> items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+final class FurnitureStorage extends BaseContainerBlockEntity {
+    private final int rows;
+    private NonNullList<ItemStack> items;
 
-    RefrigeratorStorage(BlockPos pos, BlockState state) {
-        super(Refrigerator.STORAGE, pos, state);
+    FurnitureStorage(BlockEntityType<FurnitureStorage> type, BlockPos pos, BlockState state, int rows) {
+        super(type, pos, state);
+        this.rows = rows;
+        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
     }
 
     @Override
     public int getContainerSize() {
-        return SIZE;
+        return rows * 9;
     }
 
     @Override
     protected Component getDefaultName() {
-        return Component.translatable("block.nina_mc_mod.refrigerator");
+        return getBlockState().getBlock().getName();
     }
 
     @Override
@@ -45,13 +49,14 @@ final class RefrigeratorStorage extends BaseContainerBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
-        return ChestMenu.threeRows(id, inventory, this);
+        var type = rows == 1 ? MenuType.GENERIC_9x1 : MenuType.GENERIC_9x3;
+        return new ChestMenu(type, id, inventory, this, rows);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        items = NonNullList.withSize(SIZE, ItemStack.EMPTY);
+        items = NonNullList.withSize(getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
     }
 
