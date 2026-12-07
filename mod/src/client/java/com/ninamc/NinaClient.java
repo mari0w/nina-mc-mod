@@ -64,6 +64,7 @@ public final class NinaClient implements ClientModInitializer {
         GardenSwingRenderer.register();
         RockingChairRenderer.register();
         PlaygroundSlideRenderer.register();
+        OfficeChairRenderer.register();
         HospitalClient.register();
         NightmareGuardRenderer.register();
         EntityRendererRegistry.register(ToiletSeat.TYPE, NoopRenderer::new);

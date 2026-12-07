@@ -157,6 +157,12 @@
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
+    "study_desk": {
+      "styles": ["oak", "modern", "walnut"]
+    },
+    "office_chair": {
+      "styles": ["mesh", "cushioned", "executive"]
+    },
     "piano": {
       "styles": ["upright", "electric"]
     },
