@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I  ",
+    "Q Q",
+    "QQQ"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "Q": "minecraft:smooth_quartz"
+  },
+  "result": {
+    "id": "nina_mc_mod:bathtub"
+  }
+}

@@ -486,7 +486,8 @@ final class FurnitureAppearance {
         CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
         FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.FLOOR_STYLE),
         COMPUTER("computer", () -> Computer.BLOCK, List.of(${computerStyles}), false),
-        ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false);
+        ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false),
+        BATHTUB("bathtub", () -> Bathtub.BLOCK, List.of(${bathtubStyles}), Bathtub.STYLE);
 
         final String id;
         private final Supplier<Block> block;

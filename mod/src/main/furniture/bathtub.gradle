@@ -1,0 +1,177 @@
+import groovy.json.JsonSlurper
+
+def styles = new JsonSlurper().parse(file('src/main/furniture/options.json')).furniture.bathtub.styles
+ext.bathtubStyleCount = styles.size()
+
+// All coordinates use a 32 by 16 footprint. Two steps at each end round off the corners.
+def profiles = [
+    rectangular: [outer: [0.5, 31.5, .65, 15.35, 0], inner: [2.55, 29.05, 2.25, 13.75, 0],
+        base: 0, floor: 2.05, rim: 9.2, finish: 'porcelain', metal: 'chrome', tap: 29.8],
+    oval: [outer: [.5, 31.5, .8, 15.2, 4.2], inner: [2.5, 29.5, 2.45, 13.55, 3.05],
+        base: 1.0, floor: 2.7, rim: 9.7, finish: 'porcelain', metal: 'graphite', tap: 30.25],
+    clawfoot: [outer: [.65, 31.35, .62, 15.38, 3.1], inner: [2.75, 29.1, 2.35, 13.65, 2.0],
+        base: 2.0, floor: 3.25, rim: 10.35, finish: 'walnut', metal: 'bronze', tap: 29.85],
+    wooden: [outer: [.85, 31.15, .78, 15.22, 1.0], inner: [2.7, 28.6, 2.5, 13.5, .6],
+        base: 0, floor: 2.15, rim: 10.8, finish: 'oak', metal: 'bronze', tap: 29.75]
+]
+
+def plan = { List dimension ->
+    def (left, right, front, back, bevel) = dimension
+    if (!bevel) return [[left, right, front, back]]
+    [[left, left + bevel / 2, front + bevel, back - bevel],
+     [left + bevel / 2, left + bevel, front + bevel / 2, back - bevel / 2],
+     [left + bevel, right - bevel, front, back],
+     [right - bevel, right - bevel / 2, front + bevel / 2, back - bevel / 2],
+     [right - bevel / 2, right, front + bevel, back - bevel]]
+}
+
+def rimPlan = { List outer, List inner ->
+    def cuts = (outer + inner).collectMany { it.take(2) }.unique().sort()
+    def spans = []
+    for (int index in 0..<(cuts.size() - 1)) {
+        def left = cuts[index]
+        def right = cuts[index + 1]
+        def outside = outer.find { left >= it[0] && right <= it[1] }
+        if (outside == null) continue
+        def opening = inner.find { left >= it[0] && right <= it[1] }
+        if (opening == null) {
+            spans.add([left, right, outside[2], outside[3]])
+        } else {
+            spans.add([left, right, outside[2], opening[2]])
+            spans.add([left, right, opening[3], outside[3]])
+        }
+    }
+    spans
+}
+
+def parts = { String style ->
+    def d = profiles[style]
+    def shell = plan(d.outer)
+    def opening = plan(d.inner)
+    def ring = rimPlan(shell, opening)
+    def pieces = []
+    def slab = { List footprint, Number bottom, Number top, String material ->
+        footprint.each { left, right, front, back ->
+            pieces.add([left, bottom, front, right, top, back, material])
+        }
+    }
+    slab(shell, d.base, d.floor, 'case')
+    slab(ring, d.floor, d.rim - .62, 'case')
+    slab(ring, d.rim - .62, d.rim, 'liner')
+    slab(opening, d.floor, d.floor + .10, 'liner')
+    if (style == 'oval') {
+        pieces.add([6, 0, 3.8, 26, 1, 12.2, 'case'])
+    } else if (style == 'clawfoot') {
+        [3.9, 26].each { x ->
+            [2.1, 11.5].each { z ->
+                pieces.add([x, 0, z, x + 2.1, .65, z + 2.35, 'metal'])
+                pieces.add([x + .4, .65, z + .43, x + 1.6, 2.15, z + 1.92, 'metal'])
+            }
+        }
+    } else if (style == 'wooden') {
+        [2.9, 7.3].each { y ->
+            pieces.add([2, y, .64, 30, y + .35, 1.07, 'metal'])
+            pieces.add([2, y, 14.93, 30, y + .35, 15.36, 'metal'])
+        }
+    }
+    def x = d.tap
+    def y = d.rim
+    pieces.add([x - .62, y, 7.32, x + .62, y + .25, 8.68, 'metal'])
+    pieces.add([x - .27, y + .25, 7.67, x + .27, y + 2.42, 8.33, 'metal'])
+    pieces.add([x - 1.8, y + 1.98, 7.67, x + .28, y + 2.48, 8.33, 'metal'])
+    pieces.add([x - 1.8, y + 1.52, 7.67, x - 1.22, y + 2.03, 8.33, 'metal'])
+    pieces.add([x - .47, y + .88, 6.45, x + .47, y + 1.19, 7.73, 'metal'])
+    pieces.add([25.34, d.floor + .10, 7.41, 26.66, d.floor + .16, 8.59, 'drain'])
+    slab(opening, y - 1.38, y - 1.36, 'water')
+    pieces
+}
+
+// Clip each half to its own block. Suppress faces inside a model cut at the shared edge.
+def slice = { List piece, int half ->
+    int x = half * 16
+    def (left, bottom, front, right, top, back, material) = piece
+    def start = Math.max(left.doubleValue(), x)
+    def end = Math.min(right.doubleValue(), x + 16)
+    start < end ? [start, bottom, front, end, top, back, material] : null
+}
+
+ext.bathtubShapes = styles.collect { style ->
+    def pieces = parts(style).findAll { it[6] != 'water' && it[6] != 'drain' }
+    def halves = (0..1).collect { half ->
+        def boxes = pieces.collect { slice(it, half) }.findAll().collect { dimensions ->
+            dimensions[0] -= half * 16
+            dimensions[3] -= half * 16
+            "box(${dimensions.take(6).join(', ')})"
+        }
+        "oriented(${boxes.join(', ')})"
+    }
+    "List.of(${halves.join(', ')})"
+}.join(',\n        ')
+
+def mesh = { List pieces, Integer half, boolean water ->
+    pieces.findAll { (it[6] == 'water') == water }.collect { piece ->
+        def part = half == null ? piece : slice(piece, half)
+        if (part == null) return null
+        def (left, bottom, front, right, top, back, material) = part
+        def faces = water ? ['up'] : ['down', 'up', 'north', 'south', 'west', 'east']
+        if (left != piece[0]) faces -= 'west'
+        if (right != piece[3]) faces -= 'east'
+        def uv = [up: [left / 2, front, right / 2, back], down: [left / 2, 16 - back, right / 2, 16 - front],
+            north: [16 - right / 2, 16 - top, 16 - left / 2, 16 - bottom],
+            south: [left / 2, 16 - top, right / 2, 16 - bottom],
+            east: [16 - back, 16 - top, 16 - front, 16 - bottom], west: [front, 16 - top, back, 16 - bottom]]
+        int offset = half == null ? 8 : half * 16
+        [from: [left - offset, bottom, front], to: [right - offset, top, back], faces: faces.collectEntries { face ->
+            [(face): [texture: "#${material}".toString(), uv: uv[face]]]
+        }]
+    }.findAll()
+}
+
+ext.generateBathtubResources = { design, palettes, images, writeJson, selection ->
+    String kind = 'bathtub'
+    def variants = [:]
+    def items = []
+    design.styles.eachWithIndex { style, int index ->
+        def d = profiles[style]
+        def pieces = parts(style)
+        def textures = [case: "nina_mc_mod:block/washbasin_${d.finish}", liner: 'nina_mc_mod:block/washbasin_porcelain',
+            metal: "nina_mc_mod:block/washbasin_${d.metal}", drain: 'nina_mc_mod:block/washbasin_drain',
+            water: 'nina_mc_mod:block/washbasin_water']
+        textures.particle = textures.case
+        String path = "block/furniture/${kind}/${style}"
+        String icon = "item/furniture/${kind}/${style}"
+        writeJson("models/${icon}", [textures: textures, elements: mesh(pieces, null, false),
+            display: [gui: [rotation: [29, 145, 0], translation: [0, .5, 0], scale: [.49, .49, .49]],
+                ground: [translation: [0, 2, 0], scale: [.33, .33, .33]],
+                fixed: [rotation: [0, 180, 0], scale: [.45, .45, .45]]]])
+        (0..1).each { half ->
+            String model = "${path}_${half}"
+            writeJson("models/${model}", [textures: textures, elements: mesh(pieces, half, false)])
+            writeJson("models/${model}_full", [parent: "nina_mc_mod:${model}",
+                elements: mesh(pieces, half, false) + mesh(pieces, half, true)])
+        }
+        def colors = palettes.collect { palette ->
+            String id = palette.id
+            def tinted = { String source ->
+                if (id == 'original') return "nina_mc_mod:${source}".toString()
+                String target = "${source}/${id}"
+                String paint = images[[kind, id, "case"]]
+                writeJson("models/${target}", [parent: "nina_mc_mod:${source}", textures: [case: paint, particle: paint]])
+                "nina_mc_mod:${target}".toString()
+            }
+            (0..1).each { half ->
+                [false, true].each { full ->
+                    def model = tinted("${path}_${half}${full ? '_full' : ''}")
+                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, int turn ->
+                        def key = "color=${id},facing=${facing},lit=${full},style=${index},wing=${half == 1}"
+                        variants[key.toString()] = [model: model, y: turn * 90]
+                    }
+                }
+            }
+            [when: id, model: [type: 'minecraft:model', model: tinted(icon)]]
+        }
+        items.add([when: index.toString(), model: selection('color', colors, colors.first().model)])
+    }
+    writeJson("blockstates/${kind}", [variants: variants])
+    writeJson("items/${kind}", [model: selection('style', items, items.first().model)])
+}

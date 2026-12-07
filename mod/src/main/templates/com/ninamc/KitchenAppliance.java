@@ -58,10 +58,10 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
     static final KitchenAppliance RANGE_HOOD = create("range_hood", 9, true, List.of(${rangeHoodShapes}));
     private final List<List<Map<Direction, VoxelShape>>> shapes;
 
-    private KitchenAppliance(Properties properties, List<List<Map<Direction, VoxelShape>>> shapes) {
+    protected KitchenAppliance(Properties properties, List<List<Map<Direction, VoxelShape>>> shapes) {
         super(properties);
         this.shapes = shapes;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STYLE, 0)
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(styleProperty(), 0)
             .setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL).setValue(LIT, false).setValue(WING, false));
     }
 
@@ -80,7 +80,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
         registerItem("range_hood", RANGE_HOOD);
     }
 
-    private static void registerItem(String id, Block block) {
+    static void registerItem(String id, Block block) {
         var key = ResourceKey.create(Registries.ITEM, Platform.id(id));
         var item = new BlockItem(block, new Item.Properties().setId(key).useBlockDescriptionPrefix());
         Registry.register(BuiltInRegistries.ITEM, key, item);
@@ -91,13 +91,17 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
 
     ${kitchenApplianceCodec}
 
-    private static Map<Direction, VoxelShape> oriented(VoxelShape first, VoxelShape... rest) {
+    protected static Map<Direction, VoxelShape> oriented(VoxelShape first, VoxelShape... rest) {
         return Shapes.rotateHorizontal(Shapes.or(first, rest));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, STYLE, FurnitureAppearance.COLOR, LIT, WING);
+        builder.add(FACING, styleProperty(), FurnitureAppearance.COLOR, LIT, WING);
+    }
+
+    protected IntegerProperty styleProperty() {
+        return STYLE;
     }
 
     @Override
@@ -137,7 +141,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        var parts = shapes.get(state.getValue(STYLE));
+        var parts = shapes.get(state.getValue(styleProperty()));
         int part = state.getValue(WING) && parts.size() > 1 ? 1 : 0;
         return parts.get(part).get(state.getValue(FACING));
     }
@@ -147,7 +151,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
     }
 
     private boolean wide(BlockState state) {
-        return width(state.getValue(STYLE)) == 2;
+        return width(state.getValue(styleProperty())) == 2;
     }
 
     static BlockPos root(BlockPos pos, BlockState state) {
@@ -185,7 +189,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
         if (!canChange(level, root, base, player)) {
             return;
         }
-        var updated = base.setValue(STYLE, style).setValue(FurnitureAppearance.COLOR, palette);
+        var updated = base.setValue(styleProperty(), style).setValue(FurnitureAppearance.COLOR, palette);
         if (!wide(base) && wide(updated)
             && !available(level, wing(root, updated), updated.setValue(WING, true), player)) {
             player.sendOverlayMessage(Component.translatable("nina_mc_mod.furniture.kitchen.blocked"));
@@ -220,7 +224,7 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         var stack = new ItemStack(this);
         stack.set(DataComponents.BLOCK_STATE,
-            BlockItemStateProperties.EMPTY.with(STYLE, state).with(FurnitureAppearance.COLOR, state));
+            BlockItemStateProperties.EMPTY.with(styleProperty(), state).with(FurnitureAppearance.COLOR, state));
         return stack;
     }
 
@@ -242,12 +246,15 @@ class KitchenAppliance extends HorizontalDirectionalBlock {
             if (canChange(world, root, base, viewer)) {
                 var updated = base.cycle(LIT);
                 writeAssembly(world, root, updated);
-                boolean lit = updated.getValue(LIT);
-                var sound = this == COOKTOP && lit ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.LEVER_CLICK;
-                world.playSound(null, pos, sound, SoundSource.BLOCKS, 0.32f, lit ? 1.05f : 0.85f);
+                playToggleSound(world, pos, updated.getValue(LIT));
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    protected void playToggleSound(ServerLevel level, BlockPos pos, boolean active) {
+        var sound = this == COOKTOP && active ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.LEVER_CLICK;
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.32f, active ? 1.05f : 0.85f);
     }
 
     private static final class RangeHood extends KitchenAppliance {
