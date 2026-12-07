@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class XiaobaiDog extends PathfinderMob {
     static final float MIN_HEALTH = 1.0F;
@@ -57,6 +58,7 @@ public final class XiaobaiDog extends PathfinderMob {
     private int attentionUntil;
     private boolean petted;
     private boolean fetching;
+    private boolean waitingForBall;
 
     static void register() {
         XiaobaiSounds.register();
@@ -191,6 +193,7 @@ public final class XiaobaiDog extends PathfinderMob {
 
     private void payAttention(ServerPlayer player, boolean petting) {
         stopSniffing();
+        waitingForBall = false;
         if (attention != player || petting != petted) {
             getNavigation().stop();
         }
@@ -211,6 +214,7 @@ public final class XiaobaiDog extends PathfinderMob {
         attention = null;
         excitedUntil = 0;
         petted = false;
+        waitingForBall = false;
         entityData.set(WAGGING, false);
         getNavigation().stop();
     }
@@ -218,6 +222,29 @@ public final class XiaobaiDog extends PathfinderMob {
     boolean isWatchedBy(ServerPlayer player) {
         return player.getLookAngle().dot(getEyePosition().subtract(player.getEyePosition()).normalize()) > 0.73
             && getSensing().hasLineOfSight(player);
+    }
+
+    ServerPlayer waitingForThrowFrom() {
+        return waitingForBall ? attention : null;
+    }
+
+    void waitForThrowFrom(ServerPlayer player) {
+        if (waitingForThrowFrom() != player) {
+            setResting(false);
+            stopAttention();
+            payAttention(player, false);
+            waitingForBall = true;
+        }
+        attentionUntil = tickCount + 100;
+    }
+
+    boolean isLookingAtThrower(ServerPlayer player) {
+        if (waitingForThrowFrom() != player) {
+            return false;
+        }
+        var direction = player.position().subtract(position()).multiply(1, 0, 1);
+        return direction.horizontalDistanceSqr() < 0.01
+            || Vec3.directionFromRotation(0, getYHeadRot()).dot(direction.normalize()) > 0.8;
     }
 
     @Override
@@ -247,7 +274,8 @@ public final class XiaobaiDog extends PathfinderMob {
 
     private void watchPlayer() {
         ServerPlayer player = attention;
-        if (!player.isAlive() || player.isSpectator() || player.level() != level() || distanceToSqr(player) > 81.0) {
+        if (!player.isAlive() || player.isSpectator() || player.level() != level()
+            || !waitingForBall && distanceToSqr(player) > 81.0) {
             stopAttention();
             return;
         }
