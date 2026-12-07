@@ -375,7 +375,7 @@ dependencies {
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (sdlInput) {
-        add(fabricDependency, fabricApi.module('fabric-creative-tab-api-v1', fabricApiVersion))
+        add(fabricDependency, fabricApi.module('fabric-model-loading-api-v1', fabricApiVersion))
     }
     if (remapped) {
         mappings loom.officialMojangMappings()
