@@ -279,6 +279,8 @@
   "nina_mc_mod.furniture.dining_stool.walnut": "Walnut Cushion",
   "block.nina_mc_mod.christmas_tree": "Christmas Tree",
   "item.nina_mc_mod.music_disc_jingle_bells": "Christmas Music Disc",
+  "item.nina_mc_mod.milk_bottle": "Milk Bottle",
+  "item.nina_mc_mod.milk_bottle.sips": "%1$s / %2$s sips left",
   "jukebox_song.nina_mc_mod.jingle_bells": "Jingle Bells",
   "block.nina_mc_mod.washbasin": "Modern Washbasin",
   "nina_mc_mod.furniture.washbasin.floating_oak": "Floating Oak Vanity",
