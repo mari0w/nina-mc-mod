@@ -22,7 +22,7 @@ final class NightmareEscrow {
         return ((NightmarePlayer) player).nina$getDreamEscrow();
     }
 
-    static boolean capture(ServerPlayer player) {
+    static CompoundTag capture(ServerPlayer player) {
         var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
         var inventory = player.getInventory();
         var items = data.list("items", ItemStackWithSlot.CODEC);
@@ -52,15 +52,14 @@ final class NightmareEscrow {
         for (ItemStackWithSlot entry : saved) {
             if (!entry.isValidInContainer(inventory.getContainerSize())
                 || !ItemStack.matches(inventory.getItem(entry.slot()), entry.stack())) {
-                return false;
+                return null;
             }
             verifiedCount++;
         }
         if (verifiedCount != count) {
-            return false;
+            return null;
         }
-        ((NightmarePlayer) player).nina$setDreamEscrow(escrow);
-        return true;
+        return escrow;
     }
 
     static ValueInput read(ServerPlayer player) {

@@ -1,8 +1,18 @@
 package com.ninamc;
 
+import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -14,6 +24,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -47,9 +58,14 @@ final class Nightmare {
     private static final int ENTRY_TICKS = 24;
     private static final int COUNTDOWN_TICKS = 60;
     private static final int DREAM_CHANCE = 7;
-    private static final int ARENA_SPACING = 1024;
+    private static final int ARENA_CENTER = 1024;
+    private static final int TICKS_PER_DAY = 24000;
+    private static final int COLUMNS = 11;
+    private static final int TARGET_CHECK_INTERVAL = 10;
+    private static final AttachmentType<Long> LAST_ROLL_DAY =
+        AttachmentRegistry.create(Platform.id("nightmare_roll_day"), builder -> builder.persistent(Codec.LONG));
     private static final SoundSource SOUND = SoundSource.MUSIC;
-    private static final Map<UUID, Duel> DUELS = new HashMap<>();
+    private static final Map<MinecraftServer, Encounter> ENCOUNTERS = new HashMap<>();
     private static Holder<SoundEvent> entrance;
     private static Holder<SoundEvent> battle;
     private static Holder<SoundEvent> victory;
@@ -63,8 +79,13 @@ final class Nightmare {
         battle = sound("battle");
         victory = sound("victory");
         ServerTickEvents.END_SERVER_TICK.register(Nightmare::tick);
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> discard(handler.player));
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DUELS.clear());
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            Encounter encounter = ENCOUNTERS.get(server);
+            if (encounter != null) {
+                encounter.disconnect(handler.player);
+            }
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(ENCOUNTERS::remove);
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
             level.dimension().equals(LEVEL) ? InteractionResult.FAIL : InteractionResult.PASS);
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((target, source, amount) -> {
@@ -83,17 +104,17 @@ final class Nightmare {
                 return true;
             }
             player.setHealth(1);
-            Duel duel = DUELS.get(player.getUUID());
-            if (duel != null) {
-                duel.defeated = true;
+            Encounter encounter = ENCOUNTERS.get(player.level().getServer());
+            if (encounter != null && encounter.isFighter(player)) {
+                encounter.defeated.add(player.getUUID());
             }
             return false;
         });
     }
 
     private static boolean canFight(ServerPlayer player, NightmareGuard guard) {
-        Duel duel = DUELS.get(player.getUUID());
-        return duel != null && duel.canFight(guard);
+        Encounter encounter = ENCOUNTERS.get(player.level().getServer());
+        return encounter != null && encounter.canFight(player, guard);
     }
 
     private static Holder<SoundEvent> sound(String name) {
@@ -102,50 +123,79 @@ final class Nightmare {
     }
 
     private static void tick(MinecraftServer server) {
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            Duel duel = DUELS.get(player.getUUID());
-            if (duel != null) {
-                duel.tick(player);
-            } else if (NightmareEscrow.get(player) != null) {
-                finish(player, false);
-            } else if (player.isSleeping() && player.getSleepTimer() == ENTRY_TICKS
-                       && canDream(player) && player.getRandom().nextInt(DREAM_CHANCE) == 0) {
-                begin(player);
+        var players = server.getPlayerList().getPlayers();
+        Encounter encounter = ENCOUNTERS.get(server);
+        for (ServerPlayer player : players) {
+            if (NightmareEscrow.get(player) != null && (encounter == null || !encounter.isFighter(player))) {
+                wake(player);
+            }
+        }
+        if (encounter != null) {
+            encounter.tick(server);
+            return;
+        }
+        for (ServerPlayer player : players) {
+            if (player.isSleeping() && player.getSleepTimer() >= ENTRY_TICKS && canDream(player)) {
+                var world = server.overworld();
+                var data = (AttachmentTarget) world;
+                long day = Math.floorDiv(world.getOverworldClockTime(), TICKS_PER_DAY);
+                if (!Long.valueOf(day).equals(data.getAttached(LAST_ROLL_DAY))) {
+                    data.setAttached(LAST_ROLL_DAY, day);
+                    if (world.getRandom().nextInt(DREAM_CHANCE) == 0) {
+                        begin(player);
+                    }
+                }
+                return;
             }
         }
     }
 
     private static boolean canDream(ServerPlayer player) {
-        return !HospitalRecovery.isPatient(player) && !player.level().dimension().equals(LEVEL)
-            && !player.isCreative() && !player.isSpectator();
+        return player.isAlive() && NightmareEscrow.get(player) == null && !HospitalRecovery.isPatient(player)
+            && !player.level().dimension().equals(LEVEL) && !player.isCreative() && !player.isSpectator();
     }
 
-    static boolean begin(ServerPlayer player) {
-        ServerLevel arena = player.level().getServer().getLevel(LEVEL);
-        if (arena == null || !player.isSleeping() || !canDream(player)
-            || NightmareEscrow.get(player) != null || DUELS.containsKey(player.getUUID())) {
+    static boolean begin(ServerPlayer sleeper) {
+        MinecraftServer server = sleeper.level().getServer();
+        ServerLevel arena = server.getLevel(LEVEL);
+        if (arena == null || !sleeper.isSleeping() || !canDream(sleeper) || ENCOUNTERS.containsKey(server)) {
             return false;
         }
-        int slot = 1;
-        while (arenaInUse(slot * ARENA_SPACING)) {
-            slot++;
-        }
-        int center = slot * ARENA_SPACING;
-        NightmareArena.build(arena, center);
-        Duel duel = new Duel(arena, center);
-        if (!duel.spawnGuards()) {
-            duel.close();
+        List<ServerPlayer> party = server.getPlayerList().getPlayers().stream().filter(Nightmare::canDream).toList();
+        NightmareArena.build(arena, ARENA_CENTER);
+        Encounter encounter = new Encounter(arena, party.size());
+        if (!encounter.spawnGuards(party.size())) {
+            encounter.close();
             return false;
         }
 
-        player.stopSleepInBed(true, true);
-        player.closeContainer();
-        if (!NightmareEscrow.capture(player)) {
-            duel.close();
-            NinaMod.LOGGER.warn("Could not safely save inventory for nightmare player {}", player.getUUID());
-            return false;
+        Map<ServerPlayer, CompoundTag> inventories = new LinkedHashMap<>();
+        for (ServerPlayer player : party) {
+            if (player.isSleeping()) {
+                player.stopSleepInBed(true, true);
+            }
+            player.closeContainer();
+            CompoundTag inventory = NightmareEscrow.capture(player);
+            if (inventory == null) {
+                encounter.close();
+                NinaMod.LOGGER.warn("Could not safely save inventory for nightmare player {}", player.getUUID());
+                return false;
+            }
+            inventories.put(player, inventory);
         }
-        DUELS.put(player.getUUID(), duel);
+
+        ENCOUNTERS.put(server, encounter);
+        int index = 0;
+        for (var entry : inventories.entrySet()) {
+            ServerPlayer player = entry.getKey();
+            encounter.add(player);
+            enter(player, entry.getValue(), arena, encounter.spawnPosition(index++));
+        }
+        return true;
+    }
+
+    private static void enter(ServerPlayer player, CompoundTag inventory, ServerLevel arena, Vec3 position) {
+        ((NightmarePlayer) player).nina$setDreamEscrow(inventory);
         player.getInventory().clearContent();
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
         sword.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
@@ -158,25 +208,17 @@ final class Nightmare {
         player.getFoodData().setFoodLevel(20);
         player.getFoodData().setSaturation(0);
         ((NightmareConnection) player.connection).nina$awaitDreamTerrain();
-        teleport(player, arena, duel.at(0, 10), 180, 0);
+        teleport(player, arena, position, 180, 0);
         player.inventoryMenu.sendAllDataToRemote();
         player.connection.send(new ClientboundStopSoundPacket(null, SOUND));
-        return true;
     }
 
-    private static boolean arenaInUse(int center) {
-        return DUELS.values().stream().anyMatch(duel -> duel.center == center);
+    private static void wake(ServerPlayer player) {
+        restore(player);
+        title(player, Component.translatable("nightmare.nina_mc_mod.wake"), Component.empty(), 34);
     }
 
-    private static void discard(ServerPlayer player) {
-        Duel duel = DUELS.remove(player.getUUID());
-        if (duel != null) {
-            duel.close();
-        }
-    }
-
-    private static void finish(ServerPlayer player, boolean won) {
-        discard(player);
+    private static void restore(ServerPlayer player) {
         var data = NightmareEscrow.read(player);
         var server = player.level().getServer();
         ServerLevel destination = data.read("level", Level.RESOURCE_KEY_CODEC).map(server::getLevel).orElse(null);
@@ -192,14 +234,13 @@ final class Nightmare {
         NightmareEscrow.restore(player, data);
         player.connection.send(new ClientboundStopSoundPacket(battle.value().location(), SOUND));
         player.connection.send(new ClientboundStopSoundPacket(entrance.value().location(), SOUND));
-        if (won) {
-            player.giveExperiencePoints(REWARD);
-            title(player, Component.translatable("nightmare.nina_mc_mod.victory"),
-                Component.translatable("nightmare.nina_mc_mod.reward", REWARD), 64);
-            play(player, victory);
-        } else {
-            title(player, Component.translatable("nightmare.nina_mc_mod.wake"), Component.empty(), 34);
-        }
+    }
+
+    private static void reward(ServerPlayer player) {
+        player.giveExperiencePoints(REWARD);
+        title(player, Component.translatable("nightmare.nina_mc_mod.victory"),
+            Component.translatable("nightmare.nina_mc_mod.reward", REWARD), 64);
+        play(player, victory);
     }
 
     private static void teleport(ServerPlayer player, ServerLevel level, Vec3 pos, float yaw, float pitch) {
@@ -217,123 +258,196 @@ final class Nightmare {
             player.getRandom().nextLong()));
     }
 
-    private static final class Duel {
+    private static final class Encounter {
         private final ServerLevel arena;
-        private final int center;
-        private final NightmareGuard[] guards = new NightmareGuard[3];
-        private final ServerBossEvent bar = new ServerBossEvent(
-            UUID.randomUUID(), Component.translatable("nightmare.nina_mc_mod.enemies", 3), BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarOverlay.PROGRESS);
+        private final List<NightmareGuard> guards = new ArrayList<>();
+        private final Map<UUID, ServerPlayer> fighters = new LinkedHashMap<>();
+        private final Set<UUID> party = new LinkedHashSet<>();
+        private final Set<UUID> defeated = new HashSet<>();
+        private final ServerBossEvent bar;
+        private final int opponentCount;
         private int age;
-        private int remaining = 3;
-        private boolean defeated;
+        private int remaining;
 
-        private Duel(ServerLevel arena, int center) {
+        private Encounter(ServerLevel arena, int opponentCount) {
             this.arena = arena;
-            this.center = center;
+            this.opponentCount = opponentCount;
+            remaining = opponentCount;
+            bar = new ServerBossEvent(UUID.randomUUID(), enemyCount(), BossEvent.BossBarColor.PURPLE,
+                BossEvent.BossBarOverlay.PROGRESS);
+        }
+
+        private Component enemyCount() {
+            return Component.translatable("nightmare.nina_mc_mod.enemies", remaining, opponentCount);
+        }
+
+        private void add(ServerPlayer player) {
+            fighters.put(player.getUUID(), player);
+            party.add(player.getUUID());
+        }
+
+        private boolean isFighter(ServerPlayer player) {
+            return fighters.get(player.getUUID()) == player;
+        }
+
+        private void disconnect(ServerPlayer player) {
+            party.remove(player.getUUID());
+            if (fighters.remove(player.getUUID(), player)) {
+                defeated.remove(player.getUUID());
+                bar.removePlayer(player);
+            }
         }
 
         private Vec3 at(double x, double z) {
-            return new Vec3(center + x + 0.5, NightmareArena.FLOOR + 1, z + 0.5);
+            return new Vec3(ARENA_CENTER + x + 0.5, NightmareArena.FLOOR + 1, z + 0.5);
+        }
+
+        private Vec3 spawnPosition(int index) {
+            double x = index == 0 ? 0 : (index % COLUMNS + 1) / 2 * (index % COLUMNS % 2 == 0 ? -2.2 : 2.2);
+            return at(x, 8 + (index / COLUMNS) % 6);
         }
 
         private void rift(Vec3 pos) {
             arena.sendParticles(ParticleTypes.REVERSE_PORTAL, pos.x, pos.y + 1, pos.z, 90, 1.6, 1.3, 0.35, 0.08);
         }
 
-        private boolean spawnGuards() {
-            return spawn(0, at(-5, -9), 16, 0.26, 3.5)
-                && spawn(1, at(0, -12), 23, 0.20, 4.5)
-                && spawn(2, at(5, -9), 17, 0.29, 3);
-        }
-
-        private boolean spawn(int index, Vec3 pos, double health, double speed, double damage) {
-            NightmareGuard guard = NightmareGuard.TYPE.create(arena, EntitySpawnReason.TRIGGERED);
-            if (guard == null) {
-                return false;
+        private boolean spawnGuards(int count) {
+            for (int index = 0; index < count; index++) {
+                NightmareGuard guard = NightmareGuard.TYPE.create(arena, EntitySpawnReason.TRIGGERED);
+                if (guard == null) {
+                    return false;
+                }
+                int style = index % 3;
+                switch (style) {
+                    case 0 -> guard.prepare(style, 20, 0.25, 3.5);
+                    case 1 -> guard.prepare(style, 24, 0.21, 4.0);
+                    case 2 -> guard.prepare(style, 18, 0.29, 3.0);
+                }
+                Vec3 pos = spawnPosition(index);
+                guard.snapTo(pos.x, pos.y, -pos.z + 1, 0, 0);
+                guards.add(guard);
+                if (!arena.addFreshEntity(guard)) {
+                    return false;
+                }
             }
-            guard.prepare(index, health, speed, damage);
-            guard.snapTo(pos, 0, 0);
-            guards[index] = guard;
-            return arena.addFreshEntity(guard);
+            return true;
         }
 
-        private boolean canFight(NightmareGuard guard) {
-            return !defeated && !guard.isNoAi() && age >= COUNTDOWN_TICKS
-                && (guards[0] == guard || guards[1] == guard || guards[2] == guard);
+        private boolean canFight(ServerPlayer player, NightmareGuard guard) {
+            return age >= COUNTDOWN_TICKS && player.level() == arena && isFighter(player)
+                && !defeated.contains(player.getUUID()) && !guard.isNoAi() && guards.contains(guard);
         }
 
-        private void tick(ServerPlayer player) {
-            if (defeated || player.level() != arena || !player.isAlive()
-                || Math.abs(player.getX() - center - 0.5) >= NightmareArena.HALF_WIDTH
+        private boolean outsideArena(ServerPlayer player) {
+            return player.level() != arena || !player.isAlive()
+                || Math.abs(player.getX() - ARENA_CENTER - 0.5) >= NightmareArena.HALF_WIDTH
                 || Math.abs(player.getZ() - 0.5) >= NightmareArena.HALF_LENGTH
-                || player.getY() < NightmareArena.FLOOR || player.getY() >= NightmareArena.FLOOR + 11) {
-                finish(player, false);
+                || player.getY() < NightmareArena.FLOOR || player.getY() >= NightmareArena.FLOOR + 11;
+        }
+
+        private void tick(MinecraftServer server) {
+            var iterator = fighters.values().iterator();
+            while (iterator.hasNext()) {
+                ServerPlayer player = iterator.next();
+                if (defeated.remove(player.getUUID()) || outsideArena(player)) {
+                    iterator.remove();
+                    bar.removePlayer(player);
+                    wake(player);
+                }
+            }
+            if (fighters.isEmpty()) {
+                ENCOUNTERS.remove(server);
+                close();
                 return;
             }
             if (age == 0) {
-                if (!player.connection.hasClientLoaded()) {
+                if (fighters.values().stream().anyMatch(player -> !player.connection.hasClientLoaded())) {
                     return;
                 }
-                bar.addPlayer(player);
-                player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 16, 0, false, false, false));
-                title(player, Component.translatable("nightmare.nina_mc_mod.entry"), Component.literal("3"), 22);
-                play(player, entrance);
+                for (ServerPlayer player : fighters.values()) {
+                    bar.addPlayer(player);
+                    player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 16, 0, false, false, false));
+                    play(player, entrance);
+                }
                 rift(at(0, 11));
-                rift(at(0, -12));
             }
-            age++;
             if (age < COUNTDOWN_TICKS) {
                 if (age % 20 == 0) {
-                    title(player, Component.translatable("nightmare.nina_mc_mod.entry"),
-                        Component.literal(Integer.toString(3 - age / 20)), 22);
-                    rift(at(0, -12));
+                    for (ServerPlayer player : fighters.values()) {
+                        title(player, Component.translatable("nightmare.nina_mc_mod.entry"),
+                            Component.literal(Integer.toString(3 - age / 20)), 22);
+                    }
+                    rift(at(0, -9));
                 }
+                age++;
                 return;
             }
             if (age == COUNTDOWN_TICKS) {
-                title(player, Component.translatable("nightmare.nina_mc_mod.fight"), Component.empty(), 16);
-            }
-            if ((age - COUNTDOWN_TICKS) % MUSIC_TICKS == 0) {
-                play(player, battle);
-            }
-            int alive = 0;
-            for (NightmareGuard guard : guards) {
-                if (guard.isAlive()) {
-                    alive++;
+                for (ServerPlayer player : fighters.values()) {
+                    title(player, Component.translatable("nightmare.nina_mc_mod.fight"), Component.empty(), 16);
                 }
             }
+            if ((age - COUNTDOWN_TICKS) % MUSIC_TICKS == 0) {
+                fighters.values().forEach(player -> play(player, battle));
+            }
+            int alive = (int) guards.stream().filter(NightmareGuard::isAlive).count();
             if (alive == 0) {
-                finish(player, true);
+                win(server);
                 return;
             }
             if (alive != remaining) {
                 remaining = alive;
-                bar.setName(Component.translatable("nightmare.nina_mc_mod.enemies", alive));
-                bar.setProgress(alive / 3F);
+                bar.setName(enemyCount());
+                bar.setProgress(alive / (float) opponentCount);
             }
-            if (age == COUNTDOWN_TICKS) {
-                engage(guards[0], player);
+            if ((age - COUNTDOWN_TICKS) % TARGET_CHECK_INTERVAL == 0) {
+                assignTargets();
             }
-            if (age >= COUNTDOWN_TICKS + 35) {
-                engage(guards[1], player);
+            age++;
+        }
+
+        private void assignTargets() {
+            Set<ServerPlayer> assigned = new HashSet<>();
+            for (NightmareGuard guard : guards) {
+                if (guard.isAlive() && guard.getTarget() instanceof ServerPlayer player && isFighter(player)) {
+                    assigned.add(player);
+                }
             }
-            if (alive < 3) {
-                engage(guards[2], player);
+            for (NightmareGuard guard : guards) {
+                if (!guard.isAlive() || guard.getTarget() instanceof ServerPlayer player && isFighter(player)) {
+                    continue;
+                }
+                ServerPlayer closest = null;
+                double distance = Double.MAX_VALUE;
+                for (ServerPlayer fighter : fighters.values()) {
+                    double score = guard.distanceToSqr(fighter) + (assigned.contains(fighter) ? 4096 : 0);
+                    if (score < distance) {
+                        closest = fighter;
+                        distance = score;
+                    }
+                }
+                guard.setNoAi(false);
+                guard.setTarget(closest);
+                assigned.add(closest);
             }
         }
 
-        private void engage(NightmareGuard guard, ServerPlayer player) {
-            if (guard.isAlive() && guard.isNoAi()) {
-                guard.setNoAi(false);
-                guard.setTarget(player);
+        private void win(MinecraftServer server) {
+            ENCOUNTERS.remove(server);
+            close();
+            fighters.values().forEach(Nightmare::restore);
+            for (UUID uuid : party) {
+                ServerPlayer player = server.getPlayerList().getPlayer(uuid);
+                if (player != null) {
+                    reward(player);
+                }
             }
         }
 
         private void close() {
             bar.removeAllPlayers();
             for (NightmareGuard guard : guards) {
-                if (guard != null && !guard.isRemoved()) {
+                if (!guard.isRemoved()) {
                     guard.discard();
                 }
             }
