@@ -279,6 +279,8 @@
   "nina_mc_mod.furniture.dining_stool.walnut": "胡桃木软垫凳",
   "block.nina_mc_mod.christmas_tree": "圣诞树",
   "item.nina_mc_mod.music_disc_jingle_bells": "圣诞唱片",
+  "item.nina_mc_mod.milk_bottle": "奶瓶",
+  "item.nina_mc_mod.milk_bottle.sips": "剩余 %1$s / %2$s 口",
   "jukebox_song.nina_mc_mod.jingle_bells": "铃儿响叮当",
   "block.nina_mc_mod.washbasin": "现代洗手池",
   "nina_mc_mod.furniture.washbasin.floating_oak": "悬空浅木柜",

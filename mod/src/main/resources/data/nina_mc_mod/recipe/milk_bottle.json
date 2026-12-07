@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:milk_bucket", "minecraft:glass_bottle"],
+  "result": { "id": "nina_mc_mod:milk_bottle" }
+}
