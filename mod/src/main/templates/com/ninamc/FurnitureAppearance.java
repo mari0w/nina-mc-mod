@@ -69,6 +69,8 @@ final class FurnitureAppearance {
                 openNurseryBed(player, bed);
             } else if (entity instanceof PlaygroundSlide slide) {
                 openSlide(player, slide);
+            } else if (entity instanceof OfficeChair chair) {
+                openOfficeChair(player, chair);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -277,6 +279,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openOfficeChair(ServerPlayer player, OfficeChair chair) {
+        if (chair.canCustomize(player)) {
+            openEntity(player, chair, Kind.OFFICE_CHAIR, chair.style(), chair.palette());
+        }
+    }
+
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
         openEntity(player, entity, kind, style, palette, 0, 0);
     }
@@ -329,6 +337,13 @@ final class FurnitureAppearance {
             return;
         }
         if (editing.entity instanceof RockingChair chair) {
+            if (chair.canCustomize(player)) {
+                chair.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof OfficeChair chair) {
             if (chair.canCustomize(player)) {
                 chair.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
@@ -521,6 +536,8 @@ final class FurnitureAppearance {
         PIANO("piano", () -> Piano.BLOCK, List.of(${pianoStyles}), false),
         PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false),
         NIGHTSTAND("nightstand", () -> Nightstand.BLOCK, List.of(${nightstandStyles}), false),
+        STUDY_DESK("study_desk", () -> StudyDesk.BLOCK, List.of(${studyDeskStyles}), StudyDesk.STYLE),
+        OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false),
         BABY_CRIB("baby_crib", null, List.of(${babyCribStyles}), false),
         ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false);
 

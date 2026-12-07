@@ -1,4 +1,13 @@
 {
+  "block.nina_mc_mod.study_desk": "Study Desk",
+  "item.nina_mc_mod.office_chair": "Office Chair",
+  "entity.nina_mc_mod.office_chair": "Office Chair",
+  "nina_mc_mod.furniture.study_desk.oak": "Oak Desk",
+  "nina_mc_mod.furniture.study_desk.modern": "Modern Desk",
+  "nina_mc_mod.furniture.study_desk.walnut": "Walnut Desk",
+  "nina_mc_mod.furniture.office_chair.mesh": "Mesh Chair",
+  "nina_mc_mod.furniture.office_chair.cushioned": "Padded Chair",
+  "nina_mc_mod.furniture.office_chair.executive": "High-Back Chair",
   "item.nina_mc_mod.playground_slide": "Playground Slide",
   "entity.nina_mc_mod.playground_slide": "Playground Slide",
   "nina_mc_mod.furniture.playground_slide.indoor": "Indoor Slide",

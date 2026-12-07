@@ -33,9 +33,12 @@ public final class StrollerPlayerPose {
             data.setData(SLIDE_SEAT_OFFSET, null);
         }
         if (vehicle instanceof BabyStroller || vehicle instanceof GardenSwing || vehicle instanceof RockingChair
-            || vehicle instanceof PlaygroundSlide) {
+            || vehicle instanceof PlaygroundSlide || vehicle instanceof OfficeChair) {
             float headYaw = state.bodyRot + state.yRot;
             state.bodyRot = Mth.rotLerp(partialTick, vehicle.yRotO, vehicle.getYRot());
+            if (vehicle instanceof OfficeChair chair) {
+                state.bodyRot += chair.renderedAngle(partialTick);
+            }
             state.yRot = Mth.clamp(Mth.wrapDegrees(headYaw - state.bodyRot), -75.0F, 75.0F);
         } else if (pushing) {
             float headYaw = state.bodyRot + state.yRot;
