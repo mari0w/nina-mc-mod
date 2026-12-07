@@ -83,15 +83,16 @@ final class BabyBlanketRenderer implements BlockEntityRenderer<BabyBlanket.Pile,
         double sway = Math.sin(state.walkAnimationPos * .65) * Math.min(.15, state.walkAnimationSpeed * .22);
         for (int row = 0; row <= ROWS; row++) {
             double v = (double) row / ROWS;
-            double width = .14 + 1.04 * Math.sin(v * Math.PI * .53);
-            double floor = Math.min(DRAG_HEIGHT, hand.y + v * .99);
+            double width = .12 + 1.40 * Math.sin(v * Math.PI * .50);
+            double height = hand.y + (DRAG_HEIGHT - hand.y) * Math.min(1, v / .68);
             for (int column = 0; column <= COLUMNS; column++) {
                 double u = (double) column / COLUMNS;
                 double across = u - .5;
-                double fold = Math.sin(u * 15 + v * 3) * Math.sin(v * Math.PI);
-                double x = hand.x + outside * (width * across * .90 + v * (.56 + sway));
-                double y = Math.min(DRAG_HEIGHT, floor - .028 * fold - .04 * v * Math.abs(across));
-                double z = hand.z + v * (.20 + v * .62 + sway) + width * across * .35 + .065 * fold;
+                double fold = Math.sin(u * 12 + v * 3) * Math.sin(v * Math.PI);
+                double x = hand.x + outside * (width * across + v * (.86 + sway));
+                double y = Math.min(DRAG_HEIGHT, height - .032 * fold - .036 * v * Math.abs(across));
+                double z = hand.z - .29 * Math.sin(Math.PI * v) + v * v * (.28 + sway)
+                    + width * across * .22 + .045 * fold;
                 points[row][column] = new Vec3(x, y, z);
             }
         }
