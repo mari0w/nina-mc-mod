@@ -20,15 +20,17 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -45,6 +47,7 @@ public final class HospitalRecovery {
     private static final double LIMIT_SQUARED = 20 * 20;
     private static final int TICKS_PER_SECOND = 20;
     private static final int TREATMENT_DURATION = 30 * TICKS_PER_SECOND;
+    private static final SoundEvent CELEBRATION = SoundEvent.createVariableRangeEvent(Platform.id("hospital.celebration"));
     private static final AttributeModifier LOW_HEALTH = new AttributeModifier(
         Platform.id("hospital_low_health"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SLOW_WALK = new AttributeModifier(
@@ -63,6 +66,7 @@ public final class HospitalRecovery {
         HospitalBed.register();
         HospitalDoctor.register();
         HospitalVisit.register();
+        Registry.register(BuiltInRegistries.SOUND_EVENT, CELEBRATION.location(), CELEBRATION);
         AttackBlockCallback.EVENT.register((player, level, hand, pos, face) -> attackResult(player));
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> attackResult(player));
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isPatient(player));
@@ -277,7 +281,7 @@ public final class HospitalRecovery {
             doctor.celebrate();
             soundPosition = doctor.blockPosition();
         }
-        level.playSound(null, soundPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.45f, 1.25f);
+        level.playSound(null, soundPosition, CELEBRATION, SoundSource.NEUTRAL, 0.7f, 1f);
     }
 
     private static void showProgress(ServerPlayer player, int remaining) {

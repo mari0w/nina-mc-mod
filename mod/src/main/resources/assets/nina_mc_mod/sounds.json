@@ -11,6 +11,10 @@
     "subtitle": "subtitles.nina_mc_mod.waystone.arrive",
     "sounds": ["nina_mc_mod:waystone/arrive"]
   },
+  "hospital.celebration": {
+    "subtitle": "subtitles.nina_mc_mod.hospital.celebration",
+    "sounds": ["nina_mc_mod:hospital/celebration"]
+  },
   "xiaobai.greet": {
     "subtitle": "subtitles.nina_mc_mod.xiaobai.greet",
     "sounds": ["nina_mc_mod:xiaobai/greet_1", "nina_mc_mod:xiaobai/greet_2"]
