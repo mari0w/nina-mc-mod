@@ -231,8 +231,7 @@
     },
     "neon_garland": {
       "styles": ["ribbon", "bulbs"],
-      "neonRgb": "FF78D6",
-      "bulbRgb": ["FFDA97", "96EAFE", "FFA0B2", "BBEEA8"]
+      "rainbowRgb": ["FF4263", "FF8C38", "FFE852", "5BFA78", "38E7E8", "5087FF", "AC60FF", "FF63D3"]
     },
     "wardrobe": {
       "stacked": true,

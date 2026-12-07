@@ -49,8 +49,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class NeonGarland extends Block implements EntityBlock {
-    static final int NEON_RGB = ${garlandNeonRgb};
-    static final int[] BULB_RGB = {${garlandBulbRgb}};
+    static final int[] RAINBOW_RGB = {${garlandRainbowRgb}};
     private static final String TEXT = "nina_mc_mod.garland.";
     private static final AttachmentType<Selection> PENDING = AttachmentRegistry.create(Platform.id("neon_garland_pending"));
     private static final int CLEAR = UPDATE_ALL | UPDATE_SUPPRESS_DROPS | UPDATE_SKIP_BLOCK_ENTITY_SIDEEFFECTS;
