@@ -105,6 +105,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         modernSofaStyles: furnitureStyles('modern_sofa'),
         babyStrollerStyles: furnitureStyles('baby_stroller'),
         gardenSwingStyles: furnitureStyles('garden_swing'),
+        rockingChairStyles: furnitureStyles('rocking_chair'),
         hospitalDoctorStyles: furnitureStyles('hospital_doctor'),
         hospitalDoctorSwatches: hospitalDoctorSwatches,
         modernSofaShapes: modernSofaShapes,

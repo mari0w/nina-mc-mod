@@ -69,6 +69,7 @@ public final class NinaMod implements ModInitializer {
         Television.register();
         NeonGarland.register();
         GardenSwing.register();
+        RockingChair.register();
         FurnitureAppearance.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);

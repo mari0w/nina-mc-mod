@@ -1,4 +1,9 @@
 {
+  "item.nina_mc_mod.rocking_chair": "摇椅",
+  "entity.nina_mc_mod.rocking_chair": "摇椅",
+  "nina_mc_mod.furniture.rocking_chair.spindle": "原木竖条",
+  "nina_mc_mod.furniture.rocking_chair.woven": "藤编",
+  "nina_mc_mod.furniture.rocking_chair.lounge": "软包休闲",
   "item.nina_mc_mod.garden_swing": "庭院秋千",
   "entity.nina_mc_mod.garden_swing": "庭院秋千",
   "nina_mc_mod.furniture.garden_swing.timber": "原木绳索秋千",

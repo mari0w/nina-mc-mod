@@ -1,4 +1,9 @@
 {
+  "item.nina_mc_mod.rocking_chair": "Rocking Chair",
+  "entity.nina_mc_mod.rocking_chair": "Rocking Chair",
+  "nina_mc_mod.furniture.rocking_chair.spindle": "Spindle Back",
+  "nina_mc_mod.furniture.rocking_chair.woven": "Woven Rattan",
+  "nina_mc_mod.furniture.rocking_chair.lounge": "Upholstered Lounge",
   "item.nina_mc_mod.garden_swing": "Garden Swing",
   "entity.nina_mc_mod.garden_swing": "Garden Swing",
   "nina_mc_mod.furniture.garden_swing.timber": "Timber Rope Swing",
