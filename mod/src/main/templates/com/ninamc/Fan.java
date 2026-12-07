@@ -43,9 +43,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class Fan extends HorizontalDirectionalBlock {
     static final IntegerProperty STYLE = IntegerProperty.create("style", 0, 2);
-    static final Fan CEILING = create("ceiling_fan", true);
-    static final Fan FLOOR = create("floor_fan", false);
-
     private static final VoxelShape CEILING_HUB = box(5, 10, 5, 11, 16, 11);
     private static final VoxelShape CEILING_OUTLINE = Shapes.or(CEILING_HUB, box(0.35, 9.95, 0.35, 15.65, 12.25, 15.65));
     private static final List<Map<Direction, VoxelShape>> FLOOR_SHAPES = List.of(
@@ -54,6 +51,9 @@ final class Fan extends HorizontalDirectionalBlock {
         Shapes.rotateHorizontal(Shapes.or(box(2.3, 0, 3, 13.7, 1.2, 14),
             box(7.3, 1.2, 7.8, 8.7, 6, 9.3), box(2, 5.5, 3.6, 14, 15.8, 10))),
         Shapes.rotateHorizontal(box(1.4, 0, 3, 14.6, 14.1, 12.9)));
+
+    static final Fan CEILING = create("ceiling_fan", true);
+    static final Fan FLOOR = create("floor_fan", false);
 
     private final boolean ceiling;
 
