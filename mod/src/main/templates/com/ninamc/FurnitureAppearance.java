@@ -520,6 +520,7 @@ final class FurnitureAppearance {
         BATHTUB("bathtub", () -> Bathtub.BLOCK, List.of(${bathtubStyles}), Bathtub.STYLE),
         PIANO("piano", () -> Piano.BLOCK, List.of(${pianoStyles}), false),
         PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false),
+        NIGHTSTAND("nightstand", () -> Nightstand.BLOCK, List.of(${nightstandStyles}), false),
         STUDY_DESK("study_desk", () -> StudyDesk.BLOCK, List.of(${studyDeskStyles}), StudyDesk.STYLE),
         OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false);
 

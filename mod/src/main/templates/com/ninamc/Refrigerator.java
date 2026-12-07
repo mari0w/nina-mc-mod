@@ -44,8 +44,8 @@ final class Refrigerator extends HorizontalDirectionalBlock implements EntityBlo
     private static final Map<Direction, VoxelShape> SHAPES =
         Shapes.rotateHorizontal(box(0.55, 0, 0.35, 15.45, 16, 15.8));
     static final Refrigerator BLOCK = create();
-    static final BlockEntityType<RefrigeratorStorage> STORAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-        Platform.id("refrigerator"), FabricBlockEntityTypeBuilder.create(RefrigeratorStorage::new, BLOCK).build());
+    static final BlockEntityType<FurnitureStorage> STORAGE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+        Platform.id("refrigerator"), FabricBlockEntityTypeBuilder.create(Refrigerator::storage, BLOCK).build());
 
     private Refrigerator(Properties properties) {
         super(properties);
@@ -74,7 +74,11 @@ final class Refrigerator extends HorizontalDirectionalBlock implements EntityBlo
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER
-            ? new RefrigeratorStorage(pos, state) : null;
+            ? storage(pos, state) : null;
+    }
+
+    private static FurnitureStorage storage(BlockPos pos, BlockState state) {
+        return new FurnitureStorage(STORAGE, pos, state, 3);
     }
 
     @Override
@@ -129,7 +133,7 @@ final class Refrigerator extends HorizontalDirectionalBlock implements EntityBlo
         }
         var root = state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
         if (player instanceof ServerPlayer viewer && level instanceof ServerLevel world
-            && world.mayInteract(viewer, root) && world.getBlockEntity(root) instanceof RefrigeratorStorage storage
+            && world.mayInteract(viewer, root) && world.getBlockEntity(root) instanceof FurnitureStorage storage
             && world.getBlockState(root).getValue(FACING) == state.getValue(FACING)) {
             viewer.openMenu(storage);
         }

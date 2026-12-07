@@ -1,6 +1,5 @@
 {
   "block.nina_mc_mod.study_desk": "Study Desk",
-  "container.nina_mc_mod.study_desk": "Desk Drawers",
   "item.nina_mc_mod.office_chair": "Office Chair",
   "entity.nina_mc_mod.office_chair": "Office Chair",
   "nina_mc_mod.furniture.study_desk.oak": "Oak Desk",
@@ -191,6 +190,11 @@
   "nina_mc_mod.furniture.air_conditioner_outdoor_unit.round_grille": "Round Grille",
   "nina_mc_mod.furniture.air_conditioner_outdoor_unit.square_grille": "Square Grille",
   "nina_mc_mod.furniture.air_conditioner_outdoor_unit.twin_fan": "Twin Fans",
+  "block.nina_mc_mod.nightstand": "Nightstand",
+  "nina_mc_mod.furniture.nightstand.oak_drawers": "Oak Two-Drawer Nightstand",
+  "nina_mc_mod.furniture.nightstand.cream_arch": "Rounded Cream Nightstand",
+  "nina_mc_mod.furniture.nightstand.walnut_vintage": "Vintage Walnut Nightstand",
+  "nina_mc_mod.furniture.nightstand.open_shelf": "Open Shelf Nightstand",
   "block.nina_mc_mod.bathtub": "Bathtub",
   "nina_mc_mod.furniture.bathtub.rectangular": "Modern Rectangular Tub",
   "nina_mc_mod.furniture.bathtub.oval": "Freestanding Oval Tub",

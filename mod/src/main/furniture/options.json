@@ -57,6 +57,10 @@
       "styles": ["round_grille", "square_grille", "twin_fan"],
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
+    "nightstand": {
+      "styles": ["oak_drawers", "cream_arch", "walnut_vintage", "open_shelf"],
+      "tints": { "body": ["washbasin_oak", 0], "front": ["washbasin_porcelain", 5] }
+    },
     "bathtub": {
       "styles": ["rectangular", "oval", "clawfoot", "wooden"],
       "tints": { "case": ["washbasin_porcelain", 0] }
