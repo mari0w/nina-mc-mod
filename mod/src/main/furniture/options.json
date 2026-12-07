@@ -36,6 +36,14 @@
         "pedestal": ["washbasin_porcelain", 4]
       }
     },
+    "ceiling_fan": {
+      "styles": ["walnut", "three_blade", "caged"],
+      "tints": { "case": ["air_conditioner/ivory", 0] }
+    },
+    "floor_fan": {
+      "styles": ["pedestal", "tripod", "box"],
+      "tints": { "case": ["air_conditioner/ivory", 0] }
+    },
     "wall_air_conditioner": {
       "styles": ["slim", "rounded", "dual_slot"],
       "tints": { "case": ["air_conditioner/ivory", 0] }
