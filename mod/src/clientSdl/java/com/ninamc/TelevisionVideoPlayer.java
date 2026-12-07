@@ -25,6 +25,8 @@ final class TelevisionVideoPlayer {
     private final EnumMap<TelevisionChannel, Long> retryAfter = new EnumMap<>(TelevisionChannel.class);
     private ClientLevel level;
     private Candidate nearest;
+    private Candidate recent;
+    private long recentUntil;
     private Selection playing;
     private Selection displayed;
     private int displayedFrame = -1;
@@ -64,9 +66,14 @@ final class TelevisionVideoPlayer {
             clear(client);
             level = client.level;
         }
-        var candidate = nearest;
+        if (nearest != null) {
+            recent = nearest;
+            // Several ticks can run between rendered frames on a slow client.
+            recentUntil = level.getGameTime() + 3;
+        }
         nearest = null;
-        playing = candidate != null && visible(client, candidate) ? candidate.selection : null;
+        playing = recent != null && level.getGameTime() < recentUntil && visible(client, recent)
+            ? recent.selection : null;
         collectFrame(client);
         if (playing == null || pending != null) {
             return;
@@ -146,6 +153,7 @@ final class TelevisionVideoPlayer {
         cached = null;
         blocked = null;
         nearest = null;
+        recent = null;
         playing = null;
         displayed = null;
         displayedFrame = -1;
