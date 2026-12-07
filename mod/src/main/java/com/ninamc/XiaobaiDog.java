@@ -54,6 +54,7 @@ public final class XiaobaiDog extends PathfinderMob {
     private ServerPlayer attention;
     private int attentionUntil;
     private boolean petted;
+    private boolean fetching;
 
     static void register() {
         XiaobaiSounds.register();
@@ -262,6 +263,21 @@ public final class XiaobaiDog extends PathfinderMob {
         getLookControl().setLookAt(player, 45.0F, 40.0F);
     }
 
+    void beginFetch() {
+        fetching = true;
+        setResting(false);
+        stopAttention();
+        stopSniffing();
+        getNavigation().stop();
+        entityData.set(WAGGING, true);
+    }
+
+    void endFetch() {
+        fetching = false;
+        getNavigation().stop();
+        entityData.set(WAGGING, false);
+    }
+
     void callToGuard(Mob attacker) {
         setResting(false);
         stopAttention();
@@ -278,7 +294,7 @@ public final class XiaobaiDog extends PathfinderMob {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer resident && level() instanceof ServerLevel level
-            && !resident.isSpectator() && getTarget() == null && getHealth() > MIN_HEALTH
+            && !resident.isSpectator() && !fetching && getTarget() == null && getHealth() > MIN_HEALTH
             && (!isResting() || isNapping())) {
             setResting(false);
             payAttention(resident, true);

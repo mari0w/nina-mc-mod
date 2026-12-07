@@ -11,6 +11,7 @@ final class XiaobaiRenderer extends MobRenderer<XiaobaiDog, XiaobaiModel.State, 
 
     static void register() {
         EntityRendererRegistry.register(XiaobaiDog.TYPE, XiaobaiRenderer::new);
+        EntityRendererRegistry.register(XiaobaiBall.TYPE, XiaobaiBallRenderer::new);
     }
 
     private XiaobaiRenderer(EntityRendererProvider.Context context) {

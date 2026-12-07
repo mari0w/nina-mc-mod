@@ -30,8 +30,8 @@ final class XiaobaiCompanion {
     private static final int STAY_DURATION = 60;
     private static final int REST_DURATION = 200;
     private static final int GUARD_RANGE = 24;
-    private static final int HOME_RANGE = 12;
-    private static final int ROAM_RANGE = 7;
+    private static final int HOME_RANGE = 18;
+    private static final int ROAM_RANGE = 10;
     private static final long LONG_ABSENCE = 5 * 60 * 20;
     private static final AttachmentType<Home> HOME = AttachmentRegistry.create(
         Platform.id("xiaobai_home"), builder -> builder.persistent(Home.CODEC));
@@ -41,6 +41,7 @@ final class XiaobaiCompanion {
 
     private final Map<UUID, Distress> requests = new LinkedHashMap<>();
     private final XiaobaiMeals meals = new XiaobaiMeals();
+    private final XiaobaiFetch fetch = new XiaobaiFetch();
     private XiaobaiDog dog;
     private Distress guarding;
     private long guardUntil;
@@ -53,11 +54,20 @@ final class XiaobaiCompanion {
 
     static void register() {
         XiaobaiDog.register();
+        XiaobaiBall.register();
         XiaobaiBed.register();
         XiaobaiBowls.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register(INSTANCE::afterDamage);
         ServerTickEvents.END_SERVER_TICK.register(INSTANCE::tick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> INSTANCE.reset());
+    }
+
+    static void offerBall(ServerPlayer player, ServerLevel level, XiaobaiBall ball) {
+        Home home = ((AttachmentTarget) level).getAttached(HOME);
+        if (home != null && !home.needsRest() && INSTANCE.guarding == null
+            && player.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE) {
+            INSTANCE.fetch.offer(player, ball, level.getServer().getTickCount());
+        }
     }
 
     static void chooseHome(ServerPlayer resident, ServerLevel world, BlockPos bedPosition) {
@@ -73,6 +83,7 @@ final class XiaobaiCompanion {
             INSTANCE.returning = true;
             return;
         }
+        INSTANCE.fetch.cancel(INSTANCE.dog);
         UUID id = previous == null ? UUID.randomUUID() : previous.id();
         float health = previous == null ? XiaobaiDog.FULL_HEALTH : previous.health();
         data.setAttached(HOME, new Home(id, bedPosition, health));
@@ -117,6 +128,7 @@ final class XiaobaiCompanion {
             return;
         }
         if (dog != null && (dog.isRemoved() || dog.isInLava() || dog.level().isOutsideBuildHeight(dog.blockPosition()))) {
+            fetch.cancel(dog);
             meals.interrupt(dog);
             dog.discard();
             dog = null;
@@ -125,6 +137,7 @@ final class XiaobaiCompanion {
             }
         }
         if (home.needsRest()) {
+            fetch.cancel(dog);
             meals.interrupt(dog);
             recover(world, home, now);
             return;
@@ -148,6 +161,10 @@ final class XiaobaiCompanion {
             return;
         }
         var atHome = dogIn(world);
+        if (fetch.tick(world, home.bed(), atHome, now)) {
+            meals.interrupt(atHome);
+            return;
+        }
         if (now % 20 == 0 && atHome != null && atHome.getTarget() == null
             && atHome.blockPosition().distSqr(home.bed()) <= HOME_RANGE * HOME_RANGE) {
             var returningPlayer = noticeReunion(world, home.bed(), atHome);
@@ -222,6 +239,7 @@ final class XiaobaiCompanion {
             }
             ServerPlayer player = request.player();
             ServerLevel level = (ServerLevel) player.level();
+            fetch.cancel(dog);
             XiaobaiDog nearby = dogIn(level);
             if (nearby == null || nearby.distanceToSqr(player) > 64.0 || !nearby.getSensing().hasLineOfSight(player)) {
                 BlockPos landing = XiaobaiLanding.nearPlayer(level, player, request.attacker().position(), nearby);
@@ -439,7 +457,8 @@ final class XiaobaiCompanion {
         walksBeforeNap--;
         nextWander = now + 75 + random.nextInt(65);
         for (int attempt = 0; attempt < 4; attempt++) {
-            BlockPos around = home.bed().offset(random.nextInt(11) - 5, 0, random.nextInt(11) - 5);
+            BlockPos around = home.bed().offset(random.nextInt(2 * ROAM_RANGE + 1) - ROAM_RANGE,
+                0, random.nextInt(2 * ROAM_RANGE + 1) - ROAM_RANGE);
             BlockPos landing = XiaobaiLanding.nearHome(world, around, atHome);
             if (landing != null && landing.distSqr(home.bed()) <= ROAM_RANGE * ROAM_RANGE
                 && atHome.distanceToSqr(Vec3.atBottomCenterOf(landing)) >= 4.0 && walkTo(landing, 0.76)) {
@@ -490,6 +509,7 @@ final class XiaobaiCompanion {
     }
 
     private void reset() {
+        fetch.cancel(dog);
         requests.clear();
         meals.reset();
         dog = null;
