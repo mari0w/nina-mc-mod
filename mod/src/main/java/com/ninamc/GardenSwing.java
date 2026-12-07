@@ -7,6 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SupportType;
@@ -35,6 +37,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 
 final class GardenSwing extends Entity {
     private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.GARDEN_SWING;
@@ -43,9 +46,15 @@ final class GardenSwing extends Entity {
     private static final EntityDataAccessor<Integer> STYLE = SynchedEntityData.defineId(GardenSwing.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(GardenSwing.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> ANGLE = SynchedEntityData.defineId(GardenSwing.class, EntityDataSerializers.FLOAT);
-    static final double PIVOT_HEIGHT = 2.0;
-    static final double ROPE_LENGTH = 1.35;
-    private static final float MAX_ANGLE = 24.0F;
+    private static final EntityDataAccessor<Integer> LAYOUT = SynchedEntityData.defineId(GardenSwing.class, EntityDataSerializers.INT);
+    static final double BASE_PIVOT_HEIGHT = 2.0;
+    static final double SEAT_HEIGHT = 0.65;
+    private static final double FRAME_HALF = 0.925;
+    private static final double SEAT_HALF_WIDTH = 0.53;
+    private static final double SEAT_HALF_DEPTH = 0.55;
+    private static final double SEAT_BELOW = 0.36;
+    private static final String LAYOUT_KEY = "swing_layout";
+    static final Layout DEFAULT_LAYOUT = new Layout(2, 2, 24);
     private static final float PHASE_STEP = (float) (Math.TAU / 48.0);
     private static final double FOOT_SPREAD = 0.82;
     private static final double FOOT_DEPTH = 0.75;
@@ -54,6 +63,7 @@ final class GardenSwing extends Entity {
         .sized(1.85F, 2.14F).clientTrackingRange(6).updateInterval(1).noSummon().build(ENTITY_KEY);
     static final Item ITEM = new SwingItem(new Item.Properties().setId(ITEM_KEY));
 
+    private Layout layout = DEFAULT_LAYOUT;
     private float phase;
     private float amplitude;
     private float previousAngle;
@@ -84,7 +94,8 @@ final class GardenSwing extends Entity {
                 FurnitureAppearance.openSwing(viewer, this);
             } else if (isVehicle() && !hasPassenger(viewer)) {
                 viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.garden_swing.occupied"));
-            } else if (!viewer.isPassenger() && !viewer.isSleeping() && hasRiderSpace(viewer, 0)) {
+            } else if (!viewer.isPassenger() && !viewer.isSleeping()
+                && level().noBlockCollision(this, travelBounds(layout))) {
                 resetMotion();
                 if (viewer.startRiding(this, true, true)) {
                     viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.garden_swing.seated"));
@@ -107,7 +118,7 @@ final class GardenSwing extends Entity {
     public boolean skipAttackInteraction(Entity attacker) {
         if (attacker instanceof ServerPlayer player && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
             && canCustomize(player) && level() instanceof ServerLevel world) {
-            var item = appearanceStack(style(), palette());
+            var item = recoveredStack();
             player.getInventory().add(item);
             if (!item.isEmpty()) {
                 spawnAtLocation(world, item);
@@ -119,7 +130,7 @@ final class GardenSwing extends Entity {
 
     @Override
     public ItemStack getPickResult() {
-        return appearanceStack(style(), palette());
+        return recoveredStack();
     }
 
     @Override
@@ -141,23 +152,28 @@ final class GardenSwing extends Entity {
             }
             return;
         }
-        if (tickCount % 20 == 0 && !hasFloor(world)) {
+        if (tickCount % 20 == 0 && !hasFloor(world, layout)) {
             ejectPassengers();
             if (Platform.blockDropsEnabled(world)) {
-                spawnAtLocation(world, appearanceStack(style(), palette()));
+                spawnAtLocation(world, recoveredStack());
             }
             discard();
             return;
         }
 
         var rider = getFirstPassenger();
-        if (rider == null && amplitude == 0) {
+        float angle = entityData.get(ANGLE);
+        if (rider == null && amplitude == 0 && angle == 0) {
             return;
         }
-        amplitude = rider == null ? Math.max(0, amplitude - 0.75F) : Math.min(MAX_ANGLE, amplitude + 1.25F);
+        amplitude = rider == null ? Math.max(0, amplitude - 0.75F) : Math.min(layout.arc(), amplitude + 1.25F);
         phase = (phase + PHASE_STEP) % (float) Math.TAU;
         float nextAngle = amplitude * Mth.sin(phase);
-        if (rider == null || hasRiderSpace(rider, nextAngle)) {
+        if (nextAngle == angle) {
+            return;
+        }
+        var sweep = seatBounds(angle, rider != null).minmax(seatBounds(nextAngle, rider != null));
+        if (world.noBlockCollision(this, sweep)) {
             entityData.set(ANGLE, nextAngle);
         }
     }
@@ -168,17 +184,89 @@ final class GardenSwing extends Entity {
         entityData.set(ANGLE, 0.0F);
     }
 
-    private boolean hasRiderSpace(Entity rider, float degrees) {
+    private AABB seatBounds(float degrees, boolean occupied) {
         var seat = seatPosition(degrees);
-        var clearance = new AABB(seat.x - 0.32, seat.y, seat.z - 0.32, seat.x + 0.32, seat.y + 1.3, seat.z + 0.32);
-        return level().noBlockCollision(rider, clearance);
+        return orientedBox(seat, SEAT_HALF_WIDTH * layout.widthScale(), SEAT_HALF_DEPTH, -SEAT_BELOW, occupied ? 1.3 : 0.65);
     }
 
     private Vec3 seatPosition(float degrees) {
         double radians = Math.toRadians(degrees);
-        double forward = ROPE_LENGTH * Math.sin(radians);
-        return position().add(Vec3.directionFromRotation(0, getYRot()).scale(forward))
-            .add(0, PIVOT_HEIGHT - ROPE_LENGTH * Math.cos(radians), 0);
+        double length = layout.ropeLength();
+        return position().add(Vec3.directionFromRotation(0, getYRot()).scale(length * Math.sin(radians)))
+            .add(0, layout.height() - length * Math.cos(radians), 0);
+    }
+
+    private AABB orientedBox(Vec3 center, double halfWidth, double halfDepth, double bottom, double top) {
+        boolean forwardAlongX = Direction.fromYRot(getYRot()).getAxis() == Direction.Axis.X;
+        double x = forwardAlongX ? halfDepth : halfWidth;
+        double z = forwardAlongX ? halfWidth : halfDepth;
+        return new AABB(center.x - x, center.y + bottom, center.z - z, center.x + x, center.y + top, center.z + z);
+    }
+
+    private AABB frameBounds(Vec3 at, Layout size) {
+        return orientedBox(at, FRAME_HALF * size.widthScale(), FRAME_HALF, 0, size.height());
+    }
+
+    private AABB travelBounds(Layout size) {
+        double radians = Math.toRadians(size.arc());
+        double length = size.ropeLength();
+        return orientedBox(position(), SEAT_HALF_WIDTH * size.widthScale(), SEAT_HALF_DEPTH + length * Math.sin(radians),
+            SEAT_HEIGHT - SEAT_BELOW, size.height());
+    }
+
+    @Override
+    protected AABB makeBoundingBox(Vec3 at) {
+        return frameBounds(at, layout == null ? DEFAULT_LAYOUT : layout);
+    }
+
+    @Override
+    public void setYRot(float yaw) {
+        var previousAxis = Direction.fromYRot(getYRot()).getAxis();
+        super.setYRot(yaw);
+        if (layout != null && Direction.fromYRot(yaw).getAxis() != previousAxis) {
+            setBoundingBox(makeBoundingBox(position()));
+        }
+    }
+
+    Layout layout() {
+        return layout;
+    }
+
+    void setLayout(Layout size) {
+        entityData.set(LAYOUT, size.encoded());
+    }
+
+    boolean applyLayout(ServerPlayer player, Layout size, int style, FurnitureAppearance.Palette color) {
+        if (size == null || !canCustomize(player)) {
+            return false;
+        }
+        if (!size.equals(layout)) {
+            if (!fits((ServerLevel) level(), player, size)) {
+                player.sendOverlayMessage(Component.translatable("nina_mc_mod.garden_swing.blocked"));
+                return false;
+            }
+            resetMotion();
+            setLayout(size);
+        }
+        setAppearance(style, color);
+        return true;
+    }
+
+    private boolean fits(ServerLevel world, ServerPlayer player, Layout size) {
+        var frame = frameBounds(position(), size).deflate(1.0E-5);
+        var travel = travelBounds(size).deflate(1.0E-5);
+        var area = frame.minmax(travel);
+        if (!hasFloor(world, size) || !canPlace(world, player, area)
+            || !world.noBlockCollision(this, frame) || !world.noBlockCollision(this, travel)
+            || !world.isUnobstructed(this, Shapes.create(frame))) {
+            return false;
+        }
+        return world.getEntitiesOfClass(GardenSwing.class, area.inflate(3),
+            other -> other != this && (other.overlaps(frame) || other.overlaps(travel))).isEmpty();
+    }
+
+    private boolean overlaps(AABB bounds) {
+        return getBoundingBox().intersects(bounds) || travelBounds(layout).intersects(bounds);
     }
 
     @Override
@@ -191,7 +279,8 @@ final class GardenSwing extends Entity {
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         var front = Direction.fromYRot(getYRot());
         for (var direction : new Direction[] {front.getClockWise(), front.getCounterClockWise(), front, front.getOpposite()}) {
-            for (int distance = 1; distance <= 2; distance++) {
+            int first = direction.getAxis() == front.getAxis() ? 2 : layout.width() / 2 + 1;
+            for (int distance = first; distance <= first + 1; distance++) {
                 var pos = blockPosition().relative(direction, distance);
                 var destination = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), pos, true);
                 if (destination != null) {
@@ -202,12 +291,12 @@ final class GardenSwing extends Entity {
         return super.getDismountLocationForPassenger(passenger);
     }
 
-    private boolean hasFloor(Level level) {
+    private boolean hasFloor(Level level, Layout size) {
         var front = Direction.fromYRot(getYRot());
         var side = front.getClockWise();
         var center = position().add(0, -0.01, 0);
         for (var lateral : new Direction[] {side, side.getOpposite()}) {
-            var support = center.relative(lateral, FOOT_SPREAD);
+            var support = center.relative(lateral, FOOT_SPREAD * size.widthScale());
             for (var end : new Direction[] {front, front.getOpposite()}) {
                 var foot = BlockPos.containing(support.relative(end, FOOT_DEPTH));
                 if (level.isLoaded(foot)
@@ -222,7 +311,10 @@ final class GardenSwing extends Entity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
-        if (key.equals(ANGLE) && level().isClientSide()) {
+        if (key.equals(LAYOUT)) {
+            layout = Layout.decode(entityData.get(LAYOUT));
+            setBoundingBox(makeBoundingBox(position()));
+        } else if (key.equals(ANGLE) && level().isClientSide()) {
             previousAngle = receivedAngle;
             receivedAngle = entityData.get(ANGLE);
             lastAngleTick = tickCount;
@@ -253,11 +345,20 @@ final class GardenSwing extends Entity {
         return stack;
     }
 
+    private ItemStack recoveredStack() {
+        var stack = appearanceStack(style(), palette());
+        var tag = new CompoundTag();
+        tag.putInt(LAYOUT_KEY, layout.encoded());
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STYLE, 0);
         builder.define(COLOR, FurnitureAppearance.Palette.ORIGINAL.ordinal());
         builder.define(ANGLE, 0.0F);
+        builder.define(LAYOUT, DEFAULT_LAYOUT.encoded());
     }
 
     @Override
@@ -265,17 +366,52 @@ final class GardenSwing extends Entity {
         int style = input.getIntOr("style", 0);
         var color = FurnitureAppearance.COLOR.getValue(input.getStringOr("color", "")).orElse(FurnitureAppearance.Palette.ORIGINAL);
         setAppearance(style >= 0 && style < KIND.styles.size() ? style : 0, color);
+        setLayout(Layout.decode(input.getIntOr(LAYOUT_KEY, DEFAULT_LAYOUT.encoded())));
     }
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         output.putInt("style", style());
         output.putString("color", palette().id);
+        output.putInt(LAYOUT_KEY, layout.encoded());
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         return false;
+    }
+
+    record Layout(int width, int height, int arc) {
+        static boolean valid(int width, int height, int arc) {
+            return width >= 2 && width <= 4 && height >= 2 && height <= 4 && arc >= 24 && arc <= 40;
+        }
+
+        static Layout fromMenu(int width, int heightAndArc) {
+            int height = heightAndArc / 100;
+            int arc = heightAndArc % 100;
+            return valid(width, height, arc) ? new Layout(width, height, arc) : null;
+        }
+
+        static Layout decode(int value) {
+            var settings = fromMenu(value / 1000, value % 1000);
+            return settings == null ? DEFAULT_LAYOUT : settings;
+        }
+
+        int heightAndArc() {
+            return height * 100 + arc;
+        }
+
+        int encoded() {
+            return width * 1000 + heightAndArc();
+        }
+
+        double widthScale() {
+            return width / 2.0;
+        }
+
+        double ropeLength() {
+            return height - SEAT_HEIGHT;
+        }
     }
 
     private static final class SwingItem extends Item {
@@ -296,13 +432,14 @@ final class GardenSwing extends Entity {
                 var base = context.getClickedPos().above();
                 var facing = Direction.fromYRot(context.getRotation()).getOpposite();
                 swing.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, facing.toYRot(), 0);
-                var bounds = swing.getBoundingBox().deflate(1.0E-5);
-                if (!canPlace(world, player, bounds) || !swing.hasFloor(world)
-                    || !world.noCollision(swing) || !world.isUnobstructed(swing)
-                    || !world.getEntitiesOfClass(GardenSwing.class, bounds).isEmpty()) {
+                var data = context.getItemInHand().get(DataComponents.CUSTOM_DATA);
+                var settings = data == null ? DEFAULT_LAYOUT
+                    : Layout.decode(data.copyTag().getIntOr(LAYOUT_KEY, DEFAULT_LAYOUT.encoded()));
+                if (!swing.fits(world, player, settings)) {
                     player.sendOverlayMessage(Component.translatable("nina_mc_mod.garden_swing.blocked"));
                     return InteractionResult.FAIL;
                 }
+                swing.setLayout(settings);
                 var appearance = FurnitureAppearance.placementProperties(context, KIND);
                 var style = appearance.get(KIND.style);
                 var color = appearance.get(FurnitureAppearance.COLOR);
@@ -314,20 +451,20 @@ final class GardenSwing extends Entity {
             }
             return InteractionResult.SUCCESS;
         }
+    }
 
-        private static boolean canPlace(ServerLevel world, ServerPlayer player, AABB bounds) {
-            if (!world.getWorldBorder().isWithinBounds(bounds)) {
+    private static boolean canPlace(ServerLevel world, ServerPlayer player, AABB bounds) {
+        if (!world.getWorldBorder().isWithinBounds(bounds)) {
+            return false;
+        }
+        var min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
+        var max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
+        for (var cell : BlockPos.betweenClosed(min, max)) {
+            if (!world.isInWorldBounds(cell) || !world.isLoaded(cell) || !world.mayInteract(player, cell)
+                || !world.getFluidState(cell).isEmpty()) {
                 return false;
             }
-            var min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
-            var max = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
-            for (var cell : BlockPos.betweenClosed(min, max)) {
-                if (!world.isInWorldBounds(cell) || !world.isLoaded(cell) || !world.mayInteract(player, cell)
-                    || !world.getFluidState(cell).isEmpty()) {
-                    return false;
-                }
-            }
-            return true;
         }
+        return true;
     }
 }
