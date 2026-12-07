@@ -114,12 +114,16 @@ final class TelevisionVideoFile {
     }
 
     int[] decode(int frame) throws IOException {
+        var reader = ImageIO.getImageReadersByFormatName("JPEG").next();
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(content, offsets[frame], sizes[frame]))) {
-            var image = ImageIO.read(input);
-            if (image == null || image.getWidth() != TelevisionChannel.WIDTH || image.getHeight() != TelevisionChannel.HEIGHT) {
+            reader.setInput(input, true, true);
+            if (reader.getWidth(0) != TelevisionChannel.WIDTH || reader.getHeight(0) != TelevisionChannel.HEIGHT) {
                 throw new IOException("Invalid Nina television frame");
             }
+            var image = reader.read(0);
             return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+        } finally {
+            reader.dispose();
         }
     }
 }

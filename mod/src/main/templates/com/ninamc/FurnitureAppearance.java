@@ -184,12 +184,18 @@ final class FurnitureAppearance {
             if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
                 return;
             }
+        } else if (state.getBlock() instanceof Fan.FloorFan fan) {
+            pos = fan.root(hit, state);
+            if (!fan.canEdit(level, pos, level.getBlockState(pos), player)) {
+                return;
+            }
         } else if (state.getBlock() instanceof ModernLamp lamp) {
             pos = lamp.root(hit, state);
         } else if (kind.stacked && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             pos = hit.below();
         }
         var anchor = table != null || sofa != null || kind == Kind.TELEVISION || state.getBlock() instanceof KitchenAppliance
+            || state.getBlock() instanceof Fan.FloorFan
             ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
@@ -366,6 +372,10 @@ final class FurnitureAppearance {
             appliance.changeAppearance(level, pos, state, player, request.style, palette);
             return;
         }
+        if (state.getBlock() instanceof Fan.FloorFan fan) {
+            fan.changeAppearance(level, pos, state, player, request.style, palette);
+            return;
+        }
         if (state.getBlock() instanceof ModernLamp lamp) {
             lamp.changeAppearance(level, pos, player, request.style, palette);
             return;
@@ -474,7 +484,7 @@ final class FurnitureAppearance {
         AIR_CONDITIONER_OUTDOOR_UNIT("air_conditioner_outdoor_unit", () -> AirConditioner.OUTDOOR,
             List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE),
         CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
-        FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.STYLE),
+        FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.FLOOR_STYLE),
         COMPUTER("computer", () -> Computer.BLOCK, List.of(${computerStyles}), false),
         ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false);
 
