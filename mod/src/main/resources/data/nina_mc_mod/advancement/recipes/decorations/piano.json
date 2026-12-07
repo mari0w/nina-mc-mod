@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_note_block": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:note_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_note_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:piano"
+    ]
+  }
+}

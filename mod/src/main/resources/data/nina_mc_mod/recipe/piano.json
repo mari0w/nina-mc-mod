@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "QNQ",
+    "P P"
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "N": "minecraft:note_block",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "nina_mc_mod:piano",
+    "count": 1
+  }
+}

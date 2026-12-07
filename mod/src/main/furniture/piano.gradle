@@ -1,0 +1,99 @@
+import java.awt.Color
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.generatePiano = { options, File output, writeJson, select ->
+    def root = 'block/furniture/piano'
+    def texture = { String name, int width, int height, paint ->
+        def image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+        def graphics = image.createGraphics()
+        try {
+            paint(graphics)
+        } finally {
+            graphics.dispose()
+        }
+        def path = "${root}/${name}"
+        def target = new File(output, "textures/${path}.png")
+        target.parentFile.mkdirs()
+        ImageIO.write(image, 'PNG', target)
+        "nina_mc_mod:${path}".toString()
+    }
+    def solid = { name, rgb ->
+        texture(name, 16, 16) { g ->
+            g.color = new Color(rgb)
+            g.fillRect(0, 0, 16, 16)
+        }
+    }
+    def keys = texture('keys', 256, 32) { g ->
+        g.color = new Color(0xf4eddd)
+        g.fillRect(0, 0, 256, 32)
+        g.color = new Color(0xab9e8c)
+        def divider = { int key -> (key * 256).intdiv(15) }
+        (0..<15).each { g.fillRect(divider(it), 0, 1, 32) }
+        g.color = new Color(0x242730)
+        [1, 2, 4, 5, 6, 8, 9, 11, 12, 13].each { g.fillRect(divider(it) - 5, 14, 11, 18) }
+    }
+    def controls = texture('controls', 64, 16) { g ->
+        g.color = new Color(0x242832)
+        g.fillRect(0, 0, 64, 16)
+        g.color = new Color(0x89ceaf)
+        g.fillRect(27, 5, 10, 6)
+        g.color = new Color(0x666e80)
+        [10, 15, 20, 42, 47, 52].each { g.fillRect(it, 6, 3, 4) }
+        g.color = new Color(0x11151e)
+        [3, 6, 57, 60].each { g.fillRect(it, 3, 1, 10) }
+    }
+    def fixed = [keys: keys, controls: controls, trim: solid('trim', 0x282832),
+        brass: solid('brass', 0xaf8649)]
+    def faces = ['north', 'east', 'south', 'west', 'up', 'down']
+    def box = { List from, List to, String material ->
+        [from: from, to: to, faces: faces.collectEntries { side ->
+            [(side): [texture: "#${material}".toString(), uv: [0, 0, 16, 16]]]
+        }]
+    }
+    def keybed = { x, height, depth, width ->
+        def part = box([x, height - 0.38, 1.55], [width, height, depth], 'trim')
+        part.faces.up.texture = '#keys'
+        part
+    }
+    def upright = [
+        box([0, 0, 7.1], [16, 15.3, 14.6], 'frame'),
+        box([0, 15.3, 6.55], [16, 16, 15], 'frame'),
+        box([0, 8.4, 1], [16, 9.8, 7.1], 'frame'),
+        keybed(0.9, 10.12, 6.8, 15.1),
+        box([1, 0, 1.4], [2.3, 8.4, 3], 'frame'),
+        box([13.7, 0, 1.4], [15, 8.4, 3], 'frame'),
+        box([2, 10.6, 6.8], [14, 14.6, 7.12], 'frame'),
+        box([6.9, 13.3, 6.72], [9.1, 13.85, 6.83], 'brass'),
+        box([5.9, 0.4, 5.7], [7.4, 0.69, 7.2], 'brass'),
+        box([8.5, 0.4, 5.7], [10, 0.69, 7.2], 'brass')
+    ]
+    def console = box([0.2, 10.3, 6.95], [15.8, 11.2, 12.7], 'frame')
+    console.faces.up.texture = '#controls'
+    def electric = [
+        box([0.2, 8.5, 1.2], [15.8, 10.3, 12.7], 'frame'),
+        keybed(0.65, 10.36, 6.95, 15.35),
+        console,
+        box([1.7, 0, 3], [3.1, 8.5, 10.9], 'trim'),
+        box([12.9, 0, 3], [14.3, 8.5, 10.9], 'trim')
+    ]
+    def variants = [:]
+    def styles = options.furniture.piano.styles.withIndex().collect { style, index ->
+        def colors = options.palettes.collect { color ->
+            int rgb = color.id == 'original' ? (index == 0 ? 0x6e4d38 : 0x4e5667) : Integer.parseInt(color.rgb, 16)
+            def frame = solid("frame/${style}/${color.id}", rgb)
+            def model = "${root}/${style}/${color.id}".toString()
+            writeJson("models/${model}", [textures: fixed + [frame: frame, particle: frame],
+                elements: index == 0 ? upright : electric,
+                display: [gui: [rotation: [30, 215, 0], scale: [0.85, 0.85, 0.85]]]])
+            ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                variants["color=${color.id},facing=${facing},style=${index}".toString()] =
+                    [model: "nina_mc_mod:${model}", y: direction * 90]
+            }
+            [when: color.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${model}"]]
+        }
+        [when: index.toString(), model: select('color', colors, colors.first().model)]
+    }
+    writeJson('blockstates/piano', [variants: variants])
+    writeJson('items/piano', [model: select('style', styles, styles.first().model)])
+}
