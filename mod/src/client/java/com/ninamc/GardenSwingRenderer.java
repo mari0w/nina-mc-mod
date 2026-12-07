@@ -20,6 +20,7 @@ final class GardenSwingRenderer extends EntityRenderer<GardenSwing, GardenSwingR
     private final ItemModelResolver models;
     private final ItemStack[] frames = new ItemStack[FurnitureAppearance.Kind.GARDEN_SWING.styles.size() * COLORS];
     private final ItemStack[] seats = new ItemStack[frames.length];
+    private final ItemStack[] ropes = new ItemStack[frames.length];
 
     static void register() {
         EntityRendererRegistry.register(GardenSwing.TYPE, GardenSwingRenderer::new);
@@ -41,6 +42,7 @@ final class GardenSwingRenderer extends EntityRenderer<GardenSwing, GardenSwingR
         super.extractRenderState(swing, state, partialTick);
         state.yaw = swing.getYRot();
         state.angle = swing.renderedAngle(partialTick);
+        state.layout = swing.layout();
         var palette = swing.palette();
         int index = swing.style() * COLORS + palette.ordinal();
         if (frames[index] == null) {
@@ -48,22 +50,35 @@ final class GardenSwingRenderer extends EntityRenderer<GardenSwing, GardenSwingR
             frames[index].set(DataComponents.ITEM_MODEL, Platform.id("garden_swing_frame"));
             seats[index] = GardenSwing.appearanceStack(swing.style(), palette);
             seats[index].set(DataComponents.ITEM_MODEL, Platform.id("garden_swing_seat"));
+            ropes[index] = GardenSwing.appearanceStack(swing.style(), palette);
+            ropes[index].set(DataComponents.ITEM_MODEL, Platform.id("garden_swing_ropes"));
         }
         models.updateForNonLiving(state.frame, frames[index], ItemDisplayContext.NONE, swing);
         models.updateForNonLiving(state.seat, seats[index], ItemDisplayContext.NONE, swing);
+        models.updateForNonLiving(state.ropes, ropes[index], ItemDisplayContext.NONE, swing);
     }
 
     @Override
     public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         if (!state.isInvisible) {
             pose.pushPose();
-            pose.translate(0, 0.5, 0);
             pose.rotateDegrees(Axis.YP, 180 - state.yaw);
+            pose.scale((float) state.layout.widthScale(), 1, 1);
+            double height = state.layout.height();
+            pose.pushPose();
+            pose.scale(1, (float) (height / GardenSwing.BASE_PIVOT_HEIGHT), 1);
+            pose.translate(0, 0.5, 0);
             state.frame.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-            double pivot = GardenSwing.PIVOT_HEIGHT - 0.5;
-            pose.translate(0, pivot, 0);
+            pose.popPose();
+
+            pose.translate(0, height, 0);
             pose.rotateDegrees(Axis.XP, state.angle);
-            pose.translate(0, -pivot, 0);
+            pose.pushPose();
+            pose.scale(1, (float) (state.layout.ropeLength() / GardenSwing.DEFAULT_LAYOUT.ropeLength()), 1);
+            pose.translate(0, 0.5 - GardenSwing.BASE_PIVOT_HEIGHT, 0);
+            state.ropes.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+            pose.translate(0, 0.5 - height, 0);
             state.seat.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             pose.popPose();
         }
@@ -73,6 +88,8 @@ final class GardenSwingRenderer extends EntityRenderer<GardenSwing, GardenSwingR
     static final class State extends EntityRenderState {
         private final ItemStackRenderState frame = new ItemStackRenderState();
         private final ItemStackRenderState seat = new ItemStackRenderState();
+        private final ItemStackRenderState ropes = new ItemStackRenderState();
+        private GardenSwing.Layout layout;
         private float yaw;
         private float angle;
     }

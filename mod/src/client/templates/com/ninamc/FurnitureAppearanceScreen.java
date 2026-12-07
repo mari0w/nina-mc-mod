@@ -43,6 +43,7 @@ final class FurnitureAppearanceScreen extends Screen {
     private Button applyButton;
     private String firstDimensionText;
     private String secondDimensionText;
+    private String swingArcText;
     private int sofaSeats;
     private Button twoSeats;
     private Button threeSeats;
@@ -57,7 +58,15 @@ final class FurnitureAppearanceScreen extends Screen {
         color = FurnitureAppearance.Palette.byIndex(open.color());
         colorPage = color.ordinal() / COLORS_PER_PAGE;
         firstDimensionText = Integer.toString(open.firstDimension());
-        secondDimensionText = Integer.toString(open.secondDimension());
+        if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+            var size = GardenSwing.Layout.fromMenu(open.firstDimension(), open.secondDimension());
+            if (size == null) size = GardenSwing.DEFAULT_LAYOUT;
+            firstDimensionText = Integer.toString(size.width());
+            secondDimensionText = Integer.toString(size.height());
+            swingArcText = Integer.toString(size.arc());
+        } else {
+            secondDimensionText = Integer.toString(open.secondDimension());
+        }
         sofaSeats = open.firstDimension();
     }
 
@@ -101,6 +110,13 @@ final class FurnitureAppearanceScreen extends Screen {
                 secondDimensionText = value;
                 updatePreview();
             });
+        } else if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+            addDimension(x + 122, y + 178, 22, 1, "garden_swing.width", firstDimensionText,
+                value -> firstDimensionText = value);
+            addDimension(x + 184, y + 178, 22, 1, "garden_swing.height", secondDimensionText,
+                value -> secondDimensionText = value);
+            addDimension(x + 260, y + 178, 26, 2, "garden_swing.arc", swingArcText,
+                value -> swingArcText = value);
         } else if (isSofa()) {
             twoSeats = sofaSizeButton(x + 90, y + 175, 2);
             threeSeats = sofaSizeButton(x + 192, y + 175, 3);
@@ -159,7 +175,7 @@ final class FurnitureAppearanceScreen extends Screen {
         return switch (kind) {
             case DINING_TABLE -> DINING_DIMENSION_ROW_HEIGHT;
             case MODERN_SOFA -> SOFA_DIMENSION_ROW_HEIGHT;
-            case CURTAIN, FIREPLACE, TELEVISION -> WIDTH_HEIGHT_ROW;
+            case CURTAIN, FIREPLACE, TELEVISION, GARDEN_SWING -> WIDTH_HEIGHT_ROW;
             default -> 0;
         };
     }
@@ -195,6 +211,10 @@ final class FurnitureAppearanceScreen extends Screen {
         return value.length() == 1 ? Character.digit(value.charAt(0), 10) : -1;
     }
 
+    private int swingArc() {
+        return swingArcText != null && swingArcText.matches("[0-9]{2}") ? Integer.parseInt(swingArcText) : -1;
+    }
+
     private void updateApplyButton() {
         int first = dimension(firstDimensionText);
         int second = dimension(secondDimensionText);
@@ -203,6 +223,7 @@ final class FurnitureAppearanceScreen extends Screen {
             case CURTAIN -> Curtain.validSize(first) && Curtain.validSize(second);
             case FIREPLACE -> Fireplace.validDimensions(first, second);
             case TELEVISION -> Television.validSize(first, second);
+            case GARDEN_SWING -> GardenSwing.Layout.valid(first, second, swingArc());
             default -> true;
         };
     }
@@ -264,7 +285,12 @@ final class FurnitureAppearanceScreen extends Screen {
         } else {
             drawItem(graphics, preview, x + 188, y + 91, 4.8f);
         }
-        if (isVerticalFurniture() || isTelevision()) {
+        if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+            graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.width"), x + 90, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.height"), x + 152, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.arc"), x + 214, y + 183, 0xffd4e0d6, false);
+            graphics.${hudText}(font, Component.translatable(PREFIX + "garden_swing.limits"), x + 90, y + 197, 0xff9aaa9e, false);
+        } else if (isVerticalFurniture() || isTelevision()) {
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".width"), x + 90, y + 183, 0xffd4e0d6, false);
             graphics.${hudText}(font, Component.translatable(PREFIX + kind.id + ".height"), x + 168, y + 183, 0xffd4e0d6, false);
             var limits = switch (kind) {
@@ -374,8 +400,15 @@ final class FurnitureAppearanceScreen extends Screen {
 
     private void apply() {
         if (ClientPlayNetworking.canSend(FurnitureAppearance.Apply.TYPE)) {
+            int first = isSofa() ? sofaSeats : dimension(firstDimensionText);
+            int second = dimension(secondDimensionText);
+            if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+                int arc = swingArc();
+                if (!GardenSwing.Layout.valid(first, second, arc)) return;
+                second = new GardenSwing.Layout(first, second, arc).heightAndArc();
+            }
             ClientPlayNetworking.send(new FurnitureAppearance.Apply(open.pos(), style, color.ordinal(),
-                isSofa() ? sofaSeats : dimension(firstDimensionText), dimension(secondDimensionText)));
+                first, second));
             onClose();
         }
     }

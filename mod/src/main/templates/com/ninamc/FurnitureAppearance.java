@@ -242,18 +242,24 @@ final class FurnitureAppearance {
 
     static void openSwing(ServerPlayer player, GardenSwing swing) {
         if (swing.canCustomize(player)) {
-            openEntity(player, swing, Kind.GARDEN_SWING, swing.style(), swing.palette());
+            var size = swing.layout();
+            openEntity(player, swing, Kind.GARDEN_SWING, swing.style(), swing.palette(), size.width(), size.heightAndArc());
         }
     }
 
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
+        openEntity(player, entity, kind, style, palette, 0, 0);
+    }
+
+    private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette,
+                                   int firstDimension, int secondDimension) {
         if (!ServerPlayNetworking.canSend(player, Open.TYPE)) {
             return;
         }
         var pos = entity.blockPosition();
         ((AttachmentTarget) player).setAttached(EDITING, new Editing((ServerLevel) player.level(), pos, pos, kind,
             null, null, null, entity));
-        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), style, palette.ordinal(), 0, 0));
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), style, palette.ordinal(), firstDimension, secondDimension));
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel level, BlockPos pos) {
@@ -281,8 +287,8 @@ final class FurnitureAppearance {
             return;
         }
         if (editing.entity instanceof GardenSwing swing) {
-            if (swing.canCustomize(player)) {
-                swing.setAppearance(request.style, palette);
+            var size = GardenSwing.Layout.fromMenu(request.firstDimension, request.secondDimension);
+            if (swing.applyLayout(player, size, request.style, palette)) {
                 remember(player, kind, request.style, palette);
             }
             return;

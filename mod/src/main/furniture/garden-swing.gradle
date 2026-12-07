@@ -33,7 +33,7 @@ ext.generateSwingResources = { options, writeJson, selection ->
     display.thirdperson_lefthand = display.thirdperson_righthand
     display.firstperson_lefthand = display.firstperson_righthand
 
-    def parts = [full: [], frame: [], seat: []]
+    def parts = [full: [], frame: [], seat: [], ropes: []]
     design.styles.eachWithIndex { style, index ->
         boolean metal = style == 'slatted'
         boolean upholstered = style == 'cushioned'
@@ -58,10 +58,11 @@ ext.generateSwingResources = { options, writeJson, selection ->
         }
 
         def seat = []
+        def ropes = []
         for (double x : [1.65, 14.35]) {
             def suspension = metal ? 'fittings' : 'rope'
-            seat.add(box([x - 0.24, 9.65, 7.75], [x + 0.24, 32, 8.25], suspension))
-            seat.add(box([x - 0.57, 29.5, 7.45], [x + 0.57, 31.1, 8.55], 'fittings'))
+            ropes.add(box([x - 0.24, 9.65, 7.75], [x + 0.24, 32, 8.25], suspension))
+            ropes.add(box([x - 0.57, 29.5, 7.45], [x + 0.57, 31.1, 8.55], 'fittings'))
             seat.add(box([x - 0.50, 9.82, 7.48], [x + 0.50, 10.66, 8.52], 'fittings'))
         }
 
@@ -86,7 +87,7 @@ ext.generateSwingResources = { options, writeJson, selection ->
             seat.add(box([0.82, 8.62, 3.22], [15.18, 9.08, 11.23], 'timber', 0))
         }
 
-        [full: frame + seat, frame: frame, seat: seat].each { part, elements ->
+        [full: frame + ropes + seat, frame: frame, seat: seat, ropes: ropes].each { part, elements ->
             def path = "${asset}/${style}/${part}"
             def model = [textures: textures, elements: elements]
             if (part == 'full') {
