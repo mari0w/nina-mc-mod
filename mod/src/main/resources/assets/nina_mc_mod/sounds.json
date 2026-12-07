@@ -50,5 +50,23 @@
   "xiaobai.sniff": {
     "subtitle": "subtitles.nina_mc_mod.xiaobai.sniff",
     "sounds": ["nina_mc_mod:xiaobai/sniff"]
+  },
+  "nightmare.entrance": {
+    "sounds": [
+      "nina_mc_mod:nightmare/entrance"
+    ]
+  },
+  "nightmare.battle": {
+    "sounds": [
+      {
+        "name": "nina_mc_mod:nightmare/battle",
+        "stream": true
+      }
+    ]
+  },
+  "nightmare.victory": {
+    "sounds": [
+      "nina_mc_mod:nightmare/victory"
+    ]
   }
 }
