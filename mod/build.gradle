@@ -58,6 +58,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         garlandRainbowRgb: garlandRainbowRgb,
         televisionVideoRenderer: sdlInput ? 'TelevisionVideoRenderer.register();' : '',
         garlandClientRenderer: sdlInput ? 'GarlandRenderer.register();' : '',
+        christmasTreeModelResolver: sdlInput
+            ? "ChristmasTreeModels.register(${christmasTreeWideModelStart - 1}, new String[] { ${christmasTreeEmptyModels} });"
+            : '',
         blanketClientRenderer: sdlInput ? 'BabyBlanketRenderer.register();' : '',
         neonGarlandCodec: sdlInput ? '' : '''
     @Override
@@ -205,6 +208,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         christmasTreeParts: christmasTreeParts,
         christmasTreeLayouts: christmasTreeLayouts,
         christmasTreeOutlines: christmasTreeOutlines,
+        christmasTreeWideShapes: christmasTreeWideShapes,
+        christmasTreeWideStart: christmasTreeWideStart,
+        christmasTreeWideModelStart: christmasTreeWideModelStart,
         christmasTreeMaxHeight: christmasTreeMaxHeight,
         furnitureBedStyles: furnitureStyles('furniture_bed'),
         furnitureBedWidths: furnitureBedWidths,
@@ -370,7 +376,7 @@ dependencies {
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (sdlInput) {
-        add(fabricDependency, fabricApi.module('fabric-creative-tab-api-v1', fabricApiVersion))
+        add(fabricDependency, fabricApi.module('fabric-model-loading-api-v1', fabricApiVersion))
     }
     if (remapped) {
         mappings loom.officialMojangMappings()

@@ -71,13 +71,13 @@ ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.st
 
 def treeFile = file('src/main/furniture/christmas_tree.json')
 def tree = new JsonSlurper().parse(treeFile)
-// A tall tree reuses its four-block crown and a small set of tapered branch models.
+// Keep the published part IDs and models for narrow trees already in worlds.
 def treeMinHeight = 4
 def treeMaxHeight = 12
 def treeBands = [1.0, 0.96, 0.92]
 def bandCells = (-1..1).collectMany { x -> (-1..1).collect { z -> [x, 0, z] } }
 def treeParts = tree.parts.withIndex().collect { part, model ->
-    [offset: part.take(3), model: model, height: treeMinHeight]
+    [offset: part.take(3), model: model, height: treeMinHeight, layout: 0]
 }
 def treeLayouts = [(0..<tree.parts.size()).toList()]
 (treeMinHeight + 1..treeMaxHeight).each { height ->
@@ -88,21 +88,16 @@ def treeLayouts = [(0..<tree.parts.size()).toList()]
         def cells = [[0, 0, 0]] + bandCells.findAll { it != [0, 0, 0] }
         cells.each { cell ->
             parts.add([offset: [cell[0], row, cell[2]], model: tree.parts.size() + band * bandCells.size() + bandCells.indexOf(cell),
-                height: height])
+                height: height, layout: treeLayouts.size()])
         }
     }
     tree.parts.withIndex().each { part, model ->
-        parts.add([offset: [part[0], part[1] + extra, part[2]], model: model, height: height])
+        parts.add([offset: [part[0], part[1] + extra, part[2]], model: model, height: height, layout: treeLayouts.size()])
     }
     treeLayouts.add((treeParts.size()..<(treeParts.size() + parts.size())).toList())
     treeParts.addAll(parts)
 }
 
-ext.christmasTreeMaxHeight = treeMaxHeight
-ext.christmasTreeLayouts = treeLayouts.collect { "{ ${it.join(', ')} }" }.join(",\n        ")
-ext.christmasTreeParts = treeParts.collect { part ->
-    "new Part(${part.offset.join(', ')}, ${part.model}, ${part.height})"
-}.join(",\n        ")
 def treeOutlines = tree.parts.collect { it[3] }
 treeBands.each { scale ->
     bandCells.each { cell ->
@@ -111,7 +106,126 @@ treeBands.each { scale ->
         treeOutlines.add(options.furniture.christmas_tree.styles.collectEntries { [(it): bounds] })
     }
 }
-ext.christmasTreeOutlines = treeOutlines.collect { outlines ->
+// The tall forms scale the complete tree. Split long cuboids into smaller cells so
+// existing decorations, orientation and the full tapered outline survive the scale.
+def rotateTreeVector = { List vector, List sine, List cosine ->
+    def (x, y, z) = vector
+    def nx = x * cosine[1] + (y * sine[0] + z * cosine[0]) * sine[1]
+    def ny = y * cosine[0] - z * sine[0]
+    def nz = (y * sine[0] + z * cosine[0]) * cosine[1] - x * sine[1]
+    [nx * cosine[2] - ny * sine[2], nx * sine[2] + ny * cosine[2], nz]
+}
+def wideTreeModels = [:]
+def emptyTreeModel = treeOutlines.size()
+treeOutlines.add([:])
+(treeMinHeight + 1..treeMaxHeight).each { height ->
+    def meshes = [:]
+    def occupied = [:]
+    double scale = height / (double) treeMinHeight
+    options.furniture.christmas_tree.styles.each { style ->
+        def cells = [:]
+        // Keep the main branches and decorations. Minute foliage and wire do not need
+        // to be baked into every combination of height, style and palette.
+        tree.styles[style].findAll { box ->
+            String material = box[9]
+            boolean foliage = material.startsWith('pine') || material.startsWith('spruce')
+                || material in ['blue_fir', 'blue_tip', 'blue_shadow']
+            double thickness = box.subList(3, 6).min()
+            int variation = Math.floorMod(Math.round((float) (box[0] * 17 + box[1] * 31 + box[2] * 13)), 3)
+            if (material == 'wire') {
+                return false
+            }
+            if (box[1] >= 48 || tree.emissive.contains(material) || material.startsWith('bark')) {
+                return true
+            }
+            return foliage ? thickness >= 2.6 || thickness >= 1.6 && variation == 0 : variation != 0
+        }.each { box ->
+            def center = [8 + (box[0] - 8) * scale, box[1] * scale, 8 + (box[2] - 8) * scale]
+            def dimensions = box.subList(3, 6).collect { it * scale }
+            def rotation = box.subList(6, 9)
+            def sine = rotation.collect { Math.sin(Math.toRadians(it)) }
+            def cosine = rotation.collect { Math.cos(Math.toRadians(it)) }
+            def counts = dimensions.collect { (int) Math.ceil(it / 30) }
+            def size = (0..2).collect { dimensions[it] / counts[it] }
+            def axes = (0..2).collect { axis -> rotateTreeVector((0..2).collect { it == axis ? 1 : 0 }, sine, cosine) }
+            def extent = (0..2).collect { axis -> (0..2).sum { Math.abs(axes[it][axis]) * size[it] / 2 } }
+            (0..<counts[0]).each { x ->
+                (0..<counts[1]).each { y ->
+                    (0..<counts[2]).each { z ->
+                        def grid = [x, y, z]
+                        def offset = rotateTreeVector((0..2).collect { (grid[it] + 0.5) * size[it] - dimensions[it] / 2 },
+                            sine, cosine)
+                        def midpoint = (0..2).collect { center[it] + offset[it] }
+                        def low = (0..2).collect { midpoint[it] - extent[it] }
+                        def high = (0..2).collect { midpoint[it] + extent[it] }
+                        def cell = midpoint.collect { (int) Math.floor(it / 16) }
+                        cell[1] = Math.clamp(cell[1], 0, height - 1)
+                        cells.computeIfAbsent(cell) { [] }.add(midpoint + size + rotation + [box[9]])
+                        def first = low.collect { (int) Math.floor((it + 0.0001) / 16) }
+                        def last = high.collect { (int) Math.floor((it - 0.0001) / 16) }
+                        first[1] = Math.clamp(first[1], 0, height - 1)
+                        last[1] = Math.clamp(last[1], 0, height - 1)
+                        (first[0]..last[0]).each { bx ->
+                            (first[1]..last[1]).each { by ->
+                                (first[2]..last[2]).each { bz ->
+                                    def pos = [bx, by, bz]
+                                    def bounds = (0..2).collect { Math.max(0, low[it] - pos[it] * 16) } +
+                                        (0..2).collect { Math.min(16, high[it] - pos[it] * 16) }
+                                    if ((0..2).every { bounds[it + 3] > bounds[it] }) {
+                                        def previous = occupied.computeIfAbsent(pos) { [:] }
+                                        def outline = previous[style]
+                                        previous[style] = outline == null ? bounds
+                                            : (0..2).collect { Math.min(outline[it], bounds[it]) } +
+                                                (3..5).collect { Math.max(outline[it], bounds[it]) }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        meshes[style] = cells
+    }
+    def root = [0, 0, 0]
+    def positions = [root] + occupied.keySet().findAll { it != root }.sort { a, b ->
+        (a[1] <=> b[1]) ?: (a[0] <=> b[0]) ?: (a[2] <=> b[2])
+    }
+    int begin = treeParts.size()
+    positions.each { pos ->
+        def pieces = meshes.collectEntries { style, cells -> [(style): cells[pos] ?: []] }
+        int model = treeOutlines.size()
+        treeOutlines.add(occupied[pos])
+        wideTreeModels[model] = [position: pos, pieces: pieces]
+        treeParts.add([offset: pos, model: model, height: height, layout: treeLayouts.size()])
+    }
+    treeLayouts.add((begin..<treeParts.size()).toList())
+}
+
+ext.christmasTreeMaxHeight = treeMaxHeight
+ext.christmasTreeLayouts = treeLayouts.collect { "{ ${it.join(', ')} }" }.join(",\n        ")
+// Keep the table in one compact constant to avoid large JVM initializer methods.
+def tableLiterals = { rows ->
+    rows.collate(150).collect { group -> '"' + group.join(';') + '"' }.join(',\n        ')
+}
+ext.christmasTreeParts = tableLiterals(treeParts.collect { part ->
+    (part.offset + [part.model, part.height, part.layout]).join(',')
+})
+ext.christmasTreeWideStart = treeMaxHeight - treeMinHeight + 1
+
+def treeShape = { bounds -> bounds.collect { Math.round(it * 100) / 100.0 }.join(',') }
+ext.christmasTreeWideShapes = tableLiterals(wideTreeModels.collect { model, unused ->
+    def all = treeOutlines[model].values()
+    def bounds = (0..2).collect { axis -> all.collect { it[axis] }.min() } +
+        (3..5).collect { axis -> all.collect { it[axis] }.max() }
+    treeShape(bounds)
+})
+ext.christmasTreeWideModelStart = emptyTreeModel + 1
+ext.christmasTreeEmptyModels = options.furniture.christmas_tree.styles.collect { style ->
+    def missing = wideTreeModels.findAll { model, cell -> cell.pieces[style].isEmpty() }.keySet()
+    '"' + missing.join(',') + '"'
+}.join(', ')
+ext.christmasTreeOutlines = treeOutlines.take(emptyTreeModel).collect { outlines ->
     def shapes = options.furniture.christmas_tree.styles.collect { style ->
         def bounds = outlines[style]
         bounds == null ? 'Shapes.empty()' : "box(${bounds.join(', ')})"
@@ -569,6 +683,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
         def treeId = 'christmas_tree'
         def treeVariants = []
+        def useTreeResolver = project.providers.gradleProperty('mcVersion').orElse(rootProject.defaultMinecraftVersion).get() == '26.3'
         def partsByModel = (0..<treeParts.size()).groupBy { treeParts[it].model }
         def treeChoices = []
         def directions = ['east', 'west', 'up', 'down', 'south', 'north']
@@ -599,18 +714,22 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             result
         }
 
+        def treeTexturesModel = "block/furniture/${treeId}/textures"
+        def treeTextures = [atlas: atlases.original, particle: atlases.original] + bulbTextures
+        writeJson("models/${treeTexturesModel}", [textures: treeTextures])
+        def treeParent = "nina_mc_mod:${treeTexturesModel}"
         options.furniture[treeId].styles.eachWithIndex { style, styleIndex ->
             def elements = tree.styles[style]
             def byPart = elements.groupBy { box ->
                 box.take(3).collect { (int) Math.floor(it / 16) }
             }
             def base = "block/furniture/${treeId}/${style}"
-            def textures = [atlas: atlases.original, particle: atlases.original] + bulbTextures
+            def textures = treeTextures
             tree.parts.eachWithIndex { part, index ->
                 def coord = part.take(3)
                 def origin = coord.collect { it * 16 }
                 def pieces = (byPart[coord] ?: []).collect { modelElement(it, origin, false) }
-                writeJson("models/${base}/part_${index}", [textures: textures, elements: pieces])
+                writeJson("models/${base}/part_${index}", [parent: treeParent, elements: pieces])
             }
             treeBands.eachWithIndex { scale, band ->
                 // Reuse the original lower branches, without their smallest needles, for the added tiers.
@@ -632,9 +751,19 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 bandCells.eachWithIndex { cell, index ->
                     def pieces = (byCell[cell] ?: []).collect { modelElement(it, cell.collect { it * 16 }, false) }
                     int model = tree.parts.size() + band * bandCells.size() + index
-                    writeJson("models/${base}/part_${model}", [textures: textures, elements: pieces])
+                    writeJson("models/${base}/part_${model}", [parent: treeParent, elements: pieces])
                 }
             }
+            def widePieces = wideTreeModels.findAll { model, cell -> !cell.pieces[style].isEmpty() }
+            widePieces.each { model, cell ->
+                def origin = cell.position.collect { it * 16 }
+                def pieces = cell.pieces[style].collect { modelElement(it, origin, false) }
+                writeJson("models/${base}/part_${model}", [parent: treeParent, elements: pieces])
+            }
+            writeJson("models/${base}/part_${emptyTreeModel}", [parent: treeParent, elements: []])
+            def modelAliases = partsByModel.groupBy { model, parts ->
+                model >= emptyTreeModel && !widePieces.containsKey(model) ? emptyTreeModel : model
+            }.collectEntries { model, entries -> [(model): entries.values().flatten()] }
             def icon = "item/furniture/${treeId}/${style}"
             writeJson("models/${icon}", [textures: textures,
                 elements: elements.collect { modelElement(it, [], true) },
@@ -648,16 +777,20 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         textures: [atlas: atlases[palette.id], particle: atlases[palette.id]]])
                     "nina_mc_mod:${target}".toString()
                 }
-                partsByModel.each { index, parts ->
+                modelAliases.each { index, parts ->
                     def model = modelFor("${base}/part_${index}", "${base}/${palette.id}/part_${index}")
-                    treeVariants.add([when: [color: palette.id, style: styleIndex.toString(), part: parts.join('|')],
-                        apply: [model: model]])
+                    if (!useTreeResolver) {
+                        treeVariants.add([when: [color: palette.id, style: styleIndex.toString(), part: parts.join('|')],
+                            apply: [model: model]])
+                    }
                 }
                 [when: palette.id, model: [type: 'minecraft:model', model: modelFor(icon, "${icon}/${palette.id}")]]
             }
             treeChoices.add([when: styleIndex.toString(), model: selection('color', choices, choices.first().model)])
         }
-        writeJson("blockstates/${treeId}", [multipart: treeVariants])
+        if (!useTreeResolver) {
+            writeJson("blockstates/${treeId}", [multipart: treeVariants])
+        }
         writeJson("items/${treeId}", [model: selection('style', treeChoices, treeChoices.first().model)])
     }
 }

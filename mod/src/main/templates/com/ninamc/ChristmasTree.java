@@ -1,5 +1,6 @@
 package com.ninamc;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 
@@ -50,9 +51,20 @@ final class ChristmasTree extends Block {
     private static final VoxelShape[][] OUTLINES = {
         ${christmasTreeOutlines}
     };
-    private static final Part[] PARTS = {
+    private static final int WIDE_LAYOUT_START = ${christmasTreeWideStart};
+    private static final int WIDE_MODEL_START = ${christmasTreeWideModelStart};
+    private static final Part[] PARTS = Arrays.stream(rows(
         ${christmasTreeParts}
-    };
+    )).map(row -> {
+        var values = Arrays.stream(row.split(",")).mapToInt(Integer::parseInt).toArray();
+        return new Part(values[0], values[1], values[2], values[3], values[4], values[5]);
+    }).toArray(Part[]::new);
+    private static final VoxelShape[] WIDE_OUTLINES = Arrays.stream(rows(
+        ${christmasTreeWideShapes}
+    )).map(row -> {
+        var v = Arrays.stream(row.split(",")).mapToDouble(Double::parseDouble).toArray();
+        return box(v[0], v[1], v[2], v[3], v[4], v[5]);
+    }).toArray(VoxelShape[]::new);
     private static final IntegerProperty PART = IntegerProperty.create("part", 0, PARTS.length - 1);
     private static final VoxelShape TRUNK = box(4.66, 0, 4.66, 11.34, 10.33, 11.34);
     private static final VoxelShape TALL_TRUNK = box(4.66, 0, 4.66, 11.34, 16, 11.34);
@@ -107,8 +119,20 @@ final class ChristmasTree extends Block {
         return PARTS[state.getValue(PART)].height;
     }
 
-    private static int[] layout(int height) {
-        return LAYOUTS[height - MIN_HEIGHT];
+    private static String[] rows(String... groups) {
+        return String.join(";", groups).split(";");
+    }
+
+    private static int wideLayout(int height) {
+        return height == MIN_HEIGHT ? 0 : WIDE_LAYOUT_START + height - MIN_HEIGHT - 1;
+    }
+
+    static int modelPart(BlockState state) {
+        return PARTS[state.getValue(PART)].model;
+    }
+
+    private static int layout(BlockState state) {
+        return PARTS[state.getValue(PART)].layout;
     }
 
     @Override
@@ -118,7 +142,7 @@ final class ChristmasTree extends Block {
         var player = context.getPlayer();
         var data = context.getItemInHand().get(DataComponents.CUSTOM_DATA);
         int height = data == null ? MIN_HEIGHT : data.copyTag().getIntOr("height", MIN_HEIGHT);
-        var parts = layout(validHeight(height) ? height : MIN_HEIGHT);
+        var parts = LAYOUTS[wideLayout(validHeight(height) ? height : MIN_HEIGHT)];
         if (!level.getBlockState(root.below()).isFaceSturdy(level, root.below(), Direction.UP)) {
             return null;
         }
@@ -134,7 +158,7 @@ final class ChristmasTree extends Block {
     @Override
     public void setPlacedBy(Level level, BlockPos root, BlockState state, LivingEntity placer, ItemStack stack) {
         if (level instanceof ServerLevel) {
-            var parts = layout(height(state));
+            var parts = LAYOUTS[layout(state)];
             for (int offset = 1; offset < parts.length; offset++) {
                 int index = parts[offset];
                 level.setBlock(PARTS[index].at(root), state.setValue(PART, index), UPDATE_PART);
@@ -158,7 +182,7 @@ final class ChristmasTree extends Block {
             return;
         }
         var root = root(pos, state);
-        var parts = layout(height(state));
+        var parts = LAYOUTS[layout(state)];
         if (!pos.equals(root) && !isPart(level.getBlockState(root), parts[0])) {
             return;
         }
@@ -205,13 +229,23 @@ final class ChristmasTree extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return OUTLINES[PARTS[state.getValue(PART)].model][state.getValue(KIND.style)];
+        int model = modelPart(state);
+        return model >= WIDE_MODEL_START ? WIDE_OUTLINES[model - WIDE_MODEL_START]
+            : OUTLINES[model][state.getValue(KIND.style)];
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var part = PARTS[state.getValue(PART)];
         if (part.x == 0 && part.z == 0) {
+            if (part.layout >= WIDE_LAYOUT_START) {
+                double scale = part.height / (double) MIN_HEIGHT;
+                double top = Math.min(16, 10.33 * scale - part.y * 16);
+                if (top > 0) {
+                    return top == 16 ? TALL_TRUNK : box(4.66, 0, 4.66, 11.34, top, 11.34);
+                }
+                return Shapes.empty();
+            }
             if (part.y < part.height - MIN_HEIGHT) {
                 return TALL_TRUNK;
             }
@@ -238,7 +272,7 @@ final class ChristmasTree extends Block {
             var anchor = root(pos, state);
             int style = (state.getValue(kind.style) + 1) % kind.styles.size();
             var palette = state.getValue(FurnitureAppearance.COLOR);
-            if (configure(viewer, world, anchor, height(state), style, palette)) {
+            if (applyLayout(viewer, world, anchor, layout(state), style, palette)) {
                 FurnitureAppearance.rememberApplied(viewer, kind, anchor, style, palette);
             }
         }
@@ -247,12 +281,17 @@ final class ChristmasTree extends Block {
 
     static boolean configure(ServerPlayer player, ServerLevel level, BlockPos root, int height, int style,
                              FurnitureAppearance.Palette color) {
+        return validHeight(height) && applyLayout(player, level, root, wideLayout(height), style, color);
+    }
+
+    private static boolean applyLayout(ServerPlayer player, ServerLevel level, BlockPos root, int target, int style,
+                                       FurnitureAppearance.Palette color) {
         var base = level.getBlockState(root);
-        if (!validHeight(height) || !base.is(BLOCK) || !root.equals(root(root, base))) {
+        if (!base.is(BLOCK) || !root.equals(root(root, base))) {
             return false;
         }
-        var previous = layout(height(base));
-        var replacement = layout(height);
+        var previous = LAYOUTS[layout(base)];
+        var replacement = LAYOUTS[target];
         var remaining = new HashSet<BlockPos>();
         for (int index : previous) {
             var pos = PARTS[index].at(root);
@@ -282,7 +321,7 @@ final class ChristmasTree extends Block {
         return true;
     }
 
-    private record Part(int x, int y, int z, int model, int height) {
+    private record Part(int x, int y, int z, int model, int height, int layout) {
         BlockPos at(BlockPos root) {
             return root.offset(x, y, z);
         }
