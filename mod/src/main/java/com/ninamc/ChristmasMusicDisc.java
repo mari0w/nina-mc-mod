@@ -14,15 +14,22 @@ final class ChristmasMusicDisc {
     }
 
     static void register() {
-        var soundId = Platform.id("music_disc.jingle_bells");
+        var jingleBells = registerDisc("jingle_bells");
+        var silentNight = registerDisc("silent_night");
+        var tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("tools_and_utilities"));
+        CreativeModeTabEvents.modifyOutputEvent(tab).register(output -> {
+            output.accept(jingleBells);
+            output.accept(silentNight);
+        });
+    }
+
+    private static Item registerDisc(String name) {
+        var soundId = Platform.id("music_disc." + name);
         Registry.register(BuiltInRegistries.SOUND_EVENT, soundId, SoundEvent.createVariableRangeEvent(soundId));
 
-        var song = ResourceKey.create(Registries.JUKEBOX_SONG, Platform.id("jingle_bells"));
-        var key = ResourceKey.create(Registries.ITEM, Platform.id("music_disc_jingle_bells"));
-        var item = Registry.register(BuiltInRegistries.ITEM, key,
+        var song = ResourceKey.create(Registries.JUKEBOX_SONG, Platform.id(name));
+        var key = ResourceKey.create(Registries.ITEM, Platform.id("music_disc_" + name));
+        return Registry.register(BuiltInRegistries.ITEM, key,
             new Item(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(song)));
-
-        var tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("tools_and_utilities"));
-        CreativeModeTabEvents.modifyOutputEvent(tab).register(output -> output.accept(item));
     }
 }

@@ -1,0 +1,8 @@
+{
+  "comparator_output": 13,
+  "description": {
+    "translate": "jukebox_song.nina_mc_mod.silent_night"
+  },
+  "length_in_seconds": 57.39,
+  "sound_event": "nina_mc_mod:music_disc.silent_night"
+}

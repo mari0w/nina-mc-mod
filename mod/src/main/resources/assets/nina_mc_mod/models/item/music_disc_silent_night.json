@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/template_music_disc",
+  "textures": {
+    "layer0": "nina_mc_mod:item/music_disc_silent_night"
+  }
+}

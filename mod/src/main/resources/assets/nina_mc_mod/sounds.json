@@ -7,6 +7,14 @@
       }
     ]
   },
+  "music_disc.silent_night": {
+    "sounds": [
+      {
+        "name": "nina_mc_mod:records/silent_night",
+        "stream": true
+      }
+    ]
+  },
   "piano.upright": {
     "subtitle": "subtitles.nina_mc_mod.piano.upright",
     "sounds": [
