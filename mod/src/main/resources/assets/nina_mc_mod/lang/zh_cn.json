@@ -1,4 +1,9 @@
 {
+  "block.nina_mc_mod.wall_closet": "壁橱",
+  "nina_mc_mod.furniture.wall_closet.flush": "奶油平板门",
+  "nina_mc_mod.furniture.wall_closet.louver": "原木百叶门",
+  "nina_mc_mod.furniture.wall_closet.ribbed_glass": "长虹玻璃门",
+  "nina_mc_mod.furniture.wall_closet.open_shelf": "开放层架",
   "block.nina_mc_mod.study_desk": "书桌",
   "item.nina_mc_mod.office_chair": "转椅",
   "entity.nina_mc_mod.office_chair": "转椅",

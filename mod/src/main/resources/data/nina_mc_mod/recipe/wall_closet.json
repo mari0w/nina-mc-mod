@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PTP",
+    "PBP",
+    "PTP"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "T": "#minecraft:wooden_trapdoors",
+    "B": "minecraft:barrel"
+  },
+  "result": {
+    "id": "nina_mc_mod:wall_closet",
+    "count": 1
+  }
+}

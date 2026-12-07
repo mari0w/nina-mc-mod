@@ -21,7 +21,8 @@
     "NinaPortraitBlitMixin",
     "NinaWardrobeSkinMixin",
     "NinaWardrobeRendererMixin",
-    "NinaWardrobeBabyModelMixin"
+    "NinaWardrobeBabyModelMixin",
+    "NinaBabyHumanoidModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

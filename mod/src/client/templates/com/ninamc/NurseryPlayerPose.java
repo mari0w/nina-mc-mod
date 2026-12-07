@@ -36,6 +36,10 @@ public final class NurseryPlayerPose {
         state.isCrouching = false;
     }
 
+    static boolean isResting(${wardrobeAvatarState} state) {
+        return ((FabricRenderState) state).getData(REST) != null;
+    }
+
     public static boolean rotate(PoseStack poses, ${wardrobeAvatarState} state) {
         var rest = ((FabricRenderState) state).getData(REST);
         if (rest == null) {
