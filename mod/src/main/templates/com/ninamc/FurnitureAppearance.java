@@ -549,7 +549,8 @@ final class FurnitureAppearance {
         OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false),
         BABY_CRIB("baby_crib", null, List.of(${babyCribStyles}), false),
         ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false),
-        SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false);
+        SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false),
+        WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true);
 
         final String id;
         private final Supplier<Block> block;

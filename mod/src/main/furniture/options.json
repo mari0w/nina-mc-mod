@@ -61,6 +61,9 @@
       "styles": ["black_glass", "frosted_cream", "oak_lattice", "walnut_panel"],
       "tints": { "frame": ["washbasin_oak", 0] }
     },
+    "wall_closet": {
+      "styles": ["flush", "louver", "ribbed_glass", "open_shelf"]
+    },
     "nightstand": {
       "styles": ["oak_drawers", "cream_arch", "walnut_vintage", "open_shelf"],
       "tints": { "body": ["washbasin_oak", 0], "front": ["washbasin_porcelain", 5] }

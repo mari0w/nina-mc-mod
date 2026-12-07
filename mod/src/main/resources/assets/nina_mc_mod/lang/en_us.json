@@ -1,4 +1,9 @@
 {
+  "block.nina_mc_mod.wall_closet": "Wall Closet",
+  "nina_mc_mod.furniture.wall_closet.flush": "Flush-Panel Closet",
+  "nina_mc_mod.furniture.wall_closet.louver": "Louvered Closet",
+  "nina_mc_mod.furniture.wall_closet.ribbed_glass": "Ribbed Glass Closet",
+  "nina_mc_mod.furniture.wall_closet.open_shelf": "Open-Shelf Closet",
   "block.nina_mc_mod.study_desk": "Study Desk",
   "item.nina_mc_mod.office_chair": "Office Chair",
   "entity.nina_mc_mod.office_chair": "Office Chair",

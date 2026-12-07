@@ -269,7 +269,8 @@ final class FurnitureAppearanceScreen extends Screen {
         } else {
             var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.COMPUTER || kind == FurnitureAppearance.Kind.BABY_STROLLER
                 || kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR || kind == FurnitureAppearance.Kind.GARDEN_SWING
-                || kind == FurnitureAppearance.Kind.ROCKING_CHAIR || NurseryBed.supports(kind)
+                || kind == FurnitureAppearance.Kind.ROCKING_CHAIR || kind == FurnitureAppearance.Kind.WALL_CLOSET
+                || NurseryBed.supports(kind)
                 ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
                 : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
