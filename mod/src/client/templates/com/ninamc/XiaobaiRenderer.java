@@ -16,7 +16,6 @@ final class XiaobaiRenderer extends MobRenderer<XiaobaiDog, XiaobaiModel.State, 
     private static final ${identifier} AWAKE = Platform.id("textures/entity/xiaobai.png");
     private static final ${identifier} SLEEPING = Platform.id("textures/entity/xiaobai_sleeping.png");
     private final ItemModelResolver items;
-    private final ItemStack ball = new ItemStack(XiaobaiBall.item());
 
     static void register() {
         EntityRendererRegistry.register(XiaobaiDog.TYPE, XiaobaiRenderer::new);
@@ -42,7 +41,7 @@ final class XiaobaiRenderer extends MobRenderer<XiaobaiDog, XiaobaiModel.State, 
         state.sniffing = dog.isSniffing();
         state.eating = dog.isEating();
         if (dog.isCarryingBall()) {
-            items.updateForLiving(state.mouthItem, ball, ItemDisplayContext.GROUND, dog);
+            items.updateForLiving(state.mouthItem, new ItemStack(XiaobaiBall.item()), ItemDisplayContext.GROUND, dog);
         } else {
             state.mouthItem.clear();
         }
