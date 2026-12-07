@@ -138,7 +138,8 @@ final class NinaController {
         if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)) {
             if (client.hitResult instanceof EntityHitResult hit
                 && (hit.getEntity() instanceof BabyStroller || hit.getEntity() instanceof HospitalDoctor
-                    || hit.getEntity() instanceof GardenSwing || hit.getEntity() instanceof RockingChair || hit.getEntity() instanceof PlaygroundSlide)
+                    || hit.getEntity() instanceof GardenSwing || hit.getEntity() instanceof RockingChair || hit.getEntity() instanceof PlaygroundSlide
+                    || hit.getEntity() instanceof NurseryBed)
                 && ClientPlayNetworking.canSend(FurnitureAppearance.EntityRequest.TYPE)) {
                 client.setLastInputType(InputType.KEYBOARD_ARROW);
                 ClientPlayNetworking.send(new FurnitureAppearance.EntityRequest(hit.getEntity().getId()));

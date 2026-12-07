@@ -171,6 +171,14 @@
       "styles": ["spindle", "woven", "lounge"],
       "originalSwatches": ["876249", "B69A67", "D4D0BC"]
     },
+    "baby_crib": {
+      "styles": ["slatted", "paneled"],
+      "originalSwatches": ["DFC9A3", "A7AC8E"]
+    },
+    "rocking_cradle": {
+      "styles": ["linen", "woven"],
+      "originalSwatches": ["ADC2CD", "DEBB88"]
+    },
     "playground_slide": {
       "styles": ["indoor", "garden"]
     },
