@@ -34,6 +34,8 @@ def bathtubModelFile = file('src/main/furniture/bathtub.gradle')
 apply from: bathtubModelFile
 def nightstandModelFile = file('src/main/furniture/nightstand.gradle')
 apply from: nightstandModelFile
+def slidingDoorModelFile = file('src/main/furniture/sliding-door.gradle')
+apply from: slidingDoorModelFile
 
 def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
 apply from: cabinetModelFile
@@ -115,7 +117,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile, pianoModelFile, slideModelFile, nightstandModelFile, studyRoomModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile, pianoModelFile, slideModelFile, nightstandModelFile, studyRoomModelFile, slidingDoorModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -228,6 +230,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind == 'sliding_door') {
+                generateSlidingDoorResources(design, options.palettes, imagePaths, output, writeJson, selection)
+                return
+            }
             if (kind == 'bathtub') {
                 generateBathtubResources(design, options.palettes, imagePaths, writeJson, selection)
                 return
