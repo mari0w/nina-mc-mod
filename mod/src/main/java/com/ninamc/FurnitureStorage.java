@@ -49,7 +49,11 @@ final class FurnitureStorage extends BaseContainerBlockEntity {
 
     @Override
     protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
-        var type = rows == 1 ? MenuType.GENERIC_9x1 : MenuType.GENERIC_9x3;
+        var type = switch (rows) {
+            case 1 -> MenuType.GENERIC_9x1;
+            case 2 -> MenuType.GENERIC_9x2;
+            default -> MenuType.GENERIC_9x3;
+        };
         return new ChestMenu(type, id, inventory, this, rows);
     }
 
