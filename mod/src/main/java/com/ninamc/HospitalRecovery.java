@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -19,13 +20,18 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
@@ -41,6 +47,7 @@ public final class HospitalRecovery {
     private static final double LIMIT_SQUARED = 20 * 20;
     private static final int TICKS_PER_SECOND = 20;
     private static final int TREATMENT_DURATION = 30 * TICKS_PER_SECOND;
+    private static final SoundEvent CELEBRATION = SoundEvent.createVariableRangeEvent(Platform.id("hospital.celebration"));
     private static final AttributeModifier LOW_HEALTH = new AttributeModifier(
         Platform.id("hospital_low_health"), -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
     private static final AttributeModifier SLOW_WALK = new AttributeModifier(
@@ -59,6 +66,7 @@ public final class HospitalRecovery {
         HospitalBed.register();
         HospitalDoctor.register();
         HospitalVisit.register();
+        Registry.register(BuiltInRegistries.SOUND_EVENT, CELEBRATION.location(), CELEBRATION);
         AttackBlockCallback.EVENT.register((player, level, hand, pos, face) -> attackResult(player));
         AttackEntityCallback.EVENT.register((player, level, hand, target, hit) -> attackResult(player));
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !isPatient(player));
@@ -123,7 +131,8 @@ public final class HospitalRecovery {
             return;
         }
         if (confirmed) {
-            var started = new Patient(patient.bed(), false, time(player.level()) + TREATMENT_DURATION);
+            var started = new Patient(patient.bed(), false, time(player.level()) + TREATMENT_DURATION,
+                Optional.of(doctor.getUUID()));
             player.setAttached(PATIENT, started);
             showProgress(player, TREATMENT_DURATION);
         } else {
@@ -157,7 +166,7 @@ public final class HospitalRecovery {
             notice(player, "no_bed");
             return;
         }
-        player.setAttached(PATIENT, new Patient(bed, true, 0));
+        player.setAttached(PATIENT, new Patient(bed, true, 0, Optional.empty()));
         player.setAttached(BANDAGED, true);
         notice(player, "leave_bed");
     }
@@ -201,7 +210,7 @@ public final class HospitalRecovery {
             if (player.isSleeping()) {
                 return;
             }
-            patient = new Patient(bed, false, 0);
+            patient = new Patient(bed, false, 0, Optional.empty());
             player.setAttached(PATIENT, patient);
         }
 
@@ -215,7 +224,7 @@ public final class HospitalRecovery {
         if (patient.treatmentEndsAt() > 0) {
             long remaining = patient.treatmentEndsAt() - time(player.level());
             if (remaining <= 0) {
-                finish(player);
+                finish(player, patient);
             } else if (remaining % TICKS_PER_SECOND == 0) {
                 showProgress(player, (int) remaining);
             }
@@ -258,13 +267,21 @@ public final class HospitalRecovery {
         player.setAbsorptionAmount(0);
     }
 
-    private static void finish(ServerPlayer player) {
+    private static void finish(ServerPlayer player, Patient patient) {
         clear(player);
         var harmful = player.getActiveEffects().stream().map(effect -> effect.getEffect())
             .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL).toList();
         harmful.forEach(player::removeEffect);
         player.setHealth(player.getMaxHealth());
         player.sendOverlayMessage(Component.empty());
+
+        var level = player.level();
+        var soundPosition = player.blockPosition();
+        if (patient.doctor().map(level::getEntity).orElse(null) instanceof HospitalDoctor doctor && doctor.isAlive()) {
+            doctor.celebrate();
+            soundPosition = doctor.blockPosition();
+        }
+        level.playSound(null, soundPosition, CELEBRATION, SoundSource.NEUTRAL, 0.7f, 1f);
     }
 
     private static void showProgress(ServerPlayer player, int remaining) {
@@ -294,11 +311,12 @@ public final class HospitalRecovery {
         player.sendOverlayMessage(Component.translatable("nina_mc_mod.hospital." + message, arguments));
     }
 
-    record Patient(HospitalBeds.Location bed, boolean resting, long treatmentEndsAt) {
+    record Patient(HospitalBeds.Location bed, boolean resting, long treatmentEndsAt, Optional<UUID> doctor) {
         private static final Codec<Patient> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             HospitalBeds.Location.CODEC.fieldOf("bed").forGetter(Patient::bed),
             Codec.BOOL.fieldOf("resting").forGetter(Patient::resting),
-            Codec.LONG.fieldOf("treatment_ends_at").forGetter(Patient::treatmentEndsAt)
+            Codec.LONG.fieldOf("treatment_ends_at").forGetter(Patient::treatmentEndsAt),
+            UUIDUtil.CODEC.optionalFieldOf("doctor").forGetter(Patient::doctor)
         ).apply(instance, Patient::new));
     }
 }

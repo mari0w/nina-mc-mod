@@ -27,6 +27,11 @@ final class NinaSoundsTest {
         assertSounds("waystone", Set.of("waystone.charge", "waystone.arrive"));
     }
 
+    @Test
+    void hospitalCelebrationUsesLocalMonoMusicWithBothSubtitles() throws IOException {
+        assertSounds("hospital", Set.of("hospital.celebration"));
+    }
+
     private void assertSounds(String group, Set<String> expected) throws IOException {
         var sounds = json("sounds.json");
         var keys = sounds.keySet().stream().filter(key -> key.startsWith(group + ".")).collect(Collectors.toSet());

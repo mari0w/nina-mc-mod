@@ -33,6 +33,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 final class HospitalDoctor extends PathfinderMob {
+    static final int CELEBRATION_TICKS = 42;
     private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.HOSPITAL_DOCTOR;
     private static final String STYLE_KEY = "hospital_doctor_style";
     private static final String COLOR_KEY = "hospital_doctor_color";
@@ -40,6 +41,8 @@ final class HospitalDoctor extends PathfinderMob {
         SynchedEntityData.defineId(HospitalDoctor.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COLOR =
         SynchedEntityData.defineId(HospitalDoctor.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> CELEBRATION_START =
+        SynchedEntityData.defineId(HospitalDoctor.class, EntityDataSerializers.LONG);
     private static final ResourceKey<EntityType<?>> ENTITY_KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Platform.id("hospital_doctor"));
     private static final ResourceKey<Item> ITEM_KEY =
@@ -150,6 +153,15 @@ final class HospitalDoctor extends PathfinderMob {
         entityData.set(COLOR, palette.ordinal());
     }
 
+    void celebrate() {
+        entityData.set(CELEBRATION_START, level().getGameTime());
+    }
+
+    float celebrationAge(float partialTick) {
+        long start = entityData.get(CELEBRATION_START);
+        return start < 0 ? CELEBRATION_TICKS : Math.max(0, level().getGameTime() - start + partialTick);
+    }
+
     private ItemStack appearanceStack() {
         var item = new ItemStack(ITEM);
         var palette = palette();
@@ -168,6 +180,7 @@ final class HospitalDoctor extends PathfinderMob {
         super.defineSynchedData(builder);
         builder.define(STYLE, 0);
         builder.define(COLOR, FurnitureAppearance.Palette.ORIGINAL.ordinal());
+        builder.define(CELEBRATION_START, -1L);
     }
 
     @Override

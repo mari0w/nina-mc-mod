@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -23,7 +24,7 @@ final class HospitalDoctorRenderer
     }
 
     private HospitalDoctorRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.36F);
+        super(context, new DoctorModel(context.bakeLayer(ModelLayers.PLAYER)), 0.36F);
     }
 
     @Override
@@ -36,6 +37,7 @@ final class HospitalDoctorRenderer
         super.extractRenderState(doctor, state, partialTick);
         state.style = doctor.style();
         state.palette = doctor.palette();
+        state.celebrationAge = doctor.celebrationAge(partialTick);
     }
 
     @Override
@@ -60,5 +62,31 @@ final class HospitalDoctorRenderer
     static final class State extends HumanoidRenderState {
         private int style;
         private FurnitureAppearance.Palette palette = FurnitureAppearance.Palette.ORIGINAL;
+        private float celebrationAge = HospitalDoctor.CELEBRATION_TICKS;
+    }
+
+    private static final class DoctorModel extends HumanoidModel<State> {
+        private DoctorModel(ModelPart root) {
+            super(root);
+        }
+
+        @Override
+        public void setupAnim(State state) {
+            super.setupAnim(state);
+            float age = state.celebrationAge;
+            if (age >= HospitalDoctor.CELEBRATION_TICKS) {
+                return;
+            }
+            float blend = Math.min(1, Math.min(age / 5, (HospitalDoctor.CELEBRATION_TICKS - age) / 7));
+            float sway = (float) Math.sin(age * 0.34f);
+            root().yRot += 0.32f * sway * blend;
+            root().zRot += 0.09f * sway * blend;
+            root().y -= (1 - (float) Math.cos(age * 0.68f)) * 1.1f * blend;
+            head.zRot -= 0.12f * sway * blend;
+            rightArm.xRot -= (2f + 0.32f * sway) * blend;
+            leftArm.xRot -= (2f - 0.32f * sway) * blend;
+            rightArm.zRot += 0.3f * blend;
+            leftArm.zRot -= 0.3f * blend;
+        }
     }
 }
