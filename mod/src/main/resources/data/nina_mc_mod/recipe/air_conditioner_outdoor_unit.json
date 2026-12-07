@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IBI",
+    "CRC",
+    "ISI"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:iron_bars",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "nina_mc_mod:air_conditioner_outdoor_unit"
+  }
+}
