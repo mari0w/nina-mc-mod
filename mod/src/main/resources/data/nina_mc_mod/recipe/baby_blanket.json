@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["GIG", "GWG"],
+  "key": {
+    "G": "minecraft:light_gray_wool",
+    "I": "minecraft:glow_ink_sac",
+    "W": "minecraft:white_wool"
+  },
+  "result": { "id": "nina_mc_mod:baby_blanket" }
+}

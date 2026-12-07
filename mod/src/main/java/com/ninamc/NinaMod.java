@@ -71,6 +71,7 @@ public final class NinaMod implements ModInitializer {
         VillaRailing.register();
         Fireplace.register();
         BabyStroller.register();
+        BabyBlanket.register();
         Television.register();
         NeonGarland.register();
         GardenSwing.register();
