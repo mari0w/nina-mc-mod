@@ -115,6 +115,9 @@
         "hem": ["curtain_ivory", -17]
       }
     },
+    "computer": {
+      "styles": ["slim_laptop", "studio_laptop", "gaming_laptop", "all_in_one", "office_tower", "gaming_tower"]
+    },
     "television": {
       "styles": ["compact_stand", "compact_wall", "wide_stand", "wide_wall", "ultrawide_stand", "cinema_wall"]
     },

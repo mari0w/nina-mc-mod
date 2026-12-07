@@ -1,0 +1,187 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+def designs = [
+    slim_laptop:  [width: 10.8, depth: 7.8, display: 5.4, frame: 0xADB8C3, screen: 'sky'],
+    studio_laptop:[width: 12.6, depth: 8.5, display: 6.5, frame: 0xDEC5BC, screen: 'orchid'],
+    gaming_laptop:[width: 13.8, depth: 9.4, display: 6.6, frame: 0x454E5C, screen: 'arcade', gaming: true],
+    all_in_one:   [width: 13.6, display: 7.25, frame: 0xDAD9D2, screen: 'sky'],
+    office_tower: [width: 9.5, display: 6.6, frame: 0x697684, screen: 'mint', tower: true],
+    gaming_tower: [width: 9.4, display: 6.5, frame: 0x414A57, screen: 'arcade', tower: true, gaming: true]
+]
+def faces = ['north', 'south', 'east', 'west', 'up', 'down']
+def box = { x, y, z, right, top, back, String texture ->
+    [from: [x, y, z], to: [right, top, back],
+        faces: faces.collectEntries { side -> [(side): [texture: "#${texture}".toString(), uv: [0, 0, 16, 16]]] }]
+}
+def panel = { x, y, z, right, top, back, String surface, String texture, Map rotation = null ->
+    def element = box(x, y, z, right, top, back, texture)
+    element.faces = [(surface): element.faces[surface]]
+    if (rotation != null) element.rotation = rotation
+    element
+}
+def layout = { design ->
+    def body = []
+    def active = []
+    def screen = { left, bottom, front, right, top, Map rotation ->
+        def shell = box(left, bottom, front, right, top, front + 0.48, 'frame')
+        if (rotation != null) shell.rotation = rotation
+        body.add(shell)
+        body.add(panel(left + 0.36, bottom + 0.46, front - 0.012, right - 0.36, top - 0.34,
+            front - 0.012, 'north', 'off', rotation))
+        active.add(panel(left + 0.36, bottom + 0.46, front - 0.024, right - 0.36, top - 0.34,
+            front - 0.024, 'north', design.screen, rotation) + [light_emission: 14, shade: false])
+    }
+    if (design.depth != null) {
+        def left = (16 - design.width) / 2
+        def right = 16 - left
+        def front = 8 - design.depth / 2
+        def back = 16 - front
+        body.add(box(left, 0, front, right, design.gaming ? 0.8 : 0.57, back, 'frame'))
+        body.add(panel(left + 0.6, design.gaming ? 0.812 : 0.582, front + 0.32, right - 0.6,
+            design.gaming ? 0.812 : 0.582, back - 0.76, 'up', 'laptop_keys'))
+        def hinge = back - 1.15
+        def rotation = [axis: 'x', angle: 22.5, origin: [8, 0.6, hinge]]
+        screen(left + 0.12, 0.55, hinge, right - 0.12, design.display + 0.55, rotation)
+        if (design.gaming) {
+            body.add(box(left + 0.6, 0.12, front - 0.04, right - 0.6, 0.28, front + 0.03, 'dark'))
+            active.add(box(left + 0.65, 0.15, front - 0.06, right - 0.65, 0.23, front - 0.045, 'neon')
+                + [light_emission: 11, shade: false])
+        }
+        return [body: body, active: active, outline: [[left, 0, front - 0.06, right, 0.8, back],
+            [left + 0.12, 0.55, hinge - 0.24, right - 0.12, design.display + 0.58, hinge + 3.04]]]
+    }
+
+    def left = design.tower ? 0.8 : (16 - design.width) / 2
+    def right = left + design.width
+    def mid = (left + right) / 2
+    def baseWidth = design.tower ? 1.65 : 2.2
+    body.add(box(mid - baseWidth, 0, 8.9, mid + baseWidth, 0.35, 12.35, 'frame'))
+    body.add(box(mid - 0.65, 0.35, 10.2, mid + 0.65, 2.55, 11.18, 'dark'))
+    screen(left, 2.0, 9.25, right, design.display + 2.0, null)
+    def mouse = design.tower ? 10.45 : 13.45
+    def keyEdge = [right - 1.0, mouse - 0.4].min()
+    body.add(box(left + 1.35, 0, 4.6, keyEdge, 0.42, 7.5, 'frame'))
+    body.add(panel(left + 1.5, 0.432, 4.72, keyEdge - 0.15, 0.432, 7.37, 'up', 'desktop_keys'))
+    body.add(box(mouse, 0, 5.4, mouse + 1.08, 0.53, 7.35, 'dark'))
+    def outline = [[left, 2.0, 9.22, right, design.display + 2.0, 9.73],
+        [mid - baseWidth, 0, 8.9, mid + baseWidth, 2.55, 12.35],
+        [left + 1.35, 0, 4.6, mouse + 1.08, 0.53, 7.5]]
+    if (design.tower) {
+        body.add(box(11.3, 0, 8.0, 15.25, 7.15, 14.25, 'frame'))
+        body.add(panel(11.65, 0.5, 7.982, 14.89, 6.65, 7.982, 'north', design.gaming ? 'dark' : 'grille'))
+        body.add(box(12.0, 5.62, 7.94, 12.4, 5.94, 7.985, 'dark'))
+        active.add(box(12.02, 5.66, 7.925, 12.36, 5.9, 7.94, 'neon') + [light_emission: 10, shade: false])
+        if (design.gaming) {
+            ['1.65','4.72'].each { center ->
+                def y = new BigDecimal(center)
+                body.add(panel(11.92, y - 1.05, 7.963, 14.62, y + 1.05, 7.963, 'north', 'fan_off'))
+                active.add(panel(11.92, y - 1.05, 7.945, 14.62, y + 1.05, 7.945, 'north', 'fan_on')
+                    + [light_emission: 11, shade: false])
+            }
+        }
+        outline.add([11.3, 0, 7.92, 15.25, 7.15, 14.25])
+    }
+    [body: body, active: active, outline: outline]
+}
+
+ext.computerShapes = { List<String> styles ->
+    styles.collect { style ->
+        def boxes = layout(designs[style]).outline.collect { "box(${it.join(', ')})" }
+        "oriented(${boxes.join(', ')})"
+    }.join(',\n        ')
+}
+
+ext.generateComputer = { options, File output, writeJson, select ->
+    def kind = 'computer'
+    def texture = { String name, int width, int height, pixel ->
+        def image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+        for (int y = 0; y < height; y++) {
+            for (int x = 0; x < width; x++) image.setRGB(x, y, pixel(x, y) as int)
+        }
+        def path = "block/furniture/${kind}/${name}"
+        def target = new File(output, "textures/${path}.png")
+        target.parentFile.mkdirs()
+        ImageIO.write(image, 'PNG', target)
+        "nina_mc_mod:${path}".toString()
+    }
+    def solid = { String name, int rgb ->
+        texture(name, 16, 16) { x, y ->
+            int shade = (x * 11 + y * 7 + x * y) % 5 - 2
+            int value = 0
+            for (int shift : [16, 8, 0]) {
+                value |= Math.clamp((rgb >> shift & 255) + shade, 0, 255) << shift
+            }
+            value
+        }
+    }
+    def textures = [dark: solid('dark', 0x2E3844), off: solid('off', 0x0F1723), neon: solid('neon', 0x9A88FF)]
+    [laptop_keys: true, desktop_keys: false].each { name, laptop ->
+        textures[name] = texture(name, 32, 32) { x, y ->
+            int lastRow = laptop ? 17 : 29
+            if (y > 0 && y < lastRow && x > 1 && x < 30 && x % 3 != 0 && y % 3 != 0) {
+                return y % 3 == 1 ? 0x708094 : 0x485668
+            }
+            if (laptop && x >= 12 && x <= 20 && y >= 21 && y <= 29) {
+                return x in [12, 20] || y in [21, 29] ? 0x647086 : 0x546073
+            }
+            0x384352
+        }
+    }
+    textures.grille = texture('grille', 16, 16) { x, y -> x % 3 == 0 && y > 2 ? 0x536172 : 0x252D38 }
+    [fan_off: false, fan_on: true].each { name, lit ->
+        textures[name] = texture(name, 16, 16) { x, y ->
+            def radius = Math.hypot(x - 7.5, y - 7.5)
+            if (radius >= 5.4 && radius < 7) return lit ? (x + y > 15 ? 0xA384FF : 0x4CD3E3) : 0x485569
+            radius < 1.9 || radius < 5.4 && (x + y) % 5 < 2 ? 0x53617A : 0x232D3B
+        }
+    }
+    def themes = [sky: [0x294F83, 0x588EBB, 0xAADBF0], orchid: [0x754F80, 0xB884AD, 0xF7D6DE],
+        mint: [0x225A55, 0x3D9A87, 0xBDFAE1], arcade: [0x222454, 0x6338A0, 0xB99AFF]]
+    themes.each { name, rgb ->
+        textures[name] = texture(name, 64, 32) { x, y ->
+            if (y > 27) return x in [24,25,28,29,32,33,36,37] && y < 31 ? rgb[2] : 0x223145
+            if (x > 30 && x < 58 && y > 5 && y < 23) {
+                if (y < 9 || y in [12, 16, 19] && x > 34 && x < 53) return rgb[2]
+                return rgb[1]
+            }
+            if (x in [5, 6, 7] && y in [4, 5, 9, 10, 14, 15]) return rgb[2]
+            (x + y * 2 > 49) ? rgb[1] : rgb[0]
+        }
+    }
+
+    def colors = options.palettes.drop(1).collectEntries { palette ->
+        [(palette.id): solid("palette/${palette.id}", Integer.parseInt(palette.rgb, 16))]
+    }
+    def parts = []
+    def itemStyles = []
+    options.furniture[kind].styles.eachWithIndex { style, index ->
+        def design = designs[style]
+        def geometry = layout(design)
+        def base = "block/furniture/${kind}/${style}"
+        def frame = solid("${style}/frame", design.frame)
+        writeJson("models/${base}", [textures: textures + [frame: frame, particle: frame], elements: geometry.body,
+            display: [gui: [rotation: [23, 203, 0], scale: [0.94, 0.94, 0.94]]]])
+        def lit = "${base}_lit"
+        writeJson("models/${lit}", [textures: textures + [particle: textures.off], elements: geometry.active])
+        ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+            parts.add([when: [style: index.toString(), facing: facing, lit: 'true'],
+                apply: [model: "nina_mc_mod:${lit}", y: direction * 90]])
+        }
+        def colorChoices = options.palettes.collect { palette ->
+            def model = base
+            if (palette.id != 'original') {
+                model = "${base}/${palette.id}"
+                writeJson("models/${model}", [parent: "nina_mc_mod:${base}", textures: [frame: colors[palette.id], particle: colors[palette.id]]])
+            }
+            ['north', 'east', 'south', 'west'].eachWithIndex { facing, direction ->
+                parts.add([when: [style: index.toString(), facing: facing, color: palette.id],
+                    apply: [model: "nina_mc_mod:${model}", y: direction * 90]])
+            }
+            [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${model}"]]
+        }
+        itemStyles.add([when: index.toString(), model: select('color', colorChoices, colorChoices.first().model)])
+    }
+    writeJson("blockstates/${kind}", [multipart: parts])
+    writeJson("items/${kind}", [model: select('style', itemStyles, itemStyles.first().model)])
+}

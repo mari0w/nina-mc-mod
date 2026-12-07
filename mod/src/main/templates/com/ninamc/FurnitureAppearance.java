@@ -463,6 +463,7 @@ final class FurnitureAppearance {
             List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE),
         CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
         FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.STYLE),
+        COMPUTER("computer", () -> Computer.BLOCK, List.of(${computerStyles}), false),
         ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false);
 
         final String id;

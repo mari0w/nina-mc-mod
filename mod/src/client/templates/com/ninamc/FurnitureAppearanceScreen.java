@@ -261,7 +261,7 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
-            var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.BABY_STROLLER
+            var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.COMPUTER || kind == FurnitureAppearance.Kind.BABY_STROLLER
                 || kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR || kind == FurnitureAppearance.Kind.GARDEN_SWING
                 || kind == FurnitureAppearance.Kind.ROCKING_CHAIR
                 ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
