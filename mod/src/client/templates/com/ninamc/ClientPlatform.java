@@ -30,6 +30,10 @@ final class ClientPlatform {
         ${actionBar};
     }
 
+    static void registerChristmasTreeModels() {
+        ${christmasTreeModelResolver}
+    }
+
     static void registerGarlandRenderer() {
         ${garlandClientRenderer}
     }

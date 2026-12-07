@@ -58,6 +58,9 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         garlandRainbowRgb: garlandRainbowRgb,
         televisionVideoRenderer: sdlInput ? 'TelevisionVideoRenderer.register();' : '',
         garlandClientRenderer: sdlInput ? 'GarlandRenderer.register();' : '',
+        christmasTreeModelResolver: sdlInput
+            ? "ChristmasTreeModels.register(${christmasTreeWideModelStart - 1}, new String[] { ${christmasTreeEmptyModels} });"
+            : '',
         neonGarlandCodec: sdlInput ? '' : '''
     @Override
     protected com.mojang.serialization.MapCodec<? extends Block> codec() {

@@ -127,6 +127,10 @@ final class ChristmasTree extends Block {
         return height == MIN_HEIGHT ? 0 : WIDE_LAYOUT_START + height - MIN_HEIGHT - 1;
     }
 
+    static int modelPart(BlockState state) {
+        return PARTS[state.getValue(PART)].model;
+    }
+
     private static int layout(BlockState state) {
         return PARTS[state.getValue(PART)].layout;
     }
@@ -225,7 +229,7 @@ final class ChristmasTree extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int model = PARTS[state.getValue(PART)].model;
+        int model = modelPart(state);
         return model >= WIDE_MODEL_START ? WIDE_OUTLINES[model - WIDE_MODEL_START]
             : OUTLINES[model][state.getValue(KIND.style)];
     }
