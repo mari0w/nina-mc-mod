@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PWP",
+    " S ",
+    "B B"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "minecraft:white_wool",
+    "S": "#minecraft:wooden_slabs",
+    "B": "minecraft:bowl"
+  },
+  "result": {
+    "id": "nina_mc_mod:rocking_cradle"
+  }
+}

@@ -65,6 +65,8 @@ final class FurnitureAppearance {
                 openSwing(player, swing);
             } else if (entity instanceof RockingChair chair) {
                 openRockingChair(player, chair);
+            } else if (entity instanceof NurseryBed bed) {
+                openNurseryBed(player, bed);
             } else if (entity instanceof PlaygroundSlide slide) {
                 openSlide(player, slide);
             } else if (entity instanceof OfficeChair chair) {
@@ -265,6 +267,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openNurseryBed(ServerPlayer player, NurseryBed bed) {
+        if (bed.canCustomize(player)) {
+            openEntity(player, bed, bed.kind(), bed.style(), bed.palette());
+        }
+    }
+
     static void openSlide(ServerPlayer player, PlaygroundSlide slide) {
         if (slide.canCustomize(player)) {
             openEntity(player, slide, Kind.PLAYGROUND_SLIDE, slide.style(), slide.palette());
@@ -338,6 +346,13 @@ final class FurnitureAppearance {
         if (editing.entity instanceof OfficeChair chair) {
             if (chair.canCustomize(player)) {
                 chair.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof NurseryBed bed) {
+            if (bed.canCustomize(player)) {
+                bed.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
             }
             return;
@@ -522,7 +537,9 @@ final class FurnitureAppearance {
         PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false),
         NIGHTSTAND("nightstand", () -> Nightstand.BLOCK, List.of(${nightstandStyles}), false),
         STUDY_DESK("study_desk", () -> StudyDesk.BLOCK, List.of(${studyDeskStyles}), StudyDesk.STYLE),
-        OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false);
+        OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false),
+        BABY_CRIB("baby_crib", null, List.of(${babyCribStyles}), false),
+        ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

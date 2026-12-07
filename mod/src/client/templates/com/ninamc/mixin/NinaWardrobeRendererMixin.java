@@ -3,6 +3,7 @@ package com.ninamc.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.ninamc.HospitalBandageLayer;
 import com.ninamc.HospitalClient;
+import com.ninamc.NurseryPlayerPose;
 import com.ninamc.StrollerPlayerPose;
 import com.ninamc.WardrobeBabyModel;
 import com.ninamc.WardrobeClientSkin;
@@ -36,7 +37,17 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
                                          CallbackInfo info) {
         StrollerPlayerPose.extract(entity, state, partialTick);
         WardrobeBabyModel.extractSeat(entity, state);
+        NurseryPlayerPose.extract(entity, state, partialTick);
         HospitalClient.hideEquipment(entity, state);
+    }
+
+    @Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;FF)V",
+        at = @At("HEAD"), cancellable = true)
+    private void ninaLieInNurseryBed(${wardrobeAvatarState} state, PoseStack poses, float bodyRotation,
+                                    float scale, CallbackInfo info) {
+        if (NurseryPlayerPose.rotate(poses, state)) {
+            info.cancel();
+        }
     }
 
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;)V",

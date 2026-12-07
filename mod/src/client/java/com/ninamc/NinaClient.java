@@ -63,6 +63,7 @@ public final class NinaClient implements ClientModInitializer {
         BabyStrollerRenderer.register();
         GardenSwingRenderer.register();
         RockingChairRenderer.register();
+        NurseryBedRenderer.register();
         PlaygroundSlideRenderer.register();
         OfficeChairRenderer.register();
         HospitalClient.register();
