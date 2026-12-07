@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "W": "#minecraft:wool",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": [" W ", "WSW", " W "],
+  "result": { "id": "nina_mc_mod:xiaobai_fetch_ball" }
+}
