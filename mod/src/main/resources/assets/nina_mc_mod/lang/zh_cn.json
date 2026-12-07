@@ -1,4 +1,11 @@
 {
+  "item.nina_mc_mod.playground_slide": "滑梯",
+  "entity.nina_mc_mod.playground_slide": "滑梯",
+  "nina_mc_mod.furniture.playground_slide.indoor": "室内矮滑梯",
+  "nina_mc_mod.furniture.playground_slide.garden": "庭院高滑梯",
+  "nina_mc_mod.playground_slide.occupied": "滑梯上已经有人了。",
+  "nina_mc_mod.playground_slide.blocked": "请放在平地上，给滑梯和出口留出空位。",
+  "nina_mc_mod.playground_slide.riding": "正在上梯，按潜行键可以下来。",
   "block.nina_mc_mod.piano": "钢琴",
   "nina_mc_mod.furniture.piano.upright": "立式钢琴",
   "nina_mc_mod.furniture.piano.electric": "电子琴",

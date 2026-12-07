@@ -75,6 +75,7 @@ public final class NinaMod implements ModInitializer {
         RockingChair.register();
         GomokuTable.register();
         Piano.register();
+        PlaygroundSlide.register();
         FurnitureAppearance.register();
         Platform.serverboundPlay().register(SortItemsPayload.TYPE, SortItemsPayload.CODEC);
         Platform.serverboundPlay().register(ChainHeldPayload.TYPE, ChainHeldPayload.CODEC);

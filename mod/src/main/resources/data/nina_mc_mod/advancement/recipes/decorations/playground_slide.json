@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ladder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ladder"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_ladder"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:playground_slide"
+    ]
+  }
+}

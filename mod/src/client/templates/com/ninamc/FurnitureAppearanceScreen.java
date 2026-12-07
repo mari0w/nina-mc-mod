@@ -393,6 +393,9 @@ final class FurnitureAppearanceScreen extends Screen {
         if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
             return GardenSwing.appearanceStack(style, color);
         }
+        if (kind == FurnitureAppearance.Kind.PLAYGROUND_SLIDE) {
+            return PlaygroundSlide.appearanceStack(style, color);
+        }
         if (kind == FurnitureAppearance.Kind.ROCKING_CHAIR) {
             return RockingChair.appearanceStack(style, color);
         }
