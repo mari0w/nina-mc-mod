@@ -109,7 +109,11 @@ ext.generateWallCloset = { options, File output, writeJson, select ->
         }
         writeJson("models/${base}_item", [textures: textures, elements: mesh(pieces, -1),
             display: [gui: [rotation: [16, 208, 0], scale: [.56, .56, .56]], ground: [scale: [.31, .31, .31]],
-                fixed: [rotation: [0, 180, 0], scale: [.47, .47, .47]]]])
+                fixed: [rotation: [0, 180, 0], scale: [.47, .47, .47]],
+                firstperson_righthand: [rotation: [0, 140, 0], scale: [.32, .32, .32]],
+                firstperson_lefthand: [rotation: [0, 140, 0], scale: [.32, .32, .32]],
+                thirdperson_righthand: [rotation: [70, 45, 0], scale: [.32, .32, .32]],
+                thirdperson_lefthand: [rotation: [70, 45, 0], scale: [.32, .32, .32]]]])
         def colors = options.palettes.collect { color ->
             def model = { String suffix ->
                 def source = "${base}_${suffix}"
