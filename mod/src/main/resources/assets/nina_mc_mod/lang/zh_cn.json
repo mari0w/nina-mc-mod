@@ -471,5 +471,19 @@
   "nightmare.nina_mc_mod.wake": "梦醒了",
   "nightmare.nina_mc_mod.spectating": "观战中",
   "nightmare.nina_mc_mod.enemies": "幻影剩余 %s / %s",
-  "entity.nina_mc_mod.nightmare_guard": "噩梦幻影"
+  "entity.nina_mc_mod.nightmare_guard": "噩梦幻影",
+  "item.nina_mc_mod.baby_crib": "婴儿床",
+  "entity.nina_mc_mod.baby_crib": "婴儿床",
+  "item.nina_mc_mod.rocking_cradle": "摇篮",
+  "entity.nina_mc_mod.rocking_cradle": "摇篮",
+  "nina_mc_mod.furniture.baby_crib.slatted": "原木围栏",
+  "nina_mc_mod.furniture.baby_crib.paneled": "胡桃木护板",
+  "nina_mc_mod.furniture.rocking_cradle.linen": "布艺摇篮",
+  "nina_mc_mod.furniture.rocking_cradle.woven": "藤编摇篮",
+  "nina_mc_mod.nursery_bed.baby_only": "切换到宝宝造型后才可以躺下。",
+  "nina_mc_mod.nursery_bed.occupied": "床里已经有人了。",
+  "nina_mc_mod.nursery_bed.resting": "已躺下，按潜行键起身。",
+  "nina_mc_mod.nursery_bed.rocking": "摇篮开始摇动。",
+  "nina_mc_mod.nursery_bed.stopped": "摇篮正在停下。",
+  "nina_mc_mod.nursery_bed.blocked": "请在结实的地板上留出相邻两格。"
 }

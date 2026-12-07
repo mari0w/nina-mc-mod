@@ -1,0 +1,117 @@
+ext.generateNurseryBeds = { options, writeJson, selection ->
+    def textures = [
+        oak: 'nina_mc_mod:block/wardrobe_oak',
+        walnut: 'minecraft:block/dark_oak_planks',
+        weave: 'nina_mc_mod:block/wardrobe_weave',
+        cloth: 'nina_mc_mod:block/sofa/fabric',
+        trim: 'nina_mc_mod:block/sofa/piping',
+        particle: '#oak'
+    ]
+    def box = { x, y, z, right, top, back, texture, int tint = -1 ->
+        def faces = [down: [x, 16 - back, right, 16 - z], up: [x, z, right, back],
+            north: [16 - right, 16 - top, 16 - x, 16 - y], south: [x, 16 - top, right, 16 - y],
+            west: [z, 16 - top, back, 16 - y], east: [16 - back, 16 - top, 16 - z, 16 - y]]
+        [from: [x, y, z], to: [right, top, back], faces: faces.collectEntries { face, uv ->
+            def data = [texture: '#' + texture, uv: uv.collect { Math.clamp(it as double, 0, 16) }]
+            if (tint >= 0) data.tintindex = tint
+            [(face): data]
+        }]
+    }
+    def crib = { boolean paneled ->
+        def frame = paneled ? 'walnut' : 'oak'
+        def parts = [
+            box(1.4, 5.7, -5.6, 14.6, 6.65, 21.6, frame),
+            box(2.25, 6.65, -4.65, 13.75, 8.15, 20.65, 'cloth', 1),
+            box(2.7, 8.1, -4.4, 13.3, 8.42, 3.4, 'cloth', 0),
+            box(2.7, 8.42, 3.05, 13.3, 8.61, 3.4, 'trim', 0),
+            box(4.05, 8.1, 15.2, 11.95, 8.75, 19.4, 'cloth', 1)
+        ]
+        for (double x : [1.15, 13.65]) {
+            for (double z : [-5.4, 20.15]) {
+                parts.add(box(x, 0, z, x + 1.2, 15.35, z + 1.2, frame))
+                parts.add(box(x - 0.2, 15.35, z - 0.2, x + 1.4, 16, z + 1.4, frame))
+            }
+            parts.add(box(x, 13.4, -4.2, x + 1.2, 14.45, 20.15, frame))
+            for (int i = 0; i < 11; i++) {
+                double z = -3.2 + i * 2.19
+                parts.add(box(x + 0.3, 6.45, z, x + 0.9, 13.45, z + 0.57, frame, paneled ? -1 : 0))
+            }
+        }
+        for (double z : [-5.15, 20.2]) {
+            parts.add(box(2.32, 13.4, z, 13.68, 14.45, z + 0.92, frame))
+            if (paneled) {
+                parts.add(box(2.32, 6.5, z, 13.68, 13.4, z + 0.7, 'cloth', 0))
+                parts.add(box(2.8, 12.6, z - 0.14, 13.2, 12.88, z + 0.84, frame))
+            } else {
+                for (double x : [3.5, 5.5, 7.7, 9.9, 12.0]) {
+                    parts.add(box(x, 6.5, z + 0.2, x + 0.6, 13.4, z + 0.75, frame, 0))
+                }
+            }
+        }
+        parts
+    }
+    def cradle = { boolean woven ->
+        def frame = woven ? 'oak' : 'walnut'
+        def shell = woven ? 'weave' : 'cloth'
+        def parts = [
+            box(3.25, 4.8, -2.25, 12.75, 5.8, 18.25, frame),
+            box(3.95, 5.8, -1.45, 12.05, 7.1, 17.45, 'cloth', 1),
+            box(4.1, 7.1, -1.32, 11.9, 7.37, 3.6, 'cloth', 0),
+            box(4.65, 7.1, 13.05, 11.35, 7.62, 16.8, 'cloth', 1)
+        ]
+        for (double z : [0.15, 14.6]) {
+            for (int i = 0; i < 15; i++) {
+                double x = 0.9 + i * 0.95
+                double distance = x + 0.475 - 8
+                // Match the rocker's arc to the pivot in NurseryBed.
+                double y = 16 - Math.sqrt(256 - distance * distance)
+                parts.add(box(x, y, z, x + 0.955, y + 0.86, z + 1.25, frame))
+            }
+            for (double x : [4.0, 10.75]) {
+                parts.add(box(x, 0.9, z + 0.13, x + 1.25, 4.95, z + 1.12, frame))
+            }
+        }
+        for (double x : [2.75, 12.15]) {
+            parts.add(box(x, 5.7, -1.85, x + 1.1, 10.55, 17.85, shell, 0))
+            parts.add(box(x - 0.22, 10.55, -2.05, x + 1.32, 11.3, 18.05, frame))
+        }
+        parts.add(box(3.52, 5.58, -2.4, 12.48, 10.75, -1.36, shell, 0))
+        parts.add(box(3.32, 10.68, -2.62, 12.68, 11.45, -1.23, frame))
+        parts.add(box(3.52, 5.58, 17.36, 12.48, 12.4, 18.4, shell, 0))
+        parts.add(box(3.32, 12.4, 17.23, 12.68, 13.15, 18.62, frame))
+        if (woven) {
+            for (double y : [6.4, 7.85, 9.3]) {
+                parts.add(box(2.53, y, -1.75, 2.76, y + 0.23, 17.75, frame))
+                parts.add(box(13.24, y, -1.75, 13.47, y + 0.23, 17.75, frame))
+            }
+        }
+        parts
+    }
+    def model = { String kind, design, Closure elements, double guiScale ->
+        def display = [
+            gui: [rotation: [26, 35, 0], scale: [guiScale, guiScale, guiScale]],
+            ground: [translation: [0, 3, 0], scale: [0.25, 0.25, 0.25]],
+            fixed: [scale: [0.54, 0.54, 0.54]],
+            thirdperson_righthand: [rotation: [8, 145, 0], scale: [0.28, 0.28, 0.28]],
+            firstperson_righthand: [rotation: [0, 145, 0], scale: [0.34, 0.34, 0.34]]
+        ]
+        display.thirdperson_lefthand = display.thirdperson_righthand
+        display.firstperson_lefthand = display.firstperson_righthand
+        def styles = []
+        design.styles.eachWithIndex { style, index ->
+            def path = "item/${kind}/${style}"
+            writeJson("models/${path}", [textures: textures, elements: elements(style), display: display])
+            def colors = options.palettes.collect { palette ->
+                def rgb = palette.id == 'original' ? design.originalSwatches[index] : palette.rgb
+                def tints = [rgb, 'FFF6E0'].collect { color ->
+                    [type: 'minecraft:constant', value: (int) (0xff000000 | Integer.parseInt(color, 16))]
+                }
+                [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${path}", tints: tints]]
+            }
+            styles.add([when: index.toString(), model: selection('color', colors.drop(1), colors.first().model)])
+        }
+        writeJson("items/${kind}", [model: selection('style', styles.drop(1), styles.first().model)])
+    }
+    model('baby_crib', options.furniture.baby_crib, { style -> crib(style == 'paneled') }, 0.56)
+    model('rocking_cradle', options.furniture.rocking_cradle, { style -> cradle(style == 'woven') }, 0.68)
+}

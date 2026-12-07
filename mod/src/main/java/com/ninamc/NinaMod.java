@@ -75,6 +75,7 @@ public final class NinaMod implements ModInitializer {
         GardenSwing.register();
         Computer.register();
         RockingChair.register();
+        NurseryBed.register();
         GomokuTable.register();
         Piano.register();
         PlaygroundSlide.register();

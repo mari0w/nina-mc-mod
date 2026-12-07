@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "F F",
+    "PWP",
+    "S S"
+  ],
+  "key": {
+    "F": "#minecraft:wooden_fences",
+    "P": "#minecraft:planks",
+    "W": "minecraft:white_wool",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "nina_mc_mod:baby_crib"
+  }
+}
