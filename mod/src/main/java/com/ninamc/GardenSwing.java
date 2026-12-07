@@ -82,7 +82,7 @@ final class GardenSwing extends Entity {
         if (player instanceof ServerPlayer viewer && canInteract(viewer)) {
             if (viewer.isShiftKeyDown()) {
                 FurnitureAppearance.openSwing(viewer, this);
-            } else if (isVehicle()) {
+            } else if (isVehicle() && !hasPassenger(viewer)) {
                 viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.garden_swing.occupied"));
             } else if (!viewer.isPassenger() && !viewer.isSleeping() && hasRiderSpace(viewer, 0)) {
                 resetMotion();
