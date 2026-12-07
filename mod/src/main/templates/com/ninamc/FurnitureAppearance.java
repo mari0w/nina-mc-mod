@@ -504,7 +504,8 @@ final class FurnitureAppearance {
         GOMOKU_TABLE("gomoku_table", () -> GomokuTable.BLOCK, List.of(${gomokuStyles}), false),
         BATHTUB("bathtub", () -> Bathtub.BLOCK, List.of(${bathtubStyles}), Bathtub.STYLE),
         PIANO("piano", () -> Piano.BLOCK, List.of(${pianoStyles}), false),
-        PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false);
+        PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false),
+        NIGHTSTAND("nightstand", () -> Nightstand.BLOCK, List.of(${nightstandStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
