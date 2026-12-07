@@ -70,6 +70,7 @@ public final class NinaClient implements ClientModInitializer {
         ClientPlatform.registerShowerParticles();
         ClientPlatform.registerGarlandRenderer();
         ClientPlatform.registerTelevisionVideo();
+        GomokuClient.register();
         MenuScreens.register(StorageMenu.TYPE, StorageScreen::new);
         MenuScreens.register(TrashCanMenu.TYPE, TrashCanScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(FurnitureAppearance.Open.TYPE, (payload, context) ->

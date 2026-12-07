@@ -95,11 +95,14 @@ def computerModelFile = file('src/main/furniture/computer.gradle')
 apply from: computerModelFile
 ext.computerOutlines = computerShapes(options.furniture.computer.styles)
 
+def gomokuModelFile = file('src/main/furniture/gomoku.gradle')
+apply from: gomokuModelFile
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -143,6 +146,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateRockingChairResources(options, writeJson, selection)
         generateTelevision(options, output, writeJson, selection)
         generateComputer(options, output, writeJson, selection)
+        generateGomoku(options, output, writeJson, selection)
         def recolorUniform = { String texture, String maskName, int color, String suffix ->
             def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
             def mask = ImageIO.read(new File(doctorColorMasks, "${maskName}.png"))

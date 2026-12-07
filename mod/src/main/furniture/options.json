@@ -153,6 +153,9 @@
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
+    "gomoku_table": {
+      "styles": ["walnut", "modern"]
+    },
     "rocking_chair": {
       "styles": ["spindle", "woven", "lounge"],
       "originalSwatches": ["876249", "B69A67", "D4D0BC"]
