@@ -3,6 +3,7 @@ package com.ninamc;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -31,11 +32,13 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -47,7 +50,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-final class Television extends HorizontalDirectionalBlock {
+final class Television extends HorizontalDirectionalBlock implements EntityBlock {
     ${televisionCodecField}
 
     private static final String ID = "television";
@@ -69,6 +72,8 @@ final class Television extends HorizontalDirectionalBlock {
             .pushReaction(PushReaction.${christmasTreePushReaction})
             .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 12 : 0)
     ));
+    static final BlockEntityType<TelevisionProgram> PROGRAM_TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+        Platform.id(ID), FabricBlockEntityTypeBuilder.create(TelevisionProgram::new, BLOCK).build());
 
     private Television(Properties properties) {
         super(properties);
@@ -84,11 +89,29 @@ final class Television extends HorizontalDirectionalBlock {
         item.registerBlocks(Item.BY_BLOCK, item);
         var tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("functional_blocks"));
         CreativeModeTabEvents.modifyOutputEvent(tab).register(output -> output.accept(item));
+        TelevisionProgram.register();
     }
 
     ${blockCodec}
 
-    private record Design(boolean wallMounted, int presetWidth, int frameColor, List<List<Map<Direction, VoxelShape>>> shapes) {
+    @Override
+    public TelevisionProgram newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == size(state).firstPart ? new TelevisionProgram(pos, state) : null;
+    }
+
+    private record Design(boolean wallMounted, int presetWidth, int frameColor, double screenBottom, double screenTop,
+                          double screenDepth, List<List<Map<Direction, VoxelShape>>> shapes) {
+    }
+
+    record Screen(double left, double right, double bottom, double top, double depth) {
+    }
+
+    static Screen screen(BlockState state) {
+        var size = size(state);
+        var design = design(state);
+        double bezel = (size.width == 1 ? 1.1 : 0.85) + 0.42;
+        return new Screen(bezel / 16, size.width - bezel / 16, design.screenBottom / 16,
+            (design.screenTop + 16 * (size.height - 1)) / 16, design.screenDepth / 16);
     }
 
     record Size(int width, int height, int firstPart) {
@@ -262,6 +285,29 @@ final class Television extends HorizontalDirectionalBlock {
         return true;
     }
 
+    static void nextChannel(ServerLevel world, BlockPos root, BlockState base, ServerPlayer player) {
+        if (!canEdit(world, root, base, player)) {
+            return;
+        }
+        if (!base.getValue(BlockStateProperties.LIT)) {
+            writeAssembly(world, root, base.setValue(BlockStateProperties.LIT, true));
+        }
+        var program = program(world, root);
+        var channel = program.channel().next();
+        program.select(channel, world.getGameTime());
+        player.sendOverlayMessage(Component.translatable(channel.label()));
+    }
+
+    private static TelevisionProgram program(ServerLevel world, BlockPos root) {
+        if (world.getBlockEntity(root) instanceof TelevisionProgram existing) {
+            return existing;
+        }
+        // Existing televisions may have been saved before they had a block entity.
+        var program = new TelevisionProgram(root, world.getBlockState(root));
+        world.setBlockEntity(program);
+        return program;
+    }
+
     private boolean canFit(Level level, BlockPos root, Size previous, BlockState state, Player player) {
         var size = size(state);
         var facing = state.getValue(FACING);
@@ -377,6 +423,10 @@ final class Television extends HorizontalDirectionalBlock {
                 var updated = base.cycle(BlockStateProperties.LIT);
                 writeAssembly(world, root, updated);
                 boolean lit = updated.getValue(BlockStateProperties.LIT);
+                if (lit) {
+                    var program = program(world, root);
+                    program.select(program.channel(), world.getGameTime());
+                }
                 world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3F, lit ? 1.12F : 0.83F);
             }
         }

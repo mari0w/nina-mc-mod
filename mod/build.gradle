@@ -57,6 +57,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         neonGarlandStyles: furnitureStyles('neon_garland'),
         garlandNeonRgb: garlandNeonRgb,
         garlandBulbRgb: garlandBulbRgb,
+        televisionVideoRenderer: sdlInput ? 'TelevisionVideoRenderer.register();' : '',
         garlandClientRenderer: sdlInput ? 'GarlandRenderer.register();' : '',
         neonGarlandCodec: sdlInput ? '' : '''
     @Override

@@ -80,7 +80,8 @@ ext.televisionShapes = { List<String> styles ->
             }
             "List.of(${parts.join(', ')})"
         }
-        "new Design(${design.mount == 'wall'}, ${design.width}, 0xFF${design.frame}, List.of(${variants.join(', ')}))"
+        def screenDepth = (design.mount == 'wall' ? 12.45 : 6.2) - 0.12
+        "new Design(${design.mount == 'wall'}, ${design.width}, 0xFF${design.frame}, ${design.bottom + 0.64}, ${design.top - 0.39}, ${screenDepth}, List.of(${variants.join(', ')}))"
     }.join(",\n        ")
 }
 

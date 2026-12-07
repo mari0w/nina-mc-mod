@@ -69,6 +69,7 @@ public final class NinaClient implements ClientModInitializer {
         ClientPlatform.registerWaystoneRendering();
         ClientPlatform.registerShowerParticles();
         ClientPlatform.registerGarlandRenderer();
+        ClientPlatform.registerTelevisionVideo();
         MenuScreens.register(StorageMenu.TYPE, StorageScreen::new);
         MenuScreens.register(TrashCanMenu.TYPE, TrashCanScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(FurnitureAppearance.Open.TYPE, (payload, context) ->

@@ -34,6 +34,10 @@ final class ClientPlatform {
         ${garlandClientRenderer}
     }
 
+    static void registerTelevisionVideo() {
+        ${televisionVideoRenderer}
+    }
+
     static void registerShowerParticles() {
         ${showerClientParticles}
     }

@@ -277,6 +277,18 @@ final class FurnitureAppearance {
             && level.isLoaded(pos) && level.mayInteract(player, pos);
     }
 
+    static void nextTelevisionChannel(ServerPlayer player, BlockPos pos) {
+        var editing = ((AttachmentTarget) player).getAttached(EDITING);
+        if (editing == null || editing.kind != Kind.TELEVISION || !editing.pos.equals(pos)
+            || !canEdit(player, editing.level, editing.anchor)) {
+            return;
+        }
+        var anchor = editing.level.getBlockState(editing.anchor);
+        if (anchor.is(Television.BLOCK) && Television.root(editing.anchor, anchor).equals(pos)) {
+            Television.nextChannel(editing.level, pos, editing.level.getBlockState(pos), player);
+        }
+    }
+
     private static void apply(ServerPlayer player, Apply request) {
         var editing = ((AttachmentTarget) player).removeAttached(EDITING);
         if (editing == null || !editing.pos.equals(request.pos)) {
