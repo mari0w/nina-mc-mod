@@ -10,7 +10,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -27,6 +26,8 @@ public final class XiaobaiBall extends ItemEntity {
         SynchedEntityData.defineId(XiaobaiBall.class, EntityDataSerializers.BOOLEAN);
     private static final ResourceKey<EntityType<?>> KEY =
         ResourceKey.create(Registries.ENTITY_TYPE, Platform.id("xiaobai_fetch_ball"));
+    private static final ResourceKey<Item> ITEM_KEY =
+        ResourceKey.create(Registries.ITEM, Platform.id("xiaobai_fetch_ball"));
     public static final EntityType<XiaobaiBall> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
         EntityType.Builder.of(XiaobaiBall::new, MobCategory.MISC).sized(0.25F, 0.25F)
             .clientTrackingRange(6).updateInterval(1).noSummon().build(KEY));
@@ -37,11 +38,14 @@ public final class XiaobaiBall extends ItemEntity {
     }
 
     static void register() {
-        var key = ResourceKey.create(Registries.ITEM, Platform.id("xiaobai_fetch_ball"));
-        var item = Registry.register(BuiltInRegistries.ITEM, key,
-            new BallItem(new Item.Properties().setId(key).stacksTo(1)));
+        var item = Registry.register(BuiltInRegistries.ITEM, ITEM_KEY,
+            new BallItem(new Item.Properties().setId(ITEM_KEY).stacksTo(1)));
         var tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("tools_and_utilities"));
         CreativeModeTabEvents.modifyOutputEvent(tab).register(output -> output.accept(item));
+    }
+
+    static Item item() {
+        return BuiltInRegistries.ITEM.getValue(ITEM_KEY.identifier());
     }
 
     @Override
@@ -61,10 +65,14 @@ public final class XiaobaiBall extends ItemEntity {
     void carry(XiaobaiDog dog) {
         carrier = dog;
         entityData.set(CARRIED, true);
-        followMouth(dog);
+        dog.setCarryingBall(true);
+        followCarrier();
     }
 
     void release() {
+        if (carrier != null) {
+            carrier.setCarryingBall(false);
+        }
         carrier = null;
         entityData.set(CARRIED, false);
         setPickUpDelay(8);
@@ -96,18 +104,14 @@ public final class XiaobaiBall extends ItemEntity {
             if (carrier.isRemoved() || carrier.level() != level() || carrier.getHealth() <= XiaobaiDog.MIN_HEALTH) {
                 release();
             } else {
-                followMouth(carrier);
+                followCarrier();
             }
         }
         super.tick();
     }
 
-    private void followMouth(XiaobaiDog dog) {
-        double headPitch = dog.getXRot() * Mth.DEG_TO_RAD;
-        var head = Vec3.directionFromRotation(0, dog.yBodyRot).scale(0.21);
-        var muzzle = Vec3.directionFromRotation(dog.getXRot(), dog.getYHeadRot()).scale(0.39);
-        // The dropped item renderer draws the model above the entity's feet.
-        setPos(dog.position().add(head).add(muzzle).add(0, 0.27 + Math.sin(headPitch) * 0.05, 0));
+    private void followCarrier() {
+        setPos(carrier.position().add(0, 0.30, 0));
         setDeltaMovement(Vec3.ZERO);
         setPickUpDelay(12);
     }

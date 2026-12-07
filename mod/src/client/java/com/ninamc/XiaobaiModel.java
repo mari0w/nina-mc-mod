@@ -1,5 +1,6 @@
 package com.ninamc;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -9,6 +10,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.util.Mth;
 
 final class XiaobaiModel extends EntityModel<XiaobaiModel.State> {
@@ -108,7 +110,14 @@ final class XiaobaiModel extends EntityModel<XiaobaiModel.State> {
             : Mth.sin(state.ageInTicks * 0.42F) * (0.12F + 0.25F * state.walkAnimationSpeed);
     }
 
+    void translateToMouth(PoseStack poses) {
+        root().translateAndRotate(poses);
+        head.translateAndRotate(poses);
+        poses.translate(0, 3.55F / 16.0F, -7.0F / 16.0F);
+    }
+
     static final class State extends LivingEntityRenderState {
+        final ItemStackRenderState mouthItem = new ItemStackRenderState();
         boolean resting;
         boolean wagging;
         boolean sniffing;
