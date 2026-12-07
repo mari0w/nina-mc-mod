@@ -1,0 +1,194 @@
+import groovy.json.JsonOutput
+
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+def rotorDesigns = [
+    walnut:      [count: 4, color: 0x946141, width: .175, sweep: .23, wood: true],
+    three_blade: [count: 3, color: 0xDCE1E3, width: .128, sweep: .31],
+    caged:       [count: 5, color: 0xBCAB87, width: .114, sweep: .35],
+    pedestal:    [count: 5, color: 0xCACFD0, width: .143, sweep: .38],
+    tripod:      [count: 3, color: 0xD7A85C, width: .154, sweep: .29],
+    box:         [count: 5, color: 0x788C94, width: .158, sweep: .35]
+]
+
+def writeRotor = { File output, String kind, String style, boolean running ->
+    def design = rotorDesigns[style]
+    int size = 64
+    int frames = running ? 16 : 1
+    def image = new BufferedImage(size, size * frames, BufferedImage.TYPE_INT_ARGB)
+    double pitch = Math.TAU / design.count
+    for (int frame = 0; frame < frames; frame++) {
+        double angle = frame * Math.TAU / frames + .16
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                double dx = (x + .5) / (size / 2) - 1
+                double dy = (y + .5) / (size / 2) - 1
+                double radius = Math.hypot(dx, dy)
+                if (radius < .12 || radius > .965) {
+                    continue
+                }
+                double phase = Math.atan2(dy, dx) - angle - radius * design.sweep
+                double distance = Math.abs(phase - Math.rint(phase / pitch) * pitch) * radius
+                double taper = Math.min(1, (.97 - radius) / .15d)
+                double width = design.width * taper * (.72 + .28 * radius)
+                if (distance > width) {
+                    continue
+                }
+                int shade = Math.round(11 * (1 - radius) + (distance > width * .72 ? -18 : 5))
+                if (design.wood) {
+                    shade += Math.round(5 * Math.cos(distance * 186 + radius * 2))
+                }
+                int color = 0xFF000000
+                for (int shift : [16, 8, 0]) {
+                    color |= Math.clamp(((design.color >> shift) & 255) + shade, 0, 255) << shift
+                }
+                image.setRGB(x, frame * size + y, color)
+            }
+        }
+    }
+    String mode = running ? 'running' : 'stopped'
+    def path = "block/furniture/${kind}/${style}_${mode}".toString()
+    def imageFile = new File(output, "textures/${path}.png")
+    imageFile.parentFile.mkdirs()
+    ImageIO.write(image, 'PNG', imageFile)
+    if (running) {
+        new File(imageFile.path + '.mcmeta').text = JsonOutput.toJson([animation: [frametime: 1]]) + '\n'
+    }
+    "nina_mc_mod:${path}".toString()
+}
+
+def modelElements = { String kind, String style ->
+    boolean ceiling = kind == 'ceiling_fan'
+    def elements = []
+    def faces = ['north', 'east', 'south', 'west', 'up', 'down']
+    def box = { List from, List to, String material, Map rotation = [:], List sides = faces ->
+        def element = [from: from, to: to, faces: sides.collectEntries { side ->
+            [(side): [uv: [0, 0, 16, 16], texture: "#${material}".toString()]]
+        }]
+        if (rotation) {
+            element.rotation = rotation
+        }
+        elements.add(element)
+    }
+    def ring = { List origin, Number radius, Number thickness, Number depth, String material, boolean horizontal ->
+        double halfSide = Math.tan(Math.PI / 8) * radius + thickness * .25
+        (0..<8).each { i ->
+            def (x, y, z) = origin
+            def rotation = [origin: origin, (horizontal ? 'y' : 'z'): 45 * i]
+            if (horizontal) {
+                box([x - halfSide, y - depth / 2, z + radius - thickness],
+                    [x + halfSide, y + depth / 2, z + radius], material, rotation)
+            } else {
+                box([x - halfSide, y + radius - thickness, z - depth / 2],
+                    [x + halfSide, y + radius, z + depth / 2], material, rotation)
+            }
+        }
+    }
+    if (ceiling) {
+        boolean caged = style == 'caged'
+        double radius = caged ? 5.2 : 7.65
+        box([5.1, 15.25, 5.1], [10.9, 16, 10.9], 'case')
+        box([7.3, 12.8, 7.3], [8.7, 15.25, 8.7], 'trim')
+        box([5.95, 11.0, 5.95], [10.05, 13.12, 10.05], 'case')
+        box([6.45, 10.40, 6.45], [9.55, 11.10, 9.55], 'accent')
+        box([8 - radius, 11.05, 8 - radius], [8 + radius, 11.09, 8 + radius], 'rotor', [:], ['up', 'down'])
+        if (caged) {
+            ring([8, 11.25, 8], 5.75, .48, 1.90, 'case', true)
+            for (int i : [0, 45, 90, 135]) {
+                box([2.7, 10.22, 7.90], [13.3, 10.35, 8.10], 'trim', [origin: [8, 10.28, 8], y: i])
+            }
+            box([6.95, 9.95, 6.95], [9.05, 10.42, 9.05], 'accent')
+        }
+    } else {
+        boolean tripod = style == 'tripod'
+        boolean square = style == 'box'
+        double center = square ? 7.1 : tripod ? 10.6 : 10.5
+        if (square) {
+            box([1.4, 1.0, 3.1], [14.6, 2.1, 12.8], 'case')
+            box([1.4, 12.2, 3.1], [14.6, 13.7, 12.8], 'case')
+            box([1.4, 2, 3.1], [2.6, 12.3, 12.8], 'case')
+            box([13.4, 2, 3.1], [14.6, 12.3, 12.8], 'case')
+            box([3, 0, 4.1], [5.4, 1.12, 11.8], 'trim')
+            box([10.6, 0, 4.1], [13, 1.12, 11.8], 'trim')
+            box([6.3, 13.64, 6.8], [9.7, 14.1, 8.4], 'trim')
+            for (int i in 0..7) {
+                double x = 3.02 + i * 1.38
+                box([x, 2.03, 3.55], [x + .22, 12.31, 3.79], 'trim')
+            }
+            box([2.62, center - .11, 3.53], [13.38, center + .11, 3.81], 'trim')
+        } else {
+            if (tripod) {
+                [0, 120, 240].each { angle ->
+                    box([7.45, 0, 8.2], [8.55, .68, 13.4], 'case', [origin: [8, .3, 8.35], y: angle])
+                }
+                box([6.9, .50, 7.35], [9.1, 2.1, 9.55], 'accent')
+            } else {
+                box([2.7, 0, 4.0], [13.3, .66, 12.9], 'trim')
+                box([3.2, .61, 3.55], [12.8, 1.35, 13.35], 'case')
+            }
+            box([7.25, 1.05, 7.5], [8.75, center - 1.01, 9.0], 'trim')
+            box([6.43, 3.85, 7.21], [9.57, 5.7, 9.35], 'case')
+            ring([8, center, 4.7], 4.96, .55, 2.16, 'case', false)
+            [0, 45, 90, 135].each { angle ->
+                box([3.18, center - .09, 3.65], [12.82, center + .09, 3.87], 'trim',
+                    [origin: [8, center, 3.76], z: angle])
+            }
+            ring([8, center, 3.77], 3.30, .15, .20, 'trim', false)
+        }
+        double radius = square ? 4.95 : 4.74
+        box([8 - radius, center - radius, 4.60], [8 + radius, center + radius, 4.64],
+            'rotor', [:], ['north', 'south'])
+        box([6.82, center - 1.18, 4.14], [9.18, center + 1.18, 7.2], 'accent')
+        box([6.6, center - 1.40, 5.9], [9.4, center + 1.40, 9.8], 'case')
+    }
+    elements
+}
+
+ext.generateFanResources = { String kind, design, List palettes, Map imagePaths, File output, writeJson, selection ->
+    def variants = [:]
+    def styleChoices = []
+    design.styles.eachWithIndex { String style, int index ->
+        boolean ceiling = kind == 'ceiling_fan'
+        boolean walnut = style == 'walnut'
+        boolean retro = style in ['caged', 'tripod']
+        String base = "block/furniture/${kind}/${style}"
+        String item = "item/furniture/${kind}/${style}"
+        String stopped = writeRotor(output, kind, style, false)
+        String running = writeRotor(output, kind, style, true)
+        String surface = walnut ? 'minecraft:block/dark_oak_planks' :
+            "nina_mc_mod:block/air_conditioner/${retro ? 'champagne' : style == 'box' ? 'silver' : 'ivory'}"
+        def textures = [case: surface, particle: surface, rotor: stopped,
+            trim: 'nina_mc_mod:block/air_conditioner/trim',
+            accent: "nina_mc_mod:block/air_conditioner/${walnut || retro ? 'copper' : 'dark'}"]
+        def elements = modelElements(kind, style)
+        writeJson("models/${base}", [ambientocclusion: false, textures: textures, elements: elements])
+        writeJson("models/${base}_running", [parent: "nina_mc_mod:${base}", textures: [rotor: running]])
+        writeJson("models/${item}", [parent: "nina_mc_mod:${base}", display: [
+            gui: [rotation: [ceiling ? -34 : 14, 145, 0], translation: [0, ceiling ? -1.9 : 0, 0], scale: [.81, .81, .81]],
+            fixed: [rotation: [0, 180, 0], scale: [.85, .85, .85]],
+            ground: [translation: [0, 2, 0], scale: [.48, .48, .48]]
+        ]])
+        def colors = palettes.collect { palette ->
+            String id = palette.id
+            String paint = imagePaths[[kind, id, "case"]]
+            def model = { String source ->
+                if (id == 'original') return "nina_mc_mod:${source}".toString()
+                String tinted = "${source}/${id}"
+                writeJson("models/${tinted}", [parent: "nina_mc_mod:${source}", textures: [case: paint, particle: paint]])
+                "nina_mc_mod:${tinted}".toString()
+            }
+            def off = model(base)
+            def on = model("${base}_running")
+            ['north', 'east', 'south', 'west'].eachWithIndex { facing, turn ->
+                def key = "color=${id},facing=${facing},style=${index}"
+                variants["${key},powered=false".toString()] = [model: off, y: turn * 90]
+                variants["${key},powered=true".toString()] = [model: on, y: turn * 90]
+            }
+            [when: id, model: [type: 'minecraft:model', model: model(item)]]
+        }
+        styleChoices.add([when: index.toString(), model: selection('color', colors, colors.first().model)])
+    }
+    writeJson("blockstates/${kind}", [variants: variants])
+    writeJson("items/${kind}", [model: selection('style', styleChoices, styleChoices.first().model)])
+}

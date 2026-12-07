@@ -461,6 +461,8 @@ final class FurnitureAppearance {
             List.of(${floorAirConditionerStyles}), true, AirConditioner.STYLE),
         AIR_CONDITIONER_OUTDOOR_UNIT("air_conditioner_outdoor_unit", () -> AirConditioner.OUTDOOR,
             List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE),
+        CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
+        FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.STYLE),
         ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false);
 
         final String id;
