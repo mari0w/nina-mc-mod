@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:note_block",
+    "minecraft:gold_ingot",
+    "minecraft:blue_dye",
+    "minecraft:white_dye"
+  ],
+  "result": {
+    "id": "nina_mc_mod:music_disc_silent_night"
+  }
+}
