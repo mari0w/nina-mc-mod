@@ -72,12 +72,52 @@ ext.washerPrograms = washingMachinePrograms(options.furniture.washing_machine.st
 
 def treeFile = file('src/main/furniture/christmas_tree.json')
 def tree = new JsonSlurper().parse(treeFile)
-ext.christmasTreeParts = tree.parts.collect { part ->
+// A tall tree reuses its four-block crown and a small set of tapered branch models.
+def treeMinHeight = 4
+def treeMaxHeight = 12
+def treeBands = [1.0, 0.96, 0.92]
+def bandCells = (-1..1).collectMany { x -> (-1..1).collect { z -> [x, 0, z] } }
+def treeParts = tree.parts.withIndex().collect { part, model ->
+    [offset: part.take(3), model: model, height: treeMinHeight]
+}
+def treeLayouts = [(0..<tree.parts.size()).toList()]
+(treeMinHeight + 1..treeMaxHeight).each { height ->
+    int extra = height - treeMinHeight
+    def parts = []
+    (0..<extra).each { row ->
+        int band = row * treeBands.size() / extra
+        def cells = [[0, 0, 0]] + bandCells.findAll { it != [0, 0, 0] }
+        cells.each { cell ->
+            parts.add([offset: [cell[0], row, cell[2]], model: tree.parts.size() + band * bandCells.size() + bandCells.indexOf(cell),
+                height: height])
+        }
+    }
+    tree.parts.withIndex().each { part, model ->
+        parts.add([offset: [part[0], part[1] + extra, part[2]], model: model, height: height])
+    }
+    treeLayouts.add((treeParts.size()..<(treeParts.size() + parts.size())).toList())
+    treeParts.addAll(parts)
+}
+
+ext.christmasTreeMaxHeight = treeMaxHeight
+ext.christmasTreeLayouts = treeLayouts.collect { "{ ${it.join(', ')} }" }.join(",\n        ")
+ext.christmasTreeParts = treeParts.collect { part ->
+    "new Part(${part.offset.join(', ')}, ${part.model}, ${part.height})"
+}.join(",\n        ")
+def treeOutlines = tree.parts.collect { it[3] }
+treeBands.each { scale ->
+    bandCells.each { cell ->
+        def bounds = cell[0] == 0 && cell[2] == 0 ? [4.66, 0, 4.66, 11.34, 16, 11.34]
+            : [0, 5, 0, 16, 16, 16]
+        treeOutlines.add(options.furniture.christmas_tree.styles.collectEntries { [(it): bounds] })
+    }
+}
+ext.christmasTreeOutlines = treeOutlines.collect { outlines ->
     def shapes = options.furniture.christmas_tree.styles.collect { style ->
-        def bounds = part[3][style]
+        def bounds = outlines[style]
         bounds == null ? 'Shapes.empty()' : "box(${bounds.join(', ')})"
     }
-    "new Part(${part.take(3).join(', ')}, new VoxelShape[] { ${shapes.join(', ')} })"
+    "{ ${shapes.join(', ')} }"
 }.join(",\n        ")
 
 def washbasinFile = file('src/main/furniture/washbasin.json')
@@ -501,6 +541,28 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             [(palette.id): "nina_mc_mod:${name}".toString()]
         }
 
+        // Animate the bulb sprites only. World light stays steady when the sprites twinkle.
+        def animatedBulbs = tree.emissive - ['gold_light']
+        animatedBulbs.each { material ->
+            int color = Integer.parseInt(tree.materials[material], 16)
+            (0..<4).each { phase ->
+                def image = new BufferedImage(8, 32, BufferedImage.TYPE_INT_RGB)
+                [1.0, 0.7, 0.30, 0.65].eachWithIndex { brightness, frame ->
+                    int rgb = [16, 8, 0].sum { shift -> ((int) (((color >> shift) & 255) * brightness)) << shift }
+                    (0..<8).each { y ->
+                        (0..<8).each { x -> image.setRGB(x, frame * 8 + y, rgb) }
+                    }
+                }
+                def path = "textures/block/furniture/christmas_tree/bulb_${material}_${phase}.png"
+                def file = new File(output, path)
+                ImageIO.write(image, 'PNG', file)
+                int period = 6 + phase
+                new File(output, "${path}.mcmeta").text = JsonOutput.toJson(
+                    [animation: [width: 8, height: 8, frametime: period, interpolate: true,
+                        frames: (0..<4).collect { (it + phase) % 4 }]]) + '\n'
+            }
+        }
+
         def treeId = 'christmas_tree'
         def treeVariants = [:]
         def treeChoices = []
@@ -517,9 +579,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             int tile = materials.indexOf(material)
             int u = tile % 8 * 2
             int v = tile.intdiv(8) * 4
-            def faces = directions.collectEntries { face ->
-                [(face): [uv: [u + 0.5, v + 1, u + 1.5, v + 3], texture: '#atlas']]
-            }
+            boolean bulb = animatedBulbs.contains(material)
+            int phase = Math.floorMod(Math.round((float) (x * 17 + y * 31 + z * 13)), 4)
+            def texture = bulb ? "nina_mc_mod:block/furniture/christmas_tree/bulb_${material}_${phase}".toString() : '#atlas'
+            def uv = bulb ? [0, 0, 16, 16] : [u + 0.5, v + 1, u + 1.5, v + 3]
+            def faces = directions.collectEntries { face -> [(face): [uv: uv, texture: texture]] }
             def result = [from: transform(from), to: transform(to), faces: faces]
             if (pitch != 0 || yaw != 0 || roll != 0) {
                 result.rotation = [origin: transform([x, y, z]), x: pitch, y: yaw, z: roll]
@@ -543,6 +607,22 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 def pieces = (byPart[coord] ?: []).collect { modelElement(it, origin, false) }
                 writeJson("models/${base}/part_${index}", [textures: textures, elements: pieces])
             }
+            treeBands.eachWithIndex { scale, band ->
+                // Reuse the original lower branches, without their smallest needles, for the added tiers.
+                def tier = elements.findAll { box ->
+                    box[1] >= 12 && box[1] <= 22 && box[3] >= 1.2 && box[4] >= 1.0 && !box[9].startsWith('bark')
+                }.collect { box ->
+                    [8 + (box[0] - 8) * scale, 8 + (box[1] - 17) * 0.63, 8 + (box[2] - 8) * scale,
+                        box[3] * scale, box[4], box[5] * scale] + box.drop(6)
+                }
+                tier.add([8, 8, 8, 5.9, 16, 5.9, 0, 0, 0, 'bark'])
+                def byCell = tier.groupBy { box -> [(int) Math.floor(box[0] / 16), 0, (int) Math.floor(box[2] / 16)] }
+                bandCells.eachWithIndex { cell, index ->
+                    def pieces = (byCell[cell] ?: []).collect { modelElement(it, cell.collect { it * 16 }, false) }
+                    int model = tree.parts.size() + band * bandCells.size() + index
+                    writeJson("models/${base}/part_${model}", [textures: textures, elements: pieces])
+                }
+            }
             def icon = "item/furniture/${treeId}/${style}"
             writeJson("models/${icon}", [textures: textures,
                 elements: elements.collect { modelElement(it, [], true) },
@@ -556,9 +636,11 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                         textures: [atlas: atlases[palette.id], particle: atlases[palette.id]]])
                     "nina_mc_mod:${target}".toString()
                 }
-                tree.parts.eachWithIndex { part, index ->
-                    def model = modelFor("${base}/part_${index}", "${base}/${palette.id}/part_${index}")
-                    treeVariants["color=${palette.id},part=${index},style=${styleIndex}".toString()] = [model: model]
+                def models = (0..<treeOutlines.size()).collect { index ->
+                    modelFor("${base}/part_${index}", "${base}/${palette.id}/part_${index}")
+                }
+                treeParts.eachWithIndex { part, index ->
+                    treeVariants["color=${palette.id},part=${index},style=${styleIndex}".toString()] = [model: models[part.model]]
                 }
                 [when: palette.id, model: [type: 'minecraft:model', model: modelFor(icon, "${icon}/${palette.id}")]]
             }

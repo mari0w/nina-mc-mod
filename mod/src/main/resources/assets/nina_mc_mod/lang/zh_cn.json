@@ -287,6 +287,8 @@
   "nina_mc_mod.furniture.christmas_tree.frost": "冰蓝雪花",
   "nina_mc_mod.furniture.christmas_tree.candy": "糖果拐杖",
   "nina_mc_mod.furniture.christmas_tree.party": "夜间彩灯",
+  "nina_mc_mod.furniture.christmas_tree.height": "高度",
+  "nina_mc_mod.furniture.christmas_tree.blocked": "圣诞树上方或周围的空间不足。",
   "nina_mc_mod.furniture.title": "家具外观",
   "nina_mc_mod.furniture.style": "样式",
   "nina_mc_mod.furniture.palette": "配色",
