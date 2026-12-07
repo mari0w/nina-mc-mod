@@ -185,6 +185,11 @@ final class FurnitureAppearance {
             if (!level.isLoaded(pos) || !Television.canEdit(level, pos, level.getBlockState(pos), player)) {
                 return;
             }
+        } else if (state.getBlock() instanceof SlidingDoor door) {
+            pos = SlidingDoor.root(hit, state);
+            if (!door.canEdit(level, pos, level.getBlockState(pos), player)) {
+                return;
+            }
         } else if (state.getBlock() instanceof KitchenAppliance appliance) {
             pos = KitchenAppliance.root(hit, state);
             if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
@@ -201,7 +206,7 @@ final class FurnitureAppearance {
             pos = hit.below();
         }
         var anchor = table != null || sofa != null || kind == Kind.TELEVISION || state.getBlock() instanceof KitchenAppliance
-            || state.getBlock() instanceof Fan.FloorFan
+            || state.getBlock() instanceof Fan.FloorFan || state.getBlock() instanceof SlidingDoor
             ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
@@ -412,6 +417,10 @@ final class FurnitureAppearance {
             FurnitureBed.changeAppearance(player, level, pos, request.style, palette);
             return;
         }
+        if (state.getBlock() instanceof SlidingDoor door) {
+            door.changeAppearance(level, pos, state, player, request.style, palette);
+            return;
+        }
         if (state.getBlock() instanceof KitchenAppliance appliance) {
             appliance.changeAppearance(level, pos, state, player, request.style, palette);
             return;
@@ -539,7 +548,8 @@ final class FurnitureAppearance {
         STUDY_DESK("study_desk", () -> StudyDesk.BLOCK, List.of(${studyDeskStyles}), StudyDesk.STYLE),
         OFFICE_CHAIR("office_chair", null, List.of(${officeChairStyles}), false),
         BABY_CRIB("baby_crib", null, List.of(${babyCribStyles}), false),
-        ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false);
+        ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false),
+        SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

@@ -1,0 +1,153 @@
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.slidingDoorSteps = 4
+def finishes = [
+    black_glass: [frame: 'washbasin_graphite', rails: 'washbasin_graphite', pull: 'washbasin_chrome', infill: 'clear', stile: .84],
+    frosted_cream: [frame: 'washbasin_porcelain', rails: 'refrigerator_cream', pull: 'washbasin_bronze', infill: 'frost', stile: 1.15],
+    oak_lattice: [frame: 'washbasin_oak', rails: 'wardrobe_oak', pull: 'washbasin_graphite', infill: 'clear', stile: 1.05],
+    walnut_panel: [frame: 'washbasin_walnut', rails: 'fireplace_walnut', pull: 'washbasin_bronze', infill: 'wood', stile: 1.45]
+]
+
+def writeFrost = { File output ->
+    def image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+    for (int y = 0; y < 32; y++) {
+        for (int x = 0; x < 32; x++) {
+            int shade = ((x * 13 + y * 9 + x * y * 5) % 9) - 4
+            int rgb = ((227 + shade) << 16) | ((232 + shade) << 8) | (220 + shade)
+            image.setRGB(x, y, (216 << 24) | rgb)
+        }
+    }
+    def file = new File(output, 'textures/block/sliding_door_frost.png')
+    file.parentFile.mkdirs()
+    ImageIO.write(image, 'PNG', file)
+}
+
+def geometry = { String style, Number shift ->
+    def pieces = []
+    def box = { x, y, z, right, top, back, material ->
+        pieces.add([x, y, z, right, top, back, material])
+    }
+    box(0, 0, 5.15, 32, .65, 10.65, 'rail')
+    box(0, 31.2, 5.15, 32, 32, 10.65, 'rail')
+    box(0, .65, 5.15, .7, 31.2, 10.65, 'frame')
+    box(31.3, .65, 5.15, 32, 31.2, 10.65, 'frame')
+    def d = finishes[style]
+    def panel = { Number x, Number z, boolean sliding ->
+        def left = x + .55
+        def right = x + 15.45
+        def width = d.stile
+        def bottom = style == 'walnut_panel' ? 2.45 : 1.65
+        def top = style == 'walnut_panel' ? 29.43 : 30.32
+        box(left, .65, z, left + width, 31.2, z + 1.4, 'frame')
+        box(right - width, .65, z, right, 31.2, z + 1.4, 'frame')
+        box(left + width, .65, z, right - width, bottom, z + 1.4, 'frame')
+        box(left + width, top, z, right - width, 31.2, z + 1.4, 'frame')
+        if (d.infill == 'wood') {
+            box(left + width, bottom, z + .29, right - width, top, z + 1.11, 'rail')
+            [9.45, 21.1].each { y ->
+                box(left + width, y, z + .11, right - width, y + .76, z + 1.29, 'frame')
+            }
+            box(x + 7.69, bottom, z + .20, x + 8.31, top, z + 1.20, 'frame')
+        } else {
+            box(left + width, bottom, z + .64, right - width, top, z + .69, 'infill')
+            if (style == 'oak_lattice') {
+                for (def y : [7.2, 13.2, 19.2, 25.2]) {
+                    box(left + width, y, z + .05, right - width, y + .52, z + 1.35, 'frame')
+                }
+                for (def bar : [5.33, 10.1]) {
+                    box(x + bar, bottom, z + .05, x + bar + .53, top, z + 1.35, 'frame')
+                }
+            } else if (style == 'frosted_cream') {
+                box(left + width, 15.5, z + .15, right - width, 16.5, z + 1.25, 'frame')
+            }
+        }
+        if (sliding) {
+            box(right - 1.35, 13.1, z - .2, right - .43, 18.9, z + 1.62, 'pull')
+        }
+    }
+    panel(16, 8.2, false)
+    panel(shift, 5.8, true)
+    pieces
+}
+
+def elements = { List pieces, Integer part ->
+    def leftEdge = part == null ? 0 : part % 2 * 16
+    def bottomEdge = part == null ? 0 : part.intdiv(2) * 16
+    def elements = []
+    pieces.each { piece ->
+        def (x, y, z, right, top, back, material) = piece
+        def start = part == null ? x : Math.max(x.doubleValue(), leftEdge)
+        def end = part == null ? right : Math.min(right.doubleValue(), leftEdge + 16)
+        def low = part == null ? y : Math.max(y.doubleValue(), bottomEdge)
+        def high = part == null ? top : Math.min(top.doubleValue(), bottomEdge + 16)
+        if (start >= end || low >= high) return
+        def sides = material == 'infill' ? ['north', 'south'] : ['down', 'up', 'west', 'east', 'north', 'south']
+        if (start > x) sides -= 'west'
+        if (end < right) sides -= 'east'
+        if (low > y) sides -= 'down'
+        if (high < top) sides -= 'up'
+        def uv = [
+            north: [16-end/2, 16-high/2, 16-start/2, 16-low/2],
+            south: [start/2, 16-high/2, end/2, 16-low/2],
+            up: [start/2, z, end/2, back], down: [start/2, 16-back, end/2, 16-z],
+            west: [z, 16-high/2, back, 16-low/2], east: [16-back, 16-high/2, 16-z, 16-low/2]
+        ]
+        int dx = part == null ? 8 : leftEdge
+        int dy = part == null ? 8 : bottomEdge
+        elements.add([from: [start - dx, low - dy, z], to: [end - dx, high - dy, back],
+            faces: sides.collectEntries { face -> [(face): [texture: "#${material}".toString(), uv: uv[face]]] }])
+    }
+    elements
+}
+
+ext.generateSlidingDoorResources = { design, palettes, images, File output, writeJson, selection ->
+    writeFrost(output)
+    String id = 'sliding_door'
+    def variants = [:]
+    def items = []
+    design.styles.eachWithIndex { style, int styleIndex ->
+        def d = finishes[style]
+        def textures = [frame: "nina_mc_mod:block/${d.frame}", rail: "nina_mc_mod:block/${d.rails}",
+            pull: "nina_mc_mod:block/${d.pull}", particle: "nina_mc_mod:block/${d.frame}"]
+        if (d.infill != 'wood') {
+            textures.infill = [sprite: d.infill == 'clear' ? 'nina_mc_mod:block/villa_railing_glass'
+                : 'nina_mc_mod:block/sliding_door_frost', force_translucent: true]
+        }
+        String path = "block/furniture/${id}/${style}"
+        String icon = "item/furniture/${id}/${style}"
+        writeJson("models/${icon}", [textures: textures, elements: elements(geometry(style, 0), null),
+            display: [gui: [rotation: [12, 153, 0], scale: [.40, .40, .40]],
+                ground: [translation: [0, 2, 0], scale: [.27, .27, .27]],
+                fixed: [rotation: [0, 180, 0], scale: [.42, .42, .42]]]])
+        (0..slidingDoorSteps).each { travel ->
+            def pieces = geometry(style, 16.0 * travel / slidingDoorSteps)
+            (0..3).each { part ->
+                writeJson("models/${path}_${travel}_${part}", [textures: textures, elements: elements(pieces, part)])
+            }
+        }
+        def colors = palettes.collect { palette ->
+            def tinted = { String model ->
+                if (palette.id == 'original') return "nina_mc_mod:${model}".toString()
+                String colorModel = "${model}/${palette.id}"
+                String paint = images[[id, palette.id, 'frame']]
+                writeJson("models/${colorModel}", [parent: "nina_mc_mod:${model}",
+                    textures: [frame: paint, rail: paint, particle: paint]])
+                "nina_mc_mod:${colorModel}".toString()
+            }
+            (0..slidingDoorSteps).each { travel ->
+                (0..3).each { part ->
+                    def model = tinted("${path}_${travel}_${part}".toString())
+                    ['north', 'east', 'south', 'west'].eachWithIndex { facing, int spin ->
+                        variants["color=${palette.id},facing=${facing},part=${part},style=${styleIndex},travel=${travel}".toString()] =
+                            [model: model, y: spin * 90]
+                    }
+                }
+            }
+            [when: palette.id, model: [type: 'minecraft:model', model: tinted(icon)]]
+        }
+        items.add([when: styleIndex.toString(), model: selection('color', colors, colors.first().model)])
+    }
+    writeJson("blockstates/${id}", [variants: variants])
+    writeJson("items/${id}", [model: selection('style', items, items.first().model)])
+}

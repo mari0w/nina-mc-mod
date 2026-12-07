@@ -54,6 +54,7 @@ public final class NinaMod implements ModInitializer {
         AirConditioner.register();
         Fan.register();
         FurnitureBed.register();
+        SlidingDoor.register();
         Nightstand.register();
         HospitalRecovery.register();
         Nightmare.register();
