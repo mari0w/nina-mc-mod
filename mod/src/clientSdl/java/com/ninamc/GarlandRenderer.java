@@ -52,10 +52,9 @@ final class GarlandRenderer implements BlockEntityRenderer<GarlandEndpoint, Garl
             return;
         }
         var side = span.end().subtract(span.start()).cross(UP).normalize();
-        int rgb = state.palette == FurnitureAppearance.Palette.ORIGINAL ? NeonGarland.NEON_RGB : state.palette.rgb;
         if (state.bulbs) {
             collector.submitCustomGeometry(pose, RenderTypes.entityCutout(Platform.id("textures/entity/garland/white.png")),
-                (matrix, buffer) -> curve(buffer, matrix, span, side, 0.014, rgb, state, false));
+                (matrix, buffer) -> curve(buffer, matrix, span, side, 0.014, state, false));
             collector.submitCustomGeometry(pose, RenderTypes.entityCutout(Platform.id("textures/entity/garland/bulb.png")),
                 (matrix, buffer) -> bulbs(buffer, matrix, span, side, state, false));
             if (state.mode != GarlandMode.OFF) {
@@ -65,34 +64,48 @@ final class GarlandRenderer implements BlockEntityRenderer<GarlandEndpoint, Garl
             }
         } else {
             collector.submitCustomGeometry(pose, RenderTypes.entityCutout(Platform.id("textures/entity/garland/white.png")),
-                (matrix, buffer) -> curve(buffer, matrix, span, side, 0.034, rgb, state, false));
+                (matrix, buffer) -> curve(buffer, matrix, span, side, 0.034, state, false));
             if (state.mode != GarlandMode.OFF) {
                 collector.submitCustomGeometry(pose, RenderTypes.entityTranslucentEmissive(
                     Platform.id("textures/entity/garland/halo.png")),
-                    (matrix, buffer) -> curve(buffer, matrix, span, side, 0.148, rgb, state, true));
+                    (matrix, buffer) -> curve(buffer, matrix, span, side, 0.148, state, true));
             }
         }
     }
 
     private static void curve(VertexConsumer buffer, PoseStack.Pose pose, GarlandSpan span, Vec3 side,
-                              double radius, int rgb, State state, boolean halo) {
+                              double radius, State state, boolean halo) {
         var vertical = UP.scale(radius);
         var cross = side.scale(radius);
         int count = span.segments();
         double length = span.start().distanceTo(span.end());
+        int rainbowRepeats = Math.max(1, (int) Math.round(length / 6));
+        boolean multicolor = !state.bulbs && state.multicolor();
         Vec3 start = span.start();
+        int startRgb = multicolor ? rainbow(0) : state.palette.rgb;
         for (int i = 1; i <= count; i++) {
             var end = span.at((double) i / count);
+            int endRgb = multicolor ? rainbow((double) i / count * rainbowRepeats) : startRgb;
             double distance = (i - 0.5) * length / count;
             double strength = state.bulbs ? 0 : strength(state.mode, state.tick, distance, i / 3);
-            int color = tint(rgb, strength, halo, 0.46);
             int light = halo || strength > 0.12 ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
             if (!halo || strength > 0.03) {
-                ribbon(buffer, pose, start, end, vertical, color, light);
-                ribbon(buffer, pose, start, end, cross, color, light);
+                double white = multicolor ? 0.18 : 0.46;
+                int startColor = tint(startRgb, strength, halo, white);
+                int endColor = tint(endRgb, strength, halo, white);
+                ribbon(buffer, pose, start, end, vertical, startColor, endColor, light);
+                ribbon(buffer, pose, start, end, cross, startColor, endColor, light);
             }
             start = end;
+            startRgb = endRgb;
         }
+    }
+
+    private static int rainbow(double cycles) {
+        var colors = NeonGarland.RAINBOW_RGB;
+        double hue = cycles * colors.length;
+        int index = (int) hue;
+        return mix(colors[index % colors.length], colors[(index + 1) % colors.length], hue - index);
     }
 
     private static void bulbs(VertexConsumer buffer, PoseStack.Pose pose, GarlandSpan span, Vec3 side,
@@ -101,20 +114,22 @@ final class GarlandRenderer implements BlockEntityRenderer<GarlandEndpoint, Garl
         var across = new Vec3(side.z, 0, -side.x).scale(radius);
         var other = side.scale(radius);
         double length = span.start().distanceTo(span.end());
-        int count = Math.max(4, (int) Math.ceil(length / 0.42));
+        boolean multicolor = state.multicolor();
+        int count = Math.max(multicolor ? 6 : 4, (int) Math.ceil(length / 0.42));
+        var colors = NeonGarland.RAINBOW_RGB;
         for (int i = 1; i < count; i++) {
-            int rgb = state.palette == FurnitureAppearance.Palette.ORIGINAL
-                ? NeonGarland.BULB_RGB[(i - 1) % NeonGarland.BULB_RGB.length] : state.palette.rgb;
+            int hue = (i - 1) * colors.length / Math.min(colors.length, count - 1);
+            int rgb = multicolor ? colors[hue % colors.length] : state.palette.rgb;
             double strength = strength(state.mode, state.tick, length * i / count, i);
             if (halo && strength <= 0.03) {
                 continue;
             }
-            int color = tint(rgb, strength, halo, 0.25);
+            int color = tint(rgb, strength, halo, multicolor ? 0.12 : 0.25);
             int light = halo || strength > 0.12 ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
             var top = span.at((double) i / count).add(0, halo ? 0.115 : 0.01, 0);
             var bottom = top.add(0, halo ? -0.40 : -0.18, 0);
-            ribbon(buffer, pose, top, bottom, across, color, light);
-            ribbon(buffer, pose, top, bottom, other, color, light);
+            ribbon(buffer, pose, top, bottom, across, color, color, light);
+            ribbon(buffer, pose, top, bottom, other, color, color, light);
         }
     }
 
@@ -138,12 +153,12 @@ final class GarlandRenderer implements BlockEntityRenderer<GarlandEndpoint, Garl
     }
 
     private static void ribbon(VertexConsumer buffer, PoseStack.Pose pose, Vec3 start, Vec3 end, Vec3 across,
-                               int color, int light) {
+                               int startColor, int endColor, int light) {
         var normal = end.subtract(start).cross(across).normalize();
-        vertex(buffer, pose, start.subtract(across), 0, 0, color, light, normal);
-        vertex(buffer, pose, end.subtract(across), 1, 0, color, light, normal);
-        vertex(buffer, pose, end.add(across), 1, 1, color, light, normal);
-        vertex(buffer, pose, start.add(across), 0, 1, color, light, normal);
+        vertex(buffer, pose, start.subtract(across), 0, 0, startColor, light, normal);
+        vertex(buffer, pose, end.subtract(across), 1, 0, endColor, light, normal);
+        vertex(buffer, pose, end.add(across), 1, 1, endColor, light, normal);
+        vertex(buffer, pose, start.add(across), 0, 1, startColor, light, normal);
     }
 
     private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 point, float u, float v,
@@ -169,5 +184,9 @@ final class GarlandRenderer implements BlockEntityRenderer<GarlandEndpoint, Garl
         private double tick;
         private boolean bulbs;
         private FurnitureAppearance.Palette palette;
+
+        private boolean multicolor() {
+            return palette == FurnitureAppearance.Palette.ORIGINAL;
+        }
     }
 }

@@ -55,8 +55,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
     def names = [
         villaRailingStyles: furnitureStyles('villa_railing'),
         neonGarlandStyles: furnitureStyles('neon_garland'),
-        garlandNeonRgb: garlandNeonRgb,
-        garlandBulbRgb: garlandBulbRgb,
+        garlandRainbowRgb: garlandRainbowRgb,
         televisionVideoRenderer: sdlInput ? 'TelevisionVideoRenderer.register();' : '',
         garlandClientRenderer: sdlInput ? 'GarlandRenderer.register();' : '',
         neonGarlandCodec: sdlInput ? '' : '''

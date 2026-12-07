@@ -30,19 +30,27 @@ ext.generateGarlandResources = { options, writeJson, selection ->
     design.styles.eachWithIndex { style, index ->
         def colors = options.palettes.collect { palette ->
             def slots = [[1.7, 8.05, 7.18, 3.1, 9.47, 8.82, 'metal'], [12.9, 8.05, 7.18, 14.3, 9.47, 8.82, 'metal']]
-            def textures = [metal: 'nina_mc_mod:block/shower_silver', cord: 'nina_mc_mod:block/shower_graphite',
-                glow: "nina_mc_mod:block/garland/${palette.id}"]
+            def textures = [metal: 'nina_mc_mod:block/shower_silver', cord: 'nina_mc_mod:block/shower_graphite']
+            boolean multicolor = palette.id == 'original'
+            if (multicolor) {
+                design.rainbowRgb.eachWithIndex { color, hue ->
+                    textures["rainbow_${hue}".toString()] = "nina_mc_mod:block/garland/rainbow_${hue}"
+                }
+            } else {
+                textures.glow = "nina_mc_mod:block/garland/${palette.id}"
+            }
+            int bulb = 0
             for (int part = 0; part < 12; part++) {
                 double x = 2 + part
                 double t = (part + 0.5) / 12
                 double y = 8.8 - 3.25 * 4 * t * (1 - t)
-                slots.add([x, y, 7.53, x + 1.04, y + 0.45, 8.47, style == 'ribbon' ? 'glow' : 'cord'])
-                if (style == 'bulbs' && part % 4 != 0) {
-                    String bulb = palette.id == 'original' ? "bulb_${part % design.bulbRgb.size()}" : 'glow'
-                    if (palette.id == 'original') {
-                        textures[bulb] = "nina_mc_mod:block/garland/${bulb}"
-                    }
-                    slots.add([x + 0.04, y - 1.08, 7.14, x + 0.96, y + 0.1, 8.86, bulb])
+                int hue = (int) Math.floor(t * design.rainbowRgb.size())
+                String ribbon = multicolor ? "rainbow_${hue}" : 'glow'
+                slots.add([x, y, 7.53, x + 1.04, y + 0.45, 8.47, style == 'ribbon' ? ribbon : 'cord'])
+                if (style == 'bulbs' && part % 3 != 0) {
+                    String bulbColor = multicolor ? "rainbow_${bulb % design.rainbowRgb.size()}" : 'glow'
+                    slots.add([x + 0.04, y - 1.08, 7.14, x + 0.96, y + 0.1, 8.86, bulbColor])
+                    bulb++
                 }
             }
             def icon = "item/furniture/${kind}/${style}/${palette.id}"
@@ -58,10 +66,10 @@ ext.generateGarlandResources = { options, writeJson, selection ->
 
 ext.generateGarlandSwatches = { options, output ->
     def design = options.furniture.neon_garland
-    def swatches = options.palettes.collectEntries { palette ->
-        [(palette.id): palette.id == 'original' ? design.neonRgb : palette.rgb]
+    def swatches = options.palettes.findAll { it.id != 'original' }.collectEntries { palette ->
+        [(palette.id): palette.rgb]
     }
-    design.bulbRgb.eachWithIndex { color, index -> swatches["bulb_${index}"] = color }
+    design.rainbowRgb.eachWithIndex { color, index -> swatches["rainbow_${index}"] = color }
     swatches.each { name, hex ->
         int color = Integer.parseInt(hex, 16)
         def texture = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_RGB)
