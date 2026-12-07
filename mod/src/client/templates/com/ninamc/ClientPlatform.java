@@ -38,6 +38,10 @@ final class ClientPlatform {
         ${garlandClientRenderer}
     }
 
+    static void registerBabyBlanketRenderer() {
+        ${blanketClientRenderer}
+    }
+
     static void registerTelevisionVideo() {
         ${televisionVideoRenderer}
     }

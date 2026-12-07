@@ -61,6 +61,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         christmasTreeModelResolver: sdlInput
             ? "ChristmasTreeModels.register(${christmasTreeWideModelStart - 1}, new String[] { ${christmasTreeEmptyModels} });"
             : '',
+        blanketClientRenderer: sdlInput ? 'BabyBlanketRenderer.register();' : '',
         neonGarlandCodec: sdlInput ? '' : '''
     @Override
     protected com.mojang.serialization.MapCodec<? extends Block> codec() {
@@ -432,7 +433,7 @@ tasks.named('processResources') {
                 : '"conditions":[{"condition":"minecraft:block_state_property","block":"nina_mc_mod:wardrobe","properties":{"half":"lower"}}]')
     }
     def furnitureDrops = ['trash_can', 'christmas_tree', 'toilet', 'washbasin', 'shower', 'xiaobai_bowls', 'furniture_bed', 'ceiling_lamp', 'pendant_lamp', 'floor_lamp', 'table_lamp', 'dining_table', 'dining_stool', 'curtain', 'washing_machine', 'refrigerator', 'kitchen_cabinet', 'cooktop', 'range_hood', 'modern_sofa', 'villa_railing', 'fireplace', 'television', 'neon_garland', 'wall_air_conditioner', 'floor_air_conditioner', 'air_conditioner_outdoor_unit', 'ceiling_fan', 'floor_fan', 'computer', 'gomoku_table', 'bathtub', 'piano', 'nightstand', 'study_desk', 'sliding_door', 'wall_closet']
-    (['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub'] + furnitureDrops).each { name ->
+    (['prismheart_ore', 'xiaobai_bed', 'waystone', 'storage_hub', 'baby_blanket'] + furnitureDrops).each { name ->
         from('src/main/loot/drop_self.json.template') {
             into('data/nina_mc_mod/loot_table/blocks')
             rename { "${name}.json" }
