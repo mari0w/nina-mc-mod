@@ -110,6 +110,12 @@ final class FurnitureAppearanceScreen extends Screen {
                 secondDimensionText = value;
                 updatePreview();
             });
+            if (ClientPlayNetworking.canSend(TelevisionProgram.NextChannel.TYPE)) {
+                addRenderableWidget(Button.builder(Component.translatable(PREFIX + "television.next_channel"), button -> {
+                    ClientPlayNetworking.send(new TelevisionProgram.NextChannel(open.pos()));
+                    onClose();
+                }).bounds(x + 90, footer, 72, 20).build());
+            }
         } else if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
             addDimension(x + 122, y + 178, 22, 1, "garden_swing.width", firstDimensionText,
                 value -> firstDimensionText = value);
