@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_spruce_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:spruce_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_spruce_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:christmas_sleigh"
+    ]
+  }
+}

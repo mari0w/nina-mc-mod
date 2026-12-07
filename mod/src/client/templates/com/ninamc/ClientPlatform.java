@@ -30,6 +30,10 @@ final class ClientPlatform {
         ${actionBar};
     }
 
+    static void registerFestiveTints() {
+        ${festiveTints}
+    }
+
     static void registerChristmasTreeModels() {
         ${christmasTreeModelResolver}
     }

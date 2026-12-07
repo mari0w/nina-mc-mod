@@ -1,0 +1,75 @@
+import groovy.json.JsonSlurper
+
+ext.festiveJavaDefinitions = { Map designs ->
+    designs.collect { id, entry ->
+        def festive = entry.festive
+        def variants = festive.variants.collect { variant ->
+            def outline = (variant.outline ?: [variant.bounds]).collect { "box(${it.join(', ')})" }
+            def shape = outline.size() == 1 ? outline.first() : "Shapes.or(${outline.join(', ')})"
+            "new Variant(${shape}, ${variant.light})"
+        }.join(', ')
+        "new Design(\"$id\", Mount.${festive.mount.toUpperCase(Locale.ROOT)}, " +
+            "SoundType.${festive.sound.toUpperCase(Locale.ROOT)}, ${festive.solid}, List.of($variants))"
+    }.join(',\n        ')
+}
+
+ext.festiveJavaKinds = { Map designs ->
+    designs.collect { id, entry ->
+        def styles = entry.styles.collect { '"' + it + '"' }.join(', ')
+        "${id.toUpperCase(Locale.ROOT)}(\"$id\", () -> FestiveDecoration.block(\"$id\"), " +
+            "List.of($styles), FestiveDecoration.STYLE)"
+    }.join(',\n        ')
+}
+
+ext.generateFestiveDecorations = { Map designs, List palettes, int maxStyle, File source, Closure writeJson, Closure selection ->
+    def facings = ['north', 'east', 'south', 'west']
+    designs.each { id, entry ->
+        def variants = [:]
+        def choices = []
+        assert entry.styles.size() == entry.festive.variants.size()
+        entry.styles.eachWithIndex { style, index ->
+            def path = "block/${id}_${style}"
+            def model = new JsonSlurper().parse(new File(source, "models/${path}.json"))
+            def bounds = entry.festive.variants[index].bounds
+            def offset = [0, 1, 2].collect { axis -> 8 - (bounds[axis] + bounds[axis + 3]) / 2 }
+            def centered = { List point -> [0, 1, 2].collect { axis -> point[axis] + offset[axis] } }
+            def elements = model.elements.collect { sourceElement ->
+                def element = new LinkedHashMap(sourceElement)
+                element.from = centered(element.from)
+                element.to = centered(element.to)
+                if (element.rotation?.origin != null) {
+                    element.rotation = element.rotation + [origin: centered(element.rotation.origin)]
+                }
+                element
+            }
+            def icon = "item/festive/${id}/${style}"
+            def flat = bounds[4] <= 1
+            def scale = entry.festive.mount == 'floor' ? 0.85 : 0.9
+            def itemModel = [parent: 'minecraft:block/block', textures: model.textures, elements: elements,
+                display: [gui: [rotation: flat ? [62, 0, 0] : [24, 205, 0],
+                    translation: [0, 0, 0], scale: [scale, scale, scale]]]]
+            writeJson("models/${icon}", itemModel)
+
+            facings.eachWithIndex { facing, turn ->
+                def modelRef = [model: "nina_mc_mod:${path}".toString()]
+                if (turn != 0) {
+                    modelRef.y = turn * 90
+                }
+                variants["facing=${facing},style=${index}".toString()] = modelRef
+                if (index == 0 && entry.styles.size() <= maxStyle) {
+                    (entry.styles.size()..maxStyle).each { unused ->
+                        variants["facing=${facing},style=${unused}".toString()] = modelRef
+                    }
+                }
+            }
+            def palettesForStyle = palettes.collect { palette ->
+                int rgb = palette.id == 'original' ? 0xffffff : Integer.parseInt(palette.rgb, 16)
+                def tint = [type: 'minecraft:constant', value: (int) (0xff000000 | rgb)]
+                [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}".toString(), tints: [tint]]]
+            }
+            choices.add([when: index.toString(), model: selection('color', palettesForStyle, palettesForStyle.first().model)])
+        }
+        writeJson("blockstates/${id}", [variants: variants])
+        writeJson("items/${id}", [model: selection('style', choices, choices.first().model)])
+    }
+}

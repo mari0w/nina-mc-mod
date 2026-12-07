@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " GR",
+    " WR",
+    " C "
+  ],
+  "key": {
+    "G": "minecraft:glowstone",
+    "R": "minecraft:red_dye",
+    "W": "minecraft:white_wool",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "nina_mc_mod:candy_cane_path_lamp"
+  }
+}

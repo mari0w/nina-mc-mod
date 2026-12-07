@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_spruce_leaves": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:spruce_leaves"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_spruce_leaves"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:christmas_wreath"
+    ]
+  }
+}

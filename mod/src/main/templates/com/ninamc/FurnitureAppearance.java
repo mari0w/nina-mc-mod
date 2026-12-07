@@ -247,7 +247,11 @@ final class FurnitureAppearance {
             secondDimension = part.layout().height();
         }
         ((AttachmentTarget) player).setAttached(EDITING, new Editing(level, pos.immutable(), anchor.immutable(), kind, table, adjustablePart, sofa, null));
-        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), base.getValue(kind.style), base.getValue(COLOR).ordinal(),
+        int style = base.getValue(kind.style);
+        if (kind.block() instanceof FestiveDecoration decoration) {
+            style = decoration.styleIndex(style);
+        }
+        ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), style, base.getValue(COLOR).ordinal(),
             firstDimension, secondDimension));
     }
 
@@ -556,7 +560,8 @@ final class FurnitureAppearance {
         BABY_CRIB("baby_crib", null, List.of(${babyCribStyles}), false),
         ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false),
         SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false),
-        WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true);
+        WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true),
+        ${festiveKinds};
 
         final String id;
         private final Supplier<Block> block;

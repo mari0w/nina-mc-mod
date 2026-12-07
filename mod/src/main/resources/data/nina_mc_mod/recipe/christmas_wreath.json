@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LBL",
+    "LRL"
+  ],
+  "key": {
+    "L": "minecraft:spruce_leaves",
+    "B": "minecraft:sweet_berries",
+    "R": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_wreath"
+  }
+}

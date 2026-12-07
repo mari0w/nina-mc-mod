@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " P ",
+    " S ",
+    "WSW"
+  ],
+  "key": {
+    "P": "minecraft:carved_pumpkin",
+    "S": "minecraft:snow_block",
+    "W": "minecraft:red_wool"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_snowman"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_glowstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:glowstone"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_glowstone"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "nina_mc_mod:candy_cane_path_lamp"
+    ]
+  }
+}

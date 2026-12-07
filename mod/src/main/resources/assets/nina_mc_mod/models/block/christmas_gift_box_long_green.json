@@ -1,0 +1,158 @@
+{
+  "ambientocclusion": false,
+  "textures": {"brass": "nina_mc_mod:block/christmas_indoor/brass", "gift_tag": "nina_mc_mod:block/christmas_indoor/gift_tag", "paper_pine": "nina_mc_mod:block/christmas_indoor/paper_pine", "ribbon_ivory": "nina_mc_mod:block/christmas_indoor/ribbon_ivory", "particle": "nina_mc_mod:block/christmas_indoor/paper_pine"},
+  "elements": [
+    {"name": "Wrapped package", "from": [1.39, 0, 4.49], "to": [14.61, 4.7, 11.51], "faces": {
+      "north": {"texture": "#paper_pine", "tintindex": 0},
+      "east": {"texture": "#paper_pine", "tintindex": 0},
+      "south": {"texture": "#paper_pine", "tintindex": 0},
+      "west": {"texture": "#paper_pine", "tintindex": 0},
+      "up": {"texture": "#paper_pine", "tintindex": 0},
+      "down": {"texture": "#paper_pine", "tintindex": 0}
+    }},
+    {"name": "Folded lid", "from": [1.15, 4.46, 4.25], "to": [14.85, 5.25, 11.75], "faces": {
+      "north": {"texture": "#paper_pine", "tintindex": 0},
+      "east": {"texture": "#paper_pine", "tintindex": 0},
+      "south": {"texture": "#paper_pine", "tintindex": 0},
+      "west": {"texture": "#paper_pine", "tintindex": 0},
+      "up": {"texture": "#paper_pine", "tintindex": 0},
+      "down": {"texture": "#paper_pine", "tintindex": 0}
+    }},
+    {"name": "Ribbon around the front", "from": [7.35, 0.08, 4.13], "to": [8.65, 5.19, 4.51], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Ribbon around the back", "from": [7.35, 0.08, 11.49], "to": [8.65, 5.19, 11.87], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Ribbon around the left", "from": [1.03, 0.08, 7.35], "to": [1.41, 5.19, 8.65], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Ribbon around the right", "from": [14.59, 0.08, 7.35], "to": [14.97, 5.19, 8.65], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Ribbon across the lid", "from": [1.03, 5.2, 7.35], "to": [14.97, 5.37, 8.65], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Ribbon down the lid", "from": [7.35, 5.2, 4.13], "to": [8.65, 5.41, 11.87], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Center of tied bow", "from": [7.34, 5.4, 7.38], "to": [8.66, 6.35, 8.62], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Left folded loop front", "from": [5.6, 5.63, 7.04], "to": [7.48, 5.93, 7.36], "rotation": {"origin": [6.54, 5.78, 7.2], "axis": "y", "angle": -22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Left folded loop back", "from": [5.6, 5.91, 8.72], "to": [7.48, 6.2, 9.04], "rotation": {"origin": [6.54, 6.055, 8.88], "axis": "y", "angle": 22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Left folded loop edge", "from": [5.38, 5.68, 7.16], "to": [5.82, 6.16, 8.94], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Left ribbon tail", "from": [5.6, 5.42, 5.7], "to": [7.43, 5.51, 6.54], "rotation": {"origin": [6.515, 5.465, 6.12], "axis": "y", "angle": -22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Right folded loop front", "from": [8.52, 5.63, 7.04], "to": [10.4, 5.93, 7.36], "rotation": {"origin": [9.46, 5.78, 7.2], "axis": "y", "angle": 22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Right folded loop back", "from": [8.52, 5.91, 8.72], "to": [10.4, 6.2, 9.04], "rotation": {"origin": [9.46, 6.055, 8.88], "axis": "y", "angle": -22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Right folded loop edge", "from": [10.18, 5.68, 7.16], "to": [10.62, 6.16, 8.94], "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Right ribbon tail", "from": [8.52, 5.42, 5.7], "to": [10.35, 5.51, 6.54], "rotation": {"origin": [9.435, 5.465, 6.12], "axis": "y", "angle": 22.5}, "faces": {
+      "north": {"texture": "#ribbon_ivory"},
+      "east": {"texture": "#ribbon_ivory"},
+      "south": {"texture": "#ribbon_ivory"},
+      "west": {"texture": "#ribbon_ivory"},
+      "up": {"texture": "#ribbon_ivory"},
+      "down": {"texture": "#ribbon_ivory"}
+    }},
+    {"name": "Paper gift tag", "from": [8.58, 5.35, 4.7], "to": [10.7, 5.45, 6.3], "rotation": {"origin": [9.64, 5.4, 5.5], "axis": "y", "angle": -22.5}, "faces": {
+      "north": {"texture": "#gift_tag"},
+      "east": {"texture": "#gift_tag"},
+      "south": {"texture": "#gift_tag"},
+      "west": {"texture": "#gift_tag"},
+      "up": {"texture": "#gift_tag"},
+      "down": {"texture": "#gift_tag"}
+    }},
+    {"name": "Gold fastener on tag", "from": [9, 5.46, 6], "to": [9.42, 5.55, 6.42], "faces": {
+      "north": {"texture": "#brass"},
+      "east": {"texture": "#brass"},
+      "south": {"texture": "#brass"},
+      "west": {"texture": "#brass"},
+      "up": {"texture": "#brass"},
+      "down": {"texture": "#brass"}
+    }}
+  ]
+}

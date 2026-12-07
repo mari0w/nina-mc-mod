@@ -1,0 +1,86 @@
+{
+  "ambientocclusion": false,
+  "textures": {"brass": "nina_mc_mod:block/christmas_indoor/brass", "wool_burgundy": "nina_mc_mod:block/christmas_indoor/wool_burgundy", "wool_red": "nina_mc_mod:block/christmas_indoor/wool_red", "wool_white": "nina_mc_mod:block/christmas_indoor/wool_white", "particle": "nina_mc_mod:block/christmas_indoor/wool_red"},
+  "elements": [
+    {"name": "Ankle 1", "from": [4.7, 4.17, 13.54], "to": [9.51, 12.12, 15.78], "faces": {
+      "north": {"texture": "#wool_red", "tintindex": 0},
+      "east": {"texture": "#wool_red", "tintindex": 0},
+      "south": {"texture": "#wool_red", "tintindex": 0},
+      "west": {"texture": "#wool_red", "tintindex": 0},
+      "up": {"texture": "#wool_red", "tintindex": 0},
+      "down": {"texture": "#wool_red", "tintindex": 0}
+    }},
+    {"name": "Foot vamp 1", "from": [5.39, 2.45, 13.67], "to": [10.7, 5.93, 15.82], "faces": {
+      "north": {"texture": "#wool_red", "tintindex": 0},
+      "east": {"texture": "#wool_red", "tintindex": 0},
+      "south": {"texture": "#wool_red", "tintindex": 0},
+      "west": {"texture": "#wool_red", "tintindex": 0},
+      "up": {"texture": "#wool_red", "tintindex": 0},
+      "down": {"texture": "#wool_red", "tintindex": 0}
+    }},
+    {"name": "Rounded toe 1", "from": [9.85, 2.97, 13.63], "to": [12.0, 5.55, 15.81], "faces": {
+      "north": {"texture": "#wool_burgundy", "tintindex": 0},
+      "east": {"texture": "#wool_burgundy", "tintindex": 0},
+      "south": {"texture": "#wool_burgundy", "tintindex": 0},
+      "west": {"texture": "#wool_burgundy", "tintindex": 0},
+      "up": {"texture": "#wool_burgundy", "tintindex": 0},
+      "down": {"texture": "#wool_burgundy", "tintindex": 0}
+    }},
+    {"name": "Toe end 1", "from": [11.71, 3.45, 13.82], "to": [12.4, 5.0, 15.59], "faces": {
+      "north": {"texture": "#wool_burgundy", "tintindex": 0},
+      "east": {"texture": "#wool_burgundy", "tintindex": 0},
+      "south": {"texture": "#wool_burgundy", "tintindex": 0},
+      "west": {"texture": "#wool_burgundy", "tintindex": 0},
+      "up": {"texture": "#wool_burgundy", "tintindex": 0},
+      "down": {"texture": "#wool_burgundy", "tintindex": 0}
+    }},
+    {"name": "Curved sole 1", "from": [6.12, 1.93, 13.86], "to": [11.57, 2.63, 15.61], "faces": {
+      "north": {"texture": "#wool_burgundy", "tintindex": 0},
+      "east": {"texture": "#wool_burgundy", "tintindex": 0},
+      "south": {"texture": "#wool_burgundy", "tintindex": 0},
+      "west": {"texture": "#wool_burgundy", "tintindex": 0},
+      "up": {"texture": "#wool_burgundy", "tintindex": 0},
+      "down": {"texture": "#wool_burgundy", "tintindex": 0}
+    }},
+    {"name": "Heel patch 1", "from": [4.61, 3.05, 13.46], "to": [5.58, 5.9, 15.16], "faces": {
+      "north": {"texture": "#wool_burgundy", "tintindex": 0},
+      "east": {"texture": "#wool_burgundy", "tintindex": 0},
+      "south": {"texture": "#wool_burgundy", "tintindex": 0},
+      "west": {"texture": "#wool_burgundy", "tintindex": 0},
+      "up": {"texture": "#wool_burgundy", "tintindex": 0},
+      "down": {"texture": "#wool_burgundy", "tintindex": 0}
+    }},
+    {"name": "Turned cuff 1", "from": [4.47, 10.51, 13.13], "to": [9.77, 12.88, 15.91], "faces": {
+      "north": {"texture": "#wool_white", "tintindex": 0},
+      "east": {"texture": "#wool_white", "tintindex": 0},
+      "south": {"texture": "#wool_white", "tintindex": 0},
+      "west": {"texture": "#wool_white", "tintindex": 0},
+      "up": {"texture": "#wool_white", "tintindex": 0},
+      "down": {"texture": "#wool_white", "tintindex": 0}
+    }},
+    {"name": "Upper cuff seam 1", "from": [4.7, 12.64, 13.04], "to": [9.54, 13.09, 15.86], "faces": {
+      "north": {"texture": "#wool_white", "tintindex": 0},
+      "east": {"texture": "#wool_white", "tintindex": 0},
+      "south": {"texture": "#wool_white", "tintindex": 0},
+      "west": {"texture": "#wool_white", "tintindex": 0},
+      "up": {"texture": "#wool_white", "tintindex": 0},
+      "down": {"texture": "#wool_white", "tintindex": 0}
+    }},
+    {"name": "Loop 1", "from": [6.49, 12.79, 15.17], "to": [7.79, 14.21, 15.84], "faces": {
+      "north": {"texture": "#wool_burgundy"},
+      "east": {"texture": "#wool_burgundy"},
+      "south": {"texture": "#wool_burgundy"},
+      "west": {"texture": "#wool_burgundy"},
+      "up": {"texture": "#wool_burgundy"},
+      "down": {"texture": "#wool_burgundy"}
+    }},
+    {"name": "Brass hook 1", "from": [6.85, 13.83, 14.96], "to": [7.65, 14.52, 16], "faces": {
+      "north": {"texture": "#brass"},
+      "east": {"texture": "#brass"},
+      "south": {"texture": "#brass"},
+      "west": {"texture": "#brass"},
+      "up": {"texture": "#brass"},
+      "down": {"texture": "#brass"}
+    }}
+  ]
+}
