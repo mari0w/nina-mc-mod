@@ -1,0 +1,6 @@
+{
+  "textures":{"particle":"#rug_cranberry","rug_cranberry":"nina_mc_mod:block/christmas_interior/rug_cranberry"},
+  "elements":[
+    {"from":[0.35,0,0.35],"to":[15.65,0.8,15.65],"faces":{"up":{"texture":"#rug_cranberry","uv":[0.35,0.35,15.65,15.65],"tintindex":0},"down":{"texture":"#rug_cranberry","uv":[0.35,0.35,15.65,15.65],"tintindex":0},"north":{"texture":"#rug_cranberry","uv":[0.35,15.2,15.65,16],"tintindex":0},"south":{"texture":"#rug_cranberry","uv":[0.35,15.2,15.65,16],"tintindex":0},"west":{"texture":"#rug_cranberry","uv":[0.35,15.2,15.65,16],"tintindex":0},"east":{"texture":"#rug_cranberry","uv":[0.35,15.2,15.65,16],"tintindex":0}}}
+  ]
+}

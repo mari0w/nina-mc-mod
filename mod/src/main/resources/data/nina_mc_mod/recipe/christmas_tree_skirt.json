@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RW ",
+    "WRW",
+    " WR"
+  ],
+  "key": {
+    "R": "minecraft:red_wool",
+    "W": "minecraft:white_wool"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_tree_skirt",
+    "count": 4
+  }
+}

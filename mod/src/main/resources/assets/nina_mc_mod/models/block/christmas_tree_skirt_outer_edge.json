@@ -1,0 +1,6 @@
+{
+  "textures":{"particle":"#skirt_edge","skirt_edge":"nina_mc_mod:block/christmas_interior/skirt_edge"},
+  "elements":[
+    {"from":[0,0,0],"to":[16,0.63,16],"faces":{"up":{"texture":"#skirt_edge","uv":[0,0,16,16],"tintindex":0},"down":{"texture":"#skirt_edge","uv":[0,0,16,16],"tintindex":0},"north":{"texture":"#skirt_edge","uv":[0,15.37,16,16],"tintindex":0},"south":{"texture":"#skirt_edge","uv":[0,15.37,16,16],"tintindex":0},"west":{"texture":"#skirt_edge","uv":[0,15.37,16,16],"tintindex":0},"east":{"texture":"#skirt_edge","uv":[0,15.37,16,16],"tintindex":0}}}
+  ]
+}

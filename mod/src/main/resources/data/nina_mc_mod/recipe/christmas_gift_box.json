@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "PCP",
+    " G "
+  ],
+  "key": {
+    "R": "minecraft:red_dye",
+    "P": "minecraft:paper",
+    "C": "minecraft:chest",
+    "G": "minecraft:gold_nugget"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_gift_box",
+    "count": 3
+  }
+}

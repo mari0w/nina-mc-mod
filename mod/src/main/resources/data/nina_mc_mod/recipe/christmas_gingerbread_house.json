@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "CBC",
+    "BBB"
+  ],
+  "key": {
+    "S": "minecraft:sugar",
+    "C": "minecraft:cocoa_beans",
+    "B": "minecraft:bread"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_gingerbread_house"
+  }
+}

@@ -21,6 +21,121 @@
     "christmas_tree": {
       "styles": ["natural", "classic", "snowy", "frost", "candy", "party"]
     },
+    "christmas_gift_box": {
+      "styles": ["small_red", "small_green", "small_cream", "large_red", "large_green", "large_cream", "long_red", "long_green", "long_cream"],
+      "festive": {"mount": "floor", "sound": "wool", "solid": true,
+        "variants": [
+          {"bounds":[4, 0, 4, 12, 9, 12], "light":0},
+          {"bounds":[4, 0, 4, 12, 9, 12], "light":0},
+          {"bounds":[4, 0, 4, 12, 9, 12], "light":0},
+          {"bounds":[2, 0, 2, 14, 12, 14], "light":0},
+          {"bounds":[2, 0, 2, 14, 12, 14], "light":0},
+          {"bounds":[2, 0, 2, 14, 12, 14], "light":0},
+          {"bounds":[1, 0, 4, 15, 7, 12], "light":0},
+          {"bounds":[1, 0, 4, 15, 7, 12], "light":0},
+          {"bounds":[1, 0, 4, 15, 7, 12], "light":0}
+        ]}
+    },
+    "christmas_stocking": {
+      "styles": ["red_white", "plaid", "knit", "red_white_trio", "plaid_trio", "knit_trio"],
+      "festive": {"mount": "mantel", "sound": "wool", "solid": false,
+        "variants": [
+          {"bounds":[4, 1, 12, 12, 15, 16], "light":0},
+          {"bounds":[4, 1, 12, 12, 15, 16], "light":0},
+          {"bounds":[4, 1, 12, 12, 15, 16], "light":0},
+          {"bounds":[0, 1, 12, 16, 15, 16], "light":0},
+          {"bounds":[0, 1, 12, 16, 15, 16], "light":0},
+          {"bounds":[0, 1, 12, 16, 15, 16], "light":0}
+        ]}
+    },
+    "christmas_wreath": {
+      "styles": ["classic", "snowy"],
+      "festive": {"mount": "door", "sound": "grass", "solid": false,
+        "variants": [
+          {"bounds":[1, 1, 12, 15, 15, 16], "light":0,
+            "outline":[[1, 4, 12, 6, 12, 16], [10, 4, 12, 15, 12, 16], [3, 1, 12, 13, 6, 16], [3, 10, 12, 13, 15, 16]]},
+          {"bounds":[1, 1, 12, 15, 15, 16], "light":6,
+            "outline":[[1, 4, 12, 6, 12, 16], [10, 4, 12, 15, 12, 16], [3, 1, 12, 13, 6, 16], [3, 10, 12, 13, 15, 16]]}
+        ]}
+    },
+    "christmas_spruce_garland": {
+      "styles": ["straight", "corner", "stair", "stair_left"],
+      "festive": {"mount": "garland", "sound": "grass", "solid": false,
+        "variants": [
+          {"bounds":[0, 6.4, 10.8, 16, 12.7, 16], "light":5},
+          {"bounds":[0, 6.8, 0, 16, 12.2, 16], "light":5,
+            "outline":[[0, 6.8, 10.8, 16, 12.2, 16], [10.8, 6.8, 0, 16, 12.2, 16]]},
+          {"bounds":[0, 0.3, 11.1, 16, 16, 16], "light":5,
+            "outline":[[0, 0.3, 11.1, 4, 7, 16], [4, 3, 11.1, 8, 10, 16], [8, 6, 11.1, 12, 13, 16], [12, 9, 11.1, 16, 16, 16]]},
+          {"bounds":[0, 0.3, 11.1, 16, 16, 16], "light":5,
+            "outline":[[12, 0.3, 11.1, 16, 7, 16], [8, 3, 11.1, 12, 10, 16], [4, 6, 11.1, 8, 13, 16], [0, 9, 11.1, 4, 16, 16]]}
+        ]}
+    },
+    "christmas_candle_centerpiece": {
+      "styles": ["classic", "snow_frost"],
+      "festive": {"mount": "floor", "sound": "grass", "solid": false,
+        "variants": [
+          {"bounds":[1, 0, 3, 15, 11, 13], "light":10},
+          {"bounds":[1, 0, 3, 15, 11, 13], "light":10}
+        ]}
+    },
+    "christmas_gingerbread_house": {
+      "styles": ["iced", "pink_iced"],
+      "festive": {"mount": "floor", "sound": "wood", "solid": true,
+        "variants": [
+          {"bounds":[2, 0, 2, 14, 13, 14], "light":0},
+          {"bounds":[2, 0, 2, 14, 13, 14], "light":0}
+        ]}
+    },
+    "christmas_cookie_plate": {
+      "styles": ["assorted", "mint"],
+      "festive": {"mount": "floor", "sound": "stone", "solid": false,
+        "variants": [
+          {"bounds":[1.2, 0, 1.2, 14.8, 1.75, 14.8], "light":0},
+          {"bounds":[1.2, 0, 1.2, 14.8, 1.75, 14.8], "light":0}
+        ]}
+    },
+    "christmas_tree_skirt": {
+      "styles": ["red_white", "outer_edge", "outer_corner"],
+      "festive": {"mount": "floor", "sound": "wool", "solid": false,
+        "variants": [
+          {"bounds":[0, 0, 0, 16, 0.63, 16], "light":0},
+          {"bounds":[0, 0, 0, 16, 0.63, 16], "light":0},
+          {"bounds":[0, 0, 0, 16, 0.63, 16], "light":0}
+        ]}
+    },
+    "christmas_snowflake_rug": {
+      "styles": ["cream", "cranberry"],
+      "festive": {"mount": "floor", "sound": "wool", "solid": false,
+        "variants": [
+          {"bounds":[0, 0, 0, 16, 0.8, 16], "light":0},
+          {"bounds":[0, 0, 0, 16, 0.8, 16], "light":0}
+        ]}
+    },
+    "christmas_snowman": {
+      "styles": ["red_scarf", "green_scarf"],
+      "festive": {"mount": "floor", "sound": "snow", "solid": true,
+        "variants": [
+          {"bounds":[2, 0, 2, 14, 16, 14], "light":0},
+          {"bounds":[2, 0, 2, 14, 16, 14], "light":0}
+        ]}
+    },
+    "christmas_sleigh": {
+      "styles": ["red_gold", "pine_green"],
+      "festive": {"mount": "floor", "sound": "wood", "solid": true,
+        "variants": [
+          {"bounds":[1, 0, 1, 15, 13, 15], "light":0},
+          {"bounds":[1, 0, 1, 15, 13, 15], "light":0}
+        ]}
+    },
+    "candy_cane_path_lamp": {
+      "styles": ["warm", "frosted"],
+      "festive": {"mount": "floor", "sound": "glass", "solid": true,
+        "variants": [
+          {"bounds":[3, 0, 3, 13, 16, 13], "light":13},
+          {"bounds":[3, 0, 3, 13, 16, 13], "light":13}
+        ]}
+    },
     "toilet": {
       "styles": ["classic", "one_piece", "compact"],
       "tints": {

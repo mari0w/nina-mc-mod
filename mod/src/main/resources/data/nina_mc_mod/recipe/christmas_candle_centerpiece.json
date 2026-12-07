@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "LGL",
+    " S "
+  ],
+  "key": {
+    "C": "minecraft:candle",
+    "L": "minecraft:spruce_leaves",
+    "G": "minecraft:gold_nugget",
+    "S": "minecraft:spruce_slab"
+  },
+  "result": {
+    "id": "nina_mc_mod:christmas_candle_centerpiece"
+  }
+}
