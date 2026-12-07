@@ -445,7 +445,9 @@ final class FurnitureAppearance {
         FLOOR_AIR_CONDITIONER("floor_air_conditioner", () -> AirConditioner.FLOOR,
             List.of(${floorAirConditionerStyles}), true, AirConditioner.STYLE),
         AIR_CONDITIONER_OUTDOOR_UNIT("air_conditioner_outdoor_unit", () -> AirConditioner.OUTDOOR,
-            List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE);
+            List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE),
+        CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
+        FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.STYLE);
 
         final String id;
         private final Supplier<Block> block;

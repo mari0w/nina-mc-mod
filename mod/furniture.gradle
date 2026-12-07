@@ -17,6 +17,8 @@ def toiletModelFile = file('src/main/furniture/toilet.gradle')
 apply from: toiletModelFile
 def airConditionerModelFile = file('src/main/furniture/air-conditioner.gradle')
 apply from: airConditionerModelFile
+def fanModelFile = file('src/main/furniture/fan.gradle')
+apply from: fanModelFile
 def showerModelFile = file('src/main/furniture/shower.gradle')
 apply from: showerModelFile
 def bowlsModelFile = file('src/main/furniture/xiaobai-bowls.gradle')
@@ -91,7 +93,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -198,6 +200,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind in ['ceiling_fan', 'floor_fan']) {
+                generateFanResources(kind, design, options.palettes, imagePaths, output, writeJson, selection)
+                return
+            }
             if (kind == 'villa_railing') {
                 generateVillaRailing(options, imagePaths, writeJson, selection)
                 return
