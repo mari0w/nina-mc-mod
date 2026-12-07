@@ -1,4 +1,11 @@
 {
+  "block.nina_mc_mod.computer": "Computer",
+  "nina_mc_mod.furniture.computer.slim_laptop": "Slim Laptop",
+  "nina_mc_mod.furniture.computer.studio_laptop": "Studio Laptop",
+  "nina_mc_mod.furniture.computer.gaming_laptop": "Gaming Laptop",
+  "nina_mc_mod.furniture.computer.all_in_one": "All-in-One Desktop",
+  "nina_mc_mod.furniture.computer.office_tower": "Office Tower Desktop",
+  "nina_mc_mod.furniture.computer.gaming_tower": "Gaming Tower Desktop",
   "item.nina_mc_mod.garden_swing": "Garden Swing",
   "entity.nina_mc_mod.garden_swing": "Garden Swing",
   "nina_mc_mod.furniture.garden_swing.timber": "Timber Rope Swing",
