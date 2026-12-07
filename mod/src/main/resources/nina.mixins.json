@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.ninamc.mixin",
   "compatibilityLevel": "JAVA_${javaRelease}",
-  "mixins": ["BlockDropsMixin", "BlockItemMixin", "DoorBlockMixin", "EntityDismountMixin", "HospitalSleepStatusMixin", "HospitalSleepWakeMixin", "NightmarePlayerMixin", "NightmareContainerMixin", "NightmareFoodMixin", "ItemStackMixin", "JukeboxLoopMixin", "MobAiMixin", "NinaContainerLockAccessor", "NinaStorageChestChangeMixin", "ServerPlayerFriendlyFireMixin"],
+  "mixins": ["BabyBlanketPickupMixin", "BlockDropsMixin", "BlockItemMixin", "DoorBlockMixin", "EntityDismountMixin", "HospitalSleepStatusMixin", "HospitalSleepWakeMixin", "NightmarePlayerMixin", "NightmareContainerMixin", "NightmareFoodMixin", "ItemStackMixin", "JukeboxLoopMixin", "MobAiMixin", "NinaContainerLockAccessor", "NinaStorageChestChangeMixin", "ServerPlayerFriendlyFireMixin"],
   "injectors": {
     "defaultRequire": 1
   }
