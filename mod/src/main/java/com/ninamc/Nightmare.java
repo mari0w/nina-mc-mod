@@ -140,7 +140,11 @@ final class Nightmare {
 
         player.stopSleepInBed(true, true);
         player.closeContainer();
-        NightmareEscrow.capture(player);
+        if (!NightmareEscrow.capture(player)) {
+            duel.close();
+            NinaMod.LOGGER.warn("Could not safely save inventory for nightmare player {}", player.getUUID());
+            return false;
+        }
         DUELS.put(player.getUUID(), duel);
         player.getInventory().clearContent();
         ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);

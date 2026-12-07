@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -21,9 +22,19 @@ final class NightmareEscrow {
         return ((NightmarePlayer) player).nina$getDreamEscrow();
     }
 
-    static void capture(ServerPlayer player) {
+    static boolean capture(ServerPlayer player) {
         var data = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
-        player.getInventory().save(data.list("items", ItemStackWithSlot.CODEC));
+        var inventory = player.getInventory();
+        var items = data.list("items", ItemStackWithSlot.CODEC);
+        int count = 0;
+        // Inventory.save only writes the backpack. Equipment has its own slots.
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty()) {
+                items.add(new ItemStackWithSlot(slot, stack));
+                count++;
+            }
+        }
         data.putInt("slot", player.getInventory().getSelectedSlot());
         data.store("level", Level.RESOURCE_KEY_CODEC, player.level().dimension());
         data.store("position", Vec3.CODEC, player.position());
@@ -34,7 +45,22 @@ final class NightmareEscrow {
         data.putFloat("absorption", player.getAbsorptionAmount());
         data.store("effects", MobEffectInstance.CODEC.listOf(), List.copyOf(player.getActiveEffects()));
         player.getFoodData().addAdditionalSaveData(data.child("food"));
-        ((NightmarePlayer) player).nina$setDreamEscrow(data.buildResult());
+        CompoundTag escrow = data.buildResult();
+        var saved = TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), escrow)
+            .listOrEmpty("items", ItemStackWithSlot.CODEC);
+        int verifiedCount = 0;
+        for (ItemStackWithSlot entry : saved) {
+            if (!entry.isValidInContainer(inventory.getContainerSize())
+                || !ItemStack.matches(inventory.getItem(entry.slot()), entry.stack())) {
+                return false;
+            }
+            verifiedCount++;
+        }
+        if (verifiedCount != count) {
+            return false;
+        }
+        ((NightmarePlayer) player).nina$setDreamEscrow(escrow);
+        return true;
     }
 
     static ValueInput read(ServerPlayer player) {
@@ -42,9 +68,14 @@ final class NightmareEscrow {
     }
 
     static void restore(ServerPlayer player, ValueInput data) {
-        player.getInventory().clearContent();
-        player.getInventory().load(data.listOrEmpty("items", ItemStackWithSlot.CODEC));
-        player.getInventory().setSelectedSlot(data.getIntOr("slot", 0));
+        var inventory = player.getInventory();
+        inventory.clearContent();
+        for (ItemStackWithSlot item : data.listOrEmpty("items", ItemStackWithSlot.CODEC)) {
+            if (item.isValidInContainer(inventory.getContainerSize())) {
+                inventory.setItem(item.slot(), item.stack());
+            }
+        }
+        inventory.setSelectedSlot(data.getIntOr("slot", 0));
         player.setGameMode(data.read("mode", GameType.CODEC).orElse(GameType.SURVIVAL));
         player.removeAllEffects();
         data.read("effects", MobEffectInstance.CODEC.listOf()).orElse(List.of()).forEach(player::addEffect);
