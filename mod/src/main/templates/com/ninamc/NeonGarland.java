@@ -57,13 +57,14 @@ final class NeonGarland extends Block implements EntityBlock {
     static final EnumProperty<Direction> FACE = BlockStateProperties.FACING;
     static final BooleanProperty PRIMARY = BooleanProperty.create("primary");
     static final BooleanProperty LIT = BlockStateProperties.LIT;
+    static final EnumProperty<GarlandMode> MODE = EnumProperty.create("mode", GarlandMode.class);
     private static final java.util.Map<Direction, VoxelShape> SHAPES = java.util.Map.of(
-        Direction.UP, box(5.5, 0, 5.5, 10.5, 5.4, 10.5),
-        Direction.DOWN, box(5.5, 10.6, 5.5, 10.5, 16, 10.5),
-        Direction.NORTH, box(5.5, 5.5, 10.6, 10.5, 10.5, 16),
-        Direction.SOUTH, box(5.5, 5.5, 0, 10.5, 10.5, 5.4),
-        Direction.WEST, box(10.6, 5.5, 5.5, 16, 10.5, 10.5),
-        Direction.EAST, box(0, 5.5, 5.5, 5.4, 10.5, 10.5));
+        Direction.UP, box(6.75, 0, 6.75, 9.25, 2.25, 9.25),
+        Direction.DOWN, box(6.75, 13.75, 6.75, 9.25, 16, 9.25),
+        Direction.NORTH, box(6.75, 6.75, 13.75, 9.25, 9.25, 16),
+        Direction.SOUTH, box(6.75, 6.75, 0, 9.25, 9.25, 2.25),
+        Direction.WEST, box(13.75, 6.75, 6.75, 16, 9.25, 9.25),
+        Direction.EAST, box(0, 6.75, 6.75, 2.25, 9.25, 9.25));
     static final NeonGarland BLOCK = create();
     static final BlockEntityType<GarlandEndpoint> ENDPOINT_TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
         Platform.id("neon_garland"), FabricBlockEntityTypeBuilder.create(GarlandEndpoint::new, BLOCK).build());
@@ -71,15 +72,15 @@ final class NeonGarland extends Block implements EntityBlock {
     private NeonGarland(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACE, Direction.DOWN).setValue(PRIMARY, false)
-            .setValue(LIT, true).setValue(style(), 0)
+            .setValue(LIT, true).setValue(MODE, GarlandMode.STEADY).setValue(style(), 0)
             .setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL));
     }
 
     private static NeonGarland create() {
         var key = ResourceKey.create(Registries.BLOCK, Platform.id("neon_garland"));
         return Registry.register(BuiltInRegistries.BLOCK, key, new NeonGarland(Properties.of().setId(key)
-            .strength(0.2f).noCollision().sound(SoundType.LANTERN)
-            .pushReaction(PushReaction.${christmasTreePushReaction}).lightLevel(state -> state.getValue(LIT) ? 10 : 0)));
+            .strength(0.2f).noCollision().noOcclusion().sound(SoundType.LANTERN)
+            .pushReaction(PushReaction.${christmasTreePushReaction}).lightLevel(state -> mode(state) == GarlandMode.OFF ? 0 : 15)));
     }
 
     static void register() {
@@ -104,7 +105,7 @@ final class NeonGarland extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACE, PRIMARY, LIT, style(), FurnitureAppearance.COLOR);
+        builder.add(FACE, PRIMARY, LIT, MODE, style(), FurnitureAppearance.COLOR);
     }
 
     @Override
@@ -143,13 +144,22 @@ final class NeonGarland extends Block implements EntityBlock {
         if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer) {
             var peer = editablePeer(world, pos, viewer);
             if (peer != null) {
-                boolean lit = !state.getValue(LIT);
-                world.setBlock(pos, state.setValue(LIT, lit), UPDATE_CLIENTS);
-                world.setBlock(peer, world.getBlockState(peer).setValue(LIT, lit), UPDATE_CLIENTS);
+                GarlandMode next = mode(state).next();
+                boolean lit = next != GarlandMode.OFF;
+                for (var end : java.util.List.of(pos, peer)) {
+                    var updated = world.getBlockState(end).setValue(LIT, lit).setValue(MODE, next);
+                    world.setBlock(end, updated, UPDATE_CLIENTS);
+                }
                 world.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.35f, lit ? 1.1f : 0.8f);
+                viewer.sendOverlayMessage(Component.translatable(TEXT + "mode." + next.getSerializedName()));
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    static GarlandMode mode(BlockState state) {
+        // Older worlds stored only the lit flag. Preserve turned-off strings on upgrade.
+        return state.getValue(LIT) ? state.getValue(MODE) : GarlandMode.OFF;
     }
 
     static BlockPos editablePeer(ServerLevel level, BlockPos pos, ServerPlayer player) {

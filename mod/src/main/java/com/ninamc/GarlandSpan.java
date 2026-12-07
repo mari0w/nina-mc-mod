@@ -8,11 +8,15 @@ record GarlandSpan(Vec3 start, Vec3 end) {
     static final int MAX_LENGTH = 20;
 
     static GarlandSpan between(BlockPos start, Direction firstFace, BlockPos end, Direction lastFace) {
-        return new GarlandSpan(attachment(start, firstFace), attachment(end, lastFace));
+        return new GarlandSpan(attachment(start, firstFace, 0.36), attachment(end, lastFace, 0.36));
     }
 
-    private static Vec3 attachment(BlockPos pos, Direction facing) {
-        return Vec3.atCenterOf(pos).subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(0.19));
+    static boolean wasValid(BlockPos start, Direction firstFace, BlockPos end, Direction lastFace) {
+        return new GarlandSpan(attachment(start, firstFace, 0.19), attachment(end, lastFace, 0.19)).validLength();
+    }
+
+    private static Vec3 attachment(BlockPos pos, Direction facing, double offset) {
+        return Vec3.atCenterOf(pos).subtract(Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(offset));
     }
 
     boolean validLength() {

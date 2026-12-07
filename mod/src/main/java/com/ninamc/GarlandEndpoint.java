@@ -51,7 +51,8 @@ final class GarlandEndpoint extends BlockEntity {
         super.loadAdditional(input);
         peer = input.read("peer", BlockPos.CODEC).orElse(null);
         peerFace = input.read("peer_face", Direction.CODEC).orElse(Direction.DOWN);
-        if (peer != null && !span().validLength()) {
+        if (peer != null && !span().validLength() && !GarlandSpan.wasValid(
+            worldPosition, getBlockState().getValue(NeonGarland.FACE), peer, peerFace)) {
             peer = null;
         }
     }

@@ -14,9 +14,9 @@ ext.generateGarlandResources = { options, writeJson, selection ->
         ]
     }
     def anchor = mesh([
-        [5.5, 0, 5.5, 10.5, 1.1, 10.5, 'metal'],
-        [6.2, 1.1, 6.2, 9.8, 3.6, 9.8, 'base'],
-        [6.8, 3.6, 6.8, 9.2, 5.4, 9.2, 'metal']
+        [6.75, 0, 6.75, 9.25, 0.50, 9.25, 'metal'],
+        [7.0, 0.50, 7.0, 9.0, 1.64, 9.0, 'base'],
+        [7.23, 1.64, 7.23, 8.77, 2.25, 8.77, 'metal']
     ], [metal: 'nina_mc_mod:block/shower_silver', base: 'nina_mc_mod:block/shower_graphite'])
     writeJson("models/block/${kind}", anchor)
     def model = [model: "nina_mc_mod:block/${kind}"]
@@ -29,7 +29,7 @@ ext.generateGarlandResources = { options, writeJson, selection ->
     def styles = []
     design.styles.eachWithIndex { style, index ->
         def colors = options.palettes.collect { palette ->
-            def slots = [[1.5, 8.0, 6.9, 3.65, 10.25, 9.1, 'metal'], [12.35, 8.0, 6.9, 14.5, 10.25, 9.1, 'metal']]
+            def slots = [[1.7, 8.05, 7.18, 3.1, 9.47, 8.82, 'metal'], [12.9, 8.05, 7.18, 14.3, 9.47, 8.82, 'metal']]
             def textures = [metal: 'nina_mc_mod:block/shower_silver', cord: 'nina_mc_mod:block/shower_graphite',
                 glow: "nina_mc_mod:block/garland/${palette.id}"]
             for (int part = 0; part < 12; part++) {
@@ -37,8 +37,8 @@ ext.generateGarlandResources = { options, writeJson, selection ->
                 double t = (part + 0.5) / 12
                 double y = 8.8 - 3.25 * 4 * t * (1 - t)
                 slots.add([x, y, 7.53, x + 1.04, y + 0.45, 8.47, style == 'ribbon' ? 'glow' : 'cord'])
-                if (style == 'bulbs' && part % 3 == 1) {
-                    String bulb = palette.id == 'original' ? "bulb_${part.intdiv(3)}" : 'glow'
+                if (style == 'bulbs' && part % 4 != 0) {
+                    String bulb = palette.id == 'original' ? "bulb_${part % design.bulbRgb.size()}" : 'glow'
                     if (palette.id == 'original') {
                         textures[bulb] = "nina_mc_mod:block/garland/${bulb}"
                     }
