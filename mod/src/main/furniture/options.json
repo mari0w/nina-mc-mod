@@ -167,6 +167,9 @@
       "styles": ["spindle", "woven", "lounge"],
       "originalSwatches": ["876249", "B69A67", "D4D0BC"]
     },
+    "playground_slide": {
+      "styles": ["indoor", "garden"]
+    },
     "garden_swing": {
       "styles": ["timber", "slatted", "cushioned"],
       "cushionRgb": "8FA58E"

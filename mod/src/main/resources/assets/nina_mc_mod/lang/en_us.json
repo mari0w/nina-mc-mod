@@ -1,4 +1,11 @@
 {
+  "item.nina_mc_mod.playground_slide": "Playground Slide",
+  "entity.nina_mc_mod.playground_slide": "Playground Slide",
+  "nina_mc_mod.furniture.playground_slide.indoor": "Indoor Slide",
+  "nina_mc_mod.furniture.playground_slide.garden": "Garden Slide",
+  "nina_mc_mod.playground_slide.occupied": "Someone is already on the slide.",
+  "nina_mc_mod.playground_slide.blocked": "Choose flat ground and clear the slide and its landing.",
+  "nina_mc_mod.playground_slide.riding": "Climb and slide. Sneak to get off.",
   "block.nina_mc_mod.piano": "Piano",
   "nina_mc_mod.furniture.piano.upright": "Upright Piano",
   "nina_mc_mod.furniture.piano.electric": "Electric Piano",

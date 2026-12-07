@@ -42,6 +42,7 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
     @Inject(method = "scale(Lnet/minecraft/client/renderer/entity/state/${wardrobeAvatarState};Lcom/mojang/blaze3d/vertex/PoseStack;)V",
         at = @At("TAIL"))
     private void ninaScaleBaby(${wardrobeAvatarState} state, PoseStack poses, CallbackInfo info) {
+        StrollerPlayerPose.offsetSlide(poses, state);
         if (WardrobeClientSkin.isBaby(state.skin)) {
             WardrobeBabyModel.scale(poses, state);
         }

@@ -65,6 +65,8 @@ final class FurnitureAppearance {
                 openSwing(player, swing);
             } else if (entity instanceof RockingChair chair) {
                 openRockingChair(player, chair);
+            } else if (entity instanceof PlaygroundSlide slide) {
+                openSlide(player, slide);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -261,6 +263,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openSlide(ServerPlayer player, PlaygroundSlide slide) {
+        if (slide.canCustomize(player)) {
+            openEntity(player, slide, Kind.PLAYGROUND_SLIDE, slide.style(), slide.palette());
+        }
+    }
+
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
         openEntity(player, entity, kind, style, palette, 0, 0);
     }
@@ -315,6 +323,12 @@ final class FurnitureAppearance {
         if (editing.entity instanceof RockingChair chair) {
             if (chair.canCustomize(player)) {
                 chair.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof PlaygroundSlide slide) {
+            if (slide.applyAppearance(player, request.style, palette)) {
                 remember(player, kind, request.style, palette);
             }
             return;
@@ -489,7 +503,8 @@ final class FurnitureAppearance {
         ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false),
         GOMOKU_TABLE("gomoku_table", () -> GomokuTable.BLOCK, List.of(${gomokuStyles}), false),
         BATHTUB("bathtub", () -> Bathtub.BLOCK, List.of(${bathtubStyles}), Bathtub.STYLE),
-        PIANO("piano", () -> Piano.BLOCK, List.of(${pianoStyles}), false);
+        PIANO("piano", () -> Piano.BLOCK, List.of(${pianoStyles}), false),
+        PLAYGROUND_SLIDE("playground_slide", null, List.of(${playgroundSlideStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

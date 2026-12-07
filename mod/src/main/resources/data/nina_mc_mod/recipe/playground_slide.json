@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    " PL",
+    "SPP"
+  ],
+  "key": {
+    "S": "#minecraft:wooden_slabs",
+    "L": "minecraft:ladder",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "nina_mc_mod:playground_slide",
+    "count": 1
+  }
+}
