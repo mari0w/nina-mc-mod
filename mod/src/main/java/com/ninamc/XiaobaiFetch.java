@@ -3,6 +3,10 @@ package com.ninamc;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 final class XiaobaiFetch {
     private static final int FETCH_RANGE = 24;
@@ -11,6 +15,7 @@ final class XiaobaiFetch {
     private static final double RETURN_DISTANCE_SQUARED = 2.25;
     private XiaobaiBall ball;
     private ServerPlayer thrower;
+    private BlockPos pathGoal;
     private long deadline;
     private boolean started;
 
@@ -49,7 +54,7 @@ final class XiaobaiFetch {
                 cancel(dog);
                 return false;
             }
-            walkTo(dog, thrower.blockPosition(), 1.27, now);
+            walkTo(level, dog, thrower, RETURN_DISTANCE_SQUARED, 1.27, now);
         } else {
             dog.getLookControl().setLookAt(ball, 45, 55);
             if (ball.onGround() && !ball.isInWater()) {
@@ -57,7 +62,7 @@ final class XiaobaiFetch {
                     ball.carry(dog);
                     dog.getNavigation().stop();
                 } else {
-                    walkTo(dog, ball.blockPosition(), 1.50, now);
+                    walkTo(level, dog, ball, PICKUP_DISTANCE_SQUARED, 1.50, now);
                 }
             }
         }
@@ -73,6 +78,7 @@ final class XiaobaiFetch {
         }
         ball = null;
         thrower = null;
+        pathGoal = null;
         started = false;
     }
 
@@ -82,14 +88,31 @@ final class XiaobaiFetch {
         return Math.abs(pos.getY() - home.getY()) <= 6 && (long) dx * dx + (long) dz * dz <= FETCH_RANGE * FETCH_RANGE;
     }
 
-    private static void walkTo(XiaobaiDog dog, BlockPos target, double speed, long now) {
+    private void walkTo(ServerLevel level, XiaobaiDog dog, Entity goal, double reachSquared, double speed, long now) {
         var navigation = dog.getNavigation();
-        if (now % 10 != 0 || !navigation.isDone() && target.equals(navigation.getTargetPos())) {
+        BlockPos target = goal.blockPosition();
+        if (now % 10 != 0 || !navigation.isDone() && target.equals(pathGoal)) {
             return;
         }
         var path = navigation.createPath(target, 0);
-        if (path != null && path.canReach()) {
-            navigation.moveTo(path, speed);
+        if (path == null || !path.canReach()
+            || !canReachFrom(level, dog, path.getEndNode().asBlockPos(), goal, reachSquared)) {
+            // A ball beside a fence can share the fence's block position.
+            var nearby = BlockPos.betweenClosedStream(target.offset(-1, -1, -1), target.offset(1, 1, 1))
+                .filter(pos -> canReachFrom(level, dog, pos, goal, reachSquared)
+                    && XiaobaiLanding.isSafe(level, pos, dog))
+                .map(BlockPos::immutable);
+            path = navigation.createPath(nearby, 0);
         }
+        if (path != null && path.canReach() && navigation.moveTo(path, speed)) {
+            pathGoal = target;
+        }
+    }
+
+    private static boolean canReachFrom(ServerLevel level, XiaobaiDog dog, BlockPos pos, Entity goal, double reachSquared) {
+        Vec3 feet = Vec3.atBottomCenterOf(pos);
+        return feet.distanceToSqr(goal.position()) <= reachSquared
+            && level.clip(new ClipContext(feet.add(0, dog.getEyeHeight(), 0), goal.getEyePosition(),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, dog)).getType() == HitResult.Type.MISS;
     }
 }
