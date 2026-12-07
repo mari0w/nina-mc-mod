@@ -22,7 +22,8 @@ public final class WardrobeBabyModel {
 
     public static void extractSeat(Entity player, ${wardrobeAvatarState} state) {
         var vehicle = player.getVehicle();
-        boolean furniture = vehicle instanceof DiningSeat || vehicle instanceof ToiletSeat || vehicle instanceof GardenSwing;
+        boolean furniture = vehicle instanceof DiningSeat || vehicle instanceof ToiletSeat || vehicle instanceof GardenSwing
+            || vehicle instanceof RockingChair;
         ((FabricRenderState) state).setData(FURNITURE_SEAT, furniture ? Boolean.TRUE : null);
     }
 

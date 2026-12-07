@@ -63,6 +63,8 @@ final class FurnitureAppearance {
                 openDoctor(player, doctor);
             } else if (entity instanceof GardenSwing swing) {
                 openSwing(player, swing);
+            } else if (entity instanceof RockingChair chair) {
+                openRockingChair(player, chair);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -247,6 +249,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openRockingChair(ServerPlayer player, RockingChair chair) {
+        if (chair.canCustomize(player)) {
+            openEntity(player, chair, Kind.ROCKING_CHAIR, chair.style(), chair.palette());
+        }
+    }
+
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
         openEntity(player, entity, kind, style, palette, 0, 0);
     }
@@ -282,6 +290,13 @@ final class FurnitureAppearance {
         if (editing.entity instanceof BabyStroller stroller) {
             if (stroller.canCustomize(player)) {
                 stroller.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof RockingChair chair) {
+            if (chair.canCustomize(player)) {
+                chair.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
             }
             return;
@@ -448,7 +463,8 @@ final class FurnitureAppearance {
             List.of(${outdoorAirConditionerStyles}), AirConditioner.STYLE),
         CEILING_FAN("ceiling_fan", () -> Fan.CEILING, List.of(${ceilingFanStyles}), Fan.STYLE),
         FLOOR_FAN("floor_fan", () -> Fan.FLOOR, List.of(${floorFanStyles}), Fan.STYLE),
-        COMPUTER("computer", () -> Computer.BLOCK, List.of(${computerStyles}), false);
+        COMPUTER("computer", () -> Computer.BLOCK, List.of(${computerStyles}), false),
+        ROCKING_CHAIR("rocking_chair", null, List.of(${rockingChairStyles}), false);
 
         final String id;
         private final Supplier<Block> block;

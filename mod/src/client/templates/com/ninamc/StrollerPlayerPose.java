@@ -16,7 +16,7 @@ public final class StrollerPlayerPose {
         boolean pushing = BabyStroller.isHoldingHandle(rider);
         ((FabricRenderState) state).setData(HOLDING_HANDLE, pushing ? Boolean.TRUE : null);
         var vehicle = rider.getVehicle();
-        if (vehicle instanceof BabyStroller || vehicle instanceof GardenSwing) {
+        if (vehicle instanceof BabyStroller || vehicle instanceof GardenSwing || vehicle instanceof RockingChair) {
             float headYaw = state.bodyRot + state.yRot;
             state.bodyRot = Mth.rotLerp(partialTick, vehicle.yRotO, vehicle.getYRot());
             state.yRot = Mth.clamp(Mth.wrapDegrees(headYaw - state.bodyRot), -75.0F, 75.0F);
