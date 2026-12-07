@@ -49,7 +49,8 @@ final class ClientMinimap {
     void tick(Minecraft client) {
         ClientLevel level = client.level;
         LocalPlayer player = client.player;
-        if (!NinaMod.settings().minimapEnabled() || level == null || player == null) {
+        if (!NinaMod.settings().minimapEnabled() || level == null || player == null
+            || level.dimension().equals(Nightmare.LEVEL)) {
             close(client);
             return;
         }

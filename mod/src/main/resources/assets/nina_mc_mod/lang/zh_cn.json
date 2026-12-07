@@ -368,5 +368,12 @@
   "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "青绿诊疗服",
   "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "雾蓝手术服",
   "nina_mc_mod.hospital.start_treatment": "开始治疗",
-  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s 秒"
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s 秒",
+  "nightmare.nina_mc_mod.entry": "噩梦",
+  "nightmare.nina_mc_mod.fight": "迎战！",
+  "nightmare.nina_mc_mod.victory": "噩梦已破",
+  "nightmare.nina_mc_mod.reward": "+%s 经验",
+  "nightmare.nina_mc_mod.wake": "梦醒了",
+  "nightmare.nina_mc_mod.enemies": "幻影剩余 %s / 3",
+  "entity.nina_mc_mod.nightmare_guard": "噩梦幻影"
 }

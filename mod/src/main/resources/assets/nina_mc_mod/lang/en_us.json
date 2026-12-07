@@ -368,5 +368,12 @@
   "nina_mc_mod.furniture.hospital_doctor.doctor_teal": "Teal scrubs",
   "nina_mc_mod.furniture.hospital_doctor.doctor_navy": "Blue surgical scrubs",
   "nina_mc_mod.hospital.start_treatment": "Start treatment",
-  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s s"
+  "nina_mc_mod.hospital.treatment_progress": "%s%s  %s s",
+  "nightmare.nina_mc_mod.entry": "Nightmare",
+  "nightmare.nina_mc_mod.fight": "Fight!",
+  "nightmare.nina_mc_mod.victory": "Nightmare Conquered",
+  "nightmare.nina_mc_mod.reward": "+%s XP",
+  "nightmare.nina_mc_mod.wake": "Awake",
+  "nightmare.nina_mc_mod.enemies": "Phantoms Remaining: %s / 3",
+  "entity.nina_mc_mod.nightmare_guard": "Nightmare Phantom"
 }
