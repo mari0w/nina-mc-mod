@@ -241,7 +241,7 @@ final class FurnitureAppearanceScreen extends Screen {
             graphics.${hudText}(font, program, x + 188 - font.width(program) / 2, y + 127, 0xffd4e0d6, false);
         } else {
             var name = isSofa() || isTelevision() || kind == FurnitureAppearance.Kind.BABY_STROLLER
-                || kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR
+                || kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR || kind == FurnitureAppearance.Kind.GARDEN_SWING
                 ? Component.translatable(PREFIX + kind.id + "." + kind.styles.get(style))
                 : Component.translatable("block.nina_mc_mod." + kind.id);
             graphics.${hudText}(font, name, x + 188 - font.width(name) / 2, y + 43, 0xffd4e0d6, false);
@@ -323,6 +323,12 @@ final class FurnitureAppearanceScreen extends Screen {
                         tile.swatch = FurnitureAppearance.Palette.CREAM.rgb;
                     } else if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
                         tile.swatch = FurnitureAppearance.Palette.SAGE.rgb;
+                    } else if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+                        tile.swatch = switch (style) {
+                            case 1 -> FurnitureAppearance.Palette.CHARCOAL.rgb;
+                            case 2 -> FurnitureAppearance.Palette.SAGE.rgb;
+                            default -> FurnitureAppearance.Palette.SAND.rgb;
+                        };
                     } else if (kind == FurnitureAppearance.Kind.HOSPITAL_DOCTOR) {
                         tile.swatch = DOCTOR_SWATCHES[style];
                     }
@@ -350,6 +356,9 @@ final class FurnitureAppearanceScreen extends Screen {
     private ItemStack previewStack(int style, FurnitureAppearance.Palette color) {
         if (kind == FurnitureAppearance.Kind.BABY_STROLLER) {
             return BabyStroller.appearanceStack(style, color);
+        }
+        if (kind == FurnitureAppearance.Kind.GARDEN_SWING) {
+            return GardenSwing.appearanceStack(style, color);
         }
         var stack = new ItemStack(kind.block());
         var properties = BlockItemStateProperties.EMPTY.with(kind.style, style).with(FurnitureAppearance.COLOR, color);

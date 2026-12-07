@@ -37,6 +37,8 @@ apply from: garlandModelFile
 
 def strollerModelFile = file('src/main/furniture/baby-stroller.gradle')
 apply from: strollerModelFile
+def swingModelFile = file('src/main/furniture/garden-swing.gradle')
+apply from: swingModelFile
 
 def optionsFile = file('src/main/furniture/options.json')
 def options = new JsonSlurper().parse(optionsFile)
@@ -87,7 +89,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -127,6 +129,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateGarlandResources(options, writeJson, selection)
         generateWashingMachine(options, output, writeJson, selection)
         generateStrollerResources(options, writeJson, selection)
+        generateSwingResources(options, writeJson, selection)
         generateTelevision(options, output, writeJson, selection)
         def recolorUniform = { String texture, String maskName, int color, String suffix ->
             def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
