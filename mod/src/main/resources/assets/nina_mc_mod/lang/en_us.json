@@ -1,4 +1,11 @@
 {
+  "block.nina_mc_mod.piano": "Piano",
+  "nina_mc_mod.furniture.piano.upright": "Upright Piano",
+  "nina_mc_mod.furniture.piano.electric": "Electric Piano",
+  "nina_mc_mod.piano.range": "C4–C6",
+  "nina_mc_mod.piano.play": "Click the piano keys or press the keys shown.",
+  "subtitles.nina_mc_mod.piano.upright": "Piano plays",
+  "subtitles.nina_mc_mod.piano.electric": "Electric piano plays",
   "block.nina_mc_mod.gomoku_table": "Gomoku Table",
   "nina_mc_mod.furniture.gomoku_table.walnut": "Walnut",
   "nina_mc_mod.furniture.gomoku_table.modern": "Modern",

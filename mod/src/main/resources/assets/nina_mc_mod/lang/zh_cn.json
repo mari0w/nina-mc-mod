@@ -1,4 +1,11 @@
 {
+  "block.nina_mc_mod.piano": "钢琴",
+  "nina_mc_mod.furniture.piano.upright": "立式钢琴",
+  "nina_mc_mod.furniture.piano.electric": "电子琴",
+  "nina_mc_mod.piano.range": "C4–C6",
+  "nina_mc_mod.piano.play": "点击琴键，或按琴键上标出的字母和数字。",
+  "subtitles.nina_mc_mod.piano.upright": "钢琴演奏",
+  "subtitles.nina_mc_mod.piano.electric": "电子琴演奏",
   "block.nina_mc_mod.gomoku_table": "五子棋桌",
   "nina_mc_mod.furniture.gomoku_table.walnut": "胡桃木",
   "nina_mc_mod.furniture.gomoku_table.modern": "现代简约",

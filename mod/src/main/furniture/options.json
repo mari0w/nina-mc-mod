@@ -157,6 +157,9 @@
         "cabinet": ["kitchen_charcoal", 0]
       }
     },
+    "piano": {
+      "styles": ["upright", "electric"]
+    },
     "gomoku_table": {
       "styles": ["walnut", "modern"]
     },

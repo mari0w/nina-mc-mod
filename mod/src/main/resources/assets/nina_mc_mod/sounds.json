@@ -1,4 +1,16 @@
 {
+  "piano.upright": {
+    "subtitle": "subtitles.nina_mc_mod.piano.upright",
+    "sounds": [
+      "nina_mc_mod:piano/upright"
+    ]
+  },
+  "piano.electric": {
+    "subtitle": "subtitles.nina_mc_mod.piano.electric",
+    "sounds": [
+      "nina_mc_mod:piano/electric"
+    ]
+  },
   "toilet.flush": {
     "subtitle": "subtitles.nina_mc_mod.toilet.flush",
     "sounds": ["nina_mc_mod:toilet/flush"]
