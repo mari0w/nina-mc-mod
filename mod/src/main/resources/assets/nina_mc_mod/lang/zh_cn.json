@@ -1,4 +1,11 @@
 {
+  "block.nina_mc_mod.computer": "电脑",
+  "nina_mc_mod.furniture.computer.slim_laptop": "银灰轻薄笔记本",
+  "nina_mc_mod.furniture.computer.studio_laptop": "暖粉工作室笔记本",
+  "nina_mc_mod.furniture.computer.gaming_laptop": "石墨游戏笔记本",
+  "nina_mc_mod.furniture.computer.all_in_one": "奶油白一体机",
+  "nina_mc_mod.furniture.computer.office_tower": "办公塔式机",
+  "nina_mc_mod.furniture.computer.gaming_tower": "RGB 游戏塔式机",
   "item.nina_mc_mod.garden_swing": "庭院秋千",
   "entity.nina_mc_mod.garden_swing": "庭院秋千",
   "nina_mc_mod.furniture.garden_swing.timber": "原木绳索秋千",
