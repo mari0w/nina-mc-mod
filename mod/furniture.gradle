@@ -115,11 +115,14 @@ apply from: slideModelFile
 def studyRoomModelFile = file('src/main/furniture/study-room.gradle')
 apply from: studyRoomModelFile
 
+def wallClosetModelFile = file('src/main/furniture/wall-closet.gradle')
+apply from: wallClosetModelFile
+
 def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile, pianoModelFile, slideModelFile, nightstandModelFile, studyRoomModelFile, nurseryBedModelFile, slidingDoorModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile, pianoModelFile, slideModelFile, nightstandModelFile, studyRoomModelFile, nurseryBedModelFile, slidingDoorModelFile, wallClosetModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -168,6 +171,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generatePiano(options, output, writeJson, selection)
         generatePlaygroundSlide(options, writeJson, selection)
         generateStudyRoom(options, output, writeJson, selection)
+        generateWallCloset(options, output, writeJson, selection)
         def recolorUniform = { String texture, String maskName, int color, String suffix ->
             def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
             def mask = ImageIO.read(new File(doctorColorMasks, "${maskName}.png"))
