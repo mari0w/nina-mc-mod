@@ -4,12 +4,8 @@
     "has_light_gray_wool": {
       "trigger": "minecraft:inventory_changed",
       "conditions": { "items": [{ "items": "minecraft:light_gray_wool" }] }
-    },
-    "has_the_recipe": {
-      "trigger": "minecraft:recipe_unlocked",
-      "conditions": { "recipe": "nina_mc_mod:baby_blanket" }
     }
   },
-  "requirements": [["has_light_gray_wool", "has_the_recipe"]],
+  "requirements": [["has_light_gray_wool"]],
   "rewards": { "recipes": ["nina_mc_mod:baby_blanket"] }
 }
