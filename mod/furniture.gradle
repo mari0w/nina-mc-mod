@@ -30,6 +30,8 @@ apply from: lampModelFile
 def kitchenModelFile = file('src/main/furniture/kitchen.gradle')
 def kitchenDesignFile = file('src/main/furniture/kitchen.json')
 apply from: kitchenModelFile
+def bathtubModelFile = file('src/main/furniture/bathtub.gradle')
+apply from: bathtubModelFile
 
 def cabinetModelFile = file('src/main/furniture/kitchen-cabinet.gradle')
 apply from: cabinetModelFile
@@ -102,7 +104,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
-    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile)
+    inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
@@ -212,6 +214,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind == 'bathtub') {
+                generateBathtubResources(design, options.palettes, imagePaths, writeJson, selection)
+                return
+            }
             if (kind in ['ceiling_fan', 'floor_fan']) {
                 generateFanResources(kind, design, options.palettes, imagePaths, output, writeJson, selection)
                 return

@@ -57,6 +57,10 @@
       "styles": ["round_grille", "square_grille", "twin_fan"],
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
+    "bathtub": {
+      "styles": ["rectangular", "oval", "clawfoot", "wooden"],
+      "tints": { "case": ["washbasin_porcelain", 0] }
+    },
     "shower": {
       "styles": ["round", "square", "dual"],
       "tints": {
