@@ -31,6 +31,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -47,6 +48,7 @@ final class NurseryBed extends Entity {
         SynchedEntityData.defineId(NurseryBed.class, EntityDataSerializers.FLOAT);
     private static final String MESSAGE = "nina_mc_mod.nursery_bed.";
     static final double ROCKER_PIVOT = 1.0;
+    static final double CRIB_MATTRESS_HEIGHT = 8.15 / 16;
     private static final float MAX_ANGLE = 8.0F;
     private static final float PHASE_STEP = (float) (Math.TAU / 52.0);
 
@@ -81,6 +83,7 @@ final class NurseryBed extends Entity {
     }
 
     static void register() {
+        CribSleepBlock.register();
         Registry.register(BuiltInRegistries.ENTITY_TYPE, Platform.id("baby_crib"), CRIB);
         Registry.register(BuiltInRegistries.ENTITY_TYPE, Platform.id("rocking_cradle"), CRADLE);
         Registry.register(BuiltInRegistries.ITEM, Platform.id("baby_crib"), CRIB_ITEM);
@@ -116,7 +119,7 @@ final class NurseryBed extends Entity {
     }
 
     boolean canCustomize(ServerPlayer player) {
-        return !isVehicle() && canInteract(player);
+        return canInteract(player) && !isOccupied();
     }
 
     @Override
@@ -128,12 +131,7 @@ final class NurseryBed extends Entity {
             if (viewer.isShiftKeyDown()) {
                 FurnitureAppearance.openNurseryBed(viewer, this);
             } else if (Wardrobe.isBaby(viewer)) {
-                if (isVehicle()) {
-                    message(viewer, "occupied");
-                } else if (!viewer.isPassenger() && !viewer.isSleeping() && riderFits(viewer, entityData.get(ANGLE))
-                    && viewer.startRiding(this, true, true)) {
-                    message(viewer, "resting");
-                }
+                rest(viewer);
             } else if (isCradle()) {
                 rocking = !rocking;
                 message(viewer, rocking ? "rocking" : "stopped");
@@ -142,6 +140,90 @@ final class NurseryBed extends Entity {
             }
         }
         return InteractionResult.SUCCESS;
+    }
+
+    private Direction cribHeadDirection() {
+        return Direction.fromYRot(getYRot()).getOpposite();
+    }
+
+    private ServerPlayer sleepingPlayer() {
+        if (isCradle() || !(level() instanceof ServerLevel world)) {
+            return null;
+        }
+        var head = endCell(cribHeadDirection());
+        if (!world.isLoaded(head) || !world.getBlockState(head).is(CribSleepBlock.BLOCK)) {
+            return null;
+        }
+        for (var player : world.players()) {
+            if (player.isSleeping() && player.getSleepingPos().filter(head::equals).isPresent()) {
+                return player;
+            }
+        }
+        return null;
+    }
+
+    private boolean isOccupied() {
+        return isVehicle() || sleepingPlayer() != null;
+    }
+
+    private void rest(ServerPlayer player) {
+        if (isOccupied()) {
+            message(player, "occupied");
+            return;
+        }
+        if (player.isPassenger() || player.isSleeping()) {
+            return;
+        }
+        if (!isCradle() && sleepInCrib(player)) {
+            return;
+        }
+        if (riderFits(player, entityData.get(ANGLE)) && player.startRiding(this, true, true)) {
+            message(player, "resting");
+        }
+    }
+
+    private boolean sleepInCrib(ServerPlayer player) {
+        var world = player.level();
+        var facing = cribHeadDirection();
+        var head = endCell(facing);
+        if (!world.isLoaded(head) || !world.isLoaded(endCell(facing.getOpposite()))) {
+            message(player, "blocked");
+            return true;
+        }
+        var rule = CribSleepBlock.BLOCK.getBedRule(world, head);
+        if (!rule.canSleep(world) || rule.destroyOnUse() || rule.destroyOnLeave()) {
+            return false;
+        }
+        var state = world.getBlockState(head);
+        var bedHead = CribSleepBlock.head(facing);
+        if (!hasFloor() || !world.getWorldBorder().isWithinBounds(head)
+            || (!state.is(CribSleepBlock.BLOCK) && !state.isAir())
+            || (state != bedHead && !world.setBlockAndUpdate(head, bedHead))) {
+            message(player, "blocked");
+            return true;
+        }
+        player.startSleepInBed(CribSleepBlock.BLOCK, bedHead, rule, head).ifLeft(problem -> {
+            if (problem.message() != null) {
+                player.sendOverlayMessage(problem.message());
+            }
+        });
+        return true;
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        if (!isCradle() && (reason.shouldDestroy() || reason == RemovalReason.CHANGED_DIMENSION)
+            && level() instanceof ServerLevel world) {
+            var head = endCell(cribHeadDirection());
+            if (world.getBlockState(head).is(CribSleepBlock.BLOCK)) {
+                var sleeper = sleepingPlayer();
+                if (sleeper != null) {
+                    sleeper.stopSleepInBed(true, true);
+                }
+                world.setBlockAndUpdate(head, Blocks.AIR.defaultBlockState());
+            }
+        }
+        super.onRemoval(reason);
     }
 
     private static void message(ServerPlayer player, String key) {
@@ -177,7 +259,7 @@ final class NurseryBed extends Entity {
     public boolean skipAttackInteraction(Entity attacker) {
         if (attacker instanceof ServerPlayer player && player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
             && canInteract(player) && level() instanceof ServerLevel world) {
-            if (isVehicle()) {
+            if (isOccupied()) {
                 message(player, "occupied");
             } else {
                 var item = getPickResult();
@@ -235,7 +317,7 @@ final class NurseryBed extends Entity {
     }
 
     private Vec3 mattressPoint(float angle) {
-        double height = isCradle() ? 7.1 / 16 : 8.15 / 16;
+        double height = isCradle() ? 7.1 / 16 : CRIB_MATTRESS_HEIGHT;
         double radians = Math.toRadians(angle);
         var side = Direction.fromYRot(getYRot()).getClockWise();
         return position().relative(side, (ROCKER_PIVOT - height) * Math.sin(radians))

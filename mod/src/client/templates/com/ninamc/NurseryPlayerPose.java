@@ -6,20 +6,29 @@ import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.${wardrobeAvatarState};
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class NurseryPlayerPose {
-    private static final RenderStateDataKey<Float> CRADLE_ANGLE = RenderStateDataKey.create();
+    private static final RenderStateDataKey<RestPose> REST = RenderStateDataKey.create();
 
     private NurseryPlayerPose() {}
 
     public static void extract(Entity rider, ${wardrobeAvatarState} state, float partialTick) {
         var data = (FabricRenderState) state;
-        if (!(rider.getVehicle() instanceof NurseryBed bed)) {
-            data.setData(CRADLE_ANGLE, null);
+        if (rider.getVehicle() instanceof NurseryBed bed) {
+            data.setData(REST, new RestPose(bed.renderedAngle(partialTick), 0.135, -0.46));
+            state.bodyRot = bed.getYRot();
+        } else if (rider instanceof LivingEntity living && living.isSleeping() && living.getSleepingPos()
+            .filter(pos -> living.level().getBlockState(pos).is(CribSleepBlock.BLOCK)).isPresent()
+            && state.bedOrientation != null) {
+            // Vanilla positions the sleeper at the head block, one half block from center and 1/8 block above the mattress.
+            data.setData(REST, new RestPose(0, 0.135 - 0.125, -0.46 - 0.5));
+            state.bodyRot = state.bedOrientation.getOpposite().toYRot();
+            state.bedOrientation = null;
+        } else {
+            data.setData(REST, null);
             return;
         }
-        data.setData(CRADLE_ANGLE, bed.renderedAngle(partialTick));
-        state.bodyRot = bed.getYRot();
         state.yRot = 0;
         state.xRot = 0;
         state.walkAnimationSpeed = 0;
@@ -27,16 +36,22 @@ public final class NurseryPlayerPose {
         state.isCrouching = false;
     }
 
+    static boolean isResting(${wardrobeAvatarState} state) {
+        return ((FabricRenderState) state).getData(REST) != null;
+    }
+
     public static boolean rotate(PoseStack poses, ${wardrobeAvatarState} state) {
-        var angle = ((FabricRenderState) state).getData(CRADLE_ANGLE);
-        if (angle == null) {
+        var rest = ((FabricRenderState) state).getData(REST);
+        if (rest == null) {
             return false;
         }
         poses.rotateDegrees(Axis.YP, 180 - state.bodyRot);
-        poses.rotateDegrees(Axis.ZP, angle);
+        poses.rotateDegrees(Axis.ZP, rest.angle());
         // Center the laid-out baby on the mattress, with the face turned upward.
-        poses.translate(0, 0.135, -0.46);
+        poses.translate(0, rest.height(), rest.forward());
         poses.rotateDegrees(Axis.XP, 90);
         return true;
     }
+
+    private record RestPose(float angle, double height, double forward) {}
 }

@@ -28,7 +28,6 @@ public final class WardrobeBabyModel {
         - SCALE * (VANILLA_HIP_HEIGHT - HIP_DROP / 16.0f);
     private static final float VEHICLE_SEAT_OFFSET = 0.15f - SCALE * HIP_DROP / 16.0f;
     private static final RenderStateDataKey<Boolean> FURNITURE_SEAT = RenderStateDataKey.create();
-    private static final RenderStateDataKey<Boolean> NURSERY_REST = RenderStateDataKey.create();
 
     private WardrobeBabyModel() {
     }
@@ -37,9 +36,7 @@ public final class WardrobeBabyModel {
         var vehicle = player.getVehicle();
         boolean furniture = vehicle instanceof DiningSeat || vehicle instanceof ToiletSeat || vehicle instanceof GardenSwing
             || vehicle instanceof RockingChair || vehicle instanceof PlaygroundSlide || vehicle instanceof OfficeChair;
-        var data = (FabricRenderState) state;
-        data.setData(FURNITURE_SEAT, furniture ? Boolean.TRUE : null);
-        data.setData(NURSERY_REST, vehicle instanceof NurseryBed ? Boolean.TRUE : null);
+        ((FabricRenderState) state).setData(FURNITURE_SEAT, furniture ? Boolean.TRUE : null);
     }
 
     public static void scale(PoseStack poses, ${wardrobeAvatarState} state) {
@@ -55,7 +52,7 @@ public final class WardrobeBabyModel {
         model.head.xScale *= HEAD_WIDTH;
         model.head.yScale *= HEAD_HEIGHT;
         model.head.zScale *= HEAD_DEPTH;
-        if (Boolean.TRUE.equals(((FabricRenderState) state).getData(NURSERY_REST))) {
+        if (NurseryPlayerPose.isResting(state)) {
             // Raise the back of the larger head off the mattress in the face-up pose.
             model.head.z -= 3.3f;
         }
