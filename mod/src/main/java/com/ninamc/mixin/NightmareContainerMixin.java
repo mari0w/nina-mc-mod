@@ -3,6 +3,7 @@ package com.ninamc.mixin;
 import com.ninamc.NightmareConnection;
 import com.ninamc.NightmarePlayer;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
+import net.minecraft.network.protocol.game.ServerboundTeleportToEntityPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,14 @@ abstract class NightmareContainerMixin implements NightmareConnection {
     @Override
     @Invoker("restartClientLoadTimerAfterRespawn")
     public abstract void nina$awaitDreamTerrain();
+
+    @Inject(method = "handleTeleportToEntityPacket", at = @At("HEAD"), cancellable = true)
+    private void nina$keepDreamSpectatorsInArena(ServerboundTeleportToEntityPacket packet, CallbackInfo callback) {
+        if (player.level().getServer().isSameThread() && player.isSpectator()
+            && ((NightmarePlayer) player).nina$getDreamEscrow() != null && packet.getEntity(player.level()) == null) {
+            callback.cancel();
+        }
+    }
 
     @Inject(method = "handleContainerClick", at = @At("HEAD"), cancellable = true)
     private void nina$lockDreamInventory(ServerboundContainerClickPacket packet, CallbackInfo callback) {

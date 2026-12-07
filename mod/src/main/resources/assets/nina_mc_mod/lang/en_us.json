@@ -374,6 +374,7 @@
   "nightmare.nina_mc_mod.victory": "Nightmare Conquered",
   "nightmare.nina_mc_mod.reward": "+%s XP",
   "nightmare.nina_mc_mod.wake": "Awake",
+  "nightmare.nina_mc_mod.spectating": "Spectating",
   "nightmare.nina_mc_mod.enemies": "Phantoms Remaining: %s / %s",
   "entity.nina_mc_mod.nightmare_guard": "Nightmare Phantom"
 }

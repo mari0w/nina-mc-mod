@@ -126,8 +126,13 @@ final class Nightmare {
         var players = server.getPlayerList().getPlayers();
         Encounter encounter = ENCOUNTERS.get(server);
         for (ServerPlayer player : players) {
-            if (NightmareEscrow.get(player) != null && (encounter == null || !encounter.isFighter(player))) {
+            if (NightmareEscrow.get(player) == null) {
+                continue;
+            }
+            if (encounter == null || !encounter.party.contains(player.getUUID())) {
                 wake(player);
+            } else if (!encounter.isFighter(player)) {
+                encounter.keepWatching(player);
             }
         }
         if (encounter != null) {
@@ -223,6 +228,9 @@ final class Nightmare {
         var server = player.level().getServer();
         ServerLevel destination = data.read("level", Level.RESOURCE_KEY_CODEC).map(server::getLevel).orElse(null);
         Vec3 position = data.read("position", Vec3.CODEC).orElse(null);
+        if (player.getCamera() != player) {
+            player.setCamera(player);
+        }
         if (destination != null && position != null && !destination.getBlockCollisions(player,
                 player.getBoundingBox().move(position.subtract(player.position()))).iterator().hasNext()) {
             teleport(player, destination, position,
@@ -262,6 +270,7 @@ final class Nightmare {
         private final ServerLevel arena;
         private final List<NightmareGuard> guards = new ArrayList<>();
         private final Map<UUID, ServerPlayer> fighters = new LinkedHashMap<>();
+        private final Map<UUID, ServerPlayer> spectators = new LinkedHashMap<>();
         private final Set<UUID> party = new LinkedHashSet<>();
         private final Set<UUID> defeated = new HashSet<>();
         private final ServerBossEvent bar;
@@ -291,10 +300,28 @@ final class Nightmare {
         }
 
         private void disconnect(ServerPlayer player) {
-            party.remove(player.getUUID());
-            if (fighters.remove(player.getUUID(), player)) {
+            if (fighters.remove(player.getUUID(), player) || spectators.remove(player.getUUID(), player)) {
                 defeated.remove(player.getUUID());
                 bar.removePlayer(player);
+            }
+        }
+
+        private void keepWatching(ServerPlayer player) {
+            boolean newSpectator = spectators.put(player.getUUID(), player) != player;
+            if (!player.isSpectator()) {
+                player.setGameMode(GameType.SPECTATOR);
+            }
+            if (outsideArena(player)) {
+                player.setCamera(player);
+                teleport(player, arena, at(0, 8).add(0, 4, 0), 180, 15);
+            }
+            if (newSpectator) {
+                player.getInventory().clearContent();
+                player.inventoryMenu.sendAllDataToRemote();
+                title(player, Component.translatable("nightmare.nina_mc_mod.spectating"), Component.empty(), 36);
+                if (age > 0) {
+                    bar.addPlayer(player);
+                }
             }
         }
 
@@ -351,13 +378,11 @@ final class Nightmare {
                 ServerPlayer player = iterator.next();
                 if (defeated.remove(player.getUUID()) || outsideArena(player)) {
                     iterator.remove();
-                    bar.removePlayer(player);
-                    wake(player);
+                    keepWatching(player);
                 }
             }
             if (fighters.isEmpty()) {
-                ENCOUNTERS.remove(server);
-                close();
+                finish(server, false);
                 return;
             }
             if (age == 0) {
@@ -369,6 +394,7 @@ final class Nightmare {
                     player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 16, 0, false, false, false));
                     play(player, entrance);
                 }
+                spectators.values().forEach(bar::addPlayer);
                 rift(at(0, 11));
             }
             if (age < COUNTDOWN_TICKS) {
@@ -389,10 +415,11 @@ final class Nightmare {
             }
             if ((age - COUNTDOWN_TICKS) % MUSIC_TICKS == 0) {
                 fighters.values().forEach(player -> play(player, battle));
+                spectators.values().forEach(player -> play(player, battle));
             }
             int alive = (int) guards.stream().filter(NightmareGuard::isAlive).count();
             if (alive == 0) {
-                win(server);
+                finish(server, true);
                 return;
             }
             if (alive != remaining) {
@@ -432,14 +459,21 @@ final class Nightmare {
             }
         }
 
-        private void win(MinecraftServer server) {
+        private void finish(MinecraftServer server, boolean won) {
             ENCOUNTERS.remove(server);
+            // Detach cameras before vanilla teleports the spectators of a player who changes dimensions.
+            spectators.values().forEach(player -> player.setCamera(player));
             close();
-            fighters.values().forEach(Nightmare::restore);
             for (UUID uuid : party) {
                 ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-                if (player != null) {
+                if (player == null || NightmareEscrow.get(player) == null) {
+                    continue;
+                }
+                if (won) {
+                    restore(player);
                     reward(player);
+                } else {
+                    wake(player);
                 }
             }
         }
