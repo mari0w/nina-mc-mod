@@ -27,6 +27,12 @@ public final class NurseryPlayerPose {
                 return;
             }
             data.setData(REST, new RestPose(0, 0.12, -0.83));
+        } else if (rider.getVehicle() instanceof DiningSeat seat
+            && DiningStool.isCompanionChair(seat.level().getBlockState(seat.blockPosition()))) {
+            data.setData(REST, null);
+            state.bodyRot = seat.getYRot();
+            state.yRot = Mth.clamp(Mth.wrapDegrees(rider.getYHeadRot() - state.bodyRot), -65, 65);
+            return;
         } else if (rider instanceof LivingEntity living && living.isSleeping() && living.getSleepingPos()
             .filter(pos -> living.level().getBlockState(pos).is(CribSleepBlock.BLOCK)).isPresent()
             && state.bedOrientation != null) {

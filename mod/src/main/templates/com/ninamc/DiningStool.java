@@ -36,7 +36,13 @@ final class DiningStool extends HorizontalDirectionalBlock {
     ${diningStoolCodecField}
     static final double SEAT_HEIGHT = ${diningStoolSeatHeight} / 16.0;
     private static final List<Map<Direction, VoxelShape>> SHAPES = List.of(${diningStoolShapes});
+    private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.DINING_STOOL;
+    private static final int COMPANION_STYLE = KIND.styles.indexOf("hospital_companion");
     static final DiningStool BLOCK = create();
+
+    static boolean isCompanionChair(BlockState state) {
+        return state.is(BLOCK) && state.getValue(KIND.style) == COMPANION_STYLE;
+    }
 
     private DiningStool(Properties properties) {
         super(properties);
