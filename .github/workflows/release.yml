@@ -88,10 +88,36 @@ jobs:
             if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
             if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
           }
+      - name: Build update patch from the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --order desc `
+            --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // empty'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not find the previous Nina release.' }
+          if (-not $previous) { return }
+          if ([version]($previous.Substring(1)) -ge [version]($env:RELEASE_TAG.Substring(1))) {
+            throw 'The Nina release tag must be newer than the previous release.'
+          }
+
+          $base = Join-Path $env:RUNNER_TEMP 'nina-previous-release'
+          gh release download $previous --repo $env:GITHUB_REPOSITORY --pattern Nina.jar --dir $base
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'The previous release package is unavailable. Publish the full update.'
+            exit 0
+          }
+          $launcher = (Resolve-Path 'build/launcher/Nina.jar').Path
+          java -cp $launcher com.ninamc.launcher.NinaPatch (Join-Path $base 'Nina.jar') $launcher 'build/launcher/delta'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build a verified Nina update patch.' }
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:RELEASE_TAG 'build/launcher/NinaSetup.exe' 'build/launcher/Nina.jar' `
+          $assets = @('build/launcher/NinaSetup.exe', 'build/launcher/Nina.jar')
+          if (Test-Path 'build/launcher/delta') {
+            $assets += @(Get-ChildItem 'build/launcher/delta' -Filter 'Nina-from-*.patch.gz' -File |
+              ForEach-Object { $_.FullName })
+          }
+          gh release create $env:RELEASE_TAG @assets `
             --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
             --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
