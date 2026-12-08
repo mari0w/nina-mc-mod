@@ -2,10 +2,10 @@ ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure
     def id = 'decoration_cabinet'
     def directions = ['north', 'east', 'south', 'west']
     def textures = [
-        frame: 'nina_mc_mod:block/washbasin_oak', back: 'minecraft:block/smooth_sandstone',
+        frame: 'nina_mc_mod:block/washbasin_oak', back: 'minecraft:block/sandstone_top',
         glass: 'minecraft:block/glass', fittings: 'nina_mc_mod:block/curtain_brass',
         cushion: 'minecraft:block/green_wool', book: 'minecraft:block/red_terracotta',
-        pages: 'minecraft:block/smooth_quartz', shade: 'minecraft:block/white_wool'
+        pages: 'minecraft:block/quartz_block_bottom', shade: 'minecraft:block/white_wool'
     ]
     def box = { List from, List to, String material ->
         [from: from, to: to, faces: ['down', 'up', 'north', 'south', 'west', 'east'].collectEntries { face ->
