@@ -285,15 +285,16 @@ class NinaUpdatesTest {
     }
 
     private PatchFixture patchFixture() throws Exception {
+        Path root = temp.toRealPath();
         byte[] oldMod = new byte[170_000];
         new Random(97).nextBytes(oldMod);
         byte[] newMod = oldMod.clone();
         Arrays.fill(newMod, 740, 1450, (byte) 11);
-        Path installed = Files.write(temp.resolve("installed.jar"),
+        Path installed = Files.write(root.resolve("installed.jar"),
             jar("0.9.9", "com.ninamc.launcher.NinaLauncher", true, oldMod));
         byte[] full = jar("0.10.0", "com.ninamc.launcher.NinaLauncher", true, newMod);
-        Path replacement = Files.write(temp.resolve("replacement.jar"), full);
-        Path patch = NinaPatch.create(installed, replacement, temp.resolve("assets"));
+        Path replacement = Files.write(root.resolve("replacement.jar"), full);
+        Path patch = NinaPatch.create(installed, replacement, root.resolve("assets"));
         assertNotNull(patch);
         return new PatchFixture(installed, full, Files.readAllBytes(patch), patch.getFileName().toString(),
             NinaUpdateInstaller.sha256(installed));
