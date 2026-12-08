@@ -90,8 +90,9 @@ class ShopFixture extends HorizontalDirectionalBlock {
             Registry.register(BuiltInRegistries.BLOCK, key, block);
             BLOCKS.put(design.id, block);
             var itemKey = ResourceKey.create(Registries.ITEM, Platform.id(design.id));
-            var item = Registry.register(BuiltInRegistries.ITEM, itemKey,
-                new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+            var itemProperties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
+            var item = Registry.register(BuiltInRegistries.ITEM, itemKey, design.behavior == Behavior.STETHOSCOPE
+                ? new Stethoscope(block, itemProperties) : new BlockItem(block, itemProperties));
             item.registerBlocks(Item.BY_BLOCK, item);
             CreativeModeTabEvents.modifyOutputEvent(design.fullCube ? materials : furnishings)
                 .register(output -> output.accept(item));
@@ -269,7 +270,9 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE }
+    enum Behavior {
+        PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE, STETHOSCOPE
+    }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {

@@ -43,6 +43,10 @@
     "subtitle": "subtitles.nina_mc_mod.hospital.celebration",
     "sounds": ["nina_mc_mod:hospital/celebration"]
   },
+  "hospital.heartbeat": {
+    "subtitle": "subtitles.nina_mc_mod.hospital.heartbeat",
+    "sounds": ["nina_mc_mod:hospital/heartbeat"]
+  },
   "xiaobai.greet": {
     "subtitle": "subtitles.nina_mc_mod.xiaobai.greet",
     "sounds": ["nina_mc_mod:xiaobai/greet_1", "nina_mc_mod:xiaobai/greet_2"]

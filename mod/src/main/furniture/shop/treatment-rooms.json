@@ -54,7 +54,7 @@
     "en": "Stethoscope",
     "zh": "听诊器",
     "mount": "surface",
-    "behavior": "plain",
+    "behavior": "stethoscope",
     "sound": "METAL",
     "solid": false,
     "textures": {
