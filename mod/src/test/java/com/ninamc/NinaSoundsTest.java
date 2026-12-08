@@ -28,8 +28,8 @@ final class NinaSoundsTest {
     }
 
     @Test
-    void hospitalCelebrationUsesLocalMonoMusicWithBothSubtitles() throws IOException {
-        assertSounds("hospital", Set.of("hospital.celebration"));
+    void hospitalSoundsUseLocalMonoClipsWithBothSubtitles() throws IOException {
+        assertSounds("hospital", Set.of("hospital.celebration", "hospital.heartbeat"));
     }
 
     private void assertSounds(String group, Set<String> expected) throws IOException {

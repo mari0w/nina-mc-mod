@@ -49,6 +49,7 @@ public final class NinaMod implements ModInitializer {
         TrashCan.register();
         ChristmasTree.register();
         FestiveDecoration.register();
+        Stethoscope.registerSound();
         ShopFixture.register();
         ShopSign.register();
         ShopDisplay.register();
