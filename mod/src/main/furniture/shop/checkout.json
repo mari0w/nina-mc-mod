@@ -1,0 +1,385 @@
+[
+  {
+    "id": "shop_checkout_counter",
+    "en": "Checkout Counter",
+    "zh": "收银台",
+    "mount": "floor",
+    "behavior": "plain",
+    "sound": "WOOD",
+    "solid": true,
+    "surface": true,
+    "textures": {"main":"nina_mc_mod:block/refrigerator_cream","panel":"minecraft:block/white_terracotta","washbasin_walnut":"nina_mc_mod:block/washbasin_walnut","curtain_brass":"nina_mc_mod:block/curtain_brass"},
+    "tint": ["main","panel"],
+    "variants": [
+      {
+        "id": "straight",
+        "en": "Straight",
+        "zh": "直台",
+        "outline": [[0,0,1,16,14.35,15.1],[0,14.35,0,16,16,16]],
+        "iconScale": 0.73,
+        "boxes": [
+          [0,0,1,16,2.1,15,"washbasin_walnut"],
+          [0,2.1,1.75,16,13.65,14.25,"main"],
+          [0,13.65,0.9,16,14.35,15.1,"washbasin_walnut"],
+          [0,14.35,0,16,16,16,"washbasin_walnut"],
+          [0.9,2.6,1.15,7.75,12.7,1.75,"main"],
+          [8.25,2.6,1.15,15.1,12.7,1.75,"main"],
+          [1.75,3.55,0.95,6.9,11.65,1.15,"panel"],
+          [9.1,3.55,0.95,14.25,11.65,1.15,"panel"],
+          [0.5,12.88,1.15,15.5,13.16,1.75,"curtain_brass"]
+        ]
+      },
+      {
+        "id": "corner",
+        "en": "Corner",
+        "zh": "转角台",
+        "outline": [[0,0,1,16,14.35,15.1],[0,14.35,0,16,16,16]],
+        "iconScale": 0.73,
+        "boxes": [
+          [0,0,1,16,2.1,15,"washbasin_walnut"],
+          [0,2.1,1.75,15.6,13.65,14.25,"main"],
+          [0,13.65,0.9,16,14.35,15.1,"washbasin_walnut"],
+          [0,14.35,0,16,16,16,"washbasin_walnut"],
+          [0.9,2.6,1.15,7.75,12.7,1.75,"main"],
+          [8.25,2.6,1.15,15.1,12.7,1.75,"main"],
+          [1.75,3.55,0.95,6.9,11.65,1.15,"panel"],
+          [9.1,3.55,0.95,14.25,11.65,1.15,"panel"],
+          [0.5,12.88,1.15,15.5,13.16,1.75,"curtain_brass"],
+          [15.6,2.6,2.45,15.8,12.7,13.75,"main"],
+          [15.8,3.55,3.25,16,11.65,12.95,"panel"],
+          [15.6,12.88,2.15,15.8,13.16,14,"curtain_brass"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_cash_register",
+    "en": "Cash Register",
+    "zh": "收银机",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/kitchen_charcoal","kitchen_charcoal":"nina_mc_mod:block/kitchen_charcoal","curtain_brass":"nina_mc_mod:block/curtain_brass","white_terracotta":"minecraft:block/white_terracotta","red_terracotta":"minecraft:block/red_terracotta","green_wool":"minecraft:block/green_wool","paper_cream":"nina_mc_mod:block/christmas_indoor/paper_cream","cyan_terracotta":"minecraft:block/cyan_terracotta","sea_lantern":"minecraft:block/sea_lantern"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "countertop",
+        "en": "Dual Display",
+        "zh": "双屏款",
+        "outline": [[3.15,0,3,12.85,6.3,12.65]],
+        "iconScale": 1.03,
+        "boxes": [
+          [3.15,0,3.25,12.85,0.5,12.65,"kitchen_charcoal"],
+          [3.25,0.5,3.45,12.75,2.15,12.45,"main"],
+          [3.8,0.78,3.25,12.2,1.78,3.48,"main"],
+          [6.75,1.05,3.0,9.25,1.38,3.25,"curtain_brass"],
+          [4,2.15,4.45,11.8,2.66,11.9,"kitchen_charcoal"],
+          [4.25,2.66,4.7,4.98,2.97,5.42,"white_terracotta"],
+          [5.27,2.66,4.7,6,2.97,5.42,"white_terracotta"],
+          [6.28,2.66,4.7,7.01,2.97,5.42,"white_terracotta"],
+          [4.25,2.66,5.72,4.98,2.97,6.44,"white_terracotta"],
+          [5.27,2.66,5.72,6,2.97,6.44,"white_terracotta"],
+          [6.28,2.66,5.72,7.01,2.97,6.44,"red_terracotta"],
+          [4.25,2.66,6.74,4.98,2.97,7.46,"white_terracotta"],
+          [5.27,2.66,6.74,6,2.97,7.46,"white_terracotta"],
+          [6.28,2.66,6.74,7.01,2.97,7.46,"green_wool"],
+          [8.65,2.15,8.15,10.95,2.95,11.9,"kitchen_charcoal"],
+          [8.96,2.95,8.65,10.65,3.75,10.95,"paper_cream"],
+          [6.95,2.66,10.2,9.05,4.75,11.3,"main"],
+          [4.9,4.75,9.82,11.1,6.3,11.68,"main"],
+          [5.35,5.07,9.73,10.65,5.98,9.83,"cyan_terracotta"],
+          [6.2,5.42,9.68,7.45,5.62,9.73,"sea_lantern"],
+          [7.95,5.42,9.68,9.8,5.62,9.73,"sea_lantern"],
+          [5.77,5.08,11.67,10.23,5.97,11.77,"cyan_terracotta"],
+          [6.25,5.42,11.77,8.82,5.62,11.82,"sea_lantern"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_payment_placard",
+    "en": "Checkout QR Placard",
+    "zh": "扫码支付牌",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/refrigerator_cream","washbasin_walnut":"nina_mc_mod:block/washbasin_walnut","white_terracotta":"minecraft:block/white_terracotta","kitchen_charcoal":"nina_mc_mod:block/kitchen_charcoal","curtain_brass":"nina_mc_mod:block/curtain_brass"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "small",
+        "en": "Countertop Sign",
+        "zh": "台面牌",
+        "outline": [[4.8,0,5.7,11.2,8.6,11.7]],
+        "iconScale": 1.03,
+        "boxes": [
+          [4.8,0,5.85,11.2,0.65,11.7,"washbasin_walnut"],
+          [5.1,0.65,6.1,10.9,8.6,7.4,"main"],
+          [5.65,1.2,5.85,10.35,8.03,6.11,"white_terracotta"],
+          [5.65,7.45,5.75,10.35,8.03,5.85,"kitchen_charcoal"],
+          [7.63,1.76,5.75,8.37,2.52,5.86,"curtain_brass"],
+          [5.8,3.1,5.75,7.2,4.47,5.86,"kitchen_charcoal"],
+          [8.8,5.85,5.75,10.2,7.22,5.86,"kitchen_charcoal"],
+          [6,5.75,5.75,7.4,7.12,5.86,"kitchen_charcoal"],
+          [6.13,3.43,5.7,6.87,4.14,5.75,"white_terracotta"],
+          [9.13,6.18,5.7,9.87,6.89,5.75,"white_terracotta"],
+          [6.33,6.08,5.7,7.07,6.79,5.75,"white_terracotta"],
+          [8.05,3.3,5.75,8.83,4.1,5.86,"kitchen_charcoal"],
+          [9.1,4.22,5.75,9.85,5,5.86,"kitchen_charcoal"],
+          [8.07,4.56,5.75,8.52,5.06,5.86,"kitchen_charcoal"],
+          [7.6,5.22,5.75,8.08,5.75,5.86,"kitchen_charcoal"],
+          [7.7,0.65,7.4,8.3,4.95,10.2,"washbasin_walnut"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_service_bell",
+    "en": "Service Bell",
+    "zh": "桌铃",
+    "mount": "surface",
+    "behavior": "bell",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/curtain_brass","washbasin_walnut":"nina_mc_mod:block/washbasin_walnut","kitchen_charcoal":"nina_mc_mod:block/kitchen_charcoal"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "round",
+        "en": "Brass Bell",
+        "zh": "黄铜圆铃",
+        "outline": [[5.2,0,5.2,10.8,4.25,10.8]],
+        "iconScale": 1.36,
+        "boxes": [
+          [5.2,0,5.2,10.8,0.37,10.8,"washbasin_walnut"],
+          [5.42,0.37,5.42,10.58,0.74,10.58,"kitchen_charcoal"],
+          [5.62,0.74,5.62,10.38,1.18,10.38,"main"],
+          [5.92,1.18,5.92,10.08,1.7,10.08,"main"],
+          [6.26,1.7,6.26,9.74,2.26,9.74,"main"],
+          [6.68,2.26,6.68,9.32,2.74,9.32,"main"],
+          [7.04,2.74,7.04,8.96,3.15,8.96,"main"],
+          [7.75,3.15,7.75,8.25,3.81,8.25,"kitchen_charcoal"],
+          [7.23,3.81,7.23,8.77,4.25,8.77,"main"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_paper_bag",
+    "en": "Paper Shopping Bag",
+    "zh": "手提纸袋",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "WOOL",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/christmas_indoor/paper_cream","washbasin_walnut":"nina_mc_mod:block/washbasin_walnut","white_terracotta":"minecraft:block/white_terracotta","curtain_brass":"nina_mc_mod:block/curtain_brass"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "handled",
+        "en": "Handled Bag",
+        "zh": "手提款",
+        "outline": [[4.1,0,4.82,11.9,10.65,11.05]],
+        "iconScale": 1.03,
+        "boxes": [
+          [4.35,0,5.18,11.65,0.42,10.82,"main"],
+          [4.1,0.42,4.95,11.9,7.45,11.05,"main"],
+          [4.4,7.45,5.2,11.6,7.88,10.8,"main"],
+          [4.8,7.88,5.54,11.2,8,10.46,"washbasin_walnut"],
+          [5.75,7.42,5.52,6.2,10.25,5.97,"washbasin_walnut"],
+          [9.8,7.42,5.52,10.25,10.25,5.97,"washbasin_walnut"],
+          [5.75,10.25,5.52,10.25,10.65,5.97,"washbasin_walnut"],
+          [5.75,7.42,10.03,6.2,10.25,10.48,"washbasin_walnut"],
+          [9.8,7.42,10.03,10.25,10.25,10.48,"washbasin_walnut"],
+          [5.75,10.25,10.03,10.25,10.65,10.48,"washbasin_walnut"],
+          [6.2,2.75,4.88,9.8,5.05,4.95,"white_terracotta"],
+          [7.05,3.5,4.82,8.95,4.22,4.88,"curtain_brass"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_croissant",
+    "en": "Croissant Display",
+    "zh": "牛角包摆件",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "WOOL",
+    "solid": false,
+    "textures": {"napkin":"minecraft:block/white_terracotta","orange_terracotta":"minecraft:block/orange_terracotta","yellow_terracotta":"minecraft:block/yellow_terracotta","ochre_froglight_top":"minecraft:block/ochre_froglight_top"},
+    "tint": ["napkin"],
+    "variants": [
+      {
+        "id": "butter",
+        "en": "Butter Croissant",
+        "zh": "黄油牛角包",
+        "outline": [[3.03,0,4.55,12.97,4.4,12.15]],
+        "iconScale": 1.03,
+        "boxes": [
+          [3.55,0,4.55,12.45,0.22,12.15,"napkin"],
+          [3.03,0.22,5.1,12.97,0.42,11.5,"napkin"],
+          [5.25,0.42,6.8,10.75,1.1,12,"orange_terracotta"],
+          [5.42,1.1,6.95,10.58,2.17,11.73,"yellow_terracotta"],
+          [6.27,2.17,7.34,9.73,4,11.2,"yellow_terracotta"],
+          [6.65,4,7.83,9.35,4.4,10.77,"ochre_froglight_top"],
+          [4.12,0.42,5.85,6.31,2.94,10.35,"orange_terracotta"],
+          [9.69,0.42,5.85,11.88,2.94,10.35,"orange_terracotta"],
+          [3.67,0.42,5.5,5.47,2.06,8.72,"yellow_terracotta"],
+          [10.53,0.42,5.5,12.33,2.06,8.72,"yellow_terracotta"],
+          [3.05,0.42,5.05,4.25,1.35,6.23,"orange_terracotta"],
+          [11.75,0.42,5.05,12.95,1.35,6.23,"orange_terracotta"],
+          [6.05,2.55,8.03,6.56,3.47,11.2,"orange_terracotta"],
+          [9.44,2.55,8.03,9.95,3.47,11.2,"orange_terracotta"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_cake_slice",
+    "en": "Cake Slice Display",
+    "zh": "小块蛋糕摆件",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "WOOL",
+    "solid": false,
+    "textures": {"plate":"nina_mc_mod:block/refrigerator_cream","yellow_terracotta":"minecraft:block/yellow_terracotta","pink_terracotta":"minecraft:block/pink_terracotta","white_terracotta":"minecraft:block/white_terracotta","red_terracotta":"minecraft:block/red_terracotta","green_wool":"minecraft:block/green_wool"},
+    "tint": ["plate"],
+    "variants": [
+      {
+        "id": "berry",
+        "en": "Berry Layer Cake",
+        "zh": "莓果千层",
+        "outline": [[3.4,0,3.65,12.6,6.65,12.65]],
+        "iconScale": 1.03,
+        "boxes": [
+          [4.4,0,3.65,11.6,0.4,12.65,"plate"],
+          [3.4,0,4.65,12.6,0.4,11.65,"plate"],
+          [7.3,0.4,4.7,8.7,4.18,6.4,"yellow_terracotta"],
+          [6.25,0.4,6.4,9.75,4.18,8.23,"yellow_terracotta"],
+          [5.3,0.4,8.23,10.7,4.18,10.06,"yellow_terracotta"],
+          [4.52,0.4,10.06,11.48,4.18,11.87,"yellow_terracotta"],
+          [7.25,1.85,4.65,8.75,2.66,6.4,"pink_terracotta"],
+          [6.2,1.85,6.35,9.8,2.66,8.23,"pink_terracotta"],
+          [5.25,1.85,8.18,10.75,2.66,10.06,"pink_terracotta"],
+          [4.47,1.85,10.01,11.53,2.66,11.92,"pink_terracotta"],
+          [7.15,4.18,4.55,8.85,4.78,6.4,"white_terracotta"],
+          [6.1,4.18,6.25,9.9,4.78,8.23,"white_terracotta"],
+          [5.15,4.18,8.08,10.85,4.78,10.06,"white_terracotta"],
+          [4.37,4.18,9.91,11.63,4.78,12.02,"white_terracotta"],
+          [7.22,4.78,9.06,8.78,5.27,10.66,"white_terracotta"],
+          [7.48,5.27,9.25,8.52,6.45,10.38,"red_terracotta"],
+          [7.76,6.45,9.59,8.23,6.65,10.06,"green_wool"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_coffee_cup",
+    "en": "Coffee Cup Display",
+    "zh": "咖啡杯摆件",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "DECORATED_POT",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/refrigerator_cream","white_terracotta":"minecraft:block/white_terracotta","brown_terracotta":"minecraft:block/brown_terracotta"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "porcelain",
+        "en": "Ceramic Mug",
+        "zh": "陶瓷马克杯",
+        "outline": [[4.3,0,4.3,12.55,5.84,11.7]],
+        "iconScale": 1.36,
+        "boxes": [
+          [5.1,0,4.3,10.9,0.38,11.7,"white_terracotta"],
+          [4.3,0,5.1,11.7,0.38,10.9,"white_terracotta"],
+          [5.8,0.38,5.82,9.92,0.76,10.18,"main"],
+          [5.42,0.76,5.5,10.3,5.23,10.5,"main"],
+          [5.33,5.23,5.42,10.39,5.7,10.58,"main"],
+          [5.82,5.7,5.92,9.88,5.79,10.08,"brown_terracotta"],
+          [7.13,5.79,6.87,8.72,5.84,8.16,"white_terracotta"],
+          [7.43,5.79,8.16,8.42,5.84,8.75,"white_terracotta"],
+          [10.3,3.94,7.44,12.55,4.65,8.64,"main"],
+          [10.3,1.96,7.44,12.55,2.65,8.64,"main"],
+          [11.85,2.65,7.44,12.55,3.94,8.64,"main"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_serving_tray",
+    "en": "Serving Tray",
+    "zh": "上菜托盘",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {"main":"nina_mc_mod:block/washbasin_walnut","curtain_brass":"nina_mc_mod:block/curtain_brass"},
+    "tint": ["main"],
+    "variants": [
+      {
+        "id": "wooden",
+        "en": "Wood Tray",
+        "zh": "木托盘",
+        "outline": [[1.1,0,3.15,14.9,1.32,12.85]],
+        "iconScale": 1.03,
+        "boxes": [
+          [2.25,0,3.15,13.75,0.55,12.85,"main"],
+          [2.25,0.55,3.15,13.75,1.32,3.72,"main"],
+          [2.25,0.55,12.28,13.75,1.32,12.85,"main"],
+          [2.25,0.55,3.72,2.82,1.32,12.28,"main"],
+          [13.18,0.55,3.72,13.75,1.32,12.28,"main"],
+          [1.1,0.55,5.75,2.25,1.15,6.35,"curtain_brass"],
+          [1.1,0.55,9.65,2.25,1.15,10.25,"curtain_brass"],
+          [1.1,0.55,6.35,1.65,1.15,9.65,"curtain_brass"],
+          [13.75,0.55,5.75,14.9,1.15,6.35,"curtain_brass"],
+          [13.75,0.55,9.65,14.9,1.15,10.25,"curtain_brass"],
+          [14.35,0.55,6.35,14.9,1.15,9.65,"curtain_brass"]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shop_flower_bouquet",
+    "en": "Wrapped Flower Bouquet",
+    "zh": "包装花束",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "GRASS",
+    "solid": false,
+    "textures": {"wrap":"nina_mc_mod:block/christmas_indoor/paper_cream","curtain_brass":"nina_mc_mod:block/curtain_brass","green_wool":"minecraft:block/green_wool","pink_wool":"minecraft:block/pink_wool","pink_terracotta":"minecraft:block/pink_terracotta","white_terracotta":"minecraft:block/white_terracotta"},
+    "tint": ["wrap"],
+    "variants": [
+      {
+        "id": "spring",
+        "en": "Cream and Pink Bouquet",
+        "zh": "奶油粉花束",
+        "outline": [[3.65,0,5,12.35,11.25,11]],
+        "iconScale": 1.03,
+        "boxes": [
+          [6.6,0,6.75,9.4,1.5,9.25,"wrap"],
+          [6.15,1.5,6.35,9.85,3.7,9.65,"wrap"],
+          [5.27,3.7,5.7,10.73,5.45,10.3,"wrap"],
+          [4.5,5.45,5.05,11.5,6.45,10.95,"wrap"],
+          [5.82,2.83,6.12,10.18,3.36,9.88,"curtain_brass"],
+          [6.8,2.45,5.5,9.2,3.65,6.12,"curtain_brass"],
+          [5,6.45,5,11,6.95,11,"green_wool"],
+          [5.25,6.95,7.04,5.75,8.63,7.55,"green_wool"],
+          [7.75,6.95,8.55,8.25,9.8,9.05,"green_wool"],
+          [10.22,6.95,7.04,10.72,8.37,7.54,"green_wool"],
+          [4.05,8.63,6.15,6.95,9.32,8.45,"pink_wool"],
+          [3.65,9.32,6.53,7.35,9.83,8.07,"pink_terracotta"],
+          [4.63,9.83,6.71,6.37,10.28,7.89,"pink_wool"],
+          [6.65,9.8,7.35,9.35,10.43,10.25,"white_terracotta"],
+          [6.33,10.43,7.78,9.67,10.82,9.82,"white_terracotta"],
+          [7.32,10.82,8.2,8.68,11.25,9.4,"curtain_brass"],
+          [9.04,8.37,6.07,11.96,8.98,8.51,"pink_wool"],
+          [8.65,8.98,6.43,12.35,9.47,8.15,"pink_terracotta"],
+          [9.64,9.47,6.71,11.36,9.92,7.87,"pink_wool"]
+        ]
+      }
+    ]
+  }
+]

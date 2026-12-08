@@ -9,12 +9,12 @@ import net.minecraft.util.RandomSource;
 final class ShowerDrop extends SingleQuadParticle {
     private ShowerDrop(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite, RandomSource random) {
         super(level, x, y, z, sprite);
-        setParticleSpeed((random.nextFloat() - 0.5) * 0.016, -0.12 - random.nextFloat() * 0.13,
-            (random.nextFloat() - 0.5) * 0.016);
-        quadSize = 0.083F + random.nextFloat() * 0.047F;
+        setParticleSpeed((random.nextFloat() - 0.5) * 0.009, -0.15 - random.nextFloat() * 0.08,
+            (random.nextFloat() - 0.5) * 0.009);
+        quadSize = 0.046F + random.nextFloat() * 0.022F;
         gravity = 0.38F;
         friction = 0.98F;
-        lifetime = 21;
+        lifetime = 18;
         setSize(0.02F, 0.02F);
     }
 

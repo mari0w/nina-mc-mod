@@ -3,6 +3,8 @@ import javax.imageio.ImageIO
 
 def design = new groovy.json.JsonSlurper().parse(file('src/main/furniture/lamp.json'))
 def partCount = { style -> (int) Math.ceil(style.elements.collect { it[5] }.max() / 16) }
+def maxStyle = design.fixtures.values().collect { it.styles.size() }.max() - 1
+ext.modernLampMaxStyle = maxStyle
 
 ext.lampShapes = { options ->
     design.fixtures.collect { id, fixture ->
@@ -66,7 +68,7 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
         def blockVariants = [:]
         def itemChoices = []
         def names = options.furniture[id].styles
-        assert names.size() == 3 : "Expected three styles for ${id}"
+        assert (names as Set) == fixture.styles.keySet() : "Styles do not match for ${id}"
         int maxParts = fixture.styles.values().collect(partCount).max() > 1 ? 3 : 1
         def textures = design.materials.keySet().collectEntries { material ->
             [(material): textureNames[[material, 'original']]]
@@ -76,15 +78,15 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
             def style = fixture.styles[name]
             int count = partCount(style)
             def geometry = { List piece, boolean lit, transform ->
-                def (material, x1, y1, z1, x2, y2, z2, turn) = piece
+                def (material, x1, y1, z1, x2, y2, z2, turn, axis, pivot) = piece
                 def from = transform([x1, y1, z1])
                 def to = transform([x2, y2, z2])
                 def element = [from: from, to: to, faces: faces.collectEntries { face ->
                     [(face): [uv: [0, 0, 16, 16], texture: "#${material}"]]
                 }]
                 if (turn) {
-                    element.rotation = [origin: transform([(x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2]),
-                        axis: 'y', angle: turn]
+                    element.rotation = [origin: transform(pivot ?: [(x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2]),
+                        axis: axis ?: 'y', angle: turn]
                 }
                 if (lit && material == 'diffuser') {
                     element.light_emission = 15
@@ -157,8 +159,14 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
                         [false, true].each { lit ->
                             def suffix = maxParts > 1 ? ",part=${index}" : ''
                             def key = "color=${palette.id},facing=${facing},lit=${lit},style=${styleIndex}${suffix}".toString()
-                            blockVariants[key] = direction == 0 ? [model: lit ? on : off]
+                            def entry = direction == 0 ? [model: lit ? on : off]
                                 : [model: lit ? on : off, y: direction * 90]
+                            blockVariants[key] = entry
+                            if (styleIndex == 0 && names.size() <= maxStyle) {
+                                (names.size()..maxStyle).each { unused ->
+                                    blockVariants["color=${palette.id},facing=${facing},lit=${lit},style=${unused}${suffix}".toString()] = entry
+                                }
+                            }
                         }
                     }
                 }

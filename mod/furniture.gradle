@@ -275,6 +275,8 @@ apply from: decorationCabinetModelFile
 
 def festiveModelFile = file('src/main/furniture/festive.gradle')
 apply from: festiveModelFile
+def shopModelFile = file('src/main/furniture/shop.gradle')
+apply from: shopModelFile
 ext.festiveDesigns = options.furniture.findAll { id, entry -> entry.festive != null }
 ext.festiveMaxStyle = festiveDesigns.values().collect { it.styles.size() }.max() - 1
 
@@ -289,6 +291,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
     })
     inputs.dir(doctorColorMasks)
     inputs.file(decorationCabinetModelFile)
+    inputs.file(shopModelFile)
+    inputs.files(shopFiles)
     outputs.dir(generated)
 
     doLast {
@@ -334,6 +338,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateStudyRoom(options, output, writeJson, selection)
         generateWallCloset(options, output, writeJson, selection)
         generateFestiveDecorations(festiveDesigns, options.palettes, festiveMaxStyle, sourceAssets, writeJson, selection)
+        generateShopResources(options.palettes, generated.get().asFile, writeJson, selection)
         def recolorUniform = { String texture, String maskName, int color, String suffix ->
             def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
             def mask = ImageIO.read(new File(doctorColorMasks, "${maskName}.png"))
@@ -810,4 +815,8 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
 tasks.named('processResources') {
     from(furnitureResources)
+    inputs.files(shopFiles)
+    doLast {
+        addShopTranslations(destinationDir)
+    }
 }

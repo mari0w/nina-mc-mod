@@ -17,6 +17,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,6 +47,8 @@ final class ClientMinimap {
     private View view;
     private int terrainTicks;
     private int markerTicks;
+    private int terrainY;
+    private boolean terrainDirty;
 
     void tick(Minecraft client) {
         ClientLevel level = client.level;
@@ -58,7 +62,13 @@ final class ClientMinimap {
         BlockPos position = player.blockPosition();
         boolean newWorld = view == null || view.level() != level;
         MinimapGrid grid = newWorld ? MinimapGrid.centeredOn(position.getX(), position.getZ()) : view.grid();
-        boolean refreshTerrain = newWorld || !grid.isNearCenter(position.getX(), position.getZ(), 8) || --terrainTicks <= 0;
+        boolean movedAcrossMap = !grid.contains(position.getX(), position.getZ());
+        boolean movedAway = !grid.isNearCenter(position.getX(), position.getZ(), 8);
+        boolean movedVertically = level.dimensionType().hasCeiling() && Math.abs(position.getY() - terrainY) >= 2;
+        if (terrainTicks > 0) {
+            terrainTicks--;
+        }
+        boolean refreshTerrain = newWorld || movedAcrossMap || terrainTicks == 0 && (terrainDirty || movedAway || movedVertically);
         if (refreshTerrain) {
             grid = MinimapGrid.centeredOn(position.getX(), position.getZ());
             if (texture == null) {
@@ -66,12 +76,40 @@ final class ClientMinimap {
                 client.getTextureManager().register(MinimapHud.TERRAIN_TEXTURE, texture);
             }
             paintTerrain(level, grid, position.getY());
+            terrainY = position.getY();
             terrainTicks = TERRAIN_INTERVAL;
+            terrainDirty = false;
         }
         if (refreshTerrain || --markerTicks <= 0) {
             view = collectMarkers(level, player, grid);
             markerTicks = MARKER_INTERVAL;
         }
+    }
+
+    void chunkChanged(ClientLevel level, ChunkPos chunk) {
+        if (terrainDirty || view == null || view.level() != level) {
+            return;
+        }
+        var grid = view.grid();
+        terrainDirty = chunk.getMaxBlockX() >= grid.west() && chunk.getMinBlockX() < grid.west() + MinimapGrid.WORLD_WIDTH
+            && chunk.getMaxBlockZ() >= grid.north() && chunk.getMinBlockZ() < grid.north() + MinimapGrid.WORLD_WIDTH;
+    }
+
+    void blockChanged(ClientLevel level, BlockPos pos, BlockState previous, BlockState current) {
+        if (terrainDirty || view == null || view.level() != level || !view.grid().contains(pos.getX(), pos.getZ())) {
+            return;
+        }
+        int y = pos.getY();
+        if (level.dimensionType().hasCeiling()) {
+            if (y < terrainY - 25 || y >= terrainY) {
+                return;
+            }
+        } else if (y < level.getHeight(Heightmap.Types.WORLD_SURFACE, pos.getX(), pos.getZ()) - 32) {
+            return;
+        }
+        terrainDirty = previous.isAir() != current.isAir()
+            || previous.getMapColor(level, pos) != current.getMapColor(level, pos)
+            || previous.getFluidState().getType() != current.getFluidState().getType();
     }
 
     View view() {
@@ -84,6 +122,7 @@ final class ClientMinimap {
             texture = null;
             view = null;
         }
+        terrainDirty = false;
     }
 
     private void paintTerrain(ClientLevel level, MinimapGrid grid, int playerY) {

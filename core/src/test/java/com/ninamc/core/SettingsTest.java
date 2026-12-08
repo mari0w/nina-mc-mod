@@ -129,7 +129,7 @@ final class SettingsTest {
         var values = new Properties();
         assertFalse(Settings.from(values).furnitureOutlineEnabled());
         values.setProperty("furnitureOutlineEnabled", " TRUE ");
-        var settings = Settings.from(values).withLightLevelsEnabled(true);
+        var settings = Settings.from(values);
 
         assertTrue(settings.furnitureOutlineEnabled());
         assertTrue(Settings.from(settings.toProperties()).furnitureOutlineEnabled());
@@ -143,7 +143,7 @@ final class SettingsTest {
 
         var values = new Properties();
         values.setProperty("friendlyFireEnabled", " TRUE ");
-        var settings = Settings.from(values).withLightLevelsEnabled(true);
+        var settings = Settings.from(values);
         assertTrue(settings.friendlyFireEnabled());
         assertTrue(Settings.from(settings.toProperties()).friendlyFireEnabled());
     }

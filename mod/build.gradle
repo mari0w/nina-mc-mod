@@ -89,6 +89,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         floorLampStyles: furnitureStyles('floor_lamp'),
         tableLampStyles: furnitureStyles('table_lamp'),
         modernLampDefinitions: modernLampDefinitions,
+        modernLampMaxStyle: modernLampMaxStyle,
         lampCreativeTab: sdlInput ? '''
         net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
             ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("functional_blocks")))
@@ -160,6 +161,26 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
 ''' : '''
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
             (state, world, pos, tint) -> FestiveDecoration.tint(state), FestiveDecoration.blocks());
+''',
+        shopKinds: shopJavaKinds(),
+        shopDefinitions: shopJavaDefinitions(),
+        shopMaxStyle: shopMaxStyle,
+        shopFixtureCodec: sdlInput ? '' : '''
+        @Override
+        protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+            return simpleCodec(properties -> new ShopFixture(properties, design));
+        }
+''',
+        shopFixtureTints: sdlInput ? '''
+        net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+            java.util.List.of(ShopFixture::tint), ShopFixture.blocks());
+''' : '''
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+            (state, world, pos, tint) -> ShopFixture.tint(state), ShopFixture.blocks());
+        for (var block : ShopFixture.blocks()) {
+            net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(block,
+                net.minecraft.client.renderer.RenderType.cutout());
+        }
 ''',
         decorationCabinetStyles: furnitureStyles('decoration_cabinet'),
         decorationCabinetCodecField: sdlInput ? '' :
@@ -271,7 +292,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             'private static final com.mojang.serialization.MapCodec<Fireplace> CODEC = simpleCodec(Fireplace::new);',
         trashCanScreenInit: remapped ? 'super(menu, inventory, title);\n        imageHeight = HEIGHT;' :
             'super(menu, inventory, title, 176, HEIGHT);',
-        showerWaterParticle: sdlInput ? 'DROP' : 'net.minecraft.core.particles.ParticleTypes.FALLING_WATER',
+        showerWaterParticle: sdlInput ? 'Shower.DROP' : 'net.minecraft.core.particles.ParticleTypes.FALLING_WATER',
         showerClientParticles: sdlInput ? 'ShowerDrop.register();' : '',
         showerCodecField: sdlInput ? '' :
             'private static final com.mojang.serialization.MapCodec<Shower> CODEC = simpleCodec(Shower::new);',
@@ -309,9 +330,6 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         screenBackground: remapped ? 'renderBackground' : 'extractBackground',
         mainCamera: minecraftVersion in ['26.2', '26.3'] ? 'mainCamera' : 'getMainCamera',
         cameraPosition: legacyNames ? 'getPosition' : 'position',
-        cameraForward: legacyNames ? 'getLookVector' : 'forwardVector',
-        actionBar: minecraftVersion in ['26.2', '26.3'] ? 'client.player.sendOverlayMessage(message)'
-            : 'client.gui.setOverlayMessage(message, false)',
         wardrobeFont: minecraftVersion == '1.21.8' ? 'Platform.id(fontName)'
             : 'new net.minecraft.network.chat.FontDescription.Resource(Platform.id(fontName))',
         wardrobeSkinPackage: minecraftVersion == '1.21.8' ? 'net.minecraft.client.resources' : 'net.minecraft.world.entity.player',
@@ -342,8 +360,6 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
             : 'state.lightCoords = 0x00f000f0;\n        state.outlineColor = 0;\n        state.shadowPieces.clear();',
         minimapTextureFilter: legacyNames ? 'setFilter(true, false);'
             : "sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(${texturePackage}.FilterMode.LINEAR);",
-        lightDampening: remapped ? 'getLightBlock' : 'getLightDampening',
-        lightDampeningInto: minecraftVersion in ['26.2', '26.3'] ? 'getLightDampeningInto' : 'getLightBlockInto',
         screenAccess: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.screen()' : 'client.screen',
         setScreen: minecraftVersion in ['26.2', '26.3'] ? 'client.gui.setScreen(screen)' : 'client.setScreen(screen)',
         keyEventImport: minecraftVersion == '1.21.8' ? '' : 'import net.minecraft.client.input.KeyEvent;',

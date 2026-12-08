@@ -9,18 +9,23 @@ enum DecorationCatalog {
     ALL("all"),
     FURNITURE("furniture", "modern_sofa", "dining_table", "dining_stool", "wardrobe", "sliding_door",
         "wall_closet", "nightstand", "furniture_bed", "curtain", "fireplace", "rocking_chair",
-        "study_desk", "office_chair", "baby_crib", "rocking_cradle"),
-    LIGHTS("lights", "ceiling_lamp", "pendant_lamp", "floor_lamp", "table_lamp", "neon_garland"),
+        "study_desk", "office_chair", "baby_crib", "rocking_cradle", "shop_display_window",
+        "shop_display_case", "shop_goods_shelf", "shop_checkout_counter", "shop_wall_finish", "shop_metal_trim"),
+    LIGHTS("lights", "ceiling_lamp", "pendant_lamp", "floor_lamp", "table_lamp", "neon_garland", "shop_wall_lantern"),
     KITCHEN_BATH("kitchen_bath", "kitchen_cabinet", "refrigerator", "cooktop", "range_hood", "washbasin",
         "toilet", "shower", "bathtub", "washing_machine", "trash_can"),
-    OUTDOORS("outdoors", "villa_railing", "garden_swing", "playground_slide"),
+    OUTDOORS("outdoors", "villa_railing", "garden_swing", "playground_slide",
+        "shop_wall_sign", "shop_projecting_sign", "shop_chalkboard", "shop_awning",
+        "shop_flower_box", "shop_hanging_basket", "shop_welcome_mat"),
     FESTIVE("festive", "christmas_tree", "christmas_gift_box", "christmas_stocking", "christmas_wreath",
         "christmas_spruce_garland", "christmas_candle_centerpiece", "christmas_gingerbread_house",
         "christmas_cookie_plate", "christmas_tree_skirt", "christmas_snowflake_rug", "christmas_snowman",
         "christmas_sleigh", "candy_cane_path_lamp", "music_disc_jingle_bells", "music_disc_silent_night"),
     HOUSEWARES("housewares", "television", "computer", "piano", "gomoku_table", "ceiling_fan", "floor_fan",
         "wall_air_conditioner", "floor_air_conditioner", "air_conditioner_outdoor_unit", "storage_hub",
-        "baby_stroller", "baby_blanket", "xiaobai_bed", "xiaobai_bowls", "xiaobai_fetch_ball");
+        "baby_stroller", "baby_blanket", "xiaobai_bed", "xiaobai_bowls", "xiaobai_fetch_ball",
+        "shop_cash_register", "shop_payment_placard", "shop_service_bell", "shop_paper_bag", "shop_croissant",
+        "shop_cake_slice", "shop_coffee_cup", "shop_serving_tray", "shop_flower_bouquet");
 
     private static final DecorationCatalog[] GROUPS = values();
     final String key;

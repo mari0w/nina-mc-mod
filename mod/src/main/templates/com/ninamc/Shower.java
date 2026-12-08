@@ -12,7 +12,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -78,6 +77,10 @@ final class Shower extends HorizontalDirectionalBlock {
     }
 
     ${blockCodec}
+
+    static boolean isRunningHead(BlockState state) {
+        return state.is(BLOCK) && state.getValue(PART) == HEAD && state.getValue(RUNNING);
+    }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -192,23 +195,9 @@ final class Shower extends HorizontalDirectionalBlock {
                     world.setBlock(target, world.getBlockState(target).setValue(RUNNING, running),
                         UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE);
                 }
-                if (running) {
-                    world.scheduleTick(root.above(HEAD), this, 1);
-                }
             }
         }
         return InteractionResult.SUCCESS;
     }
 
-    @Override
-    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(RUNNING) || state.getValue(PART) != HEAD) {
-            return;
-        }
-        var facing = state.getValue(FACING);
-        double x = pos.getX() + 0.5 + facing.getStepX() * 0.055;
-        double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.055;
-        level.sendParticles(${showerWaterParticle}, x, pos.getY() + 0.535, z, 10, 0.12, 0.023, 0.12, 0);
-        level.scheduleTick(pos, this, 1);
-    }
 }
