@@ -1,0 +1,97 @@
+import java.awt.Color
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+ext.generateCtFilms = { File output, Closure writeJson ->
+    def id = 'nina_mc_mod'
+    ['adult', 'baby'].each { size ->
+        ['rest', 'wave', 'raise'].each { gesture ->
+            String model = "ct_film_${size}_${gesture}"
+            boolean baby = size == 'baby'
+            def image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+            def art = image.createGraphics()
+            def color = { int rgb -> art.setColor(new Color(rgb)) }
+            def fill = { int x, int y, int width, int height, int rgb ->
+                color(rgb)
+                art.fillRect(x, y, width, height)
+            }
+            def line = { int x, int y, int endX, int endY, int rgb ->
+                color(rgb)
+                art.drawLine(x, y, endX, endY)
+            }
+            int ivory = 0xFFF6D9
+            int shadow = 0x9ECDD2
+            int ice = 0x8FE3F2
+            int ink = 0x173E59
+            int blue = 0x3B759C
+            fill(3, 1, 26, 30, shadow)
+            fill(2, 2, 28, 28, shadow)
+            fill(3, 2, 26, 27, blue)
+            for (int y = 4; y <= 27; y++) {
+                int tone = 32 + y
+                fill(4, y, 24, 1, (tone << 16) | ((tone + 38) << 8) | (tone + 66))
+            }
+            fill(5, 3, 7, 1, ice)
+            fill(23, 3, 4, 1, ice)
+            line(5, 5, 7, 5, shadow)
+            line(25, 5, 26, 5, shadow)
+            line(5, 26, 6, 26, ice)
+            line(25, 26, 26, 26, ice)
+            line(8, 29, 23, 29, ink)
+            [7, 10, 23, 25].eachWithIndex { x, i ->
+                int y = [9, 20, 23, 10][i]
+                line(x - 1, y, x + 1, y, ice)
+                line(x, y - 1, x, y + 1, ice)
+            }
+
+            int skullX = baby ? 10 : 11
+            int skullWidth = baby ? 12 : 10
+            int skullBottom = baby ? 14 : 12
+            fill(skullX, 6, skullWidth, skullBottom - 5, ivory)
+            fill(skullX + 1, 5, skullWidth - 2, 2, ivory)
+            fill(skullX + 2, skullBottom, skullWidth - 4, 2, ivory)
+            fill(skullX + 2, 8, 2, baby ? 3 : 2, ink)
+            fill(skullX + skullWidth - 4, 8, 2, baby ? 3 : 2, ink)
+            fill(13, skullBottom - 1, 1, 1, 0xF2BEB5)
+            fill(18, skullBottom - 1, 1, 1, 0xF2BEB5)
+            fill(15, skullBottom, 2, 1, ink)
+
+            int shoulder = baby ? 17 : 15
+            int hips = baby ? 22 : 23
+            fill(15, skullBottom + 2, 2, hips - skullBottom - 1, shadow)
+            line(11, shoulder, 20, shoulder, ivory)
+            for (int y = shoulder + 2; y < hips; y += 2) {
+                line(12, y, 19, y, ivory)
+                fill(15, y, 2, 1, shadow)
+            }
+            fill(13, hips, 6, 1, ivory)
+            int toe = baby ? 26 : 28
+            line(14, hips + 1, 13, toe, ivory)
+            line(17, hips + 1, 18, toe, ivory)
+            line(12, toe, 14, toe, ivory)
+            line(17, toe, 19, toe, ivory)
+
+            [false, true].each { right ->
+                int x = right ? 20 : 11
+                boolean up = gesture == 'raise' || gesture == 'wave' && !right
+                int sign = right ? 1 : -1
+                int elbow = x + sign * (up ? 3 : 2)
+                int hand = elbow + sign
+                int endY = up ? shoulder - (gesture == 'wave' ? 5 : 7) : shoulder + (baby ? 4 : 6)
+                line(x, shoulder, elbow, up ? shoulder - 2 : shoulder + 3, ivory)
+                line(elbow, up ? shoulder - 2 : shoulder + 3, hand, endY, ivory)
+                fill(hand, endY, 2, 1, ivory)
+                if (gesture == 'wave' && up) {
+                    line(hand - 2, endY - 1, hand - 1, endY - 2, ice)
+                }
+            }
+            art.dispose()
+            def target = new File(output, "assets/${id}/textures/item/${model}.png")
+            target.parentFile.mkdirs()
+            ImageIO.write(image, 'png', target)
+            writeJson("models/item/${model}", [parent: 'minecraft:item/generated', textures: [layer0: "${id}:item/${model}"]])
+            writeJson("items/${model}", [model: [type: 'minecraft:model', model: "${id}:item/${model}"]])
+        }
+    }
+    writeJson('items/ct_film', [model: [type: 'minecraft:model', model: "${id}:item/ct_film_adult_rest"]])
+}

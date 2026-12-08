@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.${wardrobeAvatarState};
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -12,11 +13,18 @@ import net.minecraft.util.Mth;
 public final class NurseryPlayerPose {
     private static final RenderStateDataKey<RestPose> REST = RenderStateDataKey.create();
 
+    private static final RenderStateDataKey<CtFilm.Gesture> CT_GESTURE = RenderStateDataKey.create();
+
     private NurseryPlayerPose() {}
 
     public static void extract(Entity rider, ${wardrobeAvatarState} state, float partialTick) {
         var data = (FabricRenderState) state;
-        if (rider.getVehicle() instanceof NurseryBed bed) {
+        data.setData(CT_GESTURE, null);
+        if (rider.getVehicle() instanceof CtSeat seat) {
+            data.setData(REST, new RestPose(0, 0.12, -0.83));
+            data.setData(CT_GESTURE, seat.gesture());
+            state.bodyRot = seat.getYRot();
+        } else if (rider.getVehicle() instanceof NurseryBed bed) {
             data.setData(REST, new RestPose(bed.renderedAngle(partialTick), 0.135, -0.46));
             state.bodyRot = bed.getYRot();
         } else if (rider.getVehicle() instanceof HospitalTransport transport) {
@@ -49,6 +57,19 @@ public final class NurseryPlayerPose {
         state.walkAnimationSpeed = 0;
         state.isPassenger = false;
         state.isCrouching = false;
+    }
+
+    public static void applyCtArms(HumanoidModel<?> model, ${wardrobeAvatarState} state) {
+        var gesture = ((FabricRenderState) state).getData(CT_GESTURE);
+        if (gesture == null || gesture == CtFilm.Gesture.REST) {
+            return;
+        }
+        model.rightArm.xRot = 0;
+        model.rightArm.zRot = gesture == CtFilm.Gesture.WAVE ? 2.22F : 2.81F;
+        if (gesture == CtFilm.Gesture.RAISE) {
+            model.leftArm.xRot = 0;
+            model.leftArm.zRot = -2.81F;
+        }
     }
 
     static boolean isResting(${wardrobeAvatarState} state) {

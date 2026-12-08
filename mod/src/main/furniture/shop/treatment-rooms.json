@@ -239,7 +239,7 @@
     "en": "X-ray Viewing Panel",
     "zh": "X 光看片灯",
     "mount": "wall",
-    "behavior": "lamp",
+    "behavior": "xray",
     "sound": "METAL",
     "solid": false,
     "textures": {
@@ -269,22 +269,7 @@
           [0.6, 2.15, 13, 15.4, 13.86, 16, "frame"],
           [1.25, 2.81, 12.57, 14.75, 13.24, 13.06, "dark"],
           [1.72, 3.12, 12.48, 14.28, 12.93, 12.63, "clear", {"lightEmission": 9, "litOnly": true}],
-          [2.09, 3.74, 12.42, 7.66, 12.38, 12.49, "screen", {"lightEmission": 9, "litOnly": true}],
-          [8.31, 3.74, 12.42, 13.91, 12.38, 12.49, "screen", {"lightEmission": 9, "litOnly": true}],
-          [4.77, 4.82, 12.36, 4.99, 10.63, 12.44, "panel", {"lightEmission": 9, "litOnly": true}],
-          [10.93, 4.85, 12.36, 11.23, 10.62, 12.44, "case", {"lightEmission": 9, "litOnly": true}],
-          [3.0, 5.77, 12.35, 6.72, 6.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [3.12, 6.569999999999999, 12.35, 6.569999999999999, 6.84, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [3.24, 7.369999999999999, 12.35, 6.42, 7.640000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [3.36, 8.17, 12.35, 6.27, 8.440000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [3.48, 8.969999999999999, 12.35, 6.12, 9.24, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [3.6, 9.77, 12.35, 5.97, 10.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.0, 5.77, 12.35, 12.85, 6.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.12, 6.569999999999999, 12.35, 12.7, 6.84, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.24, 7.369999999999999, 12.35, 12.549999999999999, 7.640000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.36, 8.17, 12.35, 12.4, 8.440000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.48, 8.969999999999999, 12.35, 12.25, 9.24, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
-          [9.6, 9.77, 12.35, 12.1, 10.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}]
+          [1.92, 3.47, 12.41, 14.08, 12.58, 12.53, "screen", {"lightEmission": 8, "litOnly": true}]
         ],
         "light": 5,
         "iconScale": 0.9

@@ -52,6 +52,9 @@ public final class NinaMod implements ModInitializer {
         ShopFixture.register();
         ShopSign.register();
         ShopDisplay.register();
+        CtFilm.register();
+        CtSeat.register();
+        XrayViewer.register();
         ChristmasMusicDisc.register();
         MilkBottle.register();
         Toilet.register();

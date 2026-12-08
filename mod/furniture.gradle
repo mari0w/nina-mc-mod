@@ -5,6 +5,8 @@ import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
 apply from: 'src/main/furniture/curtain.gradle'
+def ctFilmModelFile = file('src/main/furniture/ct-film.gradle')
+apply from: ctFilmModelFile
 def fireplaceModelFile = file('src/main/furniture/fireplace.gradle')
 apply from: fireplaceModelFile
 def refrigeratorModelFile = file('src/main/furniture/refrigerator.gradle')
@@ -284,6 +286,7 @@ def generated = layout.buildDirectory.dir('generated/furniture')
 def sourceAssets = file('src/main/resources/assets/nina_mc_mod')
 def doctorColorMasks = file('src/main/furniture/doctor')
 def furnitureResources = tasks.register('generateFurnitureResources') {
+    inputs.file(ctFilmModelFile)
     inputs.files(optionsFile, treeFile, toiletModelFile, washbasinFile, airConditionerModelFile, fanModelFile, showerModelFile, bowlsModelFile, cabinetModelFile, lampModelFile, lampDesignFile, diningModelFile, diningFile, file('src/main/furniture/curtain.gradle'), washerModelFile, washerDesignFile, refrigeratorModelFile, kitchenModelFile, kitchenDesignFile, sofaModelFile, sofaFile, railingModelFile, fireplaceModelFile, strollerModelFile, strollerDesign, televisionModelFile, televisionDesignFile, garlandModelFile, swingModelFile, computerModelFile, rockingChairModelFile, gomokuModelFile, bathtubModelFile, pianoModelFile, slideModelFile, nightstandModelFile, studyRoomModelFile, nurseryBedModelFile, slidingDoorModelFile, wallClosetModelFile, festiveModelFile)
     inputs.files(fileTree(sourceAssets) {
         include 'models/block/**/*.json', 'models/item/**/*.json', 'textures/block/**/*.png',
@@ -339,6 +342,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
         generateWallCloset(options, output, writeJson, selection)
         generateFestiveDecorations(festiveDesigns, options.palettes, festiveMaxStyle, sourceAssets, writeJson, selection)
         generateShopResources(options.palettes, generated.get().asFile, writeJson, selection)
+        generateCtFilms(generated.get().asFile, writeJson)
         def recolorUniform = { String texture, String maskName, int color, String suffix ->
             def image = ImageIO.read(new File(sourceAssets, "textures/${texture}.png"))
             def mask = ImageIO.read(new File(doctorColorMasks, "${maskName}.png"))

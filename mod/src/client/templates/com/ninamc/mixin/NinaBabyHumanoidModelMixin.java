@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.ninamc.WardrobeBabyModel;
+import com.ninamc.NurseryPlayerPose;
 import com.ninamc.WardrobeClientSkin;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -14,8 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class NinaBabyHumanoidModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/HumanoidRenderState;)V", at = @At("TAIL"))
     private void ninaApplyBabyProportions(HumanoidRenderState state, CallbackInfo info) {
-        if (state instanceof ${wardrobeAvatarState} avatar && WardrobeClientSkin.isBaby(avatar.skin)) {
-            WardrobeBabyModel.apply((HumanoidModel<?>) (Object) this, avatar);
+        if (state instanceof ${wardrobeAvatarState} avatar) {
+            var model = (HumanoidModel<?>) (Object) this;
+            if (WardrobeClientSkin.isBaby(avatar.skin)) {
+                WardrobeBabyModel.apply(model, avatar);
+            }
+            NurseryPlayerPose.applyCtArms(model, avatar);
         }
     }
 }

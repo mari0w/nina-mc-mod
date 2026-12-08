@@ -161,7 +161,7 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
         }
         def states = [:]
         def styles = []
-        boolean switchable = design.behavior == 'lamp'
+        boolean switchable = design.behavior in ['lamp', 'xray']
         if (design.behavior != 'assembly') design.variants.eachWithIndex { variant, index ->
             def modelName = "block/shop/${design.id}/${variant.id}"
             def model = [
