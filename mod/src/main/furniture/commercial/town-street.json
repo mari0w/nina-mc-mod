@@ -1,0 +1,1254 @@
+[
+  {
+    "id": "street_fascia_sign",
+    "en": "Editable Shop Fascia",
+    "zh": "可编辑门头牌",
+    "category": "common",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_enamel",
+      "carved": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "lamp": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "carved",
+        "en": "Carved timber",
+        "zh": "雕木描边",
+        "boxes": [
+          [0, 3.5, 12.24, 16, 13.1, 14.3, "carved"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [0, 4.3, 11.95, 16, 4.8, 12.8, "brass"],
+          [0, 11.5, 11.95, 16, 12.15, 12.8, "brass"],
+          [5, 6, 14.28, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8
+      },
+      {
+        "id": "illuminated",
+        "en": "Illuminated enamel",
+        "zh": "暖光珐琅",
+        "boxes": [
+          [0, 3.5, 12.24, 16, 13.1, 14.4, "iron"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [
+            0,
+            4.25,
+            11.95,
+            16,
+            4.85,
+            12.8,
+            "lamp",
+            {
+              "lightEmission": 12
+            }
+          ],
+          [0, 11.5, 11.95, 16, 12.15, 12.8, "brass"],
+          [5, 6, 14.38, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8,
+        "light": 9
+      },
+      {
+        "id": "moulded",
+        "en": "Beaded oak",
+        "zh": "线脚木框",
+        "boxes": [
+          [0, 3.25, 12.24, 16, 13.4, 14.1, "carved"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [0, 4.35, 11.98, 16, 4.82, 12.72, "carved"],
+          [0, 11.54, 11.98, 16, 12.15, 12.72, "carved"],
+          [0, 3.78, 12, 16, 4.05, 12.48, "brass"],
+          [0, 12.7, 12, 16, 12.97, 12.48, "brass"],
+          [5, 6, 14.08, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8
+      }
+    ],
+    "behavior": "sign"
+  },
+  {
+    "id": "street_fascia_panel",
+    "en": "Shop Fascia Extension",
+    "zh": "门头接长板",
+    "category": "common",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_enamel",
+      "carved": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "lamp": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "carved",
+        "en": "Carved timber",
+        "zh": "雕木描边",
+        "boxes": [
+          [0, 3.5, 12.24, 16, 13.1, 14.3, "carved"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [0, 4.3, 11.95, 16, 4.8, 12.8, "brass"],
+          [0, 11.5, 11.95, 16, 12.15, 12.8, "brass"],
+          [5, 6, 14.28, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8
+      },
+      {
+        "id": "illuminated",
+        "en": "Illuminated enamel",
+        "zh": "暖光珐琅",
+        "boxes": [
+          [0, 3.5, 12.24, 16, 13.1, 14.4, "iron"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [
+            0,
+            4.25,
+            11.95,
+            16,
+            4.85,
+            12.8,
+            "lamp",
+            {
+              "lightEmission": 12
+            }
+          ],
+          [0, 11.5, 11.95, 16, 12.15, 12.8, "brass"],
+          [5, 6, 14.38, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8,
+        "light": 9
+      },
+      {
+        "id": "moulded",
+        "en": "Beaded oak",
+        "zh": "线脚木框",
+        "boxes": [
+          [0, 3.25, 12.24, 16, 13.4, 14.1, "carved"],
+          [0, 5, 12.15, 16, 11.3, 12.27, "body"],
+          [0, 4.35, 11.98, 16, 4.82, 12.72, "carved"],
+          [0, 11.54, 11.98, 16, 12.15, 12.72, "carved"],
+          [0, 3.78, 12, 16, 4.05, 12.48, "brass"],
+          [0, 12.7, 12, 16, 12.97, 12.48, "brass"],
+          [5, 6, 14.08, 11, 10.5, 16, "iron"]
+        ],
+        "iconScale": 0.8
+      }
+    ]
+  },
+  {
+    "id": "street_cartouche_sign",
+    "en": "Double-Sided Shop Sign",
+    "zh": "铁艺双面侧挂牌",
+    "category": "common",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_enamel",
+      "carved": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "lamp": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "wrought",
+        "en": "Wrought cartouche",
+        "zh": "弯钩铁艺",
+        "boxes": [
+          [7.18, 4, 2, 8.82, 11.55, 11.8, "body"],
+          [6.93, 3.6, 1.7, 9.07, 4.17, 12.02, "brass"],
+          [6.93, 11.3, 1.7, 9.07, 11.9, 12.02, "brass"],
+          [6.93, 4.1, 1.6, 9.07, 11.4, 2.2, "brass"],
+          [6.93, 4.1, 11.7, 9.07, 11.4, 12.14, "brass"],
+          [6.9, 13, 1.45, 9.1, 14.05, 16, "iron"],
+          [7.6, 11.45, 4, 8.4, 13.1, 4.8, "iron"],
+          [7.6, 11.45, 9.5, 8.4, 13.1, 10.3, "iron"],
+          [6, 5, 14.85, 10, 15.3, 16, "iron"],
+          [7, 9, 11.9, 9, 12.9, 13.2, "iron"],
+          [7.4, 8.8, 13.1, 8.6, 10, 15, "iron"],
+          [7, 14.05, 1.5, 9, 15, 3, "brass"],
+          [7.45, 2.65, 5.9, 8.55, 3.5, 7.2, "brass"]
+        ],
+        "iconScale": 0.83
+      },
+      {
+        "id": "rail",
+        "en": "Straight bracket",
+        "zh": "平直臂架",
+        "boxes": [
+          [7.18, 4, 2, 8.82, 11.55, 11.8, "body"],
+          [6.93, 3.6, 1.7, 9.07, 4.17, 12.02, "brass"],
+          [6.93, 11.3, 1.7, 9.07, 11.9, 12.02, "brass"],
+          [6.93, 4.1, 1.6, 9.07, 11.4, 2.2, "brass"],
+          [6.93, 4.1, 11.7, 9.07, 11.4, 12.14, "brass"],
+          [6.9, 13, 1.45, 9.1, 14.05, 16, "iron"],
+          [7.6, 11.45, 4, 8.4, 13.1, 4.8, "iron"],
+          [7.6, 11.45, 9.5, 8.4, 13.1, 10.3, "iron"],
+          [6, 5, 14.85, 10, 15.3, 16, "iron"]
+        ],
+        "iconScale": 0.83
+      }
+    ],
+    "behavior": "sign"
+  },
+  {
+    "id": "street_menu_stand",
+    "en": "Writable Street Board",
+    "zh": "可编辑街边立牌",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_enamel",
+      "carved": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "lamp": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "menu",
+        "en": "Framed menu",
+        "zh": "木框菜单",
+        "boxes": [
+          [1.5, 4.05, 12.24, 14.5, 13.4, 13.4, "body"],
+          [1, 3.55, 11.82, 15, 4.4, 13.6, "carved"],
+          [1, 12.75, 11.82, 15, 13.6, 13.6, "carved"],
+          [1, 0, 12.02, 2.1, 13.6, 13.6, "carved"],
+          [13.9, 0, 12.02, 15, 13.6, 13.6, "carved"],
+          [1.3, 0, 5.3, 2.35, 7.2, 6.4, "carved"],
+          [13.65, 0, 5.3, 14.7, 7.2, 6.4, "carved"],
+          [1.2, 6.7, 5.5, 14.8, 7.4, 12.4, "iron"]
+        ],
+        "iconScale": 0.84
+      },
+      {
+        "id": "directory",
+        "en": "Enamel directory",
+        "zh": "珐琅地图牌",
+        "boxes": [
+          [0.75, 3.65, 12.3, 15.25, 13.4, 14, "body"],
+          [0.45, 3.25, 12, 15.55, 4, 14.25, "brass"],
+          [0.45, 13, 12, 15.55, 13.95, 14.25, "brass"],
+          [7, 0, 11.9, 9, 3.8, 14.4, "iron"],
+          [4.85, 0, 9.75, 11.15, 1.05, 16, "iron"],
+          [1, 4, 12, 1.45, 13, 14.15, "brass"],
+          [14.55, 4, 12, 15, 13, 14.15, "brass"]
+        ],
+        "iconScale": 0.85
+      }
+    ],
+    "behavior": "sign"
+  },
+  {
+    "id": "street_timber_canopy",
+    "en": "Timber and Canvas Canopy",
+    "zh": "木托布艺雨棚",
+    "category": "common",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_linen",
+      "stripe": "nina_mc_mod:block/commercial/town_fascia_cloth",
+      "frame": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "striped_pitched",
+        "en": "Sloping stripes",
+        "zh": "木托条纹斜棚",
+        "boxes": [
+          [0.25, 7.1, 1, 15.75, 7.699999999999999, 3.83, "body"],
+          [2, 7.67, 1, 4, 7.739999999999999, 3.83, "stripe"],
+          [7, 7.67, 1, 9, 7.739999999999999, 3.83, "stripe"],
+          [12, 7.67, 1, 14, 7.739999999999999, 3.83, "stripe"],
+          [0.25, 8.1, 3.8, 15.75, 8.7, 6.83, "body"],
+          [2, 8.67, 3.8, 4, 8.74, 6.83, "stripe"],
+          [7, 8.67, 3.8, 9, 8.74, 6.83, "stripe"],
+          [12, 8.67, 3.8, 14, 8.74, 6.83, "stripe"],
+          [0.25, 9.95, 6.8, 15.75, 10.549999999999999, 10.03, "body"],
+          [2, 10.52, 6.8, 4, 10.59, 10.03, "stripe"],
+          [7, 10.52, 6.8, 9, 10.59, 10.03, "stripe"],
+          [12, 10.52, 6.8, 14, 10.59, 10.03, "stripe"],
+          [0.25, 11.45, 10, 15.75, 12.049999999999999, 13.03, "body"],
+          [2, 12.02, 10, 4, 12.09, 13.03, "stripe"],
+          [7, 12.02, 10, 9, 12.09, 13.03, "stripe"],
+          [12, 12.02, 10, 14, 12.09, 13.03, "stripe"],
+          [0.25, 12.65, 13, 15.75, 13.25, 16, "body"],
+          [2, 13.22, 13, 4, 13.290000000000001, 16, "stripe"],
+          [7, 13.22, 13, 9, 13.290000000000001, 16, "stripe"],
+          [12, 13.22, 13, 14, 13.290000000000001, 16, "stripe"],
+          [0.25, 5.7, 1, 15.75, 7.58, 1.38, "body"],
+          [1.2, 6.12, 1.38, 2.35, 7, 15.9, "frame"],
+          [13.65, 6.12, 1.38, 14.8, 7, 15.9, "frame"],
+          [0.9, 6.5, 15.6, 3, 14.1, 16, "frame"],
+          [13, 6.5, 15.6, 15.1, 14.1, 16, "frame"]
+        ],
+        "iconScale": 0.8,
+        "outline": [
+          [0, 5.7, 1, 16, 13.4, 16]
+        ]
+      },
+      {
+        "id": "scalloped",
+        "en": "Scalloped café canopy",
+        "zh": "波浪咖啡棚",
+        "boxes": [
+          [0.2, 8, 1.6, 15.8, 8.8, 5, "body"],
+          [0.2, 9.1, 5, 15.8, 9.9, 8.8, "body"],
+          [0.2, 10.65, 8.8, 15.8, 11.45, 12.2, "body"],
+          [0.2, 11.75, 12.2, 15.8, 12.55, 16, "body"],
+          [1, 6.1, 1.6, 3.6, 8.7, 2.05, "stripe"],
+          [1.35, 5.6, 1.6, 3.25, 6.14, 2.05, "body"],
+          [4, 6.1, 1.6, 6.6, 8.7, 2.05, "stripe"],
+          [4.35, 5.6, 1.6, 6.25, 6.14, 2.05, "body"],
+          [7, 6.1, 1.6, 9.6, 8.7, 2.05, "stripe"],
+          [7.35, 5.6, 1.6, 9.25, 6.14, 2.05, "body"],
+          [10, 6.1, 1.6, 12.6, 8.7, 2.05, "stripe"],
+          [10.35, 5.6, 1.6, 12.25, 6.14, 2.05, "body"],
+          [13, 6.1, 1.6, 15.6, 8.7, 2.05, "stripe"],
+          [13.35, 5.6, 1.6, 15.25, 6.14, 2.05, "body"],
+          [0.75, 6.9, 2.05, 1.7, 7.6, 16, "frame"],
+          [14.3, 6.9, 2.05, 15.25, 7.6, 16, "frame"],
+          [0.25, 11.5, 15.5, 15.75, 12.75, 16, "frame"]
+        ],
+        "iconScale": 0.8,
+        "outline": [
+          [0, 5.6, 1.6, 16, 12.8, 16]
+        ]
+      },
+      {
+        "id": "corner",
+        "en": "Wraparound timber canopy",
+        "zh": "转角木托雨棚",
+        "boxes": [
+          [0.2, 8, 1.6, 15.8, 8.8, 5, "body"],
+          [0.2, 9.1, 5, 15.8, 9.9, 8.8, "body"],
+          [0.2, 10.65, 8.8, 15.8, 11.45, 12.2, "body"],
+          [0.2, 11.75, 12.2, 15.8, 12.55, 16, "body"],
+          [1, 6.1, 1.6, 3.6, 8.7, 2.05, "stripe"],
+          [1.35, 5.6, 1.6, 3.25, 6.14, 2.05, "body"],
+          [4, 6.1, 1.6, 6.6, 8.7, 2.05, "stripe"],
+          [4.35, 5.6, 1.6, 6.25, 6.14, 2.05, "body"],
+          [7, 6.1, 1.6, 9.6, 8.7, 2.05, "stripe"],
+          [7.35, 5.6, 1.6, 9.25, 6.14, 2.05, "body"],
+          [10, 6.1, 1.6, 12.6, 8.7, 2.05, "stripe"],
+          [10.35, 5.6, 1.6, 12.25, 6.14, 2.05, "body"],
+          [13, 6.1, 1.6, 15.6, 8.7, 2.05, "stripe"],
+          [13.35, 5.6, 1.6, 15.25, 6.14, 2.05, "body"],
+          [0.75, 6.9, 2.05, 1.7, 7.6, 16, "frame"],
+          [14.3, 6.9, 2.05, 15.25, 7.6, 16, "frame"],
+          [0.25, 11.5, 15.5, 15.75, 12.75, 16, "frame"],
+          [12.6, 9.95, 7.2, 16, 10.66, 12.25, "body"],
+          [13.6, 6.1, 3.05, 16, 6.8, 7.55, "frame"],
+          [15.4, 6.4, 3.05, 16, 10.15, 7.8, "stripe"]
+        ],
+        "iconScale": 0.8,
+        "outline": [
+          [0, 5.6, 1.6, 16, 12.8, 16]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "street_heritage_post",
+    "en": "Heritage Lamp Post",
+    "zh": "铸铁细灯杆",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/curtain_graphite",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "nina_mc_mod:block/commercial/town_lamp_glass",
+      "light": "minecraft:block/ochre_froglight_side",
+      "linen": "nina_mc_mod:block/commercial/town_fascia_linen"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "foot",
+        "en": "Cast-iron foot",
+        "zh": "铸铁灯座",
+        "boxes": [
+          [4.8, 0, 4.8, 11.2, 1.15, 11.2, "body"],
+          [5.7, 1.15, 5.7, 10.3, 3, 10.3, "body"],
+          [6.45, 3, 6.45, 9.55, 6.15, 9.55, "body"],
+          [6.1, 5.75, 6.1, 9.9, 6.5, 9.9, "brass"],
+          [7, 6.15, 7, 9, 16, 9, "body"]
+        ],
+        "iconScale": 0.86
+      },
+      {
+        "id": "shaft",
+        "en": "Tall iron shaft",
+        "zh": "细杆中段",
+        "boxes": [
+          [7, 0, 7, 9, 16, 9, "body"],
+          [6.42, 0.15, 6.42, 9.58, 1, 9.58, "brass"],
+          [6.67, 14.8, 6.67, 9.33, 15.6, 9.33, "body"]
+        ],
+        "iconScale": 0.86
+      },
+      {
+        "id": "collar",
+        "en": "Brass collar",
+        "zh": "黄铜束环",
+        "boxes": [
+          [7, 0, 7, 9, 16, 9, "body"],
+          [5.85, 1.5, 5.85, 10.15, 2.45, 10.15, "body"],
+          [6.25, 2.45, 6.25, 9.75, 3, 9.75, "brass"],
+          [6.55, 14.8, 6.55, 9.45, 15.95, 9.45, "brass"]
+        ],
+        "iconScale": 0.86
+      }
+    ],
+    "surface": true
+  },
+  {
+    "id": "street_heritage_lamp",
+    "en": "Courtyard Lantern",
+    "zh": "老镇暖光路灯",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/curtain_graphite",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "nina_mc_mod:block/commercial/town_lamp_glass",
+      "light": "minecraft:block/ochre_froglight_side",
+      "linen": "nina_mc_mod:block/commercial/town_fascia_linen"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "single",
+        "en": "Single lantern arm",
+        "zh": "单盏暖灯",
+        "boxes": [
+          [6.8, 0, 6.8, 9.2, 2.05, 9.2, "body"],
+          [5.35, 2, 5.35, 10.65, 2.66, 10.65, "body"],
+          [
+            5.84,
+            2.66,
+            5.84,
+            10.16,
+            7.65,
+            10.16,
+            "glass",
+            {
+              "lightEmission": 13
+            }
+          ],
+          [
+            6.95,
+            3.1,
+            6.95,
+            9.05,
+            6.6,
+            9.05,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [5.7, 2.65, 5.7, 6.15, 7.5, 6.15, "body"],
+          [5.7, 2.65, 9.85, 6.15, 7.5, 10.299999999999999, "body"],
+          [9.85, 2.65, 5.7, 10.299999999999999, 7.5, 6.15, "body"],
+          [9.85, 2.65, 9.85, 10.299999999999999, 7.5, 10.299999999999999, "body"],
+          [5.15, 7.32, 5.15, 10.85, 8.2, 10.85, "body"],
+          [6.1, 8.18, 6.1, 9.9, 8.870000000000001, 9.9, "body"],
+          [7.38, 8.8, 7.38, 8.62, 9.5, 8.62, "brass"]
+        ],
+        "iconScale": 0.85,
+        "light": 14
+      },
+      {
+        "id": "twin",
+        "en": "Twin lantern arms",
+        "zh": "双臂广场灯",
+        "boxes": [
+          [7, 0, 7, 9, 11.35, 9, "body"],
+          [2.7, 10.25, 7.3, 13.3, 11.25, 8.7, "body"],
+          [7.35, 11.2, 7.35, 8.65, 12.35, 8.65, "brass"],
+          [0.5500000000000003, 2.8, 5.35, 5.85, 3.46, 10.65, "body"],
+          [
+            1.04,
+            3.46,
+            5.84,
+            5.36,
+            8.45,
+            10.16,
+            "glass",
+            {
+              "lightEmission": 13
+            }
+          ],
+          [
+            2.1500000000000004,
+            3.9,
+            6.95,
+            4.25,
+            7.3999999999999995,
+            9.05,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [0.9000000000000004, 3.4499999999999997, 5.7, 1.3500000000000003, 8.3, 6.15, "body"],
+          [0.9000000000000004, 3.4499999999999997, 9.85, 1.3500000000000003, 8.3, 10.299999999999999, "body"],
+          [5.050000000000001, 3.4499999999999997, 5.7, 5.500000000000001, 8.3, 6.15, "body"],
+          [5.050000000000001, 3.4499999999999997, 9.85, 5.500000000000001, 8.3, 10.299999999999999, "body"],
+          [0.3500000000000001, 8.120000000000001, 5.15, 6.050000000000001, 9.0, 10.85, "body"],
+          [1.3000000000000003, 8.98, 6.1, 5.1, 9.67, 9.9, "body"],
+          [2.58, 9.6, 7.38, 3.8200000000000003, 10.3, 8.62, "brass"],
+          [2.8000000000000003, 10.05, 7.6, 3.6, 11.2, 8.4, "body"],
+          [10.15, 2.8, 5.35, 15.450000000000001, 3.46, 10.65, "body"],
+          [
+            10.64,
+            3.46,
+            5.84,
+            14.96,
+            8.45,
+            10.16,
+            "glass",
+            {
+              "lightEmission": 13
+            }
+          ],
+          [
+            11.75,
+            3.9,
+            6.95,
+            13.850000000000001,
+            7.3999999999999995,
+            9.05,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [10.5, 3.4499999999999997, 5.7, 10.95, 8.3, 6.15, "body"],
+          [10.5, 3.4499999999999997, 9.85, 10.95, 8.3, 10.299999999999999, "body"],
+          [14.65, 3.4499999999999997, 5.7, 15.1, 8.3, 6.15, "body"],
+          [14.65, 3.4499999999999997, 9.85, 15.1, 8.3, 10.299999999999999, "body"],
+          [9.950000000000001, 8.120000000000001, 5.15, 15.65, 9.0, 10.85, "body"],
+          [10.9, 8.98, 6.1, 14.700000000000001, 9.67, 9.9, "body"],
+          [12.180000000000001, 9.6, 7.38, 13.42, 10.3, 8.62, "brass"],
+          [12.4, 10.05, 7.6, 13.200000000000001, 11.2, 8.4, "body"]
+        ],
+        "iconScale": 0.78,
+        "light": 15
+      },
+      {
+        "id": "bollard",
+        "en": "Bollard lantern",
+        "zh": "桥栏矮灯",
+        "boxes": [
+          [5.65, 0, 5.65, 10.35, 2, 10.35, "body"],
+          [5.35, 2, 5.35, 10.65, 2.66, 10.65, "body"],
+          [
+            5.84,
+            2.66,
+            5.84,
+            10.16,
+            7.65,
+            10.16,
+            "glass",
+            {
+              "lightEmission": 13
+            }
+          ],
+          [
+            6.95,
+            3.1,
+            6.95,
+            9.05,
+            6.6,
+            9.05,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [5.7, 2.65, 5.7, 6.15, 7.5, 6.15, "body"],
+          [5.7, 2.65, 9.85, 6.15, 7.5, 10.299999999999999, "body"],
+          [9.85, 2.65, 5.7, 10.299999999999999, 7.5, 6.15, "body"],
+          [9.85, 2.65, 9.85, 10.299999999999999, 7.5, 10.299999999999999, "body"],
+          [5.15, 7.32, 5.15, 10.85, 8.2, 10.85, "body"],
+          [6.1, 8.18, 6.1, 9.9, 8.870000000000001, 9.9, "body"],
+          [7.38, 8.8, 7.38, 8.62, 9.5, 8.62, "brass"]
+        ],
+        "iconScale": 0.84,
+        "light": 13
+      }
+    ],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_shop_track",
+    "en": "Shop Track Lighting",
+    "zh": "商铺轨道照明",
+    "category": "common",
+    "mount": "ceiling",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/curtain_graphite",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "nina_mc_mod:block/commercial/town_lamp_glass",
+      "light": "minecraft:block/ochre_froglight_side",
+      "linen": "nina_mc_mod:block/commercial/town_fascia_linen"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "pair",
+        "en": "Twin spots",
+        "zh": "双头直轨",
+        "boxes": [
+          [0.3, 14.4, 7, 15.7, 16, 9, "body"],
+          [1.45, 14.22, 7.25, 14.55, 14.55, 8.75, "brass"],
+          [3.6300000000000003, 12.76, 7.43, 4.7700000000000005, 14.5, 8.57, "body"],
+          [2.7700000000000005, 10.82, 6.57, 5.63, 13.35, 9.43, "body"],
+          [
+            3.0300000000000002,
+            10.43,
+            6.83,
+            5.37,
+            10.84,
+            9.17,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [11.23, 12.76, 7.43, 12.370000000000001, 14.5, 8.57, "body"],
+          [10.370000000000001, 10.82, 6.57, 13.23, 13.35, 9.43, "body"],
+          [
+            10.63,
+            10.43,
+            6.83,
+            12.97,
+            10.84,
+            9.17,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ]
+        ],
+        "iconScale": 0.82,
+        "light": 14
+      },
+      {
+        "id": "corner",
+        "en": "Corner track",
+        "zh": "转角轨道",
+        "boxes": [
+          [0.3, 14.4, 7, 8.95, 16, 9, "body"],
+          [7, 14.4, 8.4, 9, 16, 15.7, "body"],
+          [1.05, 14.2, 7.4, 8.55, 14.54, 8.6, "brass"],
+          [7.4, 14.2, 8.55, 8.6, 14.54, 14.85, "brass"],
+          [3.6300000000000003, 12.76, 7.43, 4.7700000000000005, 14.5, 8.57, "body"],
+          [2.7700000000000005, 10.82, 6.57, 5.63, 13.35, 9.43, "body"],
+          [
+            3.0300000000000002,
+            10.43,
+            6.83,
+            5.37,
+            10.84,
+            9.17,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [7.43, 12.76, 11.43, 8.57, 14.5, 12.57, "body"],
+          [6.57, 10.82, 10.57, 9.43, 13.35, 13.43, "body"],
+          [
+            6.83,
+            10.43,
+            10.83,
+            9.17,
+            10.84,
+            13.17,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ]
+        ],
+        "iconScale": 0.8,
+        "light": 14
+      },
+      {
+        "id": "wash",
+        "en": "Linear wall wash",
+        "zh": "线型洗墙灯",
+        "boxes": [
+          [0.3, 14.4, 7, 15.7, 16, 9, "body"],
+          [1.45, 14.22, 7.25, 14.55, 14.55, 8.75, "brass"],
+          [0.95, 12.55, 5.7, 15.05, 14.5, 9.9, "body"],
+          [
+            1.45,
+            12.15,
+            5.95,
+            14.55,
+            12.56,
+            8.05,
+            "light",
+            {
+              "lightEmission": 13
+            }
+          ]
+        ],
+        "iconScale": 0.82,
+        "light": 13
+      }
+    ],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_shop_pendant",
+    "en": "Bistro Pendant",
+    "zh": "商铺吊灯",
+    "category": "common",
+    "mount": "ceiling",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/curtain_graphite",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "nina_mc_mod:block/commercial/town_lamp_glass",
+      "light": "minecraft:block/ochre_froglight_side",
+      "linen": "nina_mc_mod:block/commercial/town_fascia_linen"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "brass",
+        "en": "Brass dome",
+        "zh": "黄铜钟形吊灯",
+        "boxes": [
+          [6.15, 14.7, 6.15, 9.85, 16, 9.85, "body"],
+          [7.68, 8.9, 7.68, 8.32, 14.75, 8.32, "brass"],
+          [3.9000000000000004, 6.65, 3.9000000000000004, 12.1, 7.800000000000001, 12.1, "brass"],
+          [4.802, 7.75, 4.802, 11.198, 8.65, 11.198, "brass"],
+          [6.114, 8.6, 6.114, 9.886, 9.8, 9.886, "brass"],
+          [
+            6.65,
+            6.23,
+            6.65,
+            9.35,
+            6.75,
+            9.35,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [7.2, 8.9, 7.2, 8.8, 9.85, 8.8, "body"]
+        ],
+        "iconScale": 0.79,
+        "light": 14
+      },
+      {
+        "id": "glass",
+        "en": "Fluted glass globe",
+        "zh": "肋纹玻璃吊灯",
+        "boxes": [
+          [6.15, 14.7, 6.15, 9.85, 16, 9.85, "body"],
+          [7.68, 8.9, 7.68, 8.32, 14.75, 8.32, "brass"],
+          [6.1, 4.5, 6.1, 9.9, 5.4, 9.9, "brass"],
+          [
+            4.6,
+            5.4,
+            4.6,
+            11.4,
+            9.6,
+            11.4,
+            "glass",
+            {
+              "lightEmission": 12
+            }
+          ],
+          [6.1, 9.5, 6.1, 9.9, 10.4, 9.9, "body"],
+          [
+            7.15,
+            6.4,
+            7.15,
+            8.85,
+            9.2,
+            8.85,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ]
+        ],
+        "iconScale": 0.8,
+        "light": 14
+      },
+      {
+        "id": "linen",
+        "en": "Linen shade",
+        "zh": "亚麻餐桌吊灯",
+        "boxes": [
+          [6.15, 14.7, 6.15, 9.85, 16, 9.85, "body"],
+          [7.68, 8.9, 7.68, 8.32, 14.75, 8.32, "brass"],
+          [3.2, 6.1, 3.2, 12.8, 7.25, 12.8, "linen"],
+          [4.256, 7.199999999999999, 4.256, 11.744, 8.1, 11.744, "linen"],
+          [5.792, 8.049999999999999, 5.792, 10.208, 9.25, 10.208, "linen"],
+          [
+            6.65,
+            5.68,
+            6.65,
+            9.35,
+            6.199999999999999,
+            9.35,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [7.23, 8.9, 7.23, 8.77, 9.72, 8.77, "body"]
+        ],
+        "iconScale": 0.8,
+        "light": 13
+      }
+    ],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_showcase_light",
+    "en": "Display Lighting Strip",
+    "zh": "橱窗货架灯条",
+    "category": "common",
+    "mount": "floor_or_wall",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/curtain_graphite",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "nina_mc_mod:block/commercial/town_lamp_glass",
+      "light": "minecraft:block/ochre_froglight_side",
+      "linen": "nina_mc_mod:block/commercial/town_fascia_linen"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "window",
+        "en": "Wide window bar",
+        "zh": "宽面橱窗灯",
+        "boxes": [
+          [0.3, 1.4, 13.3, 15.7, 3.23, 16, "body"],
+          [
+            0.7,
+            1.35,
+            12.75,
+            15.3,
+            2.05,
+            13.35,
+            "light",
+            {
+              "lightEmission": 14
+            }
+          ],
+          [0.3, 3.1, 13.15, 15.7, 3.49, 16, "brass"]
+        ],
+        "iconScale": 0.85,
+        "light": 14
+      },
+      {
+        "id": "shelf",
+        "en": "Narrow shelf bar",
+        "zh": "窄面层板灯",
+        "boxes": [
+          [1.15, 0, 12.55, 14.85, 1.1, 16, "body"],
+          [
+            1.5,
+            0,
+            12.18,
+            14.5,
+            0.68,
+            12.62,
+            "light",
+            {
+              "lightEmission": 13
+            }
+          ],
+          [1.15, 0.98, 12.33, 14.85, 1.25, 16, "brass"]
+        ],
+        "iconScale": 0.85,
+        "light": 12
+      }
+    ],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_showcase",
+    "en": "Modular Display Cabinet",
+    "zh": "可拼接玻璃陈列柜",
+    "category": "common",
+    "mount": "floor",
+    "sound": "GLASS",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "minecraft:block/glass",
+      "lining": "minecraft:block/white_terracotta"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "straight",
+        "en": "Straight glass",
+        "zh": "直排双层柜",
+        "boxes": [
+          [0, 0, 0.65, 16, 2.85, 15.45, "body"],
+          [0.3, 0.2, 0.9, 15.7, 2.4, 1.08, "lining"],
+          [0, 7.65, 1.75, 16, 8.1, 15.3, "lining"],
+          [0, 2.85, 14.9, 16, 14.8, 15.35, "body"],
+          [0.23, 2.85, 0.75, 0.75, 14.85, 15.3, "brass"],
+          [15.25, 2.85, 0.75, 15.77, 14.85, 15.3, "brass"],
+          [0.25, 14.55, 1.25, 15.75, 15.15, 15.35, "body"],
+          [0.62, 2.85, 1.25, 15.38, 14.55, 1.38, "glass"],
+          [0.95, 8.1, 4.72, 15.05, 8.36, 11.73, "brass"],
+          [0.95, 2.85, 4.8, 15.05, 3.04, 11.2, "lining"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "terminal",
+        "en": "Counter end cabinet",
+        "zh": "收边双层柜",
+        "boxes": [
+          [0, 0, 0.65, 16, 2.85, 15.45, "body"],
+          [0.3, 0.2, 0.9, 15.7, 2.4, 1.08, "lining"],
+          [0, 7.65, 1.75, 16, 8.1, 15.3, "lining"],
+          [0, 2.85, 14.9, 16, 14.8, 15.35, "body"],
+          [0.23, 2.85, 0.75, 0.75, 14.85, 15.3, "brass"],
+          [15.25, 2.85, 0.75, 15.77, 14.85, 15.3, "brass"],
+          [0.25, 14.55, 1.25, 15.75, 15.15, 15.35, "body"],
+          [0.62, 2.85, 1.25, 15.38, 14.55, 1.38, "glass"],
+          [0.95, 8.1, 4.72, 15.05, 8.36, 11.73, "brass"],
+          [0.95, 2.85, 4.8, 15.05, 3.04, 11.2, "lining"],
+          [14.55, 2.86, 1.3, 15.02, 14.55, 14.95, "glass"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "corner",
+        "en": "Corner glass",
+        "zh": "转角玻璃柜",
+        "boxes": [
+          [0, 0, 0.65, 16, 2.85, 15.45, "body"],
+          [0.3, 0.2, 0.9, 15.7, 2.4, 1.08, "lining"],
+          [0, 7.65, 1.75, 16, 8.1, 15.3, "lining"],
+          [0, 2.85, 14.9, 16, 14.8, 15.35, "body"],
+          [0.23, 2.85, 0.75, 0.75, 14.85, 15.3, "brass"],
+          [15.25, 2.85, 0.75, 15.77, 14.85, 15.3, "brass"],
+          [0.25, 14.55, 1.25, 15.75, 15.15, 15.35, "body"],
+          [0.62, 2.85, 1.25, 15.38, 14.55, 1.38, "glass"],
+          [0.95, 8.1, 4.72, 15.05, 8.36, 11.73, "brass"],
+          [0.95, 2.85, 4.8, 15.05, 3.04, 11.2, "lining"],
+          [0.8, 2.85, 1.25, 1.07, 14.55, 14.95, "glass"],
+          [0.68, 2.85, 14.85, 15.6, 8.1, 15.35, "body"]
+        ],
+        "iconScale": 0.85
+      }
+    ],
+    "behavior": "display",
+    "surface": true
+  },
+  {
+    "id": "street_layered_shelf",
+    "en": "Layered Merchandising Shelf",
+    "zh": "分层商品陈列架",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "glass": "minecraft:block/glass",
+      "lining": "minecraft:block/white_terracotta"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "oak",
+        "en": "Oak display",
+        "zh": "原木层板货架",
+        "boxes": [
+          [0, 0, 1.6, 16, 1.3, 15.5, "body"],
+          [0.35, 1.3, 2.4, 1.13, 15.1, 14.4, "body"],
+          [14.87, 1.3, 2.4, 15.65, 15.1, 14.4, "body"],
+          [0.1, 1.3, 14.25, 15.9, 15.1, 15.5, "body"],
+          [0.1, 1.48, 1.6, 15.9, 2.1, 14.45, "lining"],
+          [0.1, 1.59, 1.52, 15.9, 1.86, 1.72, "brass"],
+          [0.1, 6.38, 1.6, 15.9, 7.0, 14.45, "lining"],
+          [0.1, 6.49, 1.52, 15.9, 6.76, 1.72, "brass"],
+          [0.1, 10.930000000000001, 1.6, 15.9, 11.55, 14.45, "lining"],
+          [0.1, 11.040000000000001, 1.52, 15.9, 11.31, 1.72, "brass"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "drawers",
+        "en": "Drawers and display shelving",
+        "zh": "带抽屉层板货架",
+        "boxes": [
+          [0, 0, 1.6, 16, 1.3, 15.5, "body"],
+          [0.35, 1.3, 2.4, 1.13, 15.1, 14.4, "body"],
+          [14.87, 1.3, 2.4, 15.65, 15.1, 14.4, "body"],
+          [0.1, 1.3, 14.25, 15.9, 15.1, 15.5, "body"],
+          [0.1, 1.48, 1.6, 15.9, 2.1, 14.45, "lining"],
+          [0.1, 1.59, 1.52, 15.9, 1.86, 1.72, "brass"],
+          [0.1, 6.38, 1.6, 15.9, 7.0, 14.45, "lining"],
+          [0.1, 6.49, 1.52, 15.9, 6.76, 1.72, "brass"],
+          [0.1, 10.930000000000001, 1.6, 15.9, 11.55, 14.45, "lining"],
+          [0.1, 11.040000000000001, 1.52, 15.9, 11.31, 1.72, "brass"],
+          [0.75, 0.13, 1.43, 15.25, 1.22, 1.78, "body"],
+          [2.25, 0.42, 1.12, 4.35, 0.87, 1.65, "brass"],
+          [6.95, 0.42, 1.12, 9.05, 0.87, 1.65, "brass"],
+          [11.55, 0.42, 1.12, 13.65, 0.87, 1.65, "brass"]
+        ],
+        "iconScale": 0.85
+      }
+    ],
+    "behavior": "display",
+    "surface": true
+  },
+  {
+    "id": "street_terrace_boxes",
+    "en": "Terrace Window Boxes",
+    "zh": "沿街花槽与挂篮",
+    "category": "common",
+    "mount": "floor_or_wall",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_flower_terracotta",
+      "leaf": "minecraft:block/azalea_leaves",
+      "wood": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "soil": "minecraft:block/podzol_top",
+      "bloom": "minecraft:block/pink_wool",
+      "buds": "minecraft:block/white_wool"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "long",
+        "en": "Long window trough",
+        "zh": "连排窗台花槽",
+        "boxes": [
+          [0, 0, 8.3, 16, 2.7, 15.4, "body"],
+          [0, 2.6, 8, 16, 3.25, 15.7, "wood"],
+          [0.3, 3.22, 8.55, 15.7, 3.48, 15.25, "soil"],
+          [0.7, 3.4, 9.15, 3.0999999999999996, 5.9, 14.85, "leaf"],
+          [4.4, 3.4, 9.15, 6.800000000000001, 5.9, 14.85, "leaf"],
+          [8.4, 3.4, 9.15, 10.8, 5.9, 14.85, "leaf"],
+          [12.5, 3.4, 9.15, 14.9, 5.9, 14.85, "leaf"],
+          [1.65, 5.7, 10.4, 2.8, 7, 11.55, "bloom"],
+          [5.17, 5.7, 10.4, 6.32, 7, 11.55, "buds"],
+          [9.05, 5.7, 10.4, 10.200000000000001, 7, 11.55, "bloom"],
+          [13, 5.7, 10.4, 14.15, 7, 11.55, "buds"]
+        ],
+        "iconScale": 0.83
+      },
+      {
+        "id": "corner",
+        "en": "Corner kitchen planter",
+        "zh": "露台转角花槽",
+        "boxes": [
+          [0.15, 0, 0.15, 15.85, 3.1, 6.2, "body"],
+          [0.15, 0, 6.15, 5.9, 3.1, 15.85, "body"],
+          [0.35, 3, 0.35, 15.65, 3.52, 6, "soil"],
+          [0.35, 3, 5.95, 5.7, 3.52, 15.65, "soil"],
+          [1, 3.4, 2, 3.3, 5.6, 4.1, "leaf"],
+          [5.3, 3.4, 2, 7.6, 5.6, 4.1, "leaf"],
+          [9.9, 3.4, 2, 12.2, 5.6, 4.1, "leaf"],
+          [13, 3.4, 2, 15.3, 5.6, 4.1, "leaf"],
+          [1, 3.4, 6.4, 3.3, 5.6, 8.5, "leaf"],
+          [1, 3.4, 10, 3.3, 5.6, 12.1, "leaf"],
+          [1, 3.4, 13.3, 3.3, 5.6, 15.4, "leaf"],
+          [2, 5.55, 2.8, 3.1, 6.7, 3.9, "buds"],
+          [6, 5.55, 2.8, 7.1, 6.7, 3.9, "buds"],
+          [10.8, 5.55, 2.8, 11.9, 6.7, 3.9, "buds"],
+          [13.5, 5.55, 2.8, 14.6, 6.7, 3.9, "buds"],
+          [2, 5.55, 7.2, 3.1, 6.7, 8.3, "buds"],
+          [2, 5.55, 10.6, 3.1, 6.7, 11.7, "buds"],
+          [2, 5.55, 14, 3.1, 6.7, 15.1, "buds"]
+        ],
+        "iconScale": 0.81
+      }
+    ]
+  },
+  {
+    "id": "street_price_card",
+    "en": "Writable Counter Card",
+    "zh": "可编辑台面价签",
+    "category": "common",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_fascia_enamel",
+      "carved": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "lamp": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "produce",
+        "en": "Fruit market card",
+        "zh": "水果店手写价签",
+        "boxes": [
+          [3.65, 0, 10.15, 12.35, 0.45, 14.2, "carved"],
+          [4.1, 0.4, 12.28, 11.9, 4.35, 12.78, "body"],
+          [3.85, 0.45, 12.15, 12.15, 0.71, 12.96, "brass"],
+          [3.85, 4.17, 12.15, 12.15, 4.53, 12.96, "brass"],
+          [5.25, 0.4, 12.55, 5.85, 2.68, 13.65, "carved"],
+          [10.15, 0.4, 12.55, 10.75, 2.68, 13.65, "carved"]
+        ],
+        "iconScale": 0.87
+      }
+    ],
+    "behavior": "sign"
+  },
+  {
+    "id": "street_booth_table",
+    "en": "Long Bistro Table",
+    "zh": "卡座配套长桌",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/town_oak_joinery",
+      "brass": "nina_mc_mod:block/curtain_brass",
+      "iron": "nina_mc_mod:block/curtain_graphite",
+      "stone": "nina_mc_mod:block/commercial/town_limestone"
+    },
+    "tint": [
+      "body"
+    ],
+    "variants": [
+      {
+        "id": "timber",
+        "en": "Reeded timber table",
+        "zh": "长条实木桌",
+        "boxes": [
+          [1, 11.9, 2.05, 31, 13.65, 13.95, "body"],
+          [1, 11.4, 2.03, 31, 12.08, 2.6, "brass"],
+          [3.5, 0, 4.25, 5.7, 11.9, 5.6, "body"],
+          [3.5, 0, 10.55, 5.7, 11.9, 11.9, "body"],
+          [26.3, 0, 4.25, 28.5, 11.9, 5.6, "body"],
+          [26.3, 0, 10.55, 28.5, 11.9, 11.9, "body"],
+          [4.35, 5.4, 7.25, 27.65, 6.42, 8.75, "iron"]
+        ],
+        "iconScale": 0.8,
+        "collision": [
+          [1, 11.9, 2.05, 31, 13.65, 13.95],
+          [1, 11.4, 2.03, 31, 12.08, 2.6],
+          [3.5, 0, 4.25, 5.7, 11.9, 5.6],
+          [3.5, 0, 10.55, 5.7, 11.9, 11.9],
+          [26.3, 0, 4.25, 28.5, 11.9, 5.6],
+          [26.3, 0, 10.55, 28.5, 11.9, 11.9],
+          [4.35, 5.4, 7.25, 27.65, 6.42, 8.75]
+        ]
+      },
+      {
+        "id": "stone",
+        "en": "Stone café table",
+        "zh": "浅石面卡座长桌",
+        "boxes": [
+          [1, 12.2, 2.05, 31, 13.65, 13.95, "stone"],
+          [1, 11.9, 2.05, 31, 12.25, 13.95, "body"],
+          [4.75, 0, 4.85, 10.75, 1, 11.15, "iron"],
+          [21.25, 0, 4.85, 27.25, 1, 11.15, "iron"],
+          [6.8, 1, 7, 8.7, 11.9, 9, "body"],
+          [23.3, 1, 7, 25.2, 11.9, 9, "body"],
+          [6.25, 9.85, 6.5, 9.25, 10.4, 9.5, "brass"],
+          [22.75, 9.85, 6.5, 25.75, 10.4, 9.5, "brass"]
+        ],
+        "iconScale": 0.8,
+        "collision": [
+          [1, 12.2, 2.05, 31, 13.65, 13.95],
+          [1, 11.9, 2.05, 31, 12.25, 13.95],
+          [4.75, 0, 4.85, 10.75, 1, 11.15],
+          [21.25, 0, 4.85, 27.25, 1, 11.15],
+          [6.8, 1, 7, 8.7, 11.9, 9],
+          [23.3, 1, 7, 25.2, 11.9, 9],
+          [6.25, 9.85, 6.5, 9.25, 10.4, 9.5],
+          [22.75, 9.85, 6.5, 25.75, 10.4, 9.5]
+        ]
+      }
+    ],
+    "behavior": "assembly",
+    "floor": [
+      [0, 0, 0],
+      [1, 0, 0]
+    ]
+  }
+]

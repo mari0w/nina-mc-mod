@@ -87,7 +87,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
             var block = switch (design.behavior) {
                 case SIGN -> new ShopSign(properties, design);
                 case DISPLAY -> new ShopDisplay(properties, design);
-                case ASSEMBLY, FOUNTAIN, FLORAL_ASSEMBLY -> HospitalAssembly.create(properties, design);
+                case ASSEMBLY, FOUNTAIN, FLORAL_ASSEMBLY, SEATING_ASSEMBLY -> HospitalAssembly.create(properties, design);
                 case VASE -> new FlowerVase(properties, design);
                 case XRAY -> new XrayViewer(properties, design);
                 default -> new ShopFixture(properties, design);
@@ -167,7 +167,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
     }
 
     final boolean hasSeat() {
-        return design.behavior == Behavior.SEAT;
+        return design.behavior == Behavior.SEAT || design.behavior == Behavior.SEATING_ASSEMBLY;
     }
 
     final int styleIndex(int index) {
@@ -352,7 +352,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Behavior {
         PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE,
-        STETHOSCOPE, HANDRAIL, ELEVATOR, KIOSK
+        STETHOSCOPE, HANDRAIL, ELEVATOR, KIOSK, SEATING_ASSEMBLY
     }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,

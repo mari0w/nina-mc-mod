@@ -122,10 +122,12 @@ final class ShopSignClient {
         boolean open;
         boolean lit;
         String hospitalStyle;
+        int fasciaPanels;
+        float fasciaCenter;
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD, HANGING
+        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -150,15 +152,36 @@ final class ShopSignClient {
             var content = sign.content();
             boolean filterText = Minecraft.getInstance().isTextFilteringEnabled();
             target.facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
-            target.face = state.is(ShopFixture.block(ShopSign.CHALKBOARD)) ? Face.CHALKBOARD
-                : state.is(ShopFixture.block(ShopSign.HANGING)) ? Face.HANGING
-                : state.is(ShopFixture.block(ShopSign.PROJECTING)) ? Face.PROJECTING : Face.WALL;
+            target.face = switch (((ShopFixture) state.getBlock()).fixtureId()) {
+                case ShopSign.CHALKBOARD -> Face.CHALKBOARD;
+                case ShopSign.HANGING -> Face.HANGING;
+                case ShopSign.PROJECTING, ShopSign.CARTOUCHE -> Face.PROJECTING;
+                case ShopSign.FASCIA -> Face.FASCIA;
+                case ShopSign.PRICE_CARD -> Face.PRICE_CARD;
+                default -> Face.WALL;
+            };
+            target.fasciaPanels = 1;
+            target.fasciaCenter = 8;
+            if (target.face == Face.FASCIA && sign.getLevel() != null) {
+                int left = fasciaNeighbor(sign, target.facing.getCounterClockWise());
+                int right = fasciaNeighbor(sign, target.facing.getClockWise());
+                target.fasciaPanels += left + right;
+                target.fasciaCenter += 8 * (right - left);
+            }
             target.first = content.first(filterText);
             target.second = content.second(filterText);
             target.nameless = content.rawFirst().isEmpty() && content.rawSecond().isEmpty();
             target.open = content.open();
             target.lit = state.getLightEmission() > 0;
             target.hospitalStyle = ShopSign.hospitalStyle(state);
+        }
+
+        private static int fasciaNeighbor(ShopSign.Text sign, Direction side) {
+            var state = sign.getBlockState();
+            var neighbor = sign.getLevel().getBlockState(sign.getBlockPos().relative(side));
+            return neighbor.is(ShopFixture.block(ShopSign.FASCIA_PANEL))
+                && neighbor.getValue(BlockStateProperties.HORIZONTAL_FACING) == state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+                && neighbor.getValue(ShopFixture.STYLE).equals(state.getValue(ShopFixture.STYLE)) ? 1 : 0;
         }
 
         @Override
@@ -206,6 +229,20 @@ final class ShopSignClient {
                     if (twoLines) {
                         draw(pose, collector, second, 7.1f, 6.8f, 7.3f, -90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
                         draw(pose, collector, second, 8.9f, 6.8f, 7.3f, 90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
+                    }
+                } else if (state.face == Face.FASCIA) {
+                    float width = state.fasciaPanels * 16f - 3;
+                    draw(pose, collector, first, state.fasciaCenter, twoLines ? 9.45f : 8.2f, 12.13f,
+                        180, width, twoLines ? 2.7f : 4.7f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, state.fasciaCenter, 6.35f, 12.13f,
+                            180, width, 1.65f, SIGN_PAINT, packedLight);
+                    }
+                } else if (state.face == Face.PRICE_CARD) {
+                    draw(pose, collector, first, 8, twoLines ? 3.32f : 2.38f, 12.25f,
+                        180, 7.1f, twoLines ? 1.2f : 2.5f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, 8, 1.42f, 12.25f, 180, 7.1f, 1.18f, SIGN_PAINT, packedLight);
                     }
                 } else {
                     boolean arrow = state.hospitalStyle.startsWith("hospital_direction_");

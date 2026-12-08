@@ -12,8 +12,11 @@ def definitions = shopSource.files.findAll { !it.name.endsWith('-lang.json') }.s
 // Append new furniture kinds after the published kinds.
 def additions = new JsonSlurper().parse(parkSource) + new JsonSlurper().parse(floralSource) +
     new JsonSlurper().parse(hospitalExpansionSource)
+def publishedCommercialFiles = ['common.json', 'food.json', 'retail.json', 'services.json']
 def commercial = commercialSource.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
-    .collectMany { new JsonSlurper().parse(it) }
+def commercialOrder = publishedCommercialFiles.collect { name -> commercial.find { it.name == name } } +
+    commercial.findAll { !publishedCommercialFiles.contains(it.name) }
+commercial = commercialOrder.collectMany { new JsonSlurper().parse(it) }
 assert commercial.every { it.category in ['common', 'food', 'retail', 'services'] }: 'Invalid commercial category'
 additions.addAll(commercial)
 def configuredInOptions = definitions.findAll { it.id in ['shop_flower_box', 'shop_hanging_basket'] } + additions
@@ -39,7 +42,7 @@ def vase = definitions.find { it.behavior == 'vase' }
 assert vase?.inserts && vase.inserts*.item.toSet().size() == vase.inserts.size(): 'Missing or duplicate vase flowers'
 ext.vaseFlowers = vase.inserts.collect { "Items.${it.item.toUpperCase(Locale.ROOT)}" }.join(', ')
 
-def assembled = { design -> design.behavior in ['assembly', 'fountain', 'floral_assembly'] }
+def assembled = { design -> design.behavior in ['assembly', 'fountain', 'floral_assembly', 'seating_assembly'] }
 def assemblies = definitions.findAll(assembled)
 def scannerSteps = 4
 ext.hospitalScannerSteps = scannerSteps
@@ -195,7 +198,8 @@ def generateAssembly = { design, List palettes, Closure writeJson, Closure selec
                     def when = [facing: facing, part: index.toString()]
                     if (design.variants.size() > 1) {
                         def styles = [style]
-                        if (style == 0 && design.behavior == 'floral_assembly' && design.variants.size() <= shopMaxStyle) {
+                        if (style == 0 && design.behavior in ['floral_assembly', 'seating_assembly']
+                            && design.variants.size() <= shopMaxStyle) {
                             styles.addAll(design.variants.size()..shopMaxStyle)
                         }
                         when.style = styles.join('|')

@@ -46,6 +46,11 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static final String PROJECTING = "shop_projecting_sign";
     static final String CHALKBOARD = "shop_chalkboard";
     static final String HANGING = "hospital_wayfinding_lightbox";
+    static final String FASCIA = "street_fascia_sign";
+    static final String FASCIA_PANEL = "street_fascia_panel";
+    static final String CARTOUCHE = "street_cartouche_sign";
+    static final String MENU_STAND = "street_menu_stand";
+    static final String PRICE_CARD = "street_price_card";
     static final String UI = "nina_mc_mod.shop_sign.";
     static final int MAX_LINE_LENGTH = 36;
     private static final AttachmentType<Editing> EDITING = AttachmentRegistry.create(Platform.id("shop_sign_editing"));
@@ -63,7 +68,9 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static void register() {
         TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Platform.id("shop_sign"),
             FabricBlockEntityTypeBuilder.create(Text::new, ShopFixture.block(WALL),
-                ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD), ShopFixture.block(HANGING)).build());
+                ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD), ShopFixture.block(HANGING),
+                ShopFixture.block(FASCIA), ShopFixture.block(CARTOUCHE), ShopFixture.block(MENU_STAND),
+                ShopFixture.block(PRICE_CARD)).build());
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) -> apply(context.player(), request));

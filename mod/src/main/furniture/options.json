@@ -11,6 +11,270 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "street_booth_table": {
+      "styles": ["timber", "stone"],
+      "tintMaterials": ["body"]
+    },
+    "street_roof_gable": {
+      "styles": ["steep", "shallow_lower", "shallow_upper", "steep_mirrored", "shallow_lower_mirrored", "shallow_upper_mirrored"],
+      "tintMaterials": ["plaster", "timber"]
+    },
+    "street_roof_finish": {
+      "styles": ["terracotta", "slate", "patina"],
+      "tintMaterials": ["tile"]
+    },
+    "street_bakery_interior": {
+      "styles": ["bread_wall", "tray_trolley", "dough_bench", "stepped_window"],
+      "tintMaterials": ["body"]
+    },
+    "street_bakery_accessories": {
+      "styles": ["flour_sacks", "croissant_tray"],
+      "tintMaterials": ["body"]
+    },
+    "street_cafe_interior": {
+      "styles": ["cup_rack", "double_table", "window_service_counter"],
+      "tintMaterials": ["body"]
+    },
+    "street_cafe_accessories": {
+      "styles": ["bean_jars", "pour_over", "coffee_service"],
+      "tintMaterials": ["body"]
+    },
+    "street_dessert_interior": {
+      "styles": ["corner_chiller", "gelato_station"],
+      "tintMaterials": ["body"]
+    },
+    "street_dessert_accessories": {
+      "styles": ["tiered_stand", "cake_dome", "gift_boxes"],
+      "tintMaterials": ["body"]
+    },
+    "street_tea_interior": {
+      "styles": ["topping_dividers", "window_bar"],
+      "tintMaterials": ["body"]
+    },
+    "street_tea_bar_seat": {
+      "styles": ["cane", "padded"],
+      "tintMaterials": ["body"]
+    },
+    "street_tea_accessories": {
+      "styles": ["lid_holder", "syrup_set", "ticket_rail"],
+      "tintMaterials": ["body"]
+    },
+    "street_takeaway_interior": {
+      "styles": ["brick_oven", "prep_chiller", "peel_stand"],
+      "tintMaterials": ["body"]
+    },
+    "street_takeaway_accessories": {
+      "styles": ["pizza_box_stack", "oven_tools"],
+      "tintMaterials": ["body"]
+    },
+    "street_produce_interior": {
+      "styles": ["two_tier", "corner_display", "packing_counter"],
+      "tintMaterials": ["body"]
+    },
+    "street_produce_accessories": {
+      "styles": ["full_crate", "half_crate", "fruit_wrap"],
+      "tintMaterials": ["body"]
+    },
+    "street_books_interior": {
+      "styles": ["double_sided", "corner_bookcase", "window_bookstand", "reader_desk"],
+      "tintMaterials": ["body"]
+    },
+    "street_books_accessories": {
+      "styles": ["reading_lamp", "reading_set"],
+      "tintMaterials": ["body"]
+    },
+    "street_toy_interior": {
+      "styles": ["low_window_stage", "high_window_stage", "capsule_display", "train_table", "demo_table"],
+      "tintMaterials": ["body"]
+    },
+    "street_toy_accessories": {
+      "styles": ["wrapped_gifts", "build_bricks"],
+      "tintMaterials": ["body"]
+    },
+    "street_apparel_interior": {
+      "styles": ["wide_clothes_rack", "shoe_bag_cabinet", "low_mannequin_plinth", "high_mannequin_plinth"],
+      "tintMaterials": ["body"]
+    },
+    "street_apparel_fitting_suite": {
+      "styles": ["linen", "sage"],
+      "tintMaterials": ["body"]
+    },
+    "street_apparel_accessories": {
+      "styles": ["folded_display", "shoe_pair"],
+      "tintMaterials": ["body"]
+    },
+    "street_market_interior": {
+      "styles": ["modular_cooler", "promotional_endcap", "checkout_impulse", "bagging_counter"],
+      "tintMaterials": ["body"]
+    },
+    "street_market_accessories": {
+      "styles": ["stock_cases", "paper_bag_station"],
+      "tintMaterials": ["body"]
+    },
+    "street_florist_interior": {
+      "styles": ["stepped_flower_stand", "florist_packing_table", "bouquet_window_case"],
+      "tintMaterials": ["body"]
+    },
+    "street_florist_accessories": {
+      "styles": ["cut_flower_bucket", "ribbon_holder", "wrapped_bouquets"],
+      "tintMaterials": ["body"]
+    },
+    "street_pets_interior": {
+      "styles": ["leash_display", "feed_bin", "feed_shelf", "grooming_trolley", "accessory_island"],
+      "tintMaterials": ["body"]
+    },
+    "street_pets_accessories": {
+      "styles": ["brush_and_bowls", "grooming_bottles"],
+      "tintMaterials": ["body"]
+    },
+    "street_salon_interior": {
+      "styles": ["illuminated_station", "tool_trolley", "towel_cupboard"],
+      "tintMaterials": ["body"]
+    },
+    "street_salon_accessories": {
+      "styles": ["salon_wash_bottles", "grooming_tool_tray"],
+      "tintMaterials": ["body"]
+    },
+    "street_pharmacy_interior": {
+      "styles": ["apothecary_drawers", "glazed_medicine_case", "recessed_consultation"],
+      "tintMaterials": ["body"]
+    },
+    "street_pharmacy_accessories": {
+      "styles": ["medical_category_cards", "dispensary_set"],
+      "tintMaterials": ["body"]
+    },
+    "street_roof_slope": {
+      "styles": ["steep_clay", "steep_slate", "steep_patina", "shallow_lower", "shallow_upper", "hip_outer", "valley_inner"],
+      "tintMaterials": ["tile"]
+    },
+    "street_roof_edge": {
+      "styles": ["ridge", "ridge_end", "verge_left", "verge_right", "eave", "eave_corner", "ridge_slate", "ridge_patina"],
+      "tintMaterials": ["tile", "timber"]
+    },
+    "street_roof_gutter": {
+      "styles": ["trough", "trough_corner", "pipe", "pipe_elbow"],
+      "tintMaterials": ["copper"]
+    },
+    "street_roof_detail": {
+      "styles": ["dormer", "chimney", "chimney_stack", "twin_pots"],
+      "tintMaterials": ["tile", "brick", "stone"]
+    },
+    "street_facade_wall": {
+      "styles": ["plaster", "stone_base", "vertical_bay", "horizontal_beam", "cross_bay", "brace_left", "brace_right", "quoins"],
+      "tintMaterials": ["plaster", "stone"]
+    },
+    "street_facade_trim": {
+      "styles": ["stone_sill", "lintel", "stringcourse", "jettied_soffit", "pilaster", "arch_left", "arch_right", "arch_key"],
+      "tintMaterials": ["stone", "timber"]
+    },
+    "street_timber_window": {
+      "styles": ["clear", "lattice", "frost", "arch", "bay"],
+      "tintMaterials": ["frame", "stone"]
+    },
+    "street_shop_glazing": {
+      "styles": ["middle", "left", "right", "single"],
+      "tintMaterials": ["frame"]
+    },
+    "street_window_shutter": {
+      "styles": ["louver", "panel"],
+      "tintMaterials": ["frame", "paint"]
+    },
+    "street_town_paving": {
+      "styles": ["sett", "fan", "border", "corner", "drain"],
+      "tintMaterials": ["slate", "fan", "edge", "stone"]
+    },
+    "street_shop_floor": {
+      "styles": ["herringbone", "oak", "encaustic", "stone_service", "oak_threshold"],
+      "tintMaterials": ["herringbone", "oak", "tile", "stone"]
+    },
+    "street_shop_trim": {
+      "styles": ["skirting", "skirting_corner", "wainscot", "wainscot_corner", "ceiling_beam", "ceiling_cross"],
+      "tintMaterials": ["timber", "stone", "oak", "plaster"]
+    },
+    "street_river_deck": {
+      "styles": ["planks", "edge", "corner"],
+      "tintMaterials": ["deck", "timber"]
+    },
+    "street_river_rail": {
+      "styles": ["straight", "end", "turn"],
+      "tintMaterials": ["timber", "iron"]
+    },
+    "street_river_mooring": {
+      "styles": ["bollard", "timber_pile", "cleat"],
+      "tintMaterials": ["timber", "iron"]
+    },
+    "street_bench_two": {
+      "styles": ["slatted", "backless", "cast_iron"],
+      "tintMaterials": ["wood"]
+    },
+    "street_bench_three": {
+      "styles": ["slatted", "backless", "cast_iron"],
+      "tintMaterials": ["wood"]
+    },
+    "street_booth": {
+      "styles": ["channel", "tufted", "window"],
+      "tintMaterials": ["fabric"]
+    },
+    "street_corner_booth": {
+      "styles": ["channel", "tufted", "window"],
+      "tintMaterials": ["fabric"]
+    },
+    "street_fascia_sign": {
+      "styles": ["carved", "illuminated", "moulded"],
+      "tintMaterials": ["body"]
+    },
+    "street_fascia_panel": {
+      "styles": ["carved", "illuminated", "moulded"],
+      "tintMaterials": ["body"]
+    },
+    "street_cartouche_sign": {
+      "styles": ["wrought", "rail"],
+      "tintMaterials": ["body"]
+    },
+    "street_menu_stand": {
+      "styles": ["menu", "directory"],
+      "tintMaterials": ["body"]
+    },
+    "street_timber_canopy": {
+      "styles": ["striped_pitched", "scalloped", "corner"],
+      "tintMaterials": ["body"]
+    },
+    "street_heritage_post": {
+      "styles": ["foot", "shaft", "collar"],
+      "tintMaterials": ["body"]
+    },
+    "street_heritage_lamp": {
+      "styles": ["single", "twin", "bollard"],
+      "tintMaterials": ["body"]
+    },
+    "street_shop_track": {
+      "styles": ["pair", "corner", "wash"],
+      "tintMaterials": ["body"]
+    },
+    "street_shop_pendant": {
+      "styles": ["brass", "glass", "linen"],
+      "tintMaterials": ["body"]
+    },
+    "street_showcase_light": {
+      "styles": ["window", "shelf"],
+      "tintMaterials": ["body"]
+    },
+    "street_showcase": {
+      "styles": ["straight", "terminal", "corner"],
+      "tintMaterials": ["body"]
+    },
+    "street_layered_shelf": {
+      "styles": ["oak", "drawers"],
+      "tintMaterials": ["body"]
+    },
+    "street_terrace_boxes": {
+      "styles": ["long", "corner"],
+      "tintMaterials": ["body"]
+    },
+    "street_price_card": {
+      "styles": ["produce"],
+      "tintMaterials": ["body"]
+    },
     "street_sidewalk": {
       "styles": ["ashlar", "terrazzo"],
       "tintMaterials": ["accent", "speckled"]
@@ -495,7 +759,7 @@
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
     "sliding_door": {
-      "styles": ["black_glass", "frosted_cream", "oak_lattice", "walnut_panel", "hospital_glazed"],
+      "styles": ["black_glass", "frosted_cream", "oak_lattice", "walnut_panel", "hospital_glazed", "town_glazed_sidelight", "town_panelled_pair"],
       "tints": { "frame": ["washbasin_oak", 0] }
     },
     "wall_closet": {

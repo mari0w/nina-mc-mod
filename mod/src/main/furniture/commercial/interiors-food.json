@@ -1,0 +1,924 @@
+[
+  {
+    "id": "street_bakery_interior",
+    "en": "Bakery Interior",
+    "zh": "面包房陈列家具",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/oak",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "linen": "nina_mc_mod:block/commercial/interiors/linen",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "citrus": "minecraft:block/orange_terracotta",
+      "bread": "minecraft:block/sandstone_top"
+    },
+    "variants": [
+      {
+        "id": "bread_wall",
+        "en": "Stocked Bread Wall",
+        "zh": "多层面包货架",
+        "boxes": [
+          [0, 0, 5, 0.85, 15.75, 15, "body"],
+          [15.15, 0, 5, 16, 15.75, 15, "body"],
+          [0.85, 0, 14.55, 15.15, 15.75, 15, "walnut"],
+          [0.85, 1.4, 5, 15.15, 2.02, 14.65, "body"],
+          [0.85, 1.61, 4.84, 15.15, 1.89, 5, "brass"],
+          [0.85, 6, 5, 15.15, 6.62, 14.65, "body"],
+          [0.85, 6.21, 4.84, 15.15, 6.49, 5, "brass"],
+          [0.85, 10.5, 5, 15.15, 11.12, 14.65, "body"],
+          [0.85, 10.71, 4.84, 15.15, 10.99, 5, "brass"],
+          [0, 15.5, 4.7, 16, 16, 15, "body"],
+          [1.1, 2.02, 6, 14.9, 2.8, 12, "linen"],
+          [1.1, 6.62, 6.2, 14.9, 7.3, 12, "linen"],
+          [1.48, 2.8, 6.6, 4.14, 4.6, 10.82, "bread"],
+          [1.92, 4.6, 6.88, 3.67, 5.02, 10.52, "citrus"],
+          [2.21, 5.02, 7.68, 2.65, 5.15, 9.55, "linen"],
+          [4.81, 2.8, 6.6, 7.47, 4.6, 10.82, "bread"],
+          [5.25, 4.6, 6.88, 7.0, 5.02, 10.52, "citrus"],
+          [5.54, 5.02, 7.68, 5.98, 5.15, 9.55, "linen"],
+          [8.14, 2.8, 6.6, 10.8, 4.6, 10.82, "bread"],
+          [8.58, 4.6, 6.88, 10.33, 5.02, 10.52, "citrus"],
+          [8.87, 5.02, 7.68, 9.31, 5.15, 9.55, "linen"],
+          [11.47, 2.8, 6.6, 14.13, 4.6, 10.82, "bread"],
+          [11.91, 4.6, 6.88, 13.66, 5.02, 10.52, "citrus"],
+          [12.2, 5.02, 7.68, 12.64, 5.15, 9.55, "linen"],
+          [1.48, 7.3, 7, 4.14, 9.1, 11.22, "bread"],
+          [1.92, 9.1, 7.28, 3.67, 9.52, 10.92, "citrus"],
+          [2.21, 9.52, 8.08, 2.65, 9.65, 9.95, "linen"],
+          [4.81, 7.3, 7, 7.47, 9.1, 11.22, "bread"],
+          [5.25, 9.1, 7.28, 7.0, 9.52, 10.92, "citrus"],
+          [5.54, 9.52, 8.08, 5.98, 9.65, 9.95, "linen"],
+          [8.14, 7.3, 7, 10.8, 9.1, 11.22, "bread"],
+          [8.58, 9.1, 7.28, 10.33, 9.52, 10.92, "citrus"],
+          [8.87, 9.52, 8.08, 9.31, 9.65, 9.95, "linen"],
+          [11.47, 7.3, 7, 14.13, 9.1, 11.22, "bread"],
+          [11.91, 9.1, 7.28, 13.66, 9.52, 10.92, "citrus"],
+          [12.2, 9.52, 8.08, 12.64, 9.65, 9.95, "linen"],
+          [1.48, 11.12, 6.3, 4.14, 12.92, 10.52, "bread"],
+          [1.92, 12.92, 6.58, 3.67, 13.34, 10.22, "citrus"],
+          [2.21, 13.34, 7.38, 2.65, 13.47, 9.25, "linen"],
+          [4.81, 11.12, 6.3, 7.47, 12.92, 10.52, "bread"],
+          [5.25, 12.92, 6.58, 7.0, 13.34, 10.22, "citrus"],
+          [5.54, 13.34, 7.38, 5.98, 13.47, 9.25, "linen"],
+          [8.14, 11.12, 6.3, 10.8, 12.92, 10.52, "bread"],
+          [8.58, 12.92, 6.58, 10.33, 13.34, 10.22, "citrus"],
+          [8.87, 13.34, 7.38, 9.31, 13.47, 9.25, "linen"],
+          [11.47, 11.12, 6.3, 14.13, 12.92, 10.52, "bread"],
+          [11.91, 12.92, 6.58, 13.66, 13.34, 10.22, "citrus"],
+          [12.2, 13.34, 7.38, 12.64, 13.47, 9.25, "linen"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "tray_trolley",
+        "en": "Baker’s Tray Trolley",
+        "zh": "烤盘推架",
+        "boxes": [
+          [2, 0, 3, 3.25, 1.25, 4.25, "handle"],
+          [2, 0, 11.5, 3.25, 1.25, 12.75, "handle"],
+          [12.75, 0, 3, 14.0, 1.25, 4.25, "handle"],
+          [12.75, 0, 11.5, 14.0, 1.25, 12.75, "handle"],
+          [2, 1, 3, 2.7, 14, 3.7, "handle"],
+          [2, 1, 12.3, 2.7, 14, 13.0, "handle"],
+          [13.3, 1, 3, 14.0, 14, 3.7, "handle"],
+          [13.3, 1, 12.3, 14.0, 14, 13.0, "handle"],
+          [1.5, 12.8, 3, 14.5, 14, 13, "body"],
+          [2, 3, 3, 14, 3.7, 13, "body"],
+          [1.1, 12.1, 9, 1.7, 14.5, 13, "brass"],
+          [14.3, 12.1, 9, 14.9, 14.5, 13, "brass"],
+          [1.5, 14, 12.1, 14.5, 14.7, 12.8, "brass"],
+          [2.3, 5, 3.1, 13.7, 5.38, 12.9, "brass"],
+          [2.3, 7.8, 3.1, 13.7, 8.18, 12.9, "brass"],
+          [2.3, 10.45, 3.1, 13.7, 10.83, 12.9, "brass"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "dough_bench",
+        "en": "Dough Workbench",
+        "zh": "擀面案台",
+        "boxes": [
+          [1.55, 0, 2.55, 2.9, 14.6, 3.9, "body"],
+          [1.55, 0, 12.1, 2.9, 14.6, 13.45, "body"],
+          [13.1, 0, 2.55, 14.45, 14.6, 3.9, "body"],
+          [13.1, 0, 12.1, 14.45, 14.6, 13.45, "body"],
+          [1.35, 13.6, 2.45, 14.65, 14.6, 13.55, "body"],
+          [1, 14.6, 2, 15, 15.6, 14, "body"],
+          [1.5, 5.5, 3.2, 14.5, 6.2, 13, "walnut"],
+          [4, 15.6, 5.5, 12, 15.9, 11.5, "ivory"],
+          [5.6, 15.9, 7, 10.5, 16, 9.5, "linen"]
+        ],
+        "iconScale": 0.79,
+        "outline": [
+          [1.55, 0, 2.55, 2.9, 14.6, 3.9],
+          [1.55, 0, 12.1, 2.9, 14.6, 13.45],
+          [13.1, 0, 2.55, 14.45, 14.6, 3.9],
+          [13.1, 0, 12.1, 14.45, 14.6, 13.45],
+          [1.35, 13.6, 2.45, 14.65, 14.6, 13.55],
+          [1, 14.6, 2, 15, 15.6, 14],
+          [1.5, 5.5, 3.2, 14.5, 6.2, 13]
+        ]
+      },
+      {
+        "id": "stepped_window",
+        "en": "Stepped Bread Plinth",
+        "zh": "高低橱窗面包展台",
+        "boxes": [
+          [2, 0, 2, 14, 2.2, 14, "body"],
+          [4, 2.2, 5, 13, 4.8, 13, "body"],
+          [7, 4.8, 8.1, 12.3, 7.1, 12.4, "body"],
+          [2.25, 1.4, 1.79, 13.75, 1.73, 2, "brass"],
+          [4.4, 2.2, 3.1, 10.4, 3.25, 4.35, "bread"],
+          [7.6, 7.1, 8.4, 11.6, 8.35, 11.2, "bread"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_bakery_accessories",
+    "en": "Bakery Accessories",
+    "zh": "面包房摆件",
+    "category": "food",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/linen",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "citrus": "minecraft:block/orange_terracotta",
+      "bread": "minecraft:block/sandstone_top"
+    },
+    "variants": [
+      {
+        "id": "flour_sacks",
+        "en": "Flour Sacks",
+        "zh": "面粉袋",
+        "boxes": [
+          [2.6, 0, 6, 8.5, 5.85, 12.1, "body"],
+          [3.3, 5.85, 6.8, 7.9, 7.2, 11.35, "body"],
+          [4.2, 7.2, 7.5, 7.3, 8.4, 10.5, "body"],
+          [3.4, 2.6, 5.96, 7.65, 4.45, 6, "paper"],
+          [4.43, 7.32, 7.35, 7.19, 7.65, 10.65, "walnut"],
+          [9, 0, 4, 13.5, 5.4, 9.85, "body"],
+          [9.75, 5.4, 4.7, 13, 6.55, 9.25, "body"],
+          [9.6, 2, 3.97, 13.1, 3.55, 4, "paper"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "croissant_tray",
+        "en": "Croissant Tray",
+        "zh": "可颂托盘",
+        "boxes": [
+          [2.0, 0.0, 3.0, 14.0, 0.32, 13.0, "body"],
+          [2.8, 0.32, 4, 5.85, 1.34, 6.35, "citrus"],
+          [3.25, 1.34, 4.42, 5.45, 1.9, 6.04, "bread"],
+          [3.85, 1.9, 4.8, 4.9, 2.1, 5.7, "citrus"],
+          [2.8, 0.32, 8, 5.85, 1.34, 10.35, "citrus"],
+          [3.25, 1.34, 8.42, 5.45, 1.9, 10.04, "bread"],
+          [3.85, 1.9, 8.8, 4.9, 2.1, 9.7, "citrus"],
+          [6.47, 0.32, 4, 9.52, 1.34, 6.35, "citrus"],
+          [6.92, 1.34, 4.42, 9.12, 1.9, 6.04, "bread"],
+          [7.52, 1.9, 4.8, 8.57, 2.1, 5.7, "citrus"],
+          [6.47, 0.32, 8, 9.52, 1.34, 10.35, "citrus"],
+          [6.92, 1.34, 8.42, 9.12, 1.9, 10.04, "bread"],
+          [7.52, 1.9, 8.8, 8.57, 2.1, 9.7, "citrus"],
+          [10.14, 0.32, 4, 13.19, 1.34, 6.35, "citrus"],
+          [10.59, 1.34, 4.42, 12.79, 1.9, 6.04, "bread"],
+          [11.19, 1.9, 4.8, 12.24, 2.1, 5.7, "citrus"],
+          [10.14, 0.32, 8, 13.19, 1.34, 10.35, "citrus"],
+          [10.59, 1.34, 8.42, 12.79, 1.9, 10.04, "bread"],
+          [11.19, 1.9, 8.8, 12.24, 2.1, 9.7, "citrus"]
+        ],
+        "iconScale": 0.83
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_cafe_interior",
+    "en": "Café Interior",
+    "zh": "咖啡馆家具",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/walnut",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle"
+    },
+    "variants": [
+      {
+        "id": "cup_rack",
+        "en": "Wall-Backed Cup Rack",
+        "zh": "咖啡杯架",
+        "boxes": [
+          [0, 0, 5, 0.85, 15.5, 15, "body"],
+          [15.15, 0, 5, 16, 15.5, 15, "body"],
+          [0.85, 0, 14.55, 15.15, 15.5, 15, "walnut"],
+          [0.85, 1, 5, 15.15, 1.62, 14.65, "body"],
+          [0.85, 1.21, 4.84, 15.15, 1.49, 5, "brass"],
+          [0.85, 6, 5, 15.15, 6.62, 14.65, "body"],
+          [0.85, 6.21, 4.84, 15.15, 6.49, 5, "brass"],
+          [0.85, 11, 5, 15.15, 11.62, 14.65, "body"],
+          [0.85, 11.21, 4.84, 15.15, 11.49, 5, "brass"],
+          [2, 1.62, 7, 3.7, 3.32, 8.7, "ivory"],
+          [2.1, 3.32, 7.1, 3.6, 3.4, 8.6, "walnut"],
+          [3.7, 2.06, 7.45, 4.25, 2.8, 8.24, "brass"],
+          [6, 1.62, 7, 7.7, 3.32, 8.7, "ivory"],
+          [6.1, 3.32, 7.1, 7.6, 3.4, 8.6, "walnut"],
+          [7.7, 2.06, 7.45, 8.25, 2.8, 8.24, "brass"],
+          [10, 1.62, 7, 11.7, 3.32, 8.7, "ivory"],
+          [10.1, 3.32, 7.1, 11.6, 3.4, 8.6, "walnut"],
+          [11.7, 2.06, 7.45, 12.25, 2.8, 8.24, "brass"],
+          [2, 6.62, 7, 3.7, 8.32, 8.7, "ivory"],
+          [2.1, 8.32, 7.1, 3.6, 8.4, 8.6, "walnut"],
+          [3.7, 7.06, 7.45, 4.25, 7.8, 8.24, "brass"],
+          [6, 6.62, 7, 7.7, 8.32, 8.7, "ivory"],
+          [6.1, 8.32, 7.1, 7.6, 8.4, 8.6, "walnut"],
+          [7.7, 7.06, 7.45, 8.25, 7.8, 8.24, "brass"],
+          [10, 6.62, 7, 11.7, 8.32, 8.7, "ivory"],
+          [10.1, 8.32, 7.1, 11.6, 8.4, 8.6, "walnut"],
+          [11.7, 7.06, 7.45, 12.25, 7.8, 8.24, "brass"],
+          [2, 11.62, 7, 3.7, 13.32, 8.7, "ivory"],
+          [2.1, 13.32, 7.1, 3.6, 13.4, 8.6, "walnut"],
+          [3.7, 12.06, 7.45, 4.25, 12.8, 8.24, "brass"],
+          [6, 11.62, 7, 7.7, 13.32, 8.7, "ivory"],
+          [6.1, 13.32, 7.1, 7.6, 13.4, 8.6, "walnut"],
+          [7.7, 12.06, 7.45, 8.25, 12.8, 8.24, "brass"],
+          [10, 11.62, 7, 11.7, 13.32, 8.7, "ivory"],
+          [10.1, 13.32, 7.1, 11.6, 13.4, 8.6, "walnut"],
+          [11.7, 12.06, 7.45, 12.25, 12.8, 8.24, "brass"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "double_table",
+        "en": "Two-Person Café Table",
+        "zh": "双人咖啡桌",
+        "boxes": [
+          [3, 0, 4, 13, 1.25, 12, "handle"],
+          [7, 1.25, 7, 9, 11.65, 9, "handle"],
+          [6, 11.65, 6, 10, 12.5, 10, "brass"],
+          [0, 12.5, 3, 16, 14, 13, "body"],
+          [0.15, 12.35, 3, 15.85, 12.65, 13, "brass"],
+          [3.2, 14, 5.2, 4.9, 15.7, 6.9, "ivory"],
+          [3.3, 15.7, 5.3, 4.8, 15.78, 6.8, "walnut"],
+          [4.9, 14.44, 5.65, 5.45, 15.18, 6.44, "brass"],
+          [10.7, 14, 8.7, 12.4, 15.7, 10.4, "ivory"],
+          [10.8, 15.7, 8.8, 12.3, 15.78, 10.3, "walnut"],
+          [12.4, 14.44, 9.15, 12.95, 15.18, 9.94, "brass"]
+        ],
+        "iconScale": 0.79,
+        "outline": [
+          [3, 0, 4, 13, 1.25, 12],
+          [7, 1.25, 7, 9, 11.65, 9],
+          [6, 11.65, 6, 10, 12.5, 10],
+          [0, 12.5, 3, 16, 14, 13]
+        ]
+      },
+      {
+        "id": "window_service_counter",
+        "en": "Café Window Counter",
+        "zh": "窗边咖啡服务台",
+        "boxes": [
+          [1.4, 0, 5.6, 14.6, 1, 14.6, "handle"],
+          [1, 1, 5.35, 15, 15, 15, "body"],
+          [0.75, 15, 5, 15.25, 16, 15.2, "ivory"],
+          [1.75, 2.0, 5, 14.25, 8.25, 5.5, "ivory"],
+          [6.5, 4.865, 4.52, 9.5, 5.385, 5, "brass"],
+          [1.75, 8.5, 5, 14.25, 14.75, 5.5, "ivory"],
+          [6.5, 11.365, 4.52, 9.5, 11.885, 5, "brass"],
+          [1, 15.3, 4.68, 15, 15.7, 5, "brass"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_cafe_accessories",
+    "en": "Café Accessories",
+    "zh": "咖啡馆摆件",
+    "category": "food",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/ivory",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "blue": "nina_mc_mod:block/commercial/interiors/blue",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "glass": "minecraft:block/glass",
+      "citrus": "minecraft:block/orange_terracotta",
+      "bread": "minecraft:block/sandstone_top"
+    },
+    "variants": [
+      {
+        "id": "bean_jars",
+        "en": "Coffee Bean Jars",
+        "zh": "咖啡豆罐",
+        "boxes": [
+          [2, 0, 5, 4.9, 3.36, 7.9, "walnut"],
+          [2.696, 3.36, 5.696, 4.204, 4.2, 7.204, "brass"],
+          [2.15, 0.882, 4.97, 4.75, 2.31, 5, "paper"],
+          [2.18, 0, 4.95, 4.72, 0.36, 5, "body"],
+          [6.45, 0, 5, 9.35, 3.648, 7.9, "walnut"],
+          [7.146, 3.648, 5.696, 8.654, 4.56, 7.204, "brass"],
+          [6.6, 0.958, 4.97, 9.2, 2.508, 5, "paper"],
+          [6.63, 0, 4.95, 9.17, 0.36, 5, "body"],
+          [10.9, 0, 5, 13.8, 3.936, 7.9, "walnut"],
+          [11.596, 3.936, 5.696, 13.104, 4.92, 7.204, "brass"],
+          [11.05, 1.033, 4.97, 13.65, 2.706, 5, "paper"],
+          [11.08, 0, 4.95, 13.62, 0.36, 5, "body"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "pour_over",
+        "en": "Pour-Over Coffee Stand",
+        "zh": "手冲咖啡架",
+        "boxes": [
+          [3, 0, 2, 13, 0.6, 14, "body"],
+          [4.5, 0.6, 11, 5.55, 9.7, 12.3, "brass"],
+          [5, 8.75, 5.2, 10.5, 9.55, 11.85, "brass"],
+          [6, 5.55, 5.65, 10, 7.35, 9.65, "body"],
+          [5.27, 7.35, 5, 10.73, 8.5, 10.2, "body"],
+          [7.1, 4.7, 7, 8.9, 5.55, 8.8, "brass"],
+          [6.2, 0.6, 5.8, 10, 3.85, 9.7, "glass"],
+          [6.82, 3.85, 6.35, 9.4, 4.45, 9, "glass"],
+          [6.49, 1.05, 6.08, 9.72, 2.6, 9.42, "walnut"],
+          [10, 1.6, 7.3, 11.35, 3.6, 8.45, "handle"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "coffee_service",
+        "en": "Coffee Service Tray",
+        "zh": "咖啡服务托盘",
+        "boxes": [
+          [2.0, 0.0, 3.0, 14.0, 0.32, 13.0, "body"],
+          [3.1, 0.32, 4.1, 7.1, 0.64, 8.1, "ivory"],
+          [4.2, 0.64, 5.2, 5.9, 2.34, 6.9, "blue"],
+          [4.3, 2.34, 5.3, 5.8, 2.42, 6.8, "walnut"],
+          [5.9, 1.08, 5.65, 6.45, 1.82, 6.44, "brass"],
+          [8.0, 0.32, 7.7, 12.0, 0.64, 11.4, "ivory"],
+          [8.75, 0.64, 8.3, 11.15, 1.58, 10.3, "bread"],
+          [9, 1.58, 8.55, 10.9, 1.99, 10.05, "citrus"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_dessert_interior",
+    "en": "Dessert Shop Interior",
+    "zh": "甜品店陈列家具",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/ivory",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "berry": "nina_mc_mod:block/commercial/interiors/berry",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "glass": "minecraft:block/glass",
+      "citrus": "minecraft:block/orange_terracotta",
+      "bread": "minecraft:block/sandstone_top",
+      "cake": "minecraft:block/pink_terracotta"
+    },
+    "variants": [
+      {
+        "id": "corner_chiller",
+        "en": "Corner Cake Chiller",
+        "zh": "转角蛋糕冷柜",
+        "boxes": [
+          [0, 0, 3, 16, 2.8, 16, "body"],
+          [0, 12.3, 3, 16, 13, 16, "body"],
+          [0, 2.8, 3, 0.34, 12.3, 16, "glass"],
+          [15.66, 2.8, 3, 16, 12.3, 16, "glass"],
+          [0.34, 2.8, 3, 15.66, 12.3, 3.2, "glass"],
+          [0.34, 2.8, 15.78, 15.66, 12.3, 16, "ivory"],
+          [0.35, 7.9, 3.25, 15.65, 8.225, 15.75, "glass"],
+          [0.15, 2.7, 2.8, 15.85, 3.3, 3, "brass"],
+          [10.4, 3.2, 1.9, 16, 6.5, 3, "body"],
+          [12, 6.5, 1.9, 16, 9.2, 3, "ivory"],
+          [12.9, 9.2, 1.8, 16, 9.5, 3, "brass"],
+          [2, 3, 5, 5.6, 4.4, 8.7, "cake"],
+          [8.35, 3.2, 4.9, 11.9, 4.8, 8.9, "berry"],
+          [3, 8.2, 6, 5.4, 9.85, 8.4, "ivory"],
+          [9.55, 8.15, 6.5, 12.5, 9.6, 9.7, "bread"]
+        ],
+        "iconScale": 0.79,
+        "light": 6
+      },
+      {
+        "id": "gelato_station",
+        "en": "Gelato Topping Station",
+        "zh": "冰淇淋配料台",
+        "boxes": [
+          [1.4, 0, 4.6, 14.6, 1, 14.6, "handle"],
+          [1, 1, 4.35, 15, 13, 15, "body"],
+          [0.75, 13, 4, 15.25, 14, 15.2, "body"],
+          [1.75, 2.0, 4, 14.25, 7.25, 4.5, "body"],
+          [6.5, 4.365, 3.52, 9.5, 4.885, 4, "brass"],
+          [1.75, 7.5, 4, 14.25, 12.75, 4.5, "body"],
+          [6.5, 9.865, 3.52, 9.5, 10.385, 4, "brass"],
+          [2, 14, 4.9, 4.8, 14.43, 9.72, "brass"],
+          [2.27, 14.43, 5.16, 4.48, 15.08, 9.44, "cake"],
+          [2.3, 14.25, 11, 4.2, 15.76, 13.15, "glass"],
+          [5, 14, 4.9, 7.8, 14.43, 9.72, "brass"],
+          [5.27, 14.43, 5.16, 7.48, 15.08, 9.44, "bread"],
+          [5.3, 14.25, 11, 7.2, 15.76, 13.15, "glass"],
+          [8, 14, 4.9, 10.8, 14.43, 9.72, "brass"],
+          [8.27, 14.43, 5.16, 10.48, 15.08, 9.44, "berry"],
+          [8.3, 14.25, 11, 10.2, 15.76, 13.15, "glass"],
+          [11, 14, 4.9, 13.8, 14.43, 9.72, "brass"],
+          [11.27, 14.43, 5.16, 13.48, 15.08, 9.44, "citrus"],
+          [11.3, 14.25, 11, 13.2, 15.76, 13.15, "glass"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_dessert_accessories",
+    "en": "Dessert Accessories",
+    "zh": "甜品店摆件",
+    "category": "food",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/ivory",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "sage": "nina_mc_mod:block/commercial/interiors/sage",
+      "berry": "nina_mc_mod:block/commercial/interiors/berry",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "linen": "nina_mc_mod:block/commercial/interiors/linen",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "glass": "minecraft:block/glass",
+      "bread": "minecraft:block/sandstone_top",
+      "cake": "minecraft:block/pink_terracotta"
+    },
+    "variants": [
+      {
+        "id": "tiered_stand",
+        "en": "Tiered Cake Stand",
+        "zh": "双层蛋糕架",
+        "boxes": [
+          [2.0, 0.0, 2.0, 14.0, 0.32, 14.0, "body"],
+          [7, 0.32, 7, 9, 9.3, 9, "brass"],
+          [6.75, 9.3, 6.75, 9.25, 9.9, 9.25, "brass"],
+          [2.6, 2.8, 2.6, 13.4, 3.12, 13.4, "body"],
+          [4.4, 5.95, 4.4, 11.6, 6.27, 11.6, "body"],
+          [4, 3.12, 4, 6.9, 4.8, 7, "cake"],
+          [8.8, 3.12, 8.9, 11.9, 4.65, 12, "bread"],
+          [5, 6.27, 5.25, 7.32, 7.53, 7.5, "berry"],
+          [8.6, 6.27, 8.7, 10.8, 7.48, 10.95, "bread"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "cake_dome",
+        "en": "Glass Cake Dome",
+        "zh": "玻璃蛋糕罩",
+        "boxes": [
+          [2.7, 0.0, 3.0, 13.4, 0.32, 13.0, "body"],
+          [2.82, 0.32, 3.12, 13.28, 0.64, 12.88, "body"],
+          [4.65, 0.64, 5, 11.1, 2.6, 11.15, "bread"],
+          [4.63, 2.6, 4.98, 11.12, 3.25, 11.17, "cake"],
+          [5.6, 3.25, 6, 9.9, 3.52, 9.48, "ivory"],
+          [3.3, 0.64, 3.8, 12.72, 5.1, 12.2, "glass"],
+          [4.3, 5.1, 4.8, 11.75, 6.58, 11.2, "glass"],
+          [6.8, 6.58, 7, 9.2, 7.34, 9.1, "brass"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "gift_boxes",
+        "en": "Pastry Gift Boxes",
+        "zh": "甜品礼盒堆",
+        "boxes": [
+          [2, 0, 4, 9, 1.8, 11, "body"],
+          [5.08, 1.8, 4, 6.2, 1.95, 11, "linen"],
+          [2.4, 0.684, 3.86, 6.34, 1.26, 4, "paper"],
+          [3, 1.95, 4.85, 8.7, 3.75, 10.25, "berry"],
+          [5.508, 3.75, 4.85, 6.42, 3.9, 10.25, "linen"],
+          [3.4, 2.634, 4.71, 6.534, 3.21, 4.85, "paper"],
+          [8.86, 0, 7, 13.51, 2.3, 11.7, "sage"],
+          [10.906, 2.3, 7, 11.65, 2.45, 11.7, "linen"],
+          [9.26, 0.874, 6.86, 11.743, 1.61, 7, "paper"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_tea_interior",
+    "en": "Milk Tea Interior",
+    "zh": "奶茶店家具",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/sage",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "berry": "nina_mc_mod:block/commercial/interiors/berry",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "linen": "nina_mc_mod:block/commercial/interiors/linen",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "leaf": "minecraft:block/green_terracotta"
+    },
+    "variants": [
+      {
+        "id": "topping_dividers",
+        "en": "Divided Topping Station",
+        "zh": "并排奶茶配料格",
+        "boxes": [
+          [1.4, 0, 4.6, 14.6, 1, 14.6, "handle"],
+          [1, 1, 4.35, 15, 12.7, 15, "body"],
+          [0.75, 12.7, 4, 15.25, 13.7, 15.2, "body"],
+          [1.75, 2.0, 4, 14.25, 7.1, 4.5, "body"],
+          [6.5, 4.29, 3.52, 9.5, 4.81, 4, "brass"],
+          [1.75, 7.35, 4, 14.25, 12.45, 4.5, "body"],
+          [6.5, 9.64, 3.52, 9.5, 10.16, 4, "brass"],
+          [2.0, 13.7, 4.25, 4.76, 14.22, 10.55, "brass"],
+          [2.29, 14.22, 4.55, 4.45, 15.24, 10.14, "walnut"],
+          [2.54, 15.24, 7.32, 4.18, 15.75, 7.85, "ivory"],
+          [5.06, 13.7, 4.25, 7.82, 14.22, 10.55, "brass"],
+          [5.35, 14.22, 4.55, 7.51, 15.24, 10.14, "berry"],
+          [5.6, 15.24, 7.32, 7.24, 15.75, 7.85, "ivory"],
+          [8.12, 13.7, 4.25, 10.88, 14.22, 10.55, "brass"],
+          [8.41, 14.22, 4.55, 10.57, 15.24, 10.14, "linen"],
+          [8.66, 15.24, 7.32, 10.3, 15.75, 7.85, "ivory"],
+          [11.18, 13.7, 4.25, 13.94, 14.22, 10.55, "brass"],
+          [11.47, 14.22, 4.55, 13.63, 15.24, 10.14, "leaf"],
+          [11.72, 15.24, 7.32, 13.36, 15.75, 7.85, "ivory"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "window_bar",
+        "en": "Window-Side Tea Bar",
+        "zh": "靠窗奶茶吧台",
+        "boxes": [
+          [1.1, 0, 8.34, 2.7, 14.1, 10.2, "handle"],
+          [13.3, 0, 8.34, 14.9, 14.1, 10.2, "handle"],
+          [2.7, 2.2, 8.7, 13.3, 3, 9.7, "brass"],
+          [1.1, 11.97, 12.2, 14.9, 14.1, 13.6, "body"],
+          [0, 14.1, 5.7, 16, 16, 14, "body"],
+          [0.15, 14.37, 5.51, 15.85, 14.8, 5.7, "brass"]
+        ],
+        "iconScale": 0.79,
+        "outline": [
+          [1.1, 0, 8.34, 2.7, 14.1, 10.2],
+          [13.3, 0, 8.34, 14.9, 14.1, 10.2],
+          [2.7, 2.2, 8.7, 13.3, 3, 9.7],
+          [1.1, 11.97, 12.2, 14.9, 14.1, 13.6],
+          [0, 14.1, 5.7, 16, 16, 14],
+          [0.15, 14.37, 5.51, 15.85, 14.8, 5.7]
+        ]
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_tea_bar_seat",
+    "en": "Tea Bar Stool",
+    "zh": "奶茶吧台高凳",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/sage",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "linen": "nina_mc_mod:block/commercial/interiors/linen",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "apron": "nina_mc_mod:block/dining/fabric"
+    },
+    "variants": [
+      {
+        "id": "cane",
+        "en": "Cane Tea Bar Stool",
+        "zh": "藤编吧台高凳",
+        "boxes": [
+          [3.1, 0, 3.1, 4.35, 9.8, 4.35, "walnut"],
+          [3.1, 0, 11.65, 4.35, 9.8, 12.9, "walnut"],
+          [11.65, 0, 3.1, 12.9, 9.8, 4.35, "walnut"],
+          [11.65, 0, 11.65, 12.9, 9.8, 12.9, "walnut"],
+          [3.8, 3, 3.68, 12.2, 3.58, 4.18, "brass"],
+          [3.8, 3, 11.75, 12.2, 3.58, 12.25, "brass"],
+          [3.1, 9.8, 3.1, 12.9, 11.2, 12.9, "body"],
+          [3.55, 11.2, 3.55, 12.45, 11.39, 12.45, "linen"]
+        ],
+        "iconScale": 0.79,
+        "outline": [
+          [3.1, 0, 3.1, 4.35, 9.8, 4.35],
+          [3.1, 0, 11.65, 4.35, 9.8, 12.9],
+          [11.65, 0, 3.1, 12.9, 9.8, 4.35],
+          [11.65, 0, 11.65, 12.9, 9.8, 12.9],
+          [3.8, 3, 3.68, 12.2, 3.58, 4.18],
+          [3.8, 3, 11.75, 12.2, 3.58, 12.25],
+          [3.1, 9.8, 3.1, 12.9, 11.2, 12.9]
+        ]
+      },
+      {
+        "id": "padded",
+        "en": "Padded Tea Bar Stool",
+        "zh": "软包吧台高凳",
+        "boxes": [
+          [3.6, 0, 3.6, 12.4, 1.15, 12.4, "handle"],
+          [6.85, 1.15, 6.85, 9.15, 9.64, 9.15, "handle"],
+          [4.1, 3.6, 4.24, 11.9, 4.45, 5.28, "brass"],
+          [3.25, 9.64, 3.25, 12.75, 11.36, 12.75, "body"],
+          [3.75, 11.36, 3.75, 12.25, 11.58, 12.25, "apron"]
+        ],
+        "iconScale": 0.79,
+        "outline": [
+          [3.6, 0, 3.6, 12.4, 1.15, 12.4],
+          [6.85, 1.15, 6.85, 9.15, 9.64, 9.15],
+          [4.1, 3.6, 4.24, 11.9, 4.45, 5.28],
+          [3.25, 9.64, 3.25, 12.75, 11.36, 12.75]
+        ]
+      }
+    ],
+    "tint": [
+      "body"
+    ],
+    "behavior": "seat",
+    "seat": [0.65, 0.16]
+  },
+  {
+    "id": "street_tea_accessories",
+    "en": "Milk Tea Accessories",
+    "zh": "奶茶店摆件",
+    "category": "food",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/sage",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "berry": "nina_mc_mod:block/commercial/interiors/berry",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "citrus": "minecraft:block/orange_terracotta"
+    },
+    "variants": [
+      {
+        "id": "lid_holder",
+        "en": "Cup-Lid Organizer",
+        "zh": "杯盖架",
+        "boxes": [
+          [2, 0, 3, 14, 0.65, 13, "body"],
+          [2, 0.65, 3, 2.65, 3, 13, "body"],
+          [13.35, 0.65, 3, 14, 3, 13, "body"],
+          [2.65, 0.65, 3, 13.35, 3, 3.65, "body"],
+          [2.65, 0.65, 12.35, 13.35, 3, 13, "body"],
+          [3, 1.8, 2.87, 13, 2.2, 3, "walnut"],
+          [7.65, 0.65, 3.65, 8.35, 4, 12.35, "brass"],
+          [3.1, 0.65, 5.6, 7.0, 0.97, 9.96, "ivory"],
+          [3.22, 0.97, 5.72, 6.88, 1.29, 9.84, "ivory"],
+          [3.34, 1.29, 5.84, 6.76, 1.61, 9.72, "ivory"],
+          [3.46, 1.61, 5.96, 6.64, 1.93, 9.6, "ivory"],
+          [3.58, 1.93, 6.08, 6.52, 2.25, 9.48, "ivory"],
+          [3.7, 2.25, 6.2, 6.4, 2.57, 9.36, "ivory"],
+          [3.82, 2.57, 6.32, 6.28, 2.89, 9.24, "ivory"],
+          [3.94, 2.89, 6.44, 6.16, 3.21, 9.12, "ivory"],
+          [4.06, 3.21, 6.56, 6.04, 3.53, 9.0, "ivory"],
+          [9.0, 0.65, 5.35, 12.9, 0.97, 10.15, "ivory"],
+          [9.12, 0.97, 5.47, 12.78, 1.29, 10.03, "ivory"],
+          [9.24, 1.29, 5.59, 12.66, 1.61, 9.91, "ivory"],
+          [9.36, 1.61, 5.71, 12.54, 1.93, 9.79, "ivory"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "syrup_set",
+        "en": "Syrup Bottle Set",
+        "zh": "糖浆瓶组",
+        "boxes": [
+          [1.8, 0.0, 4.7, 14.2, 0.32, 11.3, "body"],
+          [2.4, 0.32, 6.5, 4.68, 4.4, 8.78, "walnut"],
+          [2.947, 4.4, 7.047, 4.133, 5.42, 8.233, "brass"],
+          [2.55, 1.391, 6.47, 4.53, 3.125, 6.5, "paper"],
+          [3.18, 5.42, 6.84, 4.4, 5.74, 7.4, "handle"],
+          [6.3, 0.32, 6.5, 8.58, 4.8, 8.78, "berry"],
+          [6.847, 4.8, 7.047, 8.033, 5.92, 8.233, "brass"],
+          [6.45, 1.496, 6.47, 8.43, 3.4, 6.5, "paper"],
+          [7.08, 5.92, 6.84, 8.3, 6.24, 7.4, "handle"],
+          [10.2, 0.32, 6.5, 12.48, 4.56, 8.78, "citrus"],
+          [10.747, 4.56, 7.047, 11.933, 5.62, 8.233, "brass"],
+          [10.35, 1.433, 6.47, 12.33, 3.235, 6.5, "paper"],
+          [10.98, 5.62, 6.84, 12.2, 5.94, 7.4, "handle"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "ticket_rail",
+        "en": "Order Number Stand",
+        "zh": "取餐号码架",
+        "boxes": [
+          [1.35, 0, 6, 14.65, 0.85, 12, "body"],
+          [2, 0.85, 10.3, 2.5, 6.2, 11, "brass"],
+          [13.5, 0.85, 10.3, 14, 6.2, 11, "brass"],
+          [2.35, 5.75, 9.89, 13.65, 6.2, 11, "handle"],
+          [3.35, 2.7, 9.6, 5.55, 5.88, 9.85, "paper"],
+          [7, 2.7, 9.6, 9.2, 5.88, 9.85, "paper"],
+          [10.65, 2.7, 9.6, 12.85, 5.88, 9.85, "paper"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_takeaway_interior",
+    "en": "Pizzeria Interior",
+    "zh": "披萨店家具",
+    "category": "food",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/ivory",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "handle": "nina_mc_mod:block/commercial/interiors/handle",
+      "brick": "nina_mc_mod:block/commercial/interiors/brick",
+      "glass": "minecraft:block/glass",
+      "leaf": "minecraft:block/green_terracotta",
+      "fruit": "minecraft:block/red_terracotta",
+      "citrus": "minecraft:block/orange_terracotta",
+      "lamp": "minecraft:block/glowstone"
+    },
+    "variants": [
+      {
+        "id": "brick_oven",
+        "en": "Arched Brick Pizza Oven",
+        "zh": "圆拱砖炉",
+        "boxes": [
+          [1, 0, 3.2, 15, 1.25, 15, "handle"],
+          [1.2, 1.25, 3, 14.8, 4.65, 15, "body"],
+          [1.2, 4.65, 3, 3.7, 11.75, 14.8, "brick"],
+          [12.3, 4.65, 3, 14.8, 11.75, 14.8, "brick"],
+          [3.7, 4.65, 12.8, 12.3, 11.8, 14.8, "brick"],
+          [3.7, 9.3, 3, 12.3, 11.75, 14.8, "brick"],
+          [2.5, 11.75, 3.55, 13.5, 13.6, 14.5, "brick"],
+          [4.15, 13.6, 4.4, 11.85, 15.78, 14.1, "brick"],
+          [1.95, 4.1, 1.5, 14.05, 4.65, 12.85, "body"],
+          [3.65, 8.13, 2.54, 5.5, 9.38, 3, "body"],
+          [10.5, 8.13, 2.54, 12.35, 9.38, 3, "body"],
+          [5.47, 9.07, 2.5, 10.53, 9.71, 3, "body"],
+          [4.3, 4.67, 11.45, 11.7, 5.14, 12.8, "lamp"],
+          [2.85, 2.55, 2.72, 13.15, 3.12, 3.01, "brass"]
+        ],
+        "iconScale": 0.79,
+        "light": 7
+      },
+      {
+        "id": "prep_chiller",
+        "en": "Refrigerated Ingredient Counter",
+        "zh": "备料冷台",
+        "boxes": [
+          [1.4, 0, 4.6, 14.6, 1, 14.6, "handle"],
+          [1, 1, 4.35, 15, 12.65, 15, "body"],
+          [0.75, 12.65, 4, 15.25, 13.65, 15.2, "body"],
+          [1.75, 2.0, 4, 14.25, 7.075, 4.5, "body"],
+          [6.5, 4.277, 3.52, 9.5, 4.797, 4, "brass"],
+          [1.75, 7.325, 4, 14.25, 12.4, 4.5, "body"],
+          [6.5, 9.603, 3.52, 9.5, 10.123, 4, "brass"],
+          [1, 13.65, 12.9, 15, 15.8, 15, "glass"],
+          [1.92, 13.65, 4.3, 4.8, 14.1, 12.1, "brass"],
+          [2.18, 14.1, 4.62, 4.53, 14.62, 11.73, "fruit"],
+          [4.97, 13.65, 4.3, 7.85, 14.1, 12.1, "brass"],
+          [5.23, 14.1, 4.62, 7.58, 14.62, 11.73, "leaf"],
+          [8.02, 13.65, 4.3, 10.9, 14.1, 12.1, "brass"],
+          [8.28, 14.1, 4.62, 10.63, 14.62, 11.73, "ivory"],
+          [11.07, 13.65, 4.3, 13.95, 14.1, 12.1, "brass"],
+          [11.33, 14.1, 4.62, 13.68, 14.62, 11.73, "citrus"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "peel_stand",
+        "en": "Pizza Peel Rack",
+        "zh": "披萨铲挂架",
+        "boxes": [
+          [3, 0, 7, 13, 1, 14, "body"],
+          [3.3, 1, 12, 4.2, 15.5, 13.2, "body"],
+          [11.8, 1, 12, 12.7, 15.5, 13.2, "body"],
+          [3.5, 14.3, 10.95, 12.5, 15.3, 13.1, "body"],
+          [4, 2.1, 10.8, 12, 3.1, 13, "handle"],
+          [4.3, 3.1, 11, 7.5, 6.45, 11.49, "brass"],
+          [5.52, 6.45, 11, 6.23, 10, 11.63, "walnut"],
+          [8.5, 3.1, 11, 11.7, 6.45, 11.49, "brass"],
+          [9.72, 6.45, 11, 10.43, 12.8, 11.63, "walnut"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  },
+  {
+    "id": "street_takeaway_accessories",
+    "en": "Pizzeria Accessories",
+    "zh": "披萨店摆件",
+    "category": "food",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "body": "nina_mc_mod:block/commercial/interiors/linen",
+      "walnut": "nina_mc_mod:block/commercial/interiors/walnut",
+      "ivory": "nina_mc_mod:block/commercial/interiors/ivory",
+      "berry": "nina_mc_mod:block/commercial/interiors/berry",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "linen": "nina_mc_mod:block/commercial/interiors/linen",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "bread": "minecraft:block/sandstone_top"
+    },
+    "variants": [
+      {
+        "id": "pizza_box_stack",
+        "en": "Pizza Box Stack",
+        "zh": "披萨盒叠放",
+        "boxes": [
+          [2, 0, 3.7, 13, 1.4, 12.7, "body"],
+          [6.84, 1.4, 3.7, 8.6, 1.55, 12.7, "linen"],
+          [2.4, 0.532, 3.56, 8.82, 0.98, 3.7, "paper"],
+          [2.5, 1.55, 4.2, 12.7, 2.95, 12.4, "linen"],
+          [6.988, 2.95, 4.2, 8.62, 3.1, 12.4, "linen"],
+          [2.9, 2.082, 4.06, 8.824, 2.53, 4.2, "paper"],
+          [3, 3.1, 4.65, 12.2, 4.55, 11.95, "ivory"],
+          [7.048, 4.55, 4.65, 8.52, 4.7, 11.95, "linen"],
+          [3.4, 3.651, 4.51, 8.704, 4.115, 4.65, "paper"],
+          [5.3, 4.55, 6.7, 10, 4.77, 10.7, "berry"],
+          [5.7, 4.77, 7, 9.5, 4.83, 10.45, "paper"]
+        ],
+        "iconScale": 0.79
+      },
+      {
+        "id": "oven_tools",
+        "en": "Pizza Prep Tools",
+        "zh": "披萨备料摆件",
+        "boxes": [
+          [1.9, 0, 4.4, 12.8, 0.47, 11.9, "body"],
+          [2.5, 0.47, 6.2, 8.85, 0.86, 10.7, "ivory"],
+          [3.1, 0.86, 6.6, 8.4, 1.25, 10.23, "bread"],
+          [9.35, 0.48, 5.3, 11.47, 1.25, 8.21, "brass"],
+          [11.47, 0.72, 6.44, 14.8, 1.15, 7.08, "walnut"]
+        ],
+        "iconScale": 0.79
+      }
+    ],
+    "tint": [
+      "body"
+    ]
+  }
+]

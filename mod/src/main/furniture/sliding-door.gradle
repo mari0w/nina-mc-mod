@@ -7,7 +7,11 @@ def finishes = [
     frosted_cream: [frame: 'washbasin_porcelain', rails: 'refrigerator_cream', pull: 'washbasin_bronze', infill: 'frost', stile: 1.15],
     oak_lattice: [frame: 'washbasin_oak', rails: 'wardrobe_oak', pull: 'washbasin_graphite', infill: 'clear', stile: 1.05],
     hospital_glazed: [frame: 'washbasin_porcelain', rails: 'washbasin_chrome', pull: 'washbasin_chrome', infill: 'frost', stile: .95],
-    walnut_panel: [frame: 'washbasin_walnut', rails: 'fireplace_walnut', pull: 'washbasin_bronze', infill: 'wood', stile: 1.45]
+    walnut_panel: [frame: 'washbasin_walnut', rails: 'fireplace_walnut', pull: 'washbasin_bronze', infill: 'wood', stile: 1.45],
+    town_glazed_sidelight: [frame: 'commercial/town_timber', rails: 'commercial/town_timber', pull: 'commercial/town_copperwork',
+        infill: 'town_clear', stile: 1.25],
+    town_panelled_pair: [frame: 'commercial/town_timber', rails: 'commercial/town_oak_floor', pull: 'commercial/town_copperwork',
+        infill: 'wood', stile: 1.65]
 ]
 
 def writeFrost = { File output ->
@@ -44,12 +48,41 @@ def geometry = { String style, Number shift ->
         box(right - width, .65, z, right, 31.2, z + 1.4, 'frame')
         box(left + width, .65, z, right - width, bottom, z + 1.4, 'frame')
         box(left + width, top, z, right - width, 31.2, z + 1.4, 'frame')
-        if (d.infill == 'wood') {
+        if (style == 'town_glazed_sidelight') {
+            def lower = sliding ? 9.15 : 6.6
+            def glassTop = 26.5
+            def innerLeft = left + width
+            def innerRight = right - width
+            box(innerLeft, .75, z + .22, innerRight, lower, z + 1.14, 'rail')
+            box(innerLeft, lower - .48, z, innerRight, lower + .45, z + 1.4, 'frame')
+            box(innerLeft, lower + .45, z + .63, innerRight, glassTop, z + .69, 'infill')
+            box(innerLeft + 1.25, glassTop, z + .63, innerRight - 1.25, glassTop + 1.38, z + .69, 'infill')
+            box(innerLeft + 2.75, glassTop + 1.38, z + .63, innerRight - 2.75, glassTop + 2.55, z + .69, 'infill')
+            box(innerLeft, glassTop, z, innerLeft + 1.25, 30.32, z + 1.4, 'frame')
+            box(innerRight - 1.25, glassTop, z, innerRight, 30.32, z + 1.4, 'frame')
+            box(innerLeft + 1.25, glassTop + 1.38, z, innerLeft + 2.75, 30.32, z + 1.4, 'frame')
+            box(innerRight - 2.75, glassTop + 1.38, z, innerRight - 1.25, 30.32, z + 1.4, 'frame')
+            box(innerLeft + 2.75, glassTop + 2.55, z, innerRight - 2.75, 30.32, z + 1.4, 'frame')
+            box(x + 7.71, lower + .45, z + .16, x + 8.29, glassTop + 2.55, z + 1.23, 'frame')
+            box(innerLeft, 17.9, z + .16, innerRight, 18.49, z + 1.23, 'frame')
+        } else if (d.infill == 'wood') {
             box(left + width, bottom, z + .29, right - width, top, z + 1.11, 'rail')
             [9.45, 21.1].each { y ->
                 box(left + width, y, z + .11, right - width, y + .76, z + 1.29, 'frame')
             }
             box(x + 7.69, bottom, z + .20, x + 8.31, top, z + 1.20, 'frame')
+            if (style == 'town_panelled_pair') {
+                [[3.7, 6.66], [9.34, 12.3]].each { leftEdge, rightEdge ->
+                    [[2.95, 8.75], [11.1, 19.65], [22.45, 28.55]].each { lowEdge, highEdge ->
+                        box(x + leftEdge, lowEdge, z + .14, x + rightEdge, highEdge, z + 1.28, 'frame')
+                        box(x + leftEdge + .28, lowEdge + .33, z + .08, x + rightEdge - .28, highEdge - .33,
+                            z + 1.34, 'rail')
+                    }
+                }
+                if (!sliding) {
+                    box(left + .74, 14.37, z - .1, left + 1.25, 17.06, z + 1.48, 'pull')
+                }
+            }
         } else {
             box(left + width, bottom, z + .64, right - width, top, z + .69, 'infill')
             if (style == 'oak_lattice') {
@@ -117,8 +150,9 @@ ext.generateSlidingDoorResources = { design, palettes, images, File output, writ
             pull: "nina_mc_mod:block/${d.pull}", particle: "nina_mc_mod:block/${d.frame}"]
         if (style == 'hospital_glazed') textures.stripe = 'minecraft:block/cyan_terracotta'
         if (d.infill != 'wood') {
-            textures.infill = [sprite: d.infill == 'clear' ? 'nina_mc_mod:block/villa_railing_glass'
-                : 'nina_mc_mod:block/sliding_door_frost', force_translucent: true]
+            def glazing = d.infill == 'town_clear' ? 'nina_mc_mod:block/commercial/town_glass_clear'
+                : d.infill == 'clear' ? 'nina_mc_mod:block/villa_railing_glass' : 'nina_mc_mod:block/sliding_door_frost'
+            textures.infill = [sprite: glazing, force_translucent: true]
         }
         String path = "block/furniture/${id}/${style}"
         String icon = "item/furniture/${id}/${style}"
