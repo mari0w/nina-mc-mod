@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AA",
+    "BB"
+  ],
+  "key": {
+    "A": "minecraft:polished_andesite",
+    "B": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_paving",
+    "count": 4
+  }
+}

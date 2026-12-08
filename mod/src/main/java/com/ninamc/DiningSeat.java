@@ -66,7 +66,9 @@ final class DiningSeat extends Entity {
         super.tick();
         if (!level().isClientSide()) {
             var state = level().getBlockState(blockPosition());
-            if (!isVehicle() || !state.is(DiningStool.BLOCK) && !ModernSofa.hasSeat(state)) {
+            boolean chair = state.is(DiningStool.BLOCK) || ModernSofa.hasSeat(state)
+                || state.getBlock() instanceof ShopFixture fixture && fixture.hasSeat();
+            if (!isVehicle() || !chair) {
                 ejectPassengers();
                 discard();
             }

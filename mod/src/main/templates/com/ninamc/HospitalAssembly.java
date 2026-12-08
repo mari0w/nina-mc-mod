@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,8 +13,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -42,6 +43,9 @@ class HospitalAssembly extends ShopFixture {
     private final List<Part> parts;
 
     static HospitalAssembly create(Properties properties, Design design) {
+        if (design.behavior() == Behavior.FOUNTAIN) {
+            return new Fountain(properties, design);
+        }
         return design.id().equals("hospital_ct_scanner") ? new Scanner(properties, design) : new HospitalAssembly(properties, design);
     }
 
@@ -73,7 +77,7 @@ class HospitalAssembly extends ShopFixture {
     static void returnAfterAbandonedScan(ServerLevel world, BlockPos root) {
         var state = world.getBlockState(root);
         if (state.getBlock() instanceof Scanner scanner && ((HospitalAssembly) scanner).complete(world, root, state)) {
-            ((HospitalAssembly) scanner).writeAssembly(world, root, state.setValue(BlockStateProperties.LIT, false));
+            scanner.writeAssembly(world, root, state.setValue(BlockStateProperties.LIT, false));
             world.scheduleTick(root, scanner, 2);
         }
     }
@@ -182,12 +186,16 @@ class HospitalAssembly extends ShopFixture {
 
     final void changeAppearance(ServerLevel world, BlockPos root, BlockState base, ServerPlayer player, int style,
                                 FurnitureAppearance.Palette palette) {
-        if (canEdit(world, root, base, player)) {
-            writeAssembly(world, root, base.setValue(STYLE, style).setValue(FurnitureAppearance.COLOR, palette));
+        if (!canEdit(world, root, base, player)) {
+            return;
+        }
+        var next = base.setValue(STYLE, style).setValue(FurnitureAppearance.COLOR, palette);
+        if (style == base.getValue(STYLE) || clearFor(world, root, next, null)) {
+            writeAssembly(world, root, next);
         }
     }
 
-    private void writeAssembly(ServerLevel world, BlockPos root, BlockState base) {
+    final void writeAssembly(ServerLevel world, BlockPos root, BlockState base) {
         for (int i = 0; i < parts.size(); i++) {
             world.setBlock(root.offset(offset(parts.get(i), base.getValue(FACING))), base.setValue(partProperty(), i), SYNC);
         }
@@ -229,14 +237,53 @@ class HospitalAssembly extends ShopFixture {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return part(state).shape.get(travel(state)).get(state.getValue(FACING));
+        return part(state).shapes.get(styleIndex(state.getValue(STYLE))).get(travel(state)).get(state.getValue(FACING));
     }
 
-    private record Part(int x, int y, int z, boolean needsFloor, List<Map<Direction, VoxelShape>> shape) {
+    private record Part(int x, int y, int z, boolean needsFloor, List<List<Map<Direction, VoxelShape>>> shapes) {
     }
 
     private static Map<Direction, VoxelShape> oriented(VoxelShape... boxes) {
         return Shapes.rotateHorizontal(Shapes.or(Shapes.empty(), boxes));
+    }
+
+    private static final class Fountain extends HospitalAssembly {
+        private Fountain(Properties properties, Design design) {
+            super(properties, design);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isSpectator() || player.isShiftKeyDown()) {
+                return InteractionResult.PASS;
+            }
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer editor) {
+                var origin = root(pos, state);
+                var base = world.getBlockState(origin);
+                if (canEdit(world, origin, base, editor)) {
+                    var next = base.cycle(BlockStateProperties.LIT);
+                    writeAssembly(world, origin, next);
+                    world.playSound(null, origin, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.42F,
+                        next.getValue(BlockStateProperties.LIT) ? 1.25F : 0.78F);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (!state.getValue(BlockStateProperties.LIT)) {
+                return;
+            }
+            var origin = root(pos, state);
+            for (int i = 0; i < 5; i++) {
+                double angle = random.nextDouble() * Math.PI * 2.0;
+                double drift = 0.02 + random.nextDouble() * 0.045;
+                level.addParticle(ParticleTypes.SPLASH, origin.getX() + 0.5, origin.getY() + 0.89,
+                    origin.getZ() + 0.5, Math.cos(angle) * drift, 0.16 + random.nextDouble() * 0.05,
+                    Math.sin(angle) * drift);
+            }
+        }
     }
 
     private static final class Scanner extends HospitalAssembly {
@@ -319,7 +366,7 @@ class HospitalAssembly extends ShopFixture {
                 seat.startScan();
                 viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.ct.scanning"));
             }
-            super.writeAssembly(world, root, base.setValue(BlockStateProperties.LIT, inward));
+            writeAssembly(world, root, base.setValue(BlockStateProperties.LIT, inward));
             world.playSound(null, root, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.38F, 0.82F);
             world.scheduleTick(root, this, 2);
         }
@@ -342,7 +389,7 @@ class HospitalAssembly extends ShopFixture {
             if (travel == target) {
                 if (seat != null && seat.finishScan()) {
                     world.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.7F);
-                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
+                    writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
                     world.scheduleTick(pos, this, 35);
                 }
                 return;
@@ -351,19 +398,19 @@ class HospitalAssembly extends ShopFixture {
             if (!super.clearFor(world, pos, next, seat == null ? null : seat.patient())) {
                 if (seat != null && seat.scanning()) {
                     seat.cancelScan();
-                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
+                    writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
                     if (travel != 0) {
                         world.scheduleTick(pos, this, 8);
                     }
                 } else {
-                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, travel != 0));
+                    writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, travel != 0));
                     if (travel != 0 && travel != STEPS) {
                         world.scheduleTick(pos, this, 8);
                     }
                 }
                 return;
             }
-            super.writeAssembly(world, pos, next);
+            writeAssembly(world, pos, next);
             if (seat != null) {
                 alignPatient(world, pos, seat);
             }

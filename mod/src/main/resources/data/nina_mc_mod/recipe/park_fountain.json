@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    " S ",
+    "PPP"
+  ],
+  "key": {
+    "B": "minecraft:water_bucket",
+    "S": "minecraft:copper_ingot",
+    "P": "minecraft:polished_andesite"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_fountain",
+    "count": 1
+  }
+}

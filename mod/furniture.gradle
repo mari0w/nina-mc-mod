@@ -277,6 +277,7 @@ apply from: decorationCabinetModelFile
 
 def festiveModelFile = file('src/main/furniture/festive.gradle')
 apply from: festiveModelFile
+ext.shopFixtureOptions = options.furniture.findAll { id, design -> design.tintMaterials != null }
 def shopModelFile = file('src/main/furniture/shop.gradle')
 apply from: shopModelFile
 ext.festiveDesigns = options.furniture.findAll { id, entry -> entry.festive != null }
@@ -819,7 +820,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
 
 tasks.named('processResources') {
     from(furnitureResources)
-    inputs.files(shopFiles)
+    inputs.files(optionsFile, shopFiles)
     doLast {
         addShopTranslations(destinationDir)
     }

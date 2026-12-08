@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": "#minecraft:wooden_slabs",
+    "S": "minecraft:sand"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_sandbox",
+    "count": 1
+  }
+}

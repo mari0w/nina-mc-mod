@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    " I ",
+    " A "
+  ],
+  "key": {
+    "L": "minecraft:lantern",
+    "I": "minecraft:iron_bars",
+    "A": "minecraft:polished_andesite"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_path_lamp",
+    "count": 2
+  }
+}
