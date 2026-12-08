@@ -1,0 +1,84 @@
+[
+  {
+    "id": "shop_wall_finish",
+    "en": "Shop Wall Finish",
+    "zh": "店铺墙面饰材",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "textures": {
+      "cream_tile": "nina_mc_mod:block/shop/cream_subway_tile",
+      "glazed_tile": "nina_mc_mod:block/shop/green_glazed_tile",
+      "wood_slats": "nina_mc_mod:block/shop/oak_slatted_cladding"
+    },
+    "tint": [],
+    "variants": [
+      {
+        "id": "cream_subway_tile",
+        "en": "Cream Subway Tiles",
+        "zh": "奶油釉面小砖",
+        "boxes": [[0, 0, 0, 16, 16, 16, "cream_tile"]]
+      },
+      {
+        "id": "green_glazed_tile",
+        "en": "Deep Green Glazed Tiles",
+        "zh": "墨绿釉面砖",
+        "boxes": [[0, 0, 0, 16, 16, 16, "glazed_tile"]]
+      },
+      {
+        "id": "oak_slatted_cladding",
+        "en": "Oak Slat Cladding",
+        "zh": "橡木竖条墙板",
+        "boxes": [[0, 0, 0, 16, 16, 16, "wood_slats"]]
+      }
+    ]
+  },
+  {
+    "id": "shop_metal_trim",
+    "en": "Shop Metal Trim",
+    "zh": "店铺细金属收边",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "metal": "nina_mc_mod:block/shop/shop_brushed_metal",
+      "seam": "nina_mc_mod:block/shop/shop_brushed_metal"
+    },
+    "tint": ["metal"],
+    "variants": [
+      {
+        "id": "horizontal",
+        "en": "Horizontal Trim",
+        "zh": "横向收边",
+        "outline": [[0, 7.45, 15.25, 16, 8.55, 16]],
+        "boxes": [
+          [0, 7.45, 15.38, 16, 8.55, 16, "seam"],
+          [0, 7.62, 15.22, 16, 8.38, 15.39, "metal"]
+        ]
+      },
+      {
+        "id": "vertical",
+        "en": "Vertical Trim",
+        "zh": "竖向收边",
+        "outline": [[7.45, 0, 15.25, 8.55, 16, 16]],
+        "boxes": [
+          [7.45, 0, 15.38, 8.55, 16, 16, "seam"],
+          [7.62, 0, 15.22, 8.38, 16, 15.39, "metal"]
+        ]
+      },
+      {
+        "id": "corner",
+        "en": "Corner Trim",
+        "zh": "转角收边",
+        "outline": [[7.45, 7.45, 15.25, 16, 8.55, 16], [7.45, 8.55, 15.25, 8.55, 16, 16]],
+        "boxes": [
+          [7.45, 7.45, 15.38, 16, 8.55, 16, "seam"],
+          [7.45, 8.55, 15.38, 8.55, 16, 16, "seam"],
+          [7.62, 7.62, 15.22, 16, 8.38, 15.39, "metal"],
+          [7.62, 8.38, 15.22, 8.38, 16, 15.39, "metal"]
+        ]
+      }
+    ]
+  }
+]

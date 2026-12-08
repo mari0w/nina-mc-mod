@@ -77,7 +77,8 @@ final class DiningTable extends HorizontalDirectionalBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        var layout = new Layout(context.getClickedPos(), context.getHorizontalDirection(), DEFAULT_LENGTH, DEFAULT_WIDTH);
+        var appearance = FurnitureAppearance.placementAppearance(defaultBlockState(), context);
+        var layout = placementLayout(context.getClickedPos(), context.getHorizontalDirection(), appearance);
         var level = context.getLevel();
         for (int across = 0; across < layout.length; across++) {
             for (int back = 0; back < layout.width; back++) {
@@ -86,15 +87,23 @@ final class DiningTable extends HorizontalDirectionalBlock {
                 }
             }
         }
-        return layout.state(defaultBlockState(), 0, 0);
+        return layout.state(appearance, 0, 0);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (level instanceof ServerLevel) {
-            var layout = new Layout(pos, state.getValue(FACING), DEFAULT_LENGTH, DEFAULT_WIDTH);
+            var layout = placementLayout(pos, state.getValue(FACING), state);
             setParts(level, layout, state);
         }
+    }
+
+    private static Layout placementLayout(BlockPos pos, Direction facing, BlockState state) {
+        var kind = FurnitureAppearance.Kind.DINING_TABLE;
+        if (kind.styles.get(state.getValue(kind.style)).equals("bistro_round")) {
+            return new Layout(pos, facing, 1, 1);
+        }
+        return new Layout(pos, facing, DEFAULT_LENGTH, DEFAULT_WIDTH);
     }
 
     private static boolean canAdd(Level level, BlockPos pos, Player player) {

@@ -256,6 +256,10 @@ final class FurnitureAppearance {
         int style = base.getValue(kind.style);
         if (kind.block() instanceof FestiveDecoration decoration) {
             style = decoration.styleIndex(style);
+        } else if (kind.block() instanceof ShopFixture fixture) {
+            style = fixture.styleIndex(style);
+        } else if (kind.block() instanceof ModernLamp lamp) {
+            style = lamp.styleIndex(style);
         }
         ServerPlayNetworking.send(player, new Open(pos, kind.ordinal(), style, base.getValue(COLOR).ordinal(),
             firstDimension, secondDimension));
@@ -574,7 +578,8 @@ final class FurnitureAppearance {
         SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false),
         WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true),
         ${festiveKinds},
-        DECORATION_CABINET("decoration_cabinet", () -> DecorationCabinet.BLOCK, List.of(${decorationCabinetStyles}), false);
+        DECORATION_CABINET("decoration_cabinet", () -> DecorationCabinet.BLOCK, List.of(${decorationCabinetStyles}), false),
+        ${shopKinds};
 
         final String id;
         private final Supplier<Block> block;

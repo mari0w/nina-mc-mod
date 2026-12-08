@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "nina_mc_mod.shop_display.label_cleared": "Price label cleared",
+    "nina_mc_mod.shop_display.label_set": "Price label updated",
+    "nina_mc_mod.shop_display.inventory_full": "Make room in your inventory first",
+    "nina_mc_mod.shop_display.slot_occupied": "Use an empty hand to take the display item"
+  },
+  "zh_cn": {
+    "nina_mc_mod.shop_display.label_cleared": "已清除价签",
+    "nina_mc_mod.shop_display.label_set": "已更新价签",
+    "nina_mc_mod.shop_display.inventory_full": "背包已满",
+    "nina_mc_mod.shop_display.slot_occupied": "请先空手右键取走陈列品"
+  }
+}

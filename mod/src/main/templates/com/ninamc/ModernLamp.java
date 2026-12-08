@@ -44,7 +44,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 class ModernLamp extends HorizontalDirectionalBlock {
-    static final IntegerProperty STYLE = IntegerProperty.create("style", 0, 2);
+    static final IntegerProperty STYLE = IntegerProperty.create("style", 0, ${modernLampMaxStyle});
     private static final IntegerProperty PART = IntegerProperty.create("part", 0, 2);
     private static final int UPDATE_PART = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;
 
@@ -69,7 +69,7 @@ class ModernLamp extends HorizontalDirectionalBlock {
         var properties = Properties.of().setId(key).strength(0.55F).noOcclusion().sound(SoundType.METAL)
             .pushReaction(PushReaction.${christmasTreePushReaction})
             .lightLevel(state -> state.getValue(BlockStateProperties.LIT)
-                && part(state) == shapes.get(state.getValue(STYLE)).size() - 1 ? light : 0);
+                && part(state) == styleParts(shapes, state).size() - 1 ? light : 0);
         var block = shapes.stream().anyMatch(style -> style.size() > 1)
             ? new TallLamp(properties, ceiling, light, shapes) : new ModernLamp(properties, ceiling, light, shapes);
         return Registry.register(BuiltInRegistries.BLOCK, key, block);
@@ -98,7 +98,20 @@ class ModernLamp extends HorizontalDirectionalBlock {
     }
 
     private int partCount(BlockState state) {
-        return shapes.get(state.getValue(STYLE)).size();
+        return styleParts(shapes, state).size();
+    }
+
+    private static List<Map<Direction, VoxelShape>> styleParts(List<List<Map<Direction, VoxelShape>>> shapes,
+                                                               BlockState state) {
+        return shapes.get(validStyle(state.getValue(STYLE), shapes.size()));
+    }
+
+    int styleIndex(int style) {
+        return validStyle(style, shapes.size());
+    }
+
+    private static int validStyle(int style, int count) {
+        return style < count ? style : 0;
     }
 
     private BlockPos partPos(BlockPos root, int index) {
@@ -117,6 +130,7 @@ class ModernLamp extends HorizontalDirectionalBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         var state = FurnitureAppearance.placementAppearance(defaultBlockState(), context)
             .setValue(FACING, context.getHorizontalDirection().getOpposite());
+        state = state.setValue(STYLE, styleIndex(state.getValue(STYLE)));
         return hasSpace(context.getLevel(), context.getClickedPos(), context.getPlayer(), state, 1) ? state : null;
     }
 
@@ -138,7 +152,7 @@ class ModernLamp extends HorizontalDirectionalBlock {
             return;
         }
         // A block-state component from commands may contain a part index. The clicked cell is always the root.
-        var base = state.trySetValue(PART, 0);
+        var base = state.trySetValue(PART, 0).setValue(STYLE, styleIndex(state.getValue(STYLE)));
         if (base != state) {
             level.setBlock(root, base, UPDATE_PART);
         }
@@ -181,7 +195,7 @@ class ModernLamp extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        var parts = shapes.get(state.getValue(STYLE));
+        var parts = styleParts(shapes, state);
         int index = part(state);
         return index < parts.size() ? parts.get(index).get(state.getValue(FACING)) : Shapes.empty();
     }

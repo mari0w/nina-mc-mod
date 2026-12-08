@@ -74,6 +74,9 @@ public final class NinaClient implements ClientModInitializer {
         ClientPlatform.registerGarlandRenderer();
         ClientPlatform.registerChristmasTreeModels();
         ClientPlatform.registerFestiveTints();
+        ClientPlatform.registerShopFixtureTints();
+        ShopSignClient.register();
+        ShopDisplayClient.register();
         ClientPlatform.registerDecorationCabinetRendering();
         ClientPlatform.registerBabyBlanketRenderer();
         ClientPlatform.registerTelevisionVideo();

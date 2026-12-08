@@ -1,0 +1,153 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+def shopSource = file('src/main/furniture/shop')
+ext.shopFiles = fileTree(shopSource) { include '*.json' }
+def definitions = shopFiles.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
+    .collectMany { new JsonSlurper().parse(it) }
+assert definitions*.id.toSet().size() == definitions.size(): 'Duplicate shop item ID'
+ext.shopDesigns = definitions
+ext.shopMaxStyle = Math.max(1, (definitions.collect { it.variants.size() }.max() ?: 1) - 1)
+
+ext.shopJavaDefinitions = {
+    definitions.collect { design ->
+        def mount = design.mount.toUpperCase(Locale.ROOT)
+        def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
+        def variants = design.variants.collect { variant ->
+            def boxes = variant.outline ?: [[
+                *[0, 1, 2].collect { axis -> variant.boxes.collect { it[axis] }.min() },
+                *[3, 4, 5].collect { axis -> variant.boxes.collect { it[axis] }.max() }
+            ]]
+            def outlines = boxes.collect { "box(${it.join(', ')})" }
+            def shape = outlines.size() == 1 ? outlines.first() : "Shapes.or(${outlines.join(', ')})"
+            "new Variant(${shape}, ${variant.light ?: 0})"
+        }.join(', ')
+        "new Design(\"${design.id}\", Mount.${mount}, SoundType.${design.sound}, ${design.solid}, " +
+            "${design.fullCube == true}, ${design.surface == true}, Behavior.${behavior}, List.of(${variants}))"
+    }.join(',\n        ')
+}
+
+ext.shopJavaKinds = {
+    definitions.collect { design ->
+        def styles = design.variants.collect { "\"${it.id}\"" }.join(', ')
+        "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", () -> ShopFixture.block(\"${design.id}\"), List.of(${styles}), ShopFixture.STYLE)"
+    }.join(',\n        ')
+}
+
+ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJson, Closure select ->
+    def facings = ['north', 'east', 'south', 'west']
+    definitions.each { design ->
+        def states = [:]
+        def styles = []
+        boolean switchable = design.behavior == 'lamp'
+        design.variants.eachWithIndex { variant, index ->
+            def modelName = "block/shop/${design.id}/${variant.id}"
+            def model = [
+                textures: [particle: "#${variant.boxes.first()[6]}"] + design.textures + (variant.textures ?: [:]),
+                elements: variant.boxes.collect { box ->
+                    def (x, y, z, right, top, back, material, boxOptions) = box
+                    def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
+                        north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
+                        west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
+                    def sides = boxOptions?.faces ?: uv.keySet()
+                    def part = [from: [x, y, z], to: [right, top, back], faces: sides.collectEntries { side ->
+                        def face = [texture: "#${material}", uv: boxOptions?.uv ?: uv[side]]
+                        if (design.tint?.contains(material)) {
+                            face.tintindex = 0
+                        }
+                        [(side): face]
+                    }]
+                    if (boxOptions?.lightEmission) {
+                        part.light_emission = boxOptions.lightEmission
+                    }
+                    if (boxOptions?.rotation) {
+                        part.rotation = boxOptions.rotation
+                    }
+                    part
+                }
+            ]
+            writeJson("models/${modelName}", model)
+            if (switchable) {
+                def off = model + [elements: model.elements.collect { element ->
+                    if (!element.containsKey('light_emission')) {
+                        return element
+                    }
+                    def dark = new LinkedHashMap(element)
+                    dark.remove('light_emission')
+                    dark
+                }]
+                writeJson("models/${modelName}_off", off)
+            }
+            facings.eachWithIndex { facing, turn ->
+                def indices = [index]
+                if (index == 0 && design.variants.size() <= shopMaxStyle) {
+                    indices.addAll(design.variants.size()..shopMaxStyle)
+                }
+                indices.each { style ->
+                    [true, false].each { lit ->
+                        def resolved = switchable && !lit ? "${modelName}_off" : modelName
+                        states["facing=${facing},style=${style},lit=${lit}".toString()] =
+                            [model: "nina_mc_mod:${resolved}", y: turn * 90]
+                    }
+                }
+            }
+            def icon = "item/shop/${design.id}/${variant.id}"
+            def spans = [0, 1, 2].collect { axis ->
+                [variant.boxes.collect { it[axis] }.min(), variant.boxes.collect { it[axis + 3] }.max()]
+            }
+            def offset = spans.collect { low, high -> 8 - (low + high) / 2 }
+            def flat = spans[1][1] - spans[1][0] <= 1
+            def scale = variant.iconScale ?: 0.86
+            def centered = model.elements.collect { element ->
+                def transform = { List pos -> [0, 1, 2].collect { axis -> pos[axis] + offset[axis] } }
+                def shifted = element + [from: transform(element.from), to: transform(element.to)]
+                if (element.rotation?.origin) {
+                    shifted.rotation = element.rotation + [origin: transform(element.rotation.origin)]
+                }
+                shifted
+            }
+            writeJson("models/${icon}", [parent: 'minecraft:block/block', textures: model.textures, elements: centered,
+                display: [gui: [rotation: flat ? [57, 0, 0] : [21, 207, 0], scale: [scale, scale, scale]]]])
+            def colors = palettes.collect { palette ->
+                def rgb = palette.id == 'original' ? 0xffffff : Integer.parseInt(palette.rgb, 16)
+                [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}",
+                    tints: [[type: 'minecraft:constant', value: (int) (0xff000000 | rgb)]]]]
+            }
+            styles.add([when: index.toString(), model: select('color', colors, colors.first().model)])
+        }
+        writeJson("blockstates/${design.id}", [variants: states])
+        writeJson("items/${design.id}", [model: select('style', styles, styles.first().model)])
+
+        def name = "nina_mc_mod:${design.id}"
+        def modifiers = [[type: 'minecraft:copy_state', block: name, properties: ['style', 'color']]]
+        if (design.behavior == 'sign') {
+            modifiers.add([type: 'minecraft:copy_components', source: 'block_entity', include: ['nina_mc_mod:shop_sign_text']])
+        }
+        def drop = [type: 'minecraft:block', pools: [[rolls: 1, condition: [type: 'minecraft:survives_explosion'],
+            entries: [[type: 'minecraft:item', name: name, modifier: modifiers]]]]]
+        def loot = new File(resourceRoot, "data/nina_mc_mod/loot_table/blocks/${design.id}.json")
+        loot.parentFile.mkdirs()
+        loot.setText(JsonOutput.toJson(drop) + '\n', 'UTF-8')
+    }
+}
+
+ext.addShopTranslations = { File resourceRoot ->
+    def scripts = shopFiles.files.findAll { it.name.endsWith('-lang.json') }.sort { it.name }
+        .collect { new JsonSlurper().parse(it) }
+    [en_us: 'en', zh_cn: 'zh'].each { locale, language ->
+        def path = new File(resourceRoot, "assets/nina_mc_mod/lang/${locale}.json")
+        def text = path.getText('UTF-8').trim()
+        def additional = [:]
+        definitions.each { design ->
+            additional["block.nina_mc_mod.${design.id}".toString()] = design[language]
+            design.variants.each { variant ->
+                additional["nina_mc_mod.furniture.${design.id}.${variant.id}".toString()] = variant[language]
+            }
+        }
+        scripts.each { additional.putAll(it[locale] ?: [:]) }
+        if (!additional.isEmpty()) {
+            def lines = additional.collect { key, value -> "  ${JsonOutput.toJson(key)}: ${JsonOutput.toJson(value)}" }
+            path.setText(text[0..-2].trim() + ',\n' + lines.join(',\n') + '\n}\n', 'UTF-8')
+        }
+    }
+}

@@ -1,0 +1,235 @@
+package com.ninamc;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+class ShopFixture extends HorizontalDirectionalBlock {
+    static final IntegerProperty STYLE = IntegerProperty.create("style", 0, ${shopMaxStyle});
+    private static final List<Design> DESIGNS = List.of(${shopDefinitions});
+    private static final Map<String, ShopFixture> BLOCKS = new LinkedHashMap<>();
+    private final Design design;
+
+    ShopFixture(Properties properties, Design design) {
+        super(properties);
+        this.design = design;
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
+            .setValue(STYLE, 0).setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL)
+            .setValue(BlockStateProperties.LIT, true));
+    }
+
+    static void register() {
+        var furnishings = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("functional_blocks"));
+        var materials = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("building_blocks"));
+        for (var design : DESIGNS) {
+            var key = ResourceKey.create(Registries.BLOCK, Platform.id(design.id));
+            var properties = Properties.of().setId(key).strength(1.0F).sound(design.sound)
+                .pushReaction(PushReaction.${christmasTreePushReaction})
+                .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? design.variant(state.getValue(STYLE)).light : 0);
+            if (!design.fullCube) {
+                properties.noOcclusion();
+            }
+            if (!design.solid) {
+                properties.noCollision();
+            }
+            var block = switch (design.behavior) {
+                case SIGN -> new ShopSign(properties, design);
+                case DISPLAY -> new ShopDisplay(properties, design);
+                default -> new ShopFixture(properties, design);
+            };
+            Registry.register(BuiltInRegistries.BLOCK, key, block);
+            BLOCKS.put(design.id, block);
+            var itemKey = ResourceKey.create(Registries.ITEM, Platform.id(design.id));
+            var item = Registry.register(BuiltInRegistries.ITEM, itemKey,
+                new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+            item.registerBlocks(Item.BY_BLOCK, item);
+            CreativeModeTabEvents.modifyOutputEvent(design.fullCube ? materials : furnishings)
+                .register(output -> output.accept(item));
+        }
+    }
+
+    static ShopFixture block(String id) {
+        return BLOCKS.get(id);
+    }
+
+    static Block[] blocks() {
+        return BLOCKS.values().toArray(Block[]::new);
+    }
+
+    final String fixtureId() {
+        return design.id;
+    }
+
+    static int tint(BlockState state) {
+        var palette = state.getValue(FurnitureAppearance.COLOR);
+        return palette == FurnitureAppearance.Palette.ORIGINAL ? 0xffffffff : 0xff000000 | palette.rgb;
+    }
+
+    final int styleIndex(int index) {
+        return design.styleIndex(index);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, STYLE, FurnitureAppearance.COLOR, BlockStateProperties.LIT);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        var face = context.getClickedFace();
+        var facing = context.getHorizontalDirection().getOpposite();
+        switch (design.mount) {
+            case WALL -> {
+                if (!face.getAxis().isHorizontal()) {
+                    return null;
+                }
+                facing = face;
+            }
+            case CEILING -> {
+                if (face != Direction.DOWN) {
+                    return null;
+                }
+            }
+            case FLOOR_OR_WALL -> {
+                if (face.getAxis().isHorizontal()) {
+                    facing = face;
+                }
+            }
+            default -> { }
+        }
+        var state = defaultBlockState().setValue(FACING, facing);
+        return canSurvive(state, context.getLevel(), context.getClickedPos()) ? state : null;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        var facing = state.getValue(FACING);
+        return switch (design.mount) {
+            case FREE -> true;
+            case WALL -> supported(level, pos, facing);
+            case CEILING -> supported(level, pos, Direction.DOWN);
+            case FLOOR, SURFACE -> supported(level, pos, Direction.UP);
+            case FLOOR_OR_WALL -> supported(level, pos, Direction.UP) || supported(level, pos, facing);
+        };
+    }
+
+    private static boolean supported(LevelReader level, BlockPos pos, Direction face) {
+        var support = pos.relative(face.getOpposite());
+        var state = level.getBlockState(support);
+        return state.isFaceSturdy(level, support, face, SupportType.CENTER)
+            || face == Direction.UP && state.getBlock() instanceof ShopFixture fixture && fixture.design.surface;
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction direction, BlockPos neighbor, BlockState neighborState, RandomSource random) {
+        return canSurvive(state, level, pos)
+            ? super.updateShape(state, level, ticks, pos, direction, neighbor, neighborState, random)
+            : Blocks.AIR.defaultBlockState();
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isSpectator() || player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        return switch (design.behavior) {
+            case BELL -> {
+                level.playSound(player, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.65F);
+                yield InteractionResult.SUCCESS;
+            }
+            case LAMP -> {
+                if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
+                    world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
+                }
+                yield InteractionResult.SUCCESS;
+            }
+            default -> InteractionResult.PASS;
+        };
+    }
+
+    @Override
+    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+        var stack = new ItemStack(this);
+        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY
+            .with(STYLE, styleIndex(state.getValue(STYLE))).with(FurnitureAppearance.COLOR, state));
+        return stack;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return design.variant(state.getValue(STYLE)).shapes.get(state.getValue(FACING));
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return rotate(state, mirror.getRotation(state.getValue(FACING)));
+    }
+
+    ${shopFixtureCodec}
+
+    enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
+
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, LAMP }
+
+    record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
+                  Behavior behavior, List<Variant> variants) {
+        int styleIndex(int index) {
+            return index >= 0 && index < variants.size() ? index : 0;
+        }
+
+        Variant variant(int index) {
+            return variants.get(styleIndex(index));
+        }
+    }
+
+    record Variant(Map<Direction, VoxelShape> shapes, int light) {
+        Variant(VoxelShape outline, int light) {
+            this(Shapes.rotateHorizontal(outline), light);
+        }
+    }
+}

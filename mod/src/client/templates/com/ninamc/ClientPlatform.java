@@ -34,6 +34,10 @@ final class ClientPlatform {
         ${festiveTints}
     }
 
+    static void registerShopFixtureTints() {
+        ${shopFixtureTints}
+    }
+
     static void registerDecorationCabinetRendering() {
         ${decorationCabinetRendering}
     }

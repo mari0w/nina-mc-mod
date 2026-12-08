@@ -89,6 +89,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         floorLampStyles: furnitureStyles('floor_lamp'),
         tableLampStyles: furnitureStyles('table_lamp'),
         modernLampDefinitions: modernLampDefinitions,
+        modernLampMaxStyle: modernLampMaxStyle,
         lampCreativeTab: sdlInput ? '''
         net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents.modifyOutputEvent(
             ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("functional_blocks")))
@@ -160,6 +161,26 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
 ''' : '''
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
             (state, world, pos, tint) -> FestiveDecoration.tint(state), FestiveDecoration.blocks());
+''',
+        shopKinds: shopJavaKinds(),
+        shopDefinitions: shopJavaDefinitions(),
+        shopMaxStyle: shopMaxStyle,
+        shopFixtureCodec: sdlInput ? '' : '''
+        @Override
+        protected com.mojang.serialization.MapCodec<? extends HorizontalDirectionalBlock> codec() {
+            return simpleCodec(properties -> new ShopFixture(properties, design));
+        }
+''',
+        shopFixtureTints: sdlInput ? '''
+        net.fabricmc.fabric.api.client.rendering.v1.BlockColorRegistry.register(
+            java.util.List.of(ShopFixture::tint), ShopFixture.blocks());
+''' : '''
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
+            (state, world, pos, tint) -> ShopFixture.tint(state), ShopFixture.blocks());
+        for (var block : ShopFixture.blocks()) {
+            net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(block,
+                net.minecraft.client.renderer.RenderType.cutout());
+        }
 ''',
         decorationCabinetStyles: furnitureStyles('decoration_cabinet'),
         decorationCabinetCodecField: sdlInput ? '' :

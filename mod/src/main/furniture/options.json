@@ -208,7 +208,7 @@
       "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
     },
     "ceiling_lamp": {
-      "styles": ["disc", "panel", "bar"]
+      "styles": ["disc", "panel", "bar", "shop_track_direct", "shop_track_wash"]
     },
     "pendant_lamp": {
       "styles": ["cone", "globe", "cage"]
@@ -220,7 +220,7 @@
       "styles": ["linen", "mushroom", "task"]
     },
     "dining_table": {
-      "styles": ["oak", "graphite", "stone", "walnut"],
+      "styles": ["oak", "graphite", "stone", "walnut", "bistro_round"],
       "tints": {
         "oak": ["dining/oak", 0],
         "oak_edge": ["dining/oak_edge", -15],
@@ -232,7 +232,8 @@
       }
     },
     "dining_stool": {
-      "styles": ["oak", "graphite", "stone", "walnut", "oak_slatted", "graphite_sled", "cream_upholstered", "walnut_lowback"],
+      "styles": ["oak", "graphite", "stone", "walnut", "oak_slatted", "graphite_sled", "cream_upholstered", "walnut_lowback",
+        "bistro_metal", "bistro_cane", "bistro_bench"],
       "tints": {
         "oak": ["dining/oak", 0],
         "oak_edge": ["dining/oak_edge", -15],

@@ -1,0 +1,209 @@
+package com.ninamc;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+
+final class ShopSignClient {
+    private ShopSignClient() {
+    }
+
+    static void register() {
+        BlockEntityRendererRegistry.register(ShopSign.TYPE, Renderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(ShopSign.Open.TYPE, (message, context) ->
+            ClientPlatform.setScreen(context.client(), new EditScreen(message)));
+    }
+
+    private static Component text(String key) {
+        return Component.translatable(ShopSign.UI + key);
+    }
+
+    private static final class EditScreen extends Screen {
+        private static final int MAX_WIDTH = 236;
+        private final ShopSign.Open session;
+        private String first;
+        private String second;
+        private boolean open;
+        private int top;
+
+        EditScreen(ShopSign.Open session) {
+            super(text(session.chalkboard() ? "edit_board" : "edit_sign"));
+            this.session = session;
+            first = session.first();
+            second = session.second();
+            open = session.open();
+        }
+
+        @Override
+        protected void init() {
+            int fieldWidth = Math.min(MAX_WIDTH, width - 20);
+            int left = (width - fieldWidth) / 2;
+            top = (height - (session.chalkboard() ? 138 : 112)) / 2;
+
+            Component firstLabel = text(session.chalkboard() ? "menu_name" : "store_name");
+            var firstLine = new EditBox(font, left, top + 25, fieldWidth, 20, firstLabel);
+            firstLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
+            firstLine.setValue(first);
+            firstLine.setHint(firstLabel);
+            firstLine.setResponder(value -> first = value);
+            addRenderableWidget(firstLine);
+
+            Component secondLabel = text(session.chalkboard() ? "menu_details" : "second_line");
+            var secondLine = new EditBox(font, left, top + 51, fieldWidth, 20, secondLabel);
+            secondLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
+            secondLine.setValue(second);
+            secondLine.setHint(secondLabel);
+            secondLine.setResponder(value -> second = value);
+            addRenderableWidget(secondLine);
+
+            int footer = top + 81;
+            if (session.chalkboard()) {
+                addRenderableWidget(CycleButton.booleanBuilder(text("open"), text("closed"), open)
+                    .create(left, footer, fieldWidth, 20, text("status"), (button, value) -> open = value));
+                footer += 26;
+            }
+            int buttonWidth = (fieldWidth - 8) / 2;
+            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> save())
+                .bounds(left, footer, buttonWidth, 20).build());
+            addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
+                .bounds(left + buttonWidth + 8, footer, buttonWidth, 20).build());
+            setInitialFocus(firstLine);
+        }
+
+        @Override
+        public boolean isPauseScreen() {
+            return false;
+        }
+
+        @Override
+        public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+            super.extractBackground(graphics, mouseX, mouseY, delta);
+            graphics.centeredText(font, getTitle(), width / 2, top + 7, 0xffffffff);
+        }
+
+        private void save() {
+            if (ClientPlayNetworking.canSend(ShopSign.Apply.TYPE)) {
+                ClientPlayNetworking.send(new ShopSign.Apply(session.token(), first, second, open));
+            }
+            onClose();
+        }
+    }
+
+    private static final class RenderState extends BlockEntityRenderState {
+        Direction facing;
+        Face face;
+        String first;
+        String second;
+        boolean nameless;
+        boolean open;
+        boolean lit;
+    }
+
+    private enum Face {
+        WALL, PROJECTING, CHALKBOARD
+    }
+
+    private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
+        private static final int SIGN_PAINT = 0xffffefcc;
+        private static final int CHALK = 0xfff6edce;
+        private final Font font;
+
+        Renderer(BlockEntityRendererProvider.Context context) {
+            font = context.font();
+        }
+
+        @Override
+        public RenderState createRenderState() {
+            return new RenderState();
+        }
+
+        @Override
+        public void extractRenderState(ShopSign.Text sign, RenderState target, float partialTick, Vec3 camera,
+                                       ModelFeatureRenderer.CrumblingOverlay overlay) {
+            BlockEntityRenderer.super.extractRenderState(sign, target, partialTick, camera, overlay);
+            var state = sign.getBlockState();
+            var content = sign.content();
+            boolean filterText = Minecraft.getInstance().isTextFilteringEnabled();
+            target.facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+            target.face = state.is(ShopFixture.block(ShopSign.CHALKBOARD)) ? Face.CHALKBOARD
+                : state.is(ShopFixture.block(ShopSign.PROJECTING)) ? Face.PROJECTING : Face.WALL;
+            target.first = content.first(filterText);
+            target.second = content.second(filterText);
+            target.nameless = content.rawFirst().isEmpty() && content.rawSecond().isEmpty();
+            target.open = content.open();
+            target.lit = state.getLightEmission() > 0;
+        }
+
+        @Override
+        public void submit(RenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            pose.pushPose();
+            pose.translate(0.5f, 0, 0.5f);
+            pose.rotateDegrees(Axis.YP, 180f - state.facing.toYRot());
+            pose.translate(-0.5f, 0, -0.5f);
+            int packedLight = state.lit ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
+            if (state.face == Face.CHALKBOARD) {
+                Component heading = state.nameless ? text("default_menu") : Component.literal(state.first);
+                draw(pose, collector, heading, 8, 11.05f, 4.55f, 180, 9.6f, 1.96f, CHALK, packedLight);
+                draw(pose, collector, Component.literal(state.second), 8, 8.12f, 4.55f, 180, 9.6f, 1.65f, CHALK, packedLight);
+                draw(pose, collector, text(state.open ? "open" : "closed"), 8, 4.78f, 4.55f, 180, 9.8f, 1.7f,
+                    state.open ? 0xffafdca3 : 0xfff1ab95, packedLight);
+            } else {
+                Component first = state.nameless ? text("default_title") : Component.literal(state.first);
+                Component second = Component.literal(state.second);
+                boolean twoLines = !second.getString().isEmpty();
+                if (state.face == Face.PROJECTING) {
+                    float y = twoLines ? 9.55f : 8.45f;
+                    draw(pose, collector, first, 7.1f, y, 7.3f, -90, 7.3f, 1.92f, SIGN_PAINT, packedLight);
+                    draw(pose, collector, first, 8.9f, y, 7.3f, 90, 7.3f, 1.92f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, 7.1f, 6.8f, 7.3f, -90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
+                        draw(pose, collector, second, 8.9f, 6.8f, 7.3f, 90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
+                    }
+                } else {
+                    draw(pose, collector, first, 8, twoLines ? 9.6f : 8.4f, 12.13f, 180, 12.15f, 2.65f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, 8, 6.72f, 12.13f, 180, 12.15f, 1.75f, SIGN_PAINT, packedLight);
+                    }
+                }
+            }
+            pose.popPose();
+        }
+
+        private void draw(PoseStack pose, SubmitNodeCollector collector, Component line, float x, float y, float z,
+                          float angle, float maxWidth, float maxHeight, int color, int light) {
+            var letters = line.getVisualOrderText();
+            int width = font.width(letters);
+            if (width == 0) {
+                return;
+            }
+            float scale = Math.min(maxWidth / width, maxHeight / font.lineHeight) / 16f;
+            pose.pushPose();
+            pose.translate(x / 16f, y / 16f, z / 16f);
+            pose.rotateDegrees(Axis.YP, angle);
+            pose.scale(scale, -scale, scale);
+            collector.submitText(pose, -width / 2f, -font.lineHeight / 2f, letters, false,
+                Font.DisplayMode.POLYGON_OFFSET, light, color, 0, 0);
+            pose.popPose();
+        }
+    }
+}

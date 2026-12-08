@@ -13,6 +13,9 @@ ext.diningTableParts = dining.tableEdges.collectMany { length ->
 // North-facing tables extend along +X for length and +Z for width.
 def tableCell = { String style, String along, String across ->
     def design = dining.dining_table[style]
+    if (along == 'single' && across == 'single' && design.single != null) {
+        return design.single.collect { it + [[]] }
+    }
     boolean left = along in ['start', 'single']
     boolean right = along in ['end', 'single']
     boolean front = across in ['start', 'single']
@@ -70,7 +73,7 @@ ext.diningShapes = { String kind, List<String> styles ->
     }.join(',\n        ')
 }
 
-def toModel = { List boxes, boolean item, boolean table ->
+def toModel = { List boxes, boolean item, boolean table, boolean compact = false ->
     def materials = boxes.collect { it[6] }.unique()
     def textures = materials.collectEntries { [(it): "nina_mc_mod:block/dining/${it}".toString()] }
     textures.particle = textures[materials.first()]
@@ -87,7 +90,7 @@ def toModel = { List boxes, boolean item, boolean table ->
             [(face): [texture: "#${material}".toString(), uv: coords]]
         }
         def point = { x, y, z ->
-            item && table ? [8 + (x - dining.defaultLength * 8) * 0.32, 8 + (y - 8) * 0.32,
+            item && table && !compact ? [8 + (x - dining.defaultLength * 8) * 0.32, 8 + (y - 8) * 0.32,
                 8 + (z - dining.defaultWidth * 8) * 0.32] : [x, y, z]
         }
         [from: point(x1, y1, z1), to: point(x2, y2, z2), faces: faces]
@@ -95,7 +98,7 @@ def toModel = { List boxes, boolean item, boolean table ->
     def model = [textures: textures, elements: elements]
     if (item) {
         boolean backrest = !table && boxes.any { it[4] > dining.seatHeight }
-        def scale = table ? 0.63 : backrest ? 0.82 : 1.0
+        def scale = table ? (compact ? 0.85 : 0.63) : backrest ? 0.82 : 1.0
         model.display = [gui: [rotation: [28, 45, 0], translation: [0, table || backrest ? 0 : 2.7, 0],
             scale: [scale, scale, scale]], ground: [translation: [0, 2, 0], scale: [0.3, 0.3, 0.3]],
             fixed: [scale: [0.5, 0.5, 0.5]],
@@ -112,6 +115,9 @@ ext.diningBlockModel = { String kind, String style, List<String> part ->
 ext.diningItemModel = { String kind, String style ->
     if (kind == 'dining_stool') {
         return toModel(stoolBoxes(style), true, false)
+    }
+    if (dining.dining_table[style].single != null) {
+        return toModel(tableCell(style, 'single', 'single'), true, true, true)
     }
     def boxes = (0..<dining.defaultLength).collectMany { int along ->
         (0..<dining.defaultWidth).collectMany { int across ->
