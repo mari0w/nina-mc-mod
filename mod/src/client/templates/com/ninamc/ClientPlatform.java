@@ -5,12 +5,9 @@ import com.mojang.blaze3d.platform.Window;
 import com.ninamc.mixin.NinaContainerScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.world.inventory.${containerClickType};
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.lighting.LightEngine;
 ${keyEventImport}
 ${menuMouseImports}
 
@@ -24,10 +21,6 @@ final class ClientPlatform {
 
     static void setScreen(Minecraft client, Screen screen) {
         ${setScreen};
-    }
-
-    static void actionBar(Minecraft client, Component message) {
-        ${actionBar};
     }
 
     static void registerFestiveTints() {
@@ -62,12 +55,12 @@ final class ClientPlatform {
         ${showerClientParticles}
     }
 
-    static void registerWaystoneRendering() {
-        ${waystoneRenderLayer}
+    static ParticleOptions showerParticle() {
+        return ${showerWaterParticle};
     }
 
-    static int lightDampening(BlockState from, BlockState to, Direction direction) {
-        return Math.max(1, LightEngine.${lightDampeningInto}(from, to, direction, to.${lightDampening}()));
+    static void registerWaystoneRendering() {
+        ${waystoneRenderLayer}
     }
 
     static boolean isKeyDown(Minecraft client, int keyCode) {

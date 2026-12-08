@@ -73,7 +73,7 @@ public record GamepadControls(boolean enabled, boolean rumbleEnabled, Map<Action
         SPRINT("LEFT_THUMB"), SNEAK("RIGHT_THUMB"), PREVIOUS_SLOT("LEFT_BUMPER"), NEXT_SLOT("RIGHT_BUMPER"),
         SWAP_HANDS("X"), DROP("DPAD_DOWN", "B"), PAUSE("START"), PICK_BLOCK("DPAD_LEFT"),
         CHAT("DPAD_UP", "DPAD_RIGHT"), PERSPECTIVE("BACK", "DPAD_UP+Y"),
-        TOGGLE_LIGHT_LEVELS("B+DPAD_RIGHT"), CUSTOMIZE_FURNITURE("DPAD_RIGHT");
+        CUSTOMIZE_FURNITURE("DPAD_RIGHT");
 
         private final String standard;
         private final String legacy;

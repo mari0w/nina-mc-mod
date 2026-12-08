@@ -1,8 +1,6 @@
 package com.ninamc.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ninamc.core.InputState.Actions;
 import org.junit.jupiter.api.Test;
@@ -45,15 +43,4 @@ final class InputStateTest {
         assertEquals(new Actions(null, false), input.update(false, false, null, true));
     }
 
-    @Test
-    void togglesLightLevelsOnlyOnNewInputWhilePlaying() {
-        var input = new InputState();
-        assertFalse(input.updateLightToggle(true, false, false));
-        assertFalse(input.updateLightToggle(true, false, true));
-        assertFalse(input.updateLightToggle(false, false, true));
-        assertTrue(input.updateLightToggle(true, false, true));
-        assertFalse(input.updateLightToggle(true, false, true));
-        assertFalse(input.updateLightToggle(false, true, false));
-        assertTrue(input.updateLightToggle(false, true, true));
-    }
 }

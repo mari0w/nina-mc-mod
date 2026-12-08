@@ -68,19 +68,16 @@ final class SettingsFileTest {
     }
 
     @Test
-    void defaultsTheLightOverlayOffAndPersistsItsToggleAndKey() throws IOException {
+    void loadsExistingSettingsWithRetiredLightingOptions() throws IOException {
         Path file = directory.resolve("nina-mc-mod.properties");
-        Files.writeString(file, "minimapEnabled=false\n");
+        Files.writeString(file, "minimapEnabled=false\nlightLevelsEnabled=true\nlightLevelsKey=key.keyboard.f6\n"
+            + "gamepad.toggle_light_levels=B+DPAD_RIGHT\n");
         Settings existing = SettingsFile.load(file);
-        assertFalse(existing.lightLevelsEnabled());
-        assertEquals("key.keyboard.f7", existing.lightLevelsKey());
-
-        var values = existing.toProperties();
-        values.setProperty("lightLevelsKey", "key.keyboard.f6");
-        SettingsFile.save(file, Settings.from(values).withLightLevelsEnabled(true));
-        Settings updated = SettingsFile.load(file);
-        assertTrue(updated.lightLevelsEnabled());
-        assertFalse(updated.minimapEnabled());
-        assertEquals("key.keyboard.f6", updated.lightLevelsKey());
+        assertFalse(existing.minimapEnabled());
+        SettingsFile.save(file, existing);
+        assertEquals(existing, SettingsFile.load(file));
+        var saved = Files.readString(file);
+        assertFalse(saved.contains("lightLevels"));
+        assertFalse(saved.contains("toggle_light_levels"));
     }
 }

@@ -42,7 +42,7 @@ final class NinaController {
     private int scrollDirection;
     private long frameTime;
 
-    boolean tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
+    void tick(Minecraft client, Settings settings, GamepadInput input, boolean sortingInventory) {
         Screen screen = ClientPlatform.screen(client);
         var controls = settings.gamepadControls();
         held.clear();
@@ -68,15 +68,13 @@ final class NinaController {
             storageShouldersConsumed = shoulderHeld(input.buttons());
             storageDirection = 0;
             storageDirectionTicks = 0;
-            return false;
+            return;
         }
 
         var buttons = input.buttons();
         var pressed = EnumSet.noneOf(GamepadButton.class);
         pressed.addAll(buttons);
         pressed.removeAll(previousButtons);
-        boolean lightToggle = controls.down(Action.TOGGLE_LIGHT_LEVELS, buttons)
-            && !controls.down(Action.TOGGLE_LIGHT_LEVELS, previousButtons);
         boolean sneakPressed = !resetSneak && controls.down(Action.SNEAK, buttons)
             && !controls.down(Action.SNEAK, previousButtons);
         var before = previousButtons;
@@ -85,7 +83,7 @@ final class NinaController {
             pressed.removeAll(settings.sortGamepad().buttons());
         }
         if (screen instanceof StorageScreen storage && storageShortcut(storage, settings, before, buttons, pressed)) {
-            return false;
+            return;
         }
         if (screen != null) {
             menu(client, screen, pressed);
@@ -94,9 +92,7 @@ final class NinaController {
                 sneaking = !sneaking;
             }
             gameplay(client, settings);
-            return lightToggle;
         }
-        return false;
     }
 
     private boolean storageShortcut(StorageScreen storage, Settings settings, Set<GamepadButton> before,

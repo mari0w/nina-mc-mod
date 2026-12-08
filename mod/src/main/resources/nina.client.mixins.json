@@ -21,7 +21,7 @@
     "NinaContainerScreenAccessor",
     "NinaInventoryTrashMixin",
     "NinaShiftDragMixin",
-    "NinaTorchLightMixin",
+    "NinaClientBlockChangeMixin",
     "NinaPortraitStateMixin",
     "NinaRenderPipelinesAccessor",
     "NinaPortraitBlitMixin",
