@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "TDT",
+    "TTT"
+  ],
+  "key": {
+    "F": "minecraft:azalea",
+    "D": "minecraft:dirt",
+    "T": "minecraft:terracotta"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_planter",
+    "count": 1
+  }
+}

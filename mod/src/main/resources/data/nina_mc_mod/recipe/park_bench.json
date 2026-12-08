@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "SSS",
+    "F F"
+  ],
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs",
+    "F": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_bench",
+    "count": 1
+  }
+}

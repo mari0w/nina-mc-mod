@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "F F"
+  ],
+  "key": {
+    "L": "minecraft:stripped_spruce_log",
+    "F": "minecraft:spruce_fence"
+  },
+  "result": {
+    "id": "nina_mc_mod:park_balance_beam",
+    "count": 2
+  }
+}

@@ -68,7 +68,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
         var materials = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("building_blocks"));
         for (var design : DESIGNS) {
             var key = ResourceKey.create(Registries.BLOCK, Platform.id(design.id));
-            var styleProperty = design.behavior == Behavior.ASSEMBLY ? HospitalAssembly.STYLE : STYLE;
+            var styleProperty = design.assembled() ? HospitalAssembly.STYLE : STYLE;
             var properties = Properties.of().setId(key).strength(1.0F).sound(design.sound)
                 .pushReaction(PushReaction.${christmasTreePushReaction})
                 .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? design.variant(state.getValue(styleProperty)).light : 0);
@@ -81,7 +81,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
             var block = switch (design.behavior) {
                 case SIGN -> new ShopSign(properties, design);
                 case DISPLAY -> new ShopDisplay(properties, design);
-                case ASSEMBLY -> HospitalAssembly.create(properties, design);
+                case ASSEMBLY, FOUNTAIN -> HospitalAssembly.create(properties, design);
                 case XRAY -> new XrayViewer(properties, design);
                 default -> new ShopFixture(properties, design);
             };
@@ -111,6 +111,10 @@ class ShopFixture extends HorizontalDirectionalBlock {
     static int tint(BlockState state) {
         var palette = state.getValue(FurnitureAppearance.COLOR);
         return palette == FurnitureAppearance.Palette.ORIGINAL ? 0xffffffff : 0xff000000 | palette.rgb;
+    }
+
+    final boolean hasSeat() {
+        return design.behavior == Behavior.SEAT;
     }
 
     final int styleIndex(int index) {
@@ -220,6 +224,12 @@ class ShopFixture extends HorizontalDirectionalBlock {
                 }
                 yield InteractionResult.SUCCESS;
             }
+            case SEAT -> {
+                if (level instanceof ServerLevel world && player instanceof ServerPlayer rider && world.mayInteract(rider, pos)) {
+                    DiningSeat.sit(world, pos, state.getValue(FACING), rider, 0.5, 0.16);
+                }
+                yield InteractionResult.SUCCESS;
+            }
             case LAMP -> {
                 if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
                     world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
@@ -257,10 +267,14 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, ASSEMBLY, XRAY }
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {
+        boolean assembled() {
+            return behavior == Behavior.ASSEMBLY || behavior == Behavior.FOUNTAIN;
+        }
+
         int styleIndex(int index) {
             return index >= 0 && index < variants.size() ? index : 0;
         }

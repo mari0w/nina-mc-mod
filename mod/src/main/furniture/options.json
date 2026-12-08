@@ -312,6 +312,34 @@
       "styles": ["linen", "woven"],
       "originalSwatches": ["ADC2CD", "DEBB88"]
     },
+    "park_bench": {
+      "styles": ["slatted", "plank"],
+      "tintMaterials": ["wood"]
+    },
+    "park_fountain": {
+      "styles": ["tiered", "square_jet"],
+      "tintMaterials": ["base", "rim"]
+    },
+    "park_path_lamp": {
+      "styles": ["capped", "rectangular"],
+      "tintMaterials": ["post"]
+    },
+    "park_planter": {
+      "styles": ["flower_bed", "evergreen"],
+      "tintMaterials": ["body"]
+    },
+    "park_sandbox": {
+      "styles": ["timber", "color_blocks"],
+      "tintMaterials": ["rim"]
+    },
+    "park_balance_beam": {
+      "styles": ["split_log", "painted_plank"],
+      "tintMaterials": ["top"]
+    },
+    "park_paving": {
+      "styles": ["ashlar", "herringbone"],
+      "tintMaterials": ["top"]
+    },
     "playground_slide": {
       "styles": ["indoor", "garden"]
     },
