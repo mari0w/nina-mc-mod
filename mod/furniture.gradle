@@ -4,6 +4,8 @@ import groovy.json.JsonSlurper
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
+def modelFacesFile = file('src/main/furniture/model-faces.gradle')
+apply from: modelFacesFile
 apply from: 'src/main/furniture/curtain.gradle'
 def ctFilmModelFile = file('src/main/furniture/ct-film.gradle')
 apply from: ctFilmModelFile
@@ -296,6 +298,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
     inputs.dir(doctorColorMasks)
     inputs.file(decorationCabinetModelFile)
     inputs.file(shopModelFile)
+    inputs.file(modelFacesFile)
     inputs.files(shopFiles)
     outputs.dir(generated)
 

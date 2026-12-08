@@ -178,6 +178,6 @@ ext.kitchenCabinetModel = { String style, String type ->
         }
     }
 
-    [textures: textures, elements: elements,
-        display: [gui: [rotation: [25, 215, 0], translation: [0, 0, 0], scale: [.62, .62, .62]]]]
+    removeCoplanarFaces([textures: textures, elements: elements,
+        display: [gui: [rotation: [25, 215, 0], translation: [0, 0, 0], scale: [.62, .62, .62]]]])
 }
