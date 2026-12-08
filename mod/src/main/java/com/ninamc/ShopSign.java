@@ -99,8 +99,12 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     }
 
     static String hospitalStyle(BlockState state) {
-        var kind = FurnitureAppearance.Kind.of(state);
-        if (kind != FurnitureAppearance.Kind.SHOP_WALL_SIGN && kind != FurnitureAppearance.Kind.SHOP_CHALKBOARD) {
+        final FurnitureAppearance.Kind kind;
+        if (state.is(ShopFixture.block(WALL))) {
+            kind = FurnitureAppearance.Kind.SHOP_WALL_SIGN;
+        } else if (state.is(ShopFixture.block(CHALKBOARD))) {
+            kind = FurnitureAppearance.Kind.SHOP_CHALKBOARD;
+        } else {
             return "";
         }
         var block = (ShopFixture) state.getBlock();

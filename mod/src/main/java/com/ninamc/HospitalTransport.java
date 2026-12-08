@@ -55,6 +55,7 @@ public final class HospitalTransport extends Entity {
     private static final Design[] DESIGNS = Design.values();
     private static final double MAX_PUSH_DISTANCE_SQUARED = 9.0;
     private static final double PUSH_SPEED = 0.20;
+    private static final double WHEELCHAIR_SEAT_HEIGHT = 0.42;
     private ServerPlayer pusher;
 
     private HospitalTransport(EntityType<? extends HospitalTransport> type, Level level) {
@@ -158,7 +159,7 @@ public final class HospitalTransport extends Entity {
         if (hand != InteractionHand.MAIN_HAND || player.isSpectator() || !isAlive()) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer viewer && level().mayInteract(viewer, blockPosition())) {
+        if (player instanceof ServerPlayer viewer && canInteract(viewer)) {
             if (pusher == viewer) {
                 release();
                 tell(viewer, "released");
@@ -189,9 +190,18 @@ public final class HospitalTransport extends Entity {
         player.sendOverlayMessage(Component.translatable("nina_mc_mod.hospital_transport." + key));
     }
 
-    boolean canCustomize(ServerPlayer player) {
-        return pusher == null && isAlive() && player.isAlive() && !player.isSpectator() && player.level() == level()
+    private boolean canInteract(ServerPlayer player) {
+        return isAlive() && player.isAlive() && !player.isSpectator() && player.level() == level()
             && player.isWithinEntityInteractionRange(this, 0) && level().mayInteract(player, blockPosition());
+    }
+
+    boolean canCustomize(ServerPlayer player) {
+        return pusher == null && canInteract(player);
+    }
+
+    @Override
+    public ItemStack getPickResult() {
+        return appearanceStack();
     }
 
     @Override
@@ -201,7 +211,7 @@ public final class HospitalTransport extends Entity {
             if (isVehicle()) {
                 tell(player, "occupied");
             } else {
-                var stack = appearanceStack();
+                var stack = getPickResult();
                 player.getInventory().add(stack);
                 if (!stack.isEmpty()) {
                     spawnAtLocation(world, stack);
@@ -301,7 +311,7 @@ public final class HospitalTransport extends Entity {
             return level().noBlockCollision(player,
                 new AABB(bounds.minX, position.y + 0.52, bounds.minZ, bounds.maxX, position.y + 0.98, bounds.maxZ));
         }
-        return level().noBlockCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(position.add(0, 0.49, 0)));
+        return level().noBlockCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(position.add(0, WHEELCHAIR_SEAT_HEIGHT, 0)));
     }
 
     @Override
@@ -320,7 +330,7 @@ public final class HospitalTransport extends Entity {
         if (isStretcher()) {
             return position().add(passenger.getVehicleAttachmentPoint(this)).add(0, 0.56, 0);
         }
-        return position().add(0, 0.75, 0);
+        return position().add(0, WHEELCHAIR_SEAT_HEIGHT, 0);
     }
 
     @Override
