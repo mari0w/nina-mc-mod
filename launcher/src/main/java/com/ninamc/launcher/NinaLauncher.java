@@ -195,18 +195,19 @@ public final class NinaLauncher {
 
     private void downloadUpdate(JFrame window, NinaLauncherView view, NinaUpdates.Release release, Path log) {
         setUpdatePhase(view, UpdatePhase.DOWNLOADING);
-        view.showDownloadProgress(0, release.size());
-        new SwingWorker<PendingUpdate, Long>() {
+        view.showDownloadProgress(0, release.full().size());
+        new SwingWorker<PendingUpdate, DownloadProgress>() {
             @Override
             protected PendingUpdate doInBackground() throws Exception {
                 var installed = NinaUpdates.runningJar();
-                var work = updates.download(installed, release, bytes -> publish(bytes));
+                var work = updates.download(installed, release, (bytes, total) -> publish(new DownloadProgress(bytes, total)));
                 return new PendingUpdate(installed, work, release);
             }
 
             @Override
-            protected void process(List<Long> progress) {
-                view.showDownloadProgress(progress.getLast(), release.size());
+            protected void process(List<DownloadProgress> progress) {
+                var current = progress.getLast();
+                view.showDownloadProgress(current.bytes(), current.total());
             }
 
             @Override
@@ -254,7 +255,7 @@ public final class NinaLauncher {
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws IOException {
-                NinaUpdates.startInstaller(update.installed(), update.work(), update.release().sha256(),
+                NinaUpdates.startInstaller(update.installed(), update.work(), update.release().full().sha256(),
                         ProcessHandle.current().pid(), log);
                 return null;
             }
@@ -291,6 +292,9 @@ public final class NinaLauncher {
         if (updatePhase == UpdatePhase.IDLE) {
             view.updateStatus.setToolTipText(failure.getMessage());
         }
+    }
+
+    private record DownloadProgress(long bytes, long total) {
     }
 
     private record PendingUpdate(Path installed, Path work, NinaUpdates.Release release) {

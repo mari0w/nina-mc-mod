@@ -3,6 +3,7 @@ package com.ninamc.launcher;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -176,7 +178,7 @@ class NinaUpdatesTest {
             });
         });
         var release = updates.check("0.9.9").orElseThrow();
-        var work = updates.download(installed, release, progress::add);
+        var work = updates.download(installed, release, (bytes, total) -> progress.add(bytes));
         assertEquals(0L, progress.getFirst());
         assertEquals((long) replacement.length, progress.getLast());
         assertTrue(progress.subList(1, progress.size() - 1).stream().anyMatch(size -> size > 0 && size < replacement.length));
@@ -185,11 +187,151 @@ class NinaUpdatesTest {
             URI.create("https://api.github.com/repos/mari0w/nina-mc-mod/releases/latest"),
             URI.create("https://github.com/mari0w/nina-mc-mod/releases/download/v0.10.0/Nina.jar"), URI.create(CDN)), addresses);
 
-        NinaUpdateInstaller.install(installed, work, release.sha256());
+        NinaUpdateInstaller.install(installed, work, release.full().sha256());
         NinaUpdateInstaller.discard(work);
         assertArrayEquals(replacement, Files.readAllBytes(installed));
         assertEquals("world data", Files.readString(world));
         assertFalse(Files.exists(work));
+    }
+
+    @Test
+    void downloadsOnlyTheMatchingPatchAndInstallsTheExactLauncher() throws Exception {
+        var fixture = patchFixture();
+        var requests = new ArrayList<String>();
+        var updates = patchUpdate(fixture, requests, response(302, CDN, new byte[0]));
+        var release = updates.check("0.9.9").orElseThrow();
+        var totals = new ArrayList<Long>();
+        Path work = updates.download(fixture.installed, release, (bytes, total) -> totals.add(total));
+
+        assertEquals(List.of("metadata", fixture.patchName, "CDN"), requests);
+        assertTrue(totals.stream().allMatch(total -> total == fixture.patch.length));
+        assertEquals(fixture.baseDigest, NinaUpdateInstaller.sha256(fixture.installed));
+        assertArrayEquals(fixture.full, Files.readAllBytes(work.resolve("Nina.jar")));
+        NinaUpdateInstaller.install(fixture.installed, work, release.full().sha256());
+        assertArrayEquals(fixture.full, Files.readAllBytes(fixture.installed));
+        NinaUpdateInstaller.discard(work);
+    }
+
+    @Test
+    void skipsThePatchWhenTheInstalledBytesDifferFromThePreviousRelease() throws Exception {
+        var fixture = patchFixture();
+        Files.writeString(fixture.installed, "older or modified launcher");
+        var requests = new ArrayList<String>();
+        var updates = patchUpdate(fixture, requests, response(200, null, fixture.patch));
+        Path work = updates.download(fixture.installed, updates.check("0.9.8").orElseThrow(), (bytes, total) -> {});
+
+        assertEquals(List.of("metadata", "Nina.jar"), requests);
+        assertArrayEquals(fixture.full, Files.readAllBytes(work.resolve("Nina.jar")));
+        assertEquals("older or modified launcher", Files.readString(fixture.installed));
+        NinaUpdateInstaller.discard(work);
+    }
+
+    @Test
+    void unavailableInterruptedAndCorruptPatchesFallBackToTheFullDownload() throws Exception {
+        var fixture = patchFixture();
+        byte[] corrupt = fixture.patch.clone();
+        corrupt[corrupt.length - 1] ^= 1;
+        for (var failed : List.of(response(404, null, new byte[0]),
+                response(200, null, Arrays.copyOf(fixture.patch, 16)), response(200, null, corrupt),
+                new NinaUpdates.Response(200, null, new java.io.InputStream() {
+                    @Override
+                    public int read() throws IOException {
+                        throw new SocketTimeoutException("patch transport timed out");
+                    }
+                }))) {
+            var requests = new ArrayList<String>();
+            var totals = new ArrayList<Long>();
+            var updates = patchUpdate(fixture, requests, failed);
+            Path work = updates.download(fixture.installed, updates.check("0.9.9").orElseThrow(),
+                (bytes, total) -> totals.add(total));
+            assertEquals(List.of("metadata", fixture.patchName, "Nina.jar"), requests);
+            assertEquals((long) fixture.full.length, totals.getLast());
+            assertArrayEquals(fixture.full, Files.readAllBytes(work.resolve("Nina.jar")));
+            assertEquals(fixture.baseDigest, NinaUpdateInstaller.sha256(fixture.installed));
+            assertFalse(Files.exists(work.resolve("delta.patch.gz")));
+            NinaUpdateInstaller.discard(work);
+        }
+    }
+
+    @Test
+    void aVerifiedPatchForDifferentTargetBytesFallsBack() throws Exception {
+        var fixture = patchFixture();
+        byte[] otherFull = fixture.full.clone();
+        // A ZIP comment can be changed without affecting the launcher's entries or its size.
+        otherFull[otherFull.length - 1] ^= 1;
+        var different = new PatchFixture(fixture.installed, otherFull, fixture.patch, fixture.patchName, fixture.baseDigest);
+        var requests = new ArrayList<String>();
+        var updates = patchUpdate(different, requests, response(200, null, different.patch));
+        var release = updates.check("0.9.9").orElseThrow();
+        Path work = updates.download(different.installed, release, (bytes, total) -> {});
+
+        assertEquals(List.of("metadata", fixture.patchName, "Nina.jar"), requests);
+        assertArrayEquals(otherFull, Files.readAllBytes(work.resolve("Nina.jar")));
+        NinaUpdateInstaller.discard(work);
+    }
+
+    @Test
+    void invalidPatchAssetsDoNotPreventFullUpdates() throws Exception {
+        var fixture = patchFixture();
+        String metadata = patchMetadata(fixture);
+        for (var invalid : List.of(metadata.replace(fixture.patchName, "random.patch.gz"),
+                metadata.replace("sha256:" + digest(fixture.patch), "invalid"),
+                metadata.replace("\"size\":" + fixture.patch.length, "\"size\":0"),
+                metadata.replace("\"size\":" + fixture.patch.length, "\"size\":" + fixture.full.length))) {
+            var release = checkResponse(200, invalid).check("0.9.9").orElseThrow();
+            assertTrue(release.patch() == null);
+            assertEquals(fixture.full.length, release.full().size());
+        }
+    }
+
+    private PatchFixture patchFixture() throws Exception {
+        byte[] oldMod = new byte[170_000];
+        new Random(97).nextBytes(oldMod);
+        byte[] newMod = oldMod.clone();
+        Arrays.fill(newMod, 740, 1450, (byte) 11);
+        Path installed = Files.write(temp.resolve("installed.jar"),
+            jar("0.9.9", "com.ninamc.launcher.NinaLauncher", true, oldMod));
+        byte[] full = jar("0.10.0", "com.ninamc.launcher.NinaLauncher", true, newMod);
+        Path replacement = Files.write(temp.resolve("replacement.jar"), full);
+        Path patch = NinaPatch.create(installed, replacement, temp.resolve("assets"));
+        assertNotNull(patch);
+        return new PatchFixture(installed, full, Files.readAllBytes(patch), patch.getFileName().toString(),
+            NinaUpdateInstaller.sha256(installed));
+    }
+
+    private static NinaUpdates patchUpdate(PatchFixture fixture, List<String> requests, NinaUpdates.Response patchResponse)
+            throws Exception {
+        byte[] json = patchMetadata(fixture).getBytes(StandardCharsets.UTF_8);
+        return new NinaUpdates((uri, method, accept) -> {
+            if (uri.getHost().equals("api.github.com")) {
+                requests.add("metadata");
+                return response(200, null, json);
+            }
+            if (uri.toString().equals(CDN)) {
+                requests.add("CDN");
+                return response(200, null, fixture.patch);
+            }
+            String asset = uri.getPath().substring(uri.getPath().lastIndexOf('/') + 1);
+            requests.add(asset);
+            assertTrue(uri.getPath().contains("/v0.10.0/"));
+            if (asset.equals(fixture.patchName)) {
+                return patchResponse;
+            }
+            assertEquals("Nina.jar", asset);
+            return response(200, null, fixture.full);
+        });
+    }
+
+    private static String patchMetadata(PatchFixture fixture) throws Exception {
+        return """
+            {"tag_name":"v0.10.0","assets":[
+            {"name":"Nina.jar","state":"uploaded","size":%d,"digest":"sha256:%s"},
+            {"name":"%s","state":"uploaded","size":%d,"digest":"sha256:%s"}]}
+            """.formatted(fixture.full.length, digest(fixture.full), fixture.patchName, fixture.patch.length,
+                digest(fixture.patch));
+    }
+
+    private record PatchFixture(Path installed, byte[] full, byte[] patch, String patchName, String baseDigest) {
     }
 
     @Test
@@ -214,7 +356,7 @@ class NinaUpdatesTest {
     void retriesAnInterruptedDownloadWithAFreshRedirectWithoutInstallingAPartialJar() throws Exception {
         Path installed = Files.writeString(temp.resolve("Nina.jar"), "original");
         byte[] replacement = jar("0.10.0", "com.ninamc.launcher.NinaLauncher", true);
-        var release = new NinaUpdates.Release("0.10.0", replacement.length, digest(replacement));
+        var release = fullRelease("0.10.0", replacement.length, digest(replacement));
         var requests = new ArrayList<String>();
         var updates = new NinaUpdates((uri, method, accept) -> {
             requests.add(uri.toString());
@@ -225,7 +367,7 @@ class NinaUpdatesTest {
         });
 
         var progress = new ArrayList<Long>();
-        Path work = updates.download(installed, release, progress::add);
+        Path work = updates.download(installed, release, (bytes, total) -> progress.add(bytes));
         assertArrayEquals(replacement, Files.readAllBytes(work.resolve("Nina.jar")));
         assertEquals("original", Files.readString(installed));
         assertEquals(List.of(0L, 24L, 0L, (long) replacement.length), progress);
@@ -247,13 +389,13 @@ class NinaUpdatesTest {
         }
         assertThrows(IOException.class, () -> NinaUpdates.assetRedirect(null));
         Path installed = Files.writeString(temp.resolve("Nina.jar"), "original");
-        var release = new NinaUpdates.Release("0.10.0", 3, VALID_DIGEST);
+        var release = fullRelease("0.10.0", 3, VALID_DIGEST);
         for (int status : List.of(301, 302, 307, 308)) {
             var redirects = new NinaUpdates((uri, method, accept) -> response(status, CDN, new byte[0]));
-            assertThrows(IOException.class, () -> redirects.download(installed, release, bytes -> {}));
+            assertThrows(IOException.class, () -> redirects.download(installed, release, (bytes, total) -> {}));
         }
         var networkError = new NinaUpdates((uri, method, accept) -> response(403, null, new byte[0]));
-        assertThrows(IOException.class, () -> networkError.download(installed, release, bytes -> {}));
+        assertThrows(IOException.class, () -> networkError.download(installed, release, (bytes, total) -> {}));
         assertEquals("original", Files.readString(installed));
     }
 
@@ -315,9 +457,9 @@ class NinaUpdatesTest {
             var uri = origin.resolve("/stall");
             var updates = new NinaUpdates((ignored, method, accept) -> NinaUpdates.fetch(uri, method, accept, 500));
             var progress = new ArrayList<Long>();
-            var release = new NinaUpdates.Release("0.10.0", 2, VALID_DIGEST);
+            var release = fullRelease("0.10.0", 2, VALID_DIGEST);
             var failure = assertThrows(NinaUpdates.NetworkFailure.class,
-                () -> updates.download(installed, release, progress::add));
+                () -> updates.download(installed, release, (bytes, total) -> progress.add(bytes)));
 
             assertTrue(failure.getMessage().contains("下载更新包超时（github.com）"));
             assertEquals(1, failure.getSuppressed().length);
@@ -424,8 +566,12 @@ class NinaUpdatesTest {
 
     private void assertBadDownload(Path installed, byte[] bytes, int size, String digest) {
         var updates = new NinaUpdates((uri, method, accept) -> response(200, null, bytes));
-        var release = new NinaUpdates.Release("0.10.0", size, digest);
-        assertThrows(IOException.class, () -> updates.download(installed, release, downloaded -> {}));
+        var release = fullRelease("0.10.0", size, digest);
+        assertThrows(IOException.class, () -> updates.download(installed, release, (downloaded, total) -> {}));
+    }
+
+    private static NinaUpdates.Release fullRelease(String version, long size, String digest) {
+        return new NinaUpdates.Release(version, new NinaUpdates.Asset("Nina.jar", size, digest), null);
     }
 
     private static NinaUpdates checkResponse(int status, String json) {
@@ -450,18 +596,23 @@ class NinaUpdatesTest {
     }
 
     private static byte[] jar(String version, String mainClass, boolean complete) throws IOException {
+        return jar(version, mainClass, complete, new byte[]{1});
+    }
+
+    private static byte[] jar(String version, String mainClass, boolean complete, byte[] mod) throws IOException {
         var manifest = new Manifest();
         manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
         manifest.getMainAttributes().put(Attributes.Name.MAIN_CLASS, mainClass);
         var bytes = new ByteArrayOutputStream();
         try (var jar = new JarOutputStream(bytes, manifest)) {
+            jar.setComment("Nina test launcher");
             jar.putNextEntry(new JarEntry("version.properties"));
             jar.write(("nina=" + version + "\n").getBytes(StandardCharsets.UTF_8));
             jar.closeEntry();
             if (complete) {
                 for (String name : List.of("com/ninamc/launcher/NinaLauncher.class", "mods/Nina.jar", "mods/Fabric-API.jar")) {
                     jar.putNextEntry(new JarEntry(name));
-                    jar.write(1);
+                    jar.write(name.equals("mods/Nina.jar") ? mod : new byte[]{1});
                     jar.closeEntry();
                 }
             }

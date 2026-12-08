@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.jar.JarFile;
-import java.util.function.LongConsumer;
 import java.util.regex.Pattern;
 import javax.net.ssl.SSLHandshakeException;
 
@@ -31,7 +30,8 @@ final class NinaUpdates {
     private static final Pattern VERSION = Pattern.compile("(?:0|[1-9][0-9]{0,8})(?:\\.(?:0|[1-9][0-9]{0,8})){2}");
     private static final Pattern SHA256 = Pattern.compile("sha256:[a-f0-9]{64}");
     private static final int METADATA_LIMIT = 512 * 1024;
-    private static final int PACKAGE_LIMIT = 64 * 1024 * 1024;
+    private static final Pattern PATCH_NAME = Pattern.compile(NinaPatch.PREFIX + "([a-f0-9]{64})"
+        + Pattern.quote(NinaPatch.SUFFIX));
     private static final int CONNECT_TIMEOUT_MILLIS = 7_000;
     private static final int CHECK_READ_TIMEOUT_MILLIS = 8_000;
     private static final int DOWNLOAD_READ_TIMEOUT_MILLIS = 20_000;
@@ -133,15 +133,29 @@ final class NinaUpdates {
         if (info.assets != null) {
             for (ReleaseAsset asset : info.assets) {
                 if (asset != null && NinaUpdateInstaller.PACKAGE_NAME.equals(asset.name) && "uploaded".equals(asset.state)) {
-                    if (asset.size <= 0 || asset.size > PACKAGE_LIMIT
+                    if (asset.size <= 0 || asset.size > NinaPatch.MAX_PACKAGE_SIZE
                             || asset.digest == null || !SHA256.matcher(asset.digest).matches()) {
                         throw new IOException("更新包的大小或 SHA-256 校验值无效。");
                     }
-                    return Optional.of(new Release(version, asset.size, asset.digest.substring("sha256:".length())));
+                    return Optional.of(new Release(version, asset.download(), findPatch(info.assets, asset.size)));
                 }
             }
         }
         throw new IOException("GitHub 上的最新版本缺少 Nina.jar。");
+    }
+
+    private static Patch findPatch(List<ReleaseAsset> assets, long fullSize) {
+        for (var asset : assets) {
+            if (asset == null || asset.name == null || !"uploaded".equals(asset.state) || asset.size <= 0
+                    || asset.size >= fullSize || asset.digest == null || !SHA256.matcher(asset.digest).matches()) {
+                continue;
+            }
+            var name = PATCH_NAME.matcher(asset.name);
+            if (name.matches()) {
+                return new Patch(asset.download(), name.group(1));
+            }
+        }
+        return null;
     }
 
     private static int[] versionParts(String version) throws IOException {
@@ -151,20 +165,51 @@ final class NinaUpdates {
         return Arrays.stream(version.split("\\.")).mapToInt(Integer::parseInt).toArray();
     }
 
-    Path download(Path installed, Release release, LongConsumer progress) throws IOException, InterruptedException {
+    Path download(Path installed, Release release, Progress progress) throws IOException, InterruptedException {
         Path work = Files.createTempDirectory(installed.getParent(), NinaUpdateInstaller.WORK_PREFIX);
+        Path staged = work.resolve(NinaUpdateInstaller.PACKAGE_NAME);
         try {
-            return retryNetwork(() -> downloadTo(work, release, progress));
+            if (!stagePatch(installed, release, progress, staged)) {
+                retryNetwork(() -> {
+                    downloadAsset(staged, release.version, release.full, progress);
+                    verifyLauncher(staged, release.version);
+                    return staged;
+                });
+            }
+            return work;
         } catch (IOException | InterruptedException | RuntimeException failure) {
             NinaUpdateInstaller.discard(work);
             throw failure;
         }
     }
 
-    private Path downloadTo(Path work, Release release, LongConsumer progress) throws IOException, InterruptedException {
-        Path staged = work.resolve(NinaUpdateInstaller.PACKAGE_NAME);
-        URI address = URI.create("https://github.com/" + REPOSITORY + "/releases/download/v"
-                + release.version() + "/" + NinaUpdateInstaller.PACKAGE_NAME);
+    private boolean stagePatch(Path installed, Release release, Progress progress, Path staged) throws InterruptedException {
+        Patch patch = release.patch;
+        if (patch == null) {
+            return false;
+        }
+        try {
+            if (!NinaUpdateInstaller.sha256(installed).equals(patch.baseSha256)) {
+                return false;
+            }
+            Path downloaded = staged.resolveSibling("delta.patch.gz");
+            try {
+                downloadAsset(downloaded, release.version, patch.asset, progress);
+                NinaPatch.apply(installed, downloaded, staged, (int) release.full.size);
+                verifyDigest(staged, release.full.sha256);
+                verifyLauncher(staged, release.version);
+                return true;
+            } finally {
+                Files.deleteIfExists(downloaded);
+            }
+        } catch (IOException invalidPatch) {
+            return false;
+        }
+    }
+
+    private void downloadAsset(Path file, String version, Asset asset, Progress progress)
+            throws IOException, InterruptedException {
+        URI address = URI.create("https://github.com/" + REPOSITORY + "/releases/download/v" + version + "/" + asset.name);
         for (int redirects = 0; redirects <= 3; redirects++) {
             try (var response = request(address, "GET", "application/octet-stream", DOWNLOAD)) {
                 if (redirect(response.status())) {
@@ -172,11 +217,11 @@ final class NinaUpdates {
                     continue;
                 }
                 checkSuccess(DOWNLOAD, address.getHost(), response.status());
-                saveVerified(response.body(), staged, release, progress, address.getHost());
-                return work;
+                saveVerified(response.body(), file, asset, progress, address.getHost());
+                return;
             }
         }
-        throw new IOException("GitHub 的更新下载地址重定向次数太多。");
+        throw new IOException("GitHub 返回的更新下载地址重定向次数太多。");
     }
 
     private static boolean redirect(int status) {
@@ -198,32 +243,39 @@ final class NinaUpdates {
         throw new IOException("更新下载地址不属于 GitHub Releases。");
     }
 
-    private static void saveVerified(InputStream input, Path file, Release release, LongConsumer progress, String host)
+    private static void saveVerified(InputStream input, Path file, Asset asset, Progress progress, String host)
             throws IOException {
         long written = 0;
         int reportedPercent = 0;
-        progress.accept(0);
+        progress.accept(0, asset.size);
         try (var output = Files.newOutputStream(file)) {
             byte[] buffer = new byte[8192];
             for (int count; (count = readPackage(input, buffer, host)) != -1;) {
                 written += count;
-                if (written > release.size()) {
+                if (written > asset.size) {
                     throw new IOException("更新包的大小与发布信息不符。");
                 }
                 output.write(buffer, 0, count);
-                int percent = (int) (100 * written / release.size());
+                int percent = (int) (100 * written / asset.size);
                 if (percent != reportedPercent) {
-                    progress.accept(written);
+                    progress.accept(written, asset.size);
                     reportedPercent = percent;
                 }
             }
         }
-        if (written != release.size()) {
+        if (written != asset.size) {
             throw new NetworkFailure("更新包提前中断（" + host + "）。", true);
         }
-        if (!NinaUpdateInstaller.sha256(file).equals(release.sha256())) {
+        verifyDigest(file, asset.sha256);
+    }
+
+    private static void verifyDigest(Path file, String expected) throws IOException {
+        if (!NinaUpdateInstaller.sha256(file).equals(expected)) {
             throw new IOException("更新包的 SHA-256 校验失败。");
         }
+    }
+
+    private static void verifyLauncher(Path file, String expectedVersion) throws IOException {
         try (var jar = new JarFile(file.toFile())) {
             var version = jar.getJarEntry("version.properties");
             var manifest = jar.getManifest();
@@ -237,7 +289,7 @@ final class NinaUpdates {
             try (var contents = jar.getInputStream(version)) {
                 properties.load(contents);
             }
-            if (!release.version().equals(properties.getProperty("nina"))) {
+            if (!expectedVersion.equals(properties.getProperty("nina"))) {
                 throw new IOException("更新包版本跟 GitHub 的版本标签不一致。");
             }
         }
@@ -379,7 +431,17 @@ final class NinaUpdates {
         }
     }
 
-    record Release(String version, long size, String sha256) {
+    interface Progress {
+        void accept(long bytes, long total);
+    }
+
+    record Release(String version, Asset full, Patch patch) {
+    }
+
+    record Asset(String name, long size, String sha256) {
+    }
+
+    record Patch(Asset asset, String baseSha256) {
     }
 
     private record ReleaseInfo(@SerializedName("tag_name") String tag, boolean draft, boolean prerelease,
@@ -387,5 +449,8 @@ final class NinaUpdates {
     }
 
     private record ReleaseAsset(String name, String state, long size, String digest) {
+        Asset download() {
+            return new Asset(name, size, digest.substring("sha256:".length()));
+        }
     }
 }
