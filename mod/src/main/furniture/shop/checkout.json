@@ -49,6 +49,74 @@
           [15.8,3.55,3.25,16,11.65,12.95,"panel"],
           [15.6,12.88,2.15,15.8,13.16,14,"curtain_brass"]
         ]
+      },
+      {
+        "id": "hospital_reception",
+        "en": "Hospital Nurses’ Station",
+        "zh": "直排护士站",
+        "boxes": [
+          [0, 0.1, 2.05, 16, 1.2, 15.55, "dark"],
+          [0, 1.2, 2.45, 16, 14.65, 15.65, "panel"],
+          [0, 1.2, 1.95, 16, 2.45, 2.45, "metal"],
+          [0.28, 2.65, 1.61, 15.72, 12.75, 2.45, "main"],
+          [0, 12.15, 1.33, 16, 12.56, 1.63, "metal"],
+          [0, 14.65, 1.2, 16, 16, 16, "porcelain"],
+          [0, 14.45, 1.15, 16, 14.76, 1.65, "metal"],
+          [3.05, 4.1, 1.34, 12.95, 4.28, 1.65, "dark"]
+        ],
+        "textures": {
+          "dark": "minecraft:block/polished_deepslate",
+          "metal": "nina_mc_mod:block/hospital/metal",
+          "porcelain": "minecraft:block/smooth_quartz",
+          "main": "nina_mc_mod:block/hospital/panel",
+          "panel": "minecraft:block/white_concrete"
+        },
+        "outline": [
+          [
+            0,
+            0,
+            1.15,
+            16,
+            16,
+            16
+          ]
+        ],
+        "iconScale": 0.8
+      },
+      {
+        "id": "hospital_reception_corner",
+        "en": "Hospital Nurses’ Station Corner",
+        "zh": "转角护士站",
+        "boxes": [
+          [0, 0.1, 2.05, 16, 1.2, 15.55, "dark"],
+          [0, 1.2, 2.45, 16, 14.65, 15.65, "panel"],
+          [0, 1.2, 1.95, 16, 2.45, 2.45, "metal"],
+          [0.28, 2.65, 1.61, 15.72, 12.75, 2.45, "main"],
+          [0, 12.15, 1.33, 16, 12.56, 1.63, "metal"],
+          [0, 14.65, 1.2, 16, 16, 16, "porcelain"],
+          [0, 14.45, 1.15, 16, 14.76, 1.65, "metal"],
+          [3.05, 4.1, 1.34, 12.95, 4.28, 1.65, "dark"],
+          [15.62, 2.65, 2.45, 16, 12.75, 15.5, "main"],
+          [15.57, 12.15, 2.45, 16, 12.56, 15.65, "metal"]
+        ],
+        "textures": {
+          "dark": "minecraft:block/polished_deepslate",
+          "metal": "nina_mc_mod:block/hospital/metal",
+          "porcelain": "minecraft:block/smooth_quartz",
+          "main": "nina_mc_mod:block/hospital/panel",
+          "panel": "minecraft:block/white_concrete"
+        },
+        "outline": [
+          [
+            0,
+            0,
+            1.15,
+            16,
+            16,
+            16
+          ]
+        ],
+        "iconScale": 0.8
       }
     ]
   },

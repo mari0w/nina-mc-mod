@@ -1,5 +1,6 @@
 package com.ninamc;
 
+import java.util.Optional;
 import java.util.OptionalDouble;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -43,6 +45,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 final class FurnitureBed extends BedBlock {
     private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.FURNITURE_BED;
+    private static final int EXAM_STYLE = KIND.styles.indexOf("hospital_exam");
+    private static final BedRule EXAM_REST =
+        new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, false, Optional.empty());
     private static final BooleanProperty WING = BooleanProperty.create("wing");
     private static final int ASSEMBLY_UPDATE = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;
     static final FurnitureBed BLOCK = create();
@@ -113,6 +118,15 @@ final class FurnitureBed extends BedBlock {
     @Override
     public OptionalDouble getSleepHeight(BlockState state, Level level, BlockPos pos) {
         return state.is(this) ? OptionalDouble.of(9.0 / 16.0) : OptionalDouble.empty();
+    }
+
+    @Override
+    public BedRule getBedRule(Level level, BlockPos pos) {
+        return isExamTable(level.getBlockState(pos)) ? EXAM_REST : super.getBedRule(level, pos);
+    }
+
+    static boolean isExamTable(BlockState state) {
+        return state.is(BLOCK) && state.getValue(KIND.style) == EXAM_STYLE;
     }
 
     @Override

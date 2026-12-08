@@ -12,6 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -177,6 +178,13 @@ class ShopFixture extends HorizontalDirectionalBlock {
                 level.playSound(player, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.65F);
                 yield InteractionResult.SUCCESS;
             }
+            case CALL_BELL -> {
+                if (level instanceof ServerLevel world && player instanceof ServerPlayer caller
+                    && world.mayInteract(caller, pos) && HospitalRecovery.callForCare(caller)) {
+                    world.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.9F);
+                }
+                yield InteractionResult.SUCCESS;
+            }
             case LAMP -> {
                 if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
                     world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
@@ -214,7 +222,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, LAMP }
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {

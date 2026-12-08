@@ -205,7 +205,7 @@
       }
     },
     "furniture_bed": {
-      "styles": ["oak", "slatted", "upholstered", "walnut", "platform"]
+      "styles": ["oak", "slatted", "upholstered", "walnut", "platform", "hospital_exam"]
     },
     "ceiling_lamp": {
       "styles": ["disc", "panel", "bar", "shop_track_direct", "shop_track_wash"]
@@ -233,7 +233,7 @@
     },
     "dining_stool": {
       "styles": ["oak", "graphite", "stone", "walnut", "oak_slatted", "graphite_sled", "cream_upholstered", "walnut_lowback",
-        "bistro_metal", "bistro_cane", "bistro_bench"],
+        "bistro_metal", "bistro_cane", "bistro_bench", "hospital_waiting"],
       "tints": {
         "oak": ["dining/oak", 0],
         "oak_edge": ["dining/oak_edge", -15],
@@ -244,7 +244,7 @@
       }
     },
     "curtain": {
-      "styles": ["pinch_pleat", "blackout", "linen_tieback", "oak_valance"],
+      "styles": ["pinch_pleat", "blackout", "linen_tieback", "oak_valance", "hospital_privacy"],
       "tints": {
         "cloth": ["curtain_ivory", 0],
         "hem": ["curtain_ivory", -17]

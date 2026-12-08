@@ -1,0 +1,311 @@
+[
+  {
+    "id": "hospital_iv_stand",
+    "en": "IV Stand",
+    "zh": "输液架",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "white": "minecraft:block/white_concrete",
+      "aqua": "minecraft:block/cyan_concrete",
+      "panel": "nina_mc_mod:block/hospital/panel",
+      "wire": "nina_mc_mod:block/hospital/hub",
+      "green": "minecraft:block/lime_concrete",
+      "blue": "minecraft:block/light_blue_stained_glass"
+    },
+    "tint": [
+      "frame"
+    ],
+    "variants": [
+      {
+        "id": "single",
+        "en": "Single infusion bag",
+        "zh": "单袋输液架",
+        "boxes": [
+          [7.68, 0.8, 7.68, 8.32, 14.47, 8.32, "frame"],
+          [2.75, 0.73, 7.53, 13.25, 1.18, 8.47, "frame"],
+          [7.45, 0.7, 2.85, 8.55, 1.21, 13.15, "frame"],
+          [2.59, 0.13, 7.14, 3.88, 0.85, 8.86, "dark"],
+          [12.12, 0.13, 7.14, 13.41, 0.85, 8.86, "dark"],
+          [7.28, 0.13, 2.56, 8.72, 0.85, 3.81, "dark"],
+          [7.28, 0.13, 12.19, 8.72, 0.85, 13.44, "dark"],
+          [4.02, 14, 7.75, 11.98, 14.49, 8.25, "frame"],
+          [4.12, 12.92, 7.7, 4.65, 14.24, 8.3, "frame"],
+          [3.1399999999999997, 9.88, 7.25, 5.64, 12.76, 8.67, "panel"],
+          [3.6899999999999995, 12.76, 7.62, 5.09, 13.14, 8.3, "white"],
+          [3.8899999999999997, 9.45, 7.58, 4.89, 9.88, 8.34, "frame"],
+          [4.3, 5.65, 7.84, 4.4799999999999995, 9.45, 8.08, "wire"],
+          [3.4899999999999998, 10.31, 7.17, 5.29, 11.01, 7.26, "white"],
+          [3.5399999999999996, 10.6, 7.13, 4.489999999999999, 10.72, 7.18, "aqua"]
+        ],
+        "outline": [
+          [
+            2.59,
+            0,
+            2.56,
+            13.41,
+            1.24,
+            13.44
+          ],
+          [
+            3.14,
+            1.24,
+            6.75,
+            11.98,
+            14.49,
+            9.0
+          ]
+        ],
+        "iconScale": 0.95
+      },
+      {
+        "id": "double",
+        "en": "Double infusion rack",
+        "zh": "双袋输液架",
+        "boxes": [
+          [7.68, 0.8, 7.68, 8.32, 14.47, 8.32, "frame"],
+          [2.75, 0.73, 7.53, 13.25, 1.18, 8.47, "frame"],
+          [7.45, 0.7, 2.85, 8.55, 1.21, 13.15, "frame"],
+          [2.59, 0.13, 7.14, 3.88, 0.85, 8.86, "dark"],
+          [12.12, 0.13, 7.14, 13.41, 0.85, 8.86, "dark"],
+          [7.28, 0.13, 2.56, 8.72, 0.85, 3.81, "dark"],
+          [7.28, 0.13, 12.19, 8.72, 0.85, 13.44, "dark"],
+          [4.02, 14, 7.75, 11.98, 14.49, 8.25, "frame"],
+          [4.12, 12.92, 7.7, 4.65, 14.24, 8.3, "frame"],
+          [11.35, 13, 7.7, 11.9, 14.24, 8.3, "frame"],
+          [3.1399999999999997, 9.88, 7.25, 5.64, 12.76, 8.67, "panel"],
+          [3.6899999999999995, 12.76, 7.62, 5.09, 13.14, 8.3, "white"],
+          [3.8899999999999997, 9.45, 7.58, 4.89, 9.88, 8.34, "frame"],
+          [4.3, 5.65, 7.84, 4.4799999999999995, 9.45, 8.08, "wire"],
+          [3.4899999999999998, 10.31, 7.17, 5.29, 11.01, 7.26, "white"],
+          [3.5399999999999996, 10.6, 7.13, 4.489999999999999, 10.72, 7.18, "aqua"],
+          [10.39, 9.88, 7.25, 12.89, 12.76, 8.67, "blue"],
+          [10.940000000000001, 12.76, 7.62, 12.34, 13.14, 8.3, "white"],
+          [11.14, 9.45, 7.58, 12.14, 9.88, 8.34, "frame"],
+          [11.55, 5.65, 7.84, 11.73, 9.45, 8.08, "wire"],
+          [10.74, 10.31, 7.17, 12.540000000000001, 11.01, 7.26, "white"],
+          [10.790000000000001, 10.6, 7.13, 11.74, 10.72, 7.18, "aqua"]
+        ],
+        "outline": [
+          [
+            2.59,
+            0,
+            2.56,
+            13.41,
+            1.24,
+            13.44
+          ],
+          [
+            3.14,
+            1.24,
+            6.75,
+            12.9,
+            14.49,
+            9.0
+          ]
+        ],
+        "iconScale": 0.95
+      }
+    ]
+  },
+  {
+    "id": "hospital_monitor",
+    "en": "Bedside Monitor",
+    "zh": "床旁监护仪",
+    "mount": "surface",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "lamp",
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "white": "minecraft:block/white_concrete",
+      "aqua": "minecraft:block/cyan_concrete",
+      "panel": "nina_mc_mod:block/hospital/panel",
+      "wire": "nina_mc_mod:block/hospital/hub",
+      "green": "minecraft:block/lime_concrete",
+      "blue": "minecraft:block/light_blue_stained_glass",
+      "screen": "minecraft:block/black_concrete"
+    },
+    "tint": [
+      "white"
+    ],
+    "variants": [
+      {
+        "id": "pulse",
+        "en": "Pulse display",
+        "zh": "心率屏",
+        "boxes": [
+          [4.1, 0.15, 5.5, 11.9, 0.75, 11.9, "dark"],
+          [7.25, 0.75, 8.35, 8.75, 2.15, 9.94, "frame"],
+          [1.95, 2.15, 5.43, 14.05, 10.76, 10.63, "white"],
+          [2.55, 3.3, 5.25, 13.45, 9.88, 5.46, "dark"],
+          [3, 3.75, 5.05, 13, 9.42, 5.27, "screen"],
+          [3.28, 2.61, 5.08, 4.1, 3, 5.43, "aqua"],
+          [11.92, 2.68, 5.08, 12.48, 3, 5.43, "panel"],
+          [6.6, 10.74, 7, 9.4, 11.48, 8.9, "frame"],
+          [13.43, 5.15, 10.52, 14.09, 5.65, 11.32, "wire"],
+          [3.5, 6.52, 4.96, 4.05, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [4.05, 6.52, 4.96, 4.6, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [4.6, 6.52, 4.96, 5.15, 6.81, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [5.15, 6.68, 4.96, 5.7, 6.81, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [5.7, 6.52, 4.96, 6.25, 6.81, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [6.25, 6.52, 4.96, 6.800000000000001, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [6.800000000000001, 5.97, 4.96, 7.3500000000000005, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [7.3500000000000005, 5.97, 4.96, 7.9, 7.85, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [7.9, 5.67, 4.96, 8.45, 7.85, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [8.45, 5.67, 4.96, 9.0, 7.13, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [9.0, 6.52, 4.96, 9.55, 7.13, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [9.55, 6.52, 4.96, 10.100000000000001, 6.84, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [10.100000000000001, 6.71, 4.96, 10.65, 6.84, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [10.65, 6.52, 4.96, 11.200000000000001, 6.84, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [11.200000000000001, 6.52, 4.96, 11.75, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [11.75, 6.52, 4.96, 12.3, 6.6499999999999995, 5.11, "green", {"lightEmission": 7, "litOnly": true}]
+        ],
+        "outline": [
+          [
+            4.1,
+            0,
+            5.5,
+            11.9,
+            2.15,
+            11.9
+          ],
+          [
+            1.95,
+            2.15,
+            5,
+            14.1,
+            11.48,
+            11.32
+          ]
+        ],
+        "light": 2,
+        "iconScale": 0.92
+      },
+      {
+        "id": "dual",
+        "en": "Dual-trace display",
+        "zh": "双曲线屏",
+        "boxes": [
+          [4.1, 0.15, 5.5, 11.9, 0.75, 11.9, "dark"],
+          [7.25, 0.75, 8.35, 8.75, 2.15, 9.94, "frame"],
+          [1.95, 2.15, 5.43, 14.05, 10.76, 10.63, "white"],
+          [2.55, 3.3, 5.25, 13.45, 9.88, 5.46, "dark"],
+          [3, 3.75, 5.05, 13, 9.42, 5.27, "screen"],
+          [3.28, 2.61, 5.08, 4.1, 3, 5.43, "aqua"],
+          [11.92, 2.68, 5.08, 12.48, 3, 5.43, "panel"],
+          [6.6, 10.74, 7, 9.4, 11.48, 8.9, "frame"],
+          [13.43, 5.15, 10.52, 14.09, 5.65, 11.32, "wire"],
+          [3.5, 7.45, 4.96, 4.05, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [4.05, 7.45, 4.96, 4.6, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [4.6, 7.45, 4.96, 5.15, 7.74, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [5.15, 7.61, 4.96, 5.7, 7.74, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [5.7, 7.45, 4.96, 6.25, 7.74, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [6.25, 7.45, 4.96, 6.800000000000001, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [6.800000000000001, 6.9, 4.96, 7.3500000000000005, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [7.3500000000000005, 6.9, 4.96, 7.9, 8.780000000000001, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [7.9, 6.6000000000000005, 4.96, 8.45, 8.780000000000001, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [8.45, 6.6000000000000005, 4.96, 9.0, 8.06, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [9.0, 7.45, 4.96, 9.55, 8.06, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [9.55, 7.45, 4.96, 10.100000000000001, 7.7700000000000005, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [10.100000000000001, 7.640000000000001, 4.96, 10.65, 7.7700000000000005, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [10.65, 7.45, 4.96, 11.200000000000001, 7.7700000000000005, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [11.200000000000001, 7.45, 4.96, 11.75, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [11.75, 7.45, 4.96, 12.3, 7.58, 5.11, "green", {"lightEmission": 7, "litOnly": true}],
+          [3.5, 4.88, 4.96, 5.32, 5.04, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}],
+          [5.32, 4.88, 4.96, 6.12, 5.31, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}],
+          [6.12, 5.15, 4.96, 7.55, 5.31, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}],
+          [7.55, 4.63, 4.96, 8.32, 5.31, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}],
+          [8.32, 4.63, 4.96, 9.17, 4.94, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}],
+          [9.17, 4.8, 4.96, 12.23, 4.94, 5.11, "aqua", {"lightEmission": 6, "litOnly": true}]
+        ],
+        "outline": [
+          [
+            4.1,
+            0,
+            5.5,
+            11.9,
+            2.15,
+            11.9
+          ],
+          [
+            1.95,
+            2.15,
+            5,
+            14.1,
+            11.48,
+            11.32
+          ]
+        ],
+        "light": 2,
+        "iconScale": 0.92
+      }
+    ]
+  },
+  {
+    "id": "hospital_call_bell",
+    "en": "Bedside Call Button",
+    "zh": "床边呼叫铃",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "call_bell",
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "white": "minecraft:block/white_concrete",
+      "aqua": "minecraft:block/cyan_concrete",
+      "panel": "nina_mc_mod:block/hospital/panel",
+      "wire": "nina_mc_mod:block/hospital/hub",
+      "green": "minecraft:block/lime_concrete",
+      "blue": "minecraft:block/light_blue_stained_glass",
+      "button": "minecraft:block/red_concrete",
+      "legend": "minecraft:block/ochre_froglight_side"
+    },
+    "tint": [
+      "white"
+    ],
+    "variants": [
+      {
+        "id": "wall_button",
+        "en": "Wall-mounted call button",
+        "zh": "壁挂呼叫面板",
+        "boxes": [
+          [5.35, 4.55, 15, 10.65, 11.45, 16, "frame"],
+          [5.65, 4.85, 14.56, 10.35, 11.15, 15.15, "white"],
+          [7.12, 7.16, 13.94, 8.88, 8.89, 14.63, "dark"],
+          [7.4, 7.4, 13.55, 8.6, 8.65, 13.97, "button"],
+          [7.54, 8.06, 13.5, 8.46, 8.23, 13.56, "white"],
+          [7.93, 7.73, 13.5, 8.1, 8.54, 13.56, "white"],
+          [7.28, 9.62, 14.42, 8.72, 10.04, 14.6, "legend", {"lightEmission": 4}],
+          [7.56, 3.88, 15.12, 8.44, 4.7, 15.62, "wire"],
+          [7.74, 2.18, 15.24, 8.26, 4.1, 15.52, "dark"]
+        ],
+        "outline": [
+          [
+            5.35,
+            4.55,
+            13.5,
+            10.65,
+            11.45,
+            16
+          ],
+          [
+            7.56,
+            2.18,
+            15.12,
+            8.44,
+            4.7,
+            15.62
+          ]
+        ],
+        "iconScale": 1.22
+      }
+    ]
+  }
+]
