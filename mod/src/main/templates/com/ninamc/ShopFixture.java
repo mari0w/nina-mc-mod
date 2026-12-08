@@ -3,6 +3,8 @@ package com.ninamc;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -51,7 +54,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 class ShopFixture extends HorizontalDirectionalBlock {
     static final IntegerProperty STYLE = IntegerProperty.create("style", 0, ${shopMaxStyle});
-    private static final List<Design> DESIGNS = List.of(${shopDefinitions});
+    private static final List<Design> DESIGNS = Stream.of(${shopDefinitions}).flatMap(List::stream).toList();
     private static final Map<String, ShopFixture> BLOCKS = new LinkedHashMap<>();
     private final Design design;
 
@@ -62,6 +65,8 @@ class ShopFixture extends HorizontalDirectionalBlock {
             .setValue(styleProperty(), 0).setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL)
             .setValue(BlockStateProperties.LIT, true));
     }
+
+    ${shopDefinitionMethods}
 
     static void register() {
         var furnishings = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("functional_blocks"));
@@ -91,11 +96,52 @@ class ShopFixture extends HorizontalDirectionalBlock {
             BLOCKS.put(design.id, block);
             var itemKey = ResourceKey.create(Registries.ITEM, Platform.id(design.id));
             var itemProperties = new Item.Properties().setId(itemKey).useBlockDescriptionPrefix();
-            var item = Registry.register(BuiltInRegistries.ITEM, itemKey, design.behavior == Behavior.STETHOSCOPE
-                ? new Stethoscope(block, itemProperties) : new BlockItem(block, itemProperties));
+            var item = Registry.register(BuiltInRegistries.ITEM, itemKey, switch (design.behavior) {
+                case STETHOSCOPE -> new Stethoscope(block, itemProperties);
+                default -> design.category == null ? new BlockItem(block, itemProperties) : new CommercialItem(block, itemProperties);
+            });
             item.registerBlocks(Item.BY_BLOCK, item);
-            CreativeModeTabEvents.modifyOutputEvent(design.fullCube ? materials : furnishings)
-                .register(output -> output.accept(item));
+            if (design.category == null) {
+                CreativeModeTabEvents.modifyOutputEvent(design.fullCube ? materials : furnishings)
+                    .register(output -> output.accept(item));
+            }
+        }
+    }
+
+    static Stream<String> commercialIds() {
+        return DESIGNS.stream().filter(design -> design.category != null).map(Design::id);
+    }
+
+    static void commercialItems(String category, Consumer<ItemStack> output) {
+        for (var block : BLOCKS.values()) {
+            if (!category.equals(block.design.category)) {
+                continue;
+            }
+            for (int style = 0; style < block.design.variants.size(); style++) {
+                var stack = new ItemStack(block);
+                stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY
+                    .with(block.styleProperty(), style).with(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL));
+                output.accept(stack);
+            }
+        }
+    }
+
+    private static final class CommercialItem extends BlockItem {
+        private final ShopFixture fixture;
+
+        CommercialItem(ShopFixture fixture, Item.Properties properties) {
+            super(fixture, properties);
+            this.fixture = fixture;
+        }
+
+        @Override
+        public Component getName(ItemStack stack) {
+            var kind = FurnitureAppearance.Kind.of(fixture.defaultBlockState());
+            var state = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+            var selected = state.get(fixture.styleProperty());
+            int index = fixture.styleIndex(selected == null ? 0 : selected);
+            var style = Component.translatable("nina_mc_mod.furniture." + kind.id + "." + kind.styles.get(index));
+            return Component.translatable("nina_mc_mod.commercial.item", style, super.getName(stack));
         }
     }
 
@@ -114,6 +160,10 @@ class ShopFixture extends HorizontalDirectionalBlock {
     static int tint(BlockState state) {
         var palette = state.getValue(FurnitureAppearance.COLOR);
         return palette == FurnitureAppearance.Palette.ORIGINAL ? 0xffffffff : 0xff000000 | palette.rgb;
+    }
+
+    final boolean isCommercial() {
+        return design.category != null;
     }
 
     final boolean hasSeat() {
@@ -232,7 +282,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
             }
             case SEAT -> {
                 if (level instanceof ServerLevel world && player instanceof ServerPlayer rider && world.mayInteract(rider, pos)) {
-                    DiningSeat.sit(world, pos, state.getValue(FACING), rider, 0.5, 0.16);
+                    DiningSeat.sit(world, pos, state.getValue(FACING), rider, design.seatHeight, design.seatForward);
                 }
                 yield InteractionResult.SUCCESS;
             }
@@ -306,7 +356,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
     }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
-                  Behavior behavior, List<Variant> variants) {
+                  Behavior behavior, String category, double seatHeight, double seatForward, List<Variant> variants) {
         int styleIndex(int index) {
             return index >= 0 && index < variants.size() ? index : 0;
         }

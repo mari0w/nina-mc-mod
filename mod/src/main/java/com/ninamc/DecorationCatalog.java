@@ -2,6 +2,7 @@ package com.ninamc;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,7 +34,8 @@ enum DecorationCatalog {
         "shop_cash_register", "shop_payment_placard", "shop_service_bell", "shop_paper_bag", "shop_croissant",
         "shop_cake_slice", "shop_coffee_cup", "shop_serving_tray", "shop_flower_bouquet", "flower_vase", "small_potted_plant",
         "hospital_stethoscope", "hospital_medicine_box", "hospital_medicine_bottle", "hospital_first_aid_kit",
-        "hospital_blood_pressure_monitor", "hospital_thermometer", "hospital_soap_dispenser", "hospital_chart_clipboard");
+        "hospital_blood_pressure_monitor", "hospital_thermometer", "hospital_soap_dispenser", "hospital_chart_clipboard"),
+    COMMERCIAL("commercial");
 
     private static final DecorationCatalog[] GROUPS = values();
     final String key;
@@ -44,9 +46,13 @@ enum DecorationCatalog {
         this.items = List.of(items);
     }
 
+    private Stream<String> itemIds() {
+        return this == COMMERCIAL ? ShopFixture.commercialIds() : items.stream();
+    }
+
     static List<StoragePackets.Entry> entries(int group) {
         var category = group > 0 && group < GROUPS.length ? GROUPS[group] : ALL;
-        var ids = category == ALL ? Arrays.stream(GROUPS).flatMap(g -> g.items.stream()) : category.items.stream();
+        var ids = category == ALL ? Arrays.stream(GROUPS).flatMap(DecorationCatalog::itemIds) : category.itemIds();
         return ids.map(Platform::id).map(BuiltInRegistries.ITEM::getValue).map(ItemStack::new)
             .filter(stack -> !stack.isEmpty()).map(stack -> new StoragePackets.Entry(stack, 1)).toList();
     }

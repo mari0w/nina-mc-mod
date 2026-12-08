@@ -5,12 +5,17 @@ def shopSource = fileTree('src/main/furniture/shop') { include '*.json' }
 def parkSource = file('src/main/furniture/park.json')
 def floralSource = file('src/main/furniture/floral.json')
 def hospitalExpansionSource = file('src/main/furniture/hospital-expansion.json')
-ext.shopFiles = files(shopSource, parkSource, floralSource, hospitalExpansionSource)
+def commercialSource = fileTree('src/main/furniture/commercial') { include '*.json' }
+ext.shopFiles = files(shopSource, parkSource, floralSource, hospitalExpansionSource, commercialSource)
 def definitions = shopSource.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
     .collectMany { new JsonSlurper().parse(it) }
 // Append new furniture kinds after the published kinds.
 def additions = new JsonSlurper().parse(parkSource) + new JsonSlurper().parse(floralSource) +
     new JsonSlurper().parse(hospitalExpansionSource)
+def commercial = commercialSource.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
+    .collectMany { new JsonSlurper().parse(it) }
+assert commercial.every { it.category in ['common', 'food', 'retail', 'services'] }: 'Invalid commercial category'
+additions.addAll(commercial)
 def configuredInOptions = definitions.findAll { it.id in ['shop_flower_box', 'shop_hanging_basket'] } + additions
 definitions.addAll(additions)
 configuredInOptions.each { design ->
@@ -20,6 +25,10 @@ configuredInOptions.each { design ->
     assert settings.styles.size() == design.variants.size() && settings.styles.toSet() == models.keySet():
         "Appearance styles and models differ: ${design.id}"
     assert settings.tintMaterials.every { design.textures.containsKey(it) }: "Unknown tint material: ${design.id}"
+    if (design.category != null) {
+        assert design.variants.every { model -> model.boxes.any { settings.tintMaterials.contains(it[6]) } }:
+            "A commercial style has no tint material: ${design.id}"
+    }
     design.variants = settings.styles.collect { models[it] }
     design.tint = settings.tintMaterials
 }
@@ -114,27 +123,41 @@ ext.hospitalAssemblyJavaDefinitions = {
     }.join(',\n        ')
 }
 
-ext.shopJavaDefinitions = {
+def shopJavaDefinitionGroups = {
     def shapeFor = { boxes ->
         def outlines = boxes.collect { "box(${it.join(', ')})" }
         outlines.size() == 1 ? outlines.first() : "Shapes.or(${outlines.join(', ')})"
     }
-    definitions.findAll { it.entity != true }.collect { design ->
-        def mount = design.mount.toUpperCase(Locale.ROOT)
-        def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
-        def variants = design.variants.collect { variant ->
-            if (assembled(design)) return 'new Variant(Shapes.empty(), 0)'
-            def boxes = variant.outline ?: [[
-                *[0, 1, 2].collect { axis -> variant.boxes.collect { it[axis] }.min() },
-                *[3, 4, 5].collect { axis -> variant.boxes.collect { it[axis] }.max() }
-            ]]
-            def shape = shapeFor(boxes)
-            def offShape = variant.offOutline == null ? '' : "${shapeFor(variant.offOutline)}, "
-            "new Variant(${shape}, ${offShape}${variant.light ?: 0})"
-        }.join(', ')
-        "new Design(\"${design.id}\", Mount.${mount}, SoundType.${design.sound}, ${design.solid}, " +
-            "${design.fullCube == true}, ${design.surface == true}, Behavior.${behavior}, List.of(${variants}))"
-    }.join(',\n        ')
+    definitions.findAll { it.entity != true }.collate(20).collect { group ->
+        group.collect { design ->
+            def mount = design.mount.toUpperCase(Locale.ROOT)
+            def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
+            def variants = design.variants.collect { variant ->
+                if (assembled(design)) return 'new Variant(Shapes.empty(), 0)'
+                def boxes = variant.outline ?: [[
+                    *[0, 1, 2].collect { axis -> variant.boxes.collect { it[axis] }.min() },
+                    *[3, 4, 5].collect { axis -> variant.boxes.collect { it[axis] }.max() }
+                ]]
+                def shape = shapeFor(boxes)
+                def offShape = variant.offOutline == null ? '' : "${shapeFor(variant.offOutline)}, "
+                "new Variant(${shape}, ${offShape}${variant.light ?: 0})"
+            }.join(', ')
+            def category = design.category == null ? 'null' : '"' + design.category + '"'
+            def seat = design.seat ?: [0.5, 0.16]
+            "new Design(\"${design.id}\", Mount.${mount}, SoundType.${design.sound}, ${design.solid}, " +
+                "${design.fullCube == true}, ${design.surface == true}, Behavior.${behavior}, ${category}, " +
+                "${seat[0]}, ${seat[1]}, List.of(${variants}))"
+        }.join(',\n            ')
+    }
+}
+
+ext.shopJavaDefinitions = {
+    shopJavaDefinitionGroups().indices.collect { "definitions${it}()" }.join(', ')
+}
+ext.shopJavaDefinitionMethods = {
+    shopJavaDefinitionGroups().withIndex().collect { group, index ->
+        "private static List<Design> definitions${index}() {\n        return List.of(\n            ${group});\n    }"
+    }.join('\n\n    ')
 }
 
 ext.shopJavaKinds = {
