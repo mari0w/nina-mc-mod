@@ -164,6 +164,7 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
 ''',
         shopKinds: shopJavaKinds(),
         shopDefinitions: shopJavaDefinitions(),
+        vaseFlowers: vaseFlowers,
         hospitalAssemblyDefinitions: hospitalAssemblyJavaDefinitions(),
         hospitalAssemblyLastPart: hospitalAssemblyLastPart,
         hospitalScannerSteps: hospitalScannerSteps,

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " Q ",
+    " P "
+  ],
+  "key": {
+    "Q": "minecraft:quartz",
+    "P": "minecraft:flower_pot"
+  },
+  "result": {
+    "id": "nina_mc_mod:flower_vase",
+    "count": 1
+  }
+}

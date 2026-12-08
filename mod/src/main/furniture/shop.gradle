@@ -3,11 +3,15 @@ import groovy.json.JsonSlurper
 
 def shopSource = fileTree('src/main/furniture/shop') { include '*.json' }
 def parkSource = file('src/main/furniture/park.json')
-ext.shopFiles = files(shopSource, parkSource)
+def floralSource = file('src/main/furniture/floral.json')
+ext.shopFiles = files(shopSource, parkSource, floralSource)
 def definitions = shopSource.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
     .collectMany { new JsonSlurper().parse(it) }
-def parkDefinitions = new JsonSlurper().parse(parkSource)
-parkDefinitions.each { design ->
+// Append new furniture kinds after the published kinds.
+def additions = new JsonSlurper().parse(parkSource) + new JsonSlurper().parse(floralSource)
+def configuredInOptions = definitions.findAll { it.id in ['shop_flower_box', 'shop_hanging_basket'] } + additions
+definitions.addAll(additions)
+configuredInOptions.each { design ->
     def settings = shopFixtureOptions[design.id]
     def models = design.variants.collectEntries { [(it.id): it] }
     assert settings != null: "Missing appearance settings: ${design.id}"
@@ -17,13 +21,14 @@ parkDefinitions.each { design ->
     design.variants = settings.styles.collect { models[it] }
     design.tint = settings.tintMaterials
 }
-// Append new furniture kinds after the published shop and hospital kinds.
-definitions.addAll(parkDefinitions)
 assert definitions*.id.toSet().size() == definitions.size(): 'Duplicate shop item ID'
 ext.shopDesigns = definitions
 ext.shopMaxStyle = Math.max(1, (definitions.collect { it.variants.size() }.max() ?: 1) - 1)
+def vase = definitions.find { it.behavior == 'vase' }
+assert vase?.inserts && vase.inserts*.item.toSet().size() == vase.inserts.size(): 'Missing or duplicate vase flowers'
+ext.vaseFlowers = vase.inserts.collect { "Items.${it.item.toUpperCase(Locale.ROOT)}" }.join(', ')
 
-def assembled = { design -> design.behavior in ['assembly', 'fountain'] }
+def assembled = { design -> design.behavior in ['assembly', 'fountain', 'floral_assembly'] }
 def assemblies = definitions.findAll(assembled)
 def scannerSteps = 4
 ext.hospitalScannerSteps = scannerSteps
@@ -61,6 +66,9 @@ def layouts = assemblies.collectEntries { design ->
     }
     def cells = variantCells.first()
     assert variantCells.every { it == cells }: "Assembly styles must share a footprint: ${design.id}"
+    if (design.behavior == 'floral_assembly') {
+        assert cells == [[0, 0, 0], [0, 1, 0]].toSet(): "Invalid floral assembly footprint: ${design.id}"
+    }
     assert cells.remove([0, 0, 0]): "Missing assembly origin: ${design.id}"
     def ordered = cells.sort { a, b -> (a[1] <=> b[1]) ?: (a[2] <=> b[2]) ?: (a[0] <=> b[0]) }
     [(design.id): [[0, 0, 0]] + ordered]
@@ -94,7 +102,11 @@ ext.hospitalAssemblyJavaDefinitions = {
                 }
                 "List.of(${artFrames.join(', ')})"
             }
-            "new Part(${cell.join(', ')}, ${floor.contains(cell)}, List.of(${shapes.join(', ')}))"
+            def outlines = design.behavior == 'floral_assembly' ? design.variants.collect { variant ->
+                def model = slice(variant.outline, cell)
+                "oriented(${model.collect { "box(${(it.from + it.to).join(', ')})" }.join(', ')})"
+            } : []
+            "new Part(${cell.join(', ')}, ${floor.contains(cell)}, List.of(${shapes.join(', ')}), List.of(${outlines.join(', ')}))"
         }
         "Map.entry(\"${design.id}\", List.of(${parts.join(', ')}))"
     }.join(',\n        ')
@@ -123,7 +135,7 @@ ext.shopJavaKinds = {
     definitions.collect { design ->
         def styles = design.variants.collect { "\"${it.id}\"" }.join(', ')
         def block = design.entity == true ? 'null' : "() -> ShopFixture.block(\"${design.id}\")"
-        String style = assembled(design) ? 'HospitalAssembly.STYLE' : 'ShopFixture.STYLE'
+        String style = design.behavior in ['assembly', 'fountain'] ? 'HospitalAssembly.STYLE' : 'ShopFixture.STYLE'
         "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", ${block}, List.of(${styles}), ${style})"
     }.join(',\n        ')
 }
@@ -152,7 +164,13 @@ def generateAssembly = { design, List palettes, Closure writeJson, Closure selec
                 writeJson("models/${path}", built)
                 ['north', 'east', 'south', 'west'].eachWithIndex { facing, turn ->
                     def when = [facing: facing, part: index.toString()]
-                    if (design.variants.size() > 1) when.style = style.toString()
+                    if (design.variants.size() > 1) {
+                        def styles = [style]
+                        if (style == 0 && design.behavior == 'floral_assembly' && design.variants.size() <= shopMaxStyle) {
+                            styles.addAll(design.variants.size()..shopMaxStyle)
+                        }
+                        when.style = styles.join('|')
+                    }
                     if (moving(design)) when.travel = frame.toString()
                     multipart.add([when: when, apply: [model: "nina_mc_mod:${path}", y: turn * 90]])
                 }
@@ -181,6 +199,57 @@ def generateAssembly = { design, List palettes, Closure writeJson, Closure selec
     writeJson("items/${id}", [model: icons.size() == 1 ? icons.first().model : select('style', icons, icons.first().model)])
 }
 
+def shopModel = { design, List boxes, Map textures ->
+    [
+        textures: [particle: "#${boxes.first()[6]}"] + design.textures + textures,
+        elements: boxes.collect { box ->
+            def (x, y, z, right, top, back, material, boxOptions) = box
+            def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
+                north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
+                west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
+            def sides = boxOptions?.faces ?: uv.keySet()
+            def part = [from: [x, y, z], to: [right, top, back], faces: sides.collectEntries { side ->
+                def face = [texture: "#${material}", uv: boxOptions?.uv ?: (design.entity == true ? [0, 0, 16, 16] : uv[side])]
+                if (design.tint?.contains(material)) {
+                    face.tintindex = 0
+                }
+                [(side): face]
+            }]
+            if (boxOptions?.lightEmission) {
+                part.light_emission = boxOptions.lightEmission
+            }
+            if (boxOptions?.rotation) {
+                part.rotation = boxOptions.rotation
+            }
+            part
+        }
+    ]
+}
+
+def shopIcon = { String icon, Map model, List boxes, Number scale, List palettes, Closure writeJson, Closure select ->
+    def spans = [0, 1, 2].collect { axis ->
+        [boxes.collect { it[axis] }.min(), boxes.collect { it[axis + 3] }.max()]
+    }
+    def offset = spans.collect { low, high -> 8 - (low + high) / 2 }
+    def flat = spans[1][1] - spans[1][0] <= 1
+    def centered = model.elements.collect { element ->
+        def transform = { List pos -> [0, 1, 2].collect { axis -> pos[axis] + offset[axis] } }
+        def shifted = element + [from: transform(element.from), to: transform(element.to)]
+        if (element.rotation?.origin) {
+            shifted.rotation = element.rotation + [origin: transform(element.rotation.origin)]
+        }
+        shifted
+    }
+    writeJson("models/${icon}", [parent: 'minecraft:block/block', textures: model.textures, elements: centered,
+        display: [gui: [rotation: flat ? [57, 0, 0] : [21, 207, 0], scale: [scale, scale, scale]]]])
+    def colors = palettes.collect { palette ->
+        def rgb = palette.id == 'original' ? 0xffffff : Integer.parseInt(palette.rgb, 16)
+        [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}",
+            tints: [[type: 'minecraft:constant', value: (int) (0xff000000 | rgb)]]]]
+    }
+    select('color', colors, colors.first().model)
+}
+
 ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJson, Closure select ->
     def facings = ['north', 'east', 'south', 'west']
     definitions.each { design ->
@@ -188,34 +257,23 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             generateAssembly(design, palettes, writeJson, select)
         }
         def states = [:]
+        def parts = []
         def styles = []
+        boolean isVase = design.behavior == 'vase'
+        def inserts = isVase ? design.inserts.withIndex().collect { flower, index ->
+            def modelName = "block/shop/${design.id}/${flower.item}"
+            def model = shopModel(design, flower.boxes, [:])
+            writeJson("models/${modelName}", model)
+            facings.eachWithIndex { facing, turn ->
+                parts.add([when: [facing: facing, flower: (index + 1).toString()],
+                    apply: [model: "nina_mc_mod:${modelName}", y: turn * 90]])
+            }
+            model
+        } : []
         boolean switchable = design.behavior in ['lamp', 'xray']
         if (!assembled(design)) design.variants.eachWithIndex { variant, index ->
             def modelName = "block/shop/${design.id}/${variant.id}"
-            def model = [
-                textures: [particle: "#${variant.boxes.first()[6]}"] + design.textures + (variant.textures ?: [:]),
-                elements: variant.boxes.collect { box ->
-                    def (x, y, z, right, top, back, material, boxOptions) = box
-                    def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
-                        north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
-                        west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
-                    def sides = boxOptions?.faces ?: uv.keySet()
-                    def part = [from: [x, y, z], to: [right, top, back], faces: sides.collectEntries { side ->
-                        def face = [texture: "#${material}", uv: boxOptions?.uv ?: (design.entity == true ? [0, 0, 16, 16] : uv[side])]
-                        if (design.tint?.contains(material)) {
-                            face.tintindex = 0
-                        }
-                        [(side): face]
-                    }]
-                    if (boxOptions?.lightEmission) {
-                        part.light_emission = boxOptions.lightEmission
-                    }
-                    if (boxOptions?.rotation) {
-                        part.rotation = boxOptions.rotation
-                    }
-                    part
-                }
-            ]
+            def model = shopModel(design, variant.boxes, variant.textures ?: [:])
             writeJson("models/${modelName}", model)
             if (switchable) {
                 def off = model + [elements: model.elements.withIndex().findResults { element, boxIndex ->
@@ -237,46 +295,44 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
                 if (index == 0 && design.variants.size() <= shopMaxStyle) {
                     indices.addAll(design.variants.size()..shopMaxStyle)
                 }
-                indices.each { style ->
-                    [true, false].each { lit ->
-                        def resolved = switchable && !lit ? "${modelName}_off" : modelName
-                        states["facing=${facing},style=${style},lit=${lit}".toString()] =
-                            [model: "nina_mc_mod:${resolved}", y: turn * 90]
+                if (isVase) {
+                    parts.add([when: [facing: facing, style: indices.join('|')],
+                        apply: [model: "nina_mc_mod:${modelName}", y: turn * 90]])
+                } else {
+                    indices.each { style ->
+                        [true, false].each { lit ->
+                            def resolved = switchable && !lit ? "${modelName}_off" : modelName
+                            states["facing=${facing},style=${style},lit=${lit}".toString()] =
+                                [model: "nina_mc_mod:${resolved}", y: turn * 90]
+                        }
                     }
                 }
             }
             def icon = "item/shop/${design.id}/${variant.id}"
-            def spans = [0, 1, 2].collect { axis ->
-                [variant.boxes.collect { it[axis] }.min(), variant.boxes.collect { it[axis + 3] }.max()]
-            }
-            def offset = spans.collect { low, high -> 8 - (low + high) / 2 }
-            def flat = spans[1][1] - spans[1][0] <= 1
-            def scale = variant.iconScale ?: 0.86
-            def centered = model.elements.collect { element ->
-                def transform = { List pos -> [0, 1, 2].collect { axis -> pos[axis] + offset[axis] } }
-                def shifted = element + [from: transform(element.from), to: transform(element.to)]
-                if (element.rotation?.origin) {
-                    shifted.rotation = element.rotation + [origin: transform(element.rotation.origin)]
+            if (isVase) {
+                def flowers = [[when: '0', model: shopIcon(icon, model, variant.boxes, variant.iconScale, palettes, writeJson, select)]]
+                design.inserts.eachWithIndex { flower, flowerIndex ->
+                    def boxes = variant.boxes + flower.boxes
+                    def filled = model + [elements: model.elements + inserts[flowerIndex].elements]
+                    def tinted = shopIcon("${icon}_${flower.item}", filled, boxes, design.filledIconScale, palettes, writeJson, select)
+                    flowers.add([when: (flowerIndex + 1).toString(), model: tinted])
                 }
-                shifted
+                styles.add([when: index.toString(), model: select('flower', flowers, flowers.first().model)])
+            } else {
+                def tinted = shopIcon(icon, model, variant.boxes, variant.iconScale ?: 0.86, palettes, writeJson, select)
+                styles.add([when: index.toString(), model: tinted])
             }
-            writeJson("models/${icon}", [parent: 'minecraft:block/block', textures: model.textures, elements: centered,
-                display: [gui: [rotation: flat ? [57, 0, 0] : [21, 207, 0], scale: [scale, scale, scale]]]])
-            def colors = palettes.collect { palette ->
-                def rgb = palette.id == 'original' ? 0xffffff : Integer.parseInt(palette.rgb, 16)
-                [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}",
-                    tints: [[type: 'minecraft:constant', value: (int) (0xff000000 | rgb)]]]]
-            }
-            styles.add([when: index.toString(), model: select('color', colors, colors.first().model)])
         }
         if (!assembled(design)) {
             writeJson("items/${design.id}", [model: select('style', styles, styles.first().model)])
             if (design.entity == true) return
-            writeJson("blockstates/${design.id}", [variants: states])
+            writeJson("blockstates/${design.id}", isVase ? [multipart: parts] : [variants: states])
         }
 
         def name = "nina_mc_mod:${design.id}"
-        def modifiers = [[type: 'minecraft:copy_state', block: name, properties: ['style', 'color']]]
+        def properties = ['style', 'color']
+        if (isVase) properties.add('flower')
+        def modifiers = [[type: 'minecraft:copy_state', block: name, properties: properties]]
         if (design.behavior == 'sign') {
             modifiers.add([type: 'minecraft:copy_components', source: 'block_entity', include: ['nina_mc_mod:shop_sign_text']])
         }

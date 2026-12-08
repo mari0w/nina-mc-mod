@@ -431,6 +431,8 @@ final class FurnitureAppearanceScreen extends Screen {
         } else if (isTelevision() && style == this.style) {
             properties = properties.with(Television.PART,
                 Television.itemPart(style, dimension(firstDimensionText), dimension(secondDimensionText)));
+        } else if (kind == FurnitureAppearance.Kind.FLOWER_VASE) {
+            properties = properties.with(FlowerVase.FLOWER, open.firstDimension());
         }
         stack.set(DataComponents.BLOCK_STATE, properties);
         return stack;
