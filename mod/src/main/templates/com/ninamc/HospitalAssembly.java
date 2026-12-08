@@ -49,6 +49,9 @@ class HospitalAssembly extends ShopFixture {
         if (design.behavior() == Behavior.FLORAL_ASSEMBLY) {
             return new FloralAssembly(properties, design);
         }
+        if (design.behavior() == Behavior.SEATING_ASSEMBLY) {
+            return new SeatingAssembly(properties, design);
+        }
         return design.id().equals("hospital_ct_scanner") ? new Scanner(properties, design) : new HospitalAssembly(properties, design);
     }
 
@@ -128,7 +131,8 @@ class HospitalAssembly extends ShopFixture {
         var root = context.getClickedPos();
         var level = context.getLevel();
         var player = context.getPlayer();
-        var base = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        var base = FurnitureAppearance.placementAppearance(defaultBlockState(), context)
+            .setValue(FACING, context.getHorizontalDirection().getOpposite());
         for (int i = 0; i < parts.size(); i++) {
             var part = parts.get(i);
             var pos = root.offset(offset(part, base.getValue(FACING)));
@@ -255,6 +259,52 @@ class HospitalAssembly extends ShopFixture {
 
     private static Map<Direction, VoxelShape> oriented(VoxelShape... boxes) {
         return Shapes.rotateHorizontal(Shapes.or(Shapes.empty(), boxes));
+    }
+
+    private static final class SeatingAssembly extends HospitalAssembly {
+        private static final IntegerProperty SEAT_PART = IntegerProperty.create("part", 0, 2);
+        private final double height;
+        private final double forward;
+
+        private SeatingAssembly(Properties properties, Design design) {
+            super(properties, design);
+            this.height = design.seatHeight();
+            this.forward = design.seatForward();
+        }
+
+        @Override
+        protected IntegerProperty styleProperty() {
+            return ShopFixture.STYLE;
+        }
+
+        @Override
+        IntegerProperty partProperty() {
+            return SEAT_PART;
+        }
+
+        @Override
+        protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return collision(state);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isSpectator() || player.isShiftKeyDown()) {
+                return InteractionResult.PASS;
+            }
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer rider) {
+                var origin = root(pos, state);
+                if (canEdit(world, origin, world.getBlockState(origin), rider)) {
+                    HospitalAssembly assembly = this;
+                    var facing = state.getValue(FACING);
+                    if (assembly.part(state).z() < 0) {
+                        facing = facing.getCounterClockWise();
+                    }
+                    DiningSeat.sit(world, pos, facing, rider, height, forward);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
     }
 
     private static final class FloralAssembly extends HospitalAssembly {

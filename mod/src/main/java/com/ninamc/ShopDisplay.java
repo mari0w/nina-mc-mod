@@ -26,6 +26,8 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
     static final String WINDOW = "shop_display_window";
     static final String CASE = "shop_display_case";
     static final String SHELF = "shop_goods_shelf";
+    static final String SHOWCASE = "street_showcase";
+    static final String LAYERED_SHELF = "street_layered_shelf";
     static final int COLUMNS = 3;
     static final int MAX_SLOTS = 9;
     private static final List<Tier> SILL = List.of(new Tier(3.65, 10.55, 2.65, 4.7));
@@ -41,7 +43,8 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
 
     static void register() {
         type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Platform.id("shop_display_contents"),
-            FabricBlockEntityTypeBuilder.create(ShopDisplayContents::new, block(WINDOW), block(CASE), block(SHELF)).build());
+            FabricBlockEntityTypeBuilder.create(ShopDisplayContents::new, block(WINDOW), block(CASE), block(SHELF),
+                block(SHOWCASE), block(LAYERED_SHELF)).build());
     }
 
     static BlockEntityType<ShopDisplayContents> contentsType() {
@@ -63,7 +66,7 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
     List<Tier> tiers(BlockState state) {
         return switch (fixtureId()) {
             case WINDOW -> state.getValue(STYLE) == 0 ? SILL : TRANSOM;
-            case CASE -> CASE_TIERS;
+            case CASE, SHOWCASE -> CASE_TIERS;
             default -> SHELF_TIERS;
         };
     }
