@@ -44,8 +44,11 @@ final class XrayViewer extends ShopFixture implements EntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (hand != InteractionHand.MAIN_HAND || !CtFilm.isFilm(stack) || player.isShiftKeyDown() || player.isSpectator()) {
+        if (hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator()) {
             return InteractionResult.PASS;
+        }
+        if (!CtFilm.isFilm(stack)) {
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer && world.mayInteract(viewer, pos)
             && world.getBlockEntity(pos) instanceof FilmHolder holder) {
