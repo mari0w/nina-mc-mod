@@ -46,6 +46,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class FurnitureBed extends BedBlock {
     private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.FURNITURE_BED;
     private static final int EXAM_STYLE = KIND.styles.indexOf("hospital_exam");
+    private static final int SURGERY_STYLE = KIND.styles.indexOf("hospital_surgery");
     private static final BedRule EXAM_REST =
         new BedRule(BedRule.Rule.ALWAYS, BedRule.Rule.NEVER, false, false, Optional.empty());
     private static final BooleanProperty WING = BooleanProperty.create("wing");
@@ -122,11 +123,15 @@ final class FurnitureBed extends BedBlock {
 
     @Override
     public BedRule getBedRule(Level level, BlockPos pos) {
-        return isExamTable(level.getBlockState(pos)) ? EXAM_REST : super.getBedRule(level, pos);
+        return isClinicalTable(level.getBlockState(pos)) ? EXAM_REST : super.getBedRule(level, pos);
     }
 
-    static boolean isExamTable(BlockState state) {
-        return state.is(BLOCK) && state.getValue(KIND.style) == EXAM_STYLE;
+    static boolean isClinicalTable(BlockState state) {
+        if (!state.is(BLOCK)) {
+            return false;
+        }
+        int style = state.getValue(KIND.style);
+        return style == EXAM_STYLE || style == SURGERY_STYLE;
     }
 
     @Override

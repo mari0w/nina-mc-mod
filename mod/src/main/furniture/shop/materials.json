@@ -31,6 +31,84 @@
         "en": "Oak Slat Cladding",
         "zh": "橡木竖条墙板",
         "boxes": [[0, 0, 0, 16, 16, 16, "wood_slats"]]
+      },
+      {
+        "id": "hospital_tiles",
+        "en": "Hospital Wall Tiles",
+        "zh": "洁白医院砖",
+        "boxes": [
+          [0, 0, 0.12, 16, 16, 16, "gray"],
+          [0.08, 0.11, 0.01, 7.91, 3.88, 0.13, "case"],
+          [0.08, 4.11, 0.01, 7.91, 7.88, 0.13, "case"],
+          [0.08, 8.11, 0.01, 7.91, 11.879999999999999, 0.13, "case"],
+          [0.08, 12.11, 0.01, 7.91, 15.879999999999999, 0.13, "case"],
+          [8.08, 0.11, 0.01, 15.91, 3.88, 0.13, "case"],
+          [8.08, 4.11, 0.01, 15.91, 7.88, 0.13, "case"],
+          [8.08, 8.11, 0.01, 15.91, 11.879999999999999, 0.13, "case"],
+          [8.08, 12.11, 0.01, 15.91, 15.879999999999999, 0.13, "case"]
+        ],
+        "textures": {
+          "frame": "nina_mc_mod:block/hospital/metal",
+          "dark": "nina_mc_mod:block/hospital/rubber",
+          "case": "minecraft:block/white_concrete",
+          "teal": "minecraft:block/cyan_concrete",
+          "paper": "minecraft:block/quartz_block_bottom",
+          "gray": "minecraft:block/smooth_stone",
+          "red": "minecraft:block/red_concrete",
+          "blue": "minecraft:block/light_blue_concrete",
+          "lime": "minecraft:block/lime_concrete",
+          "screen": "minecraft:block/black_concrete",
+          "clear": "minecraft:block/light_blue_stained_glass",
+          "amber": "minecraft:block/yellow_terracotta"
+        },
+        "outline": [
+          [
+            0,
+            0,
+            0,
+            16,
+            16,
+            16
+          ]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "hospital_wainscot",
+        "en": "Hospital Wainscot",
+        "zh": "医院防撞护墙板",
+        "boxes": [
+          [0, 0, 0.24, 16, 16, 16, "case"],
+          [0.01, 0.01, 0.01, 15.99, 5.45, 0.22, "teal"],
+          [0.01, 5.45, 0.01, 15.99, 6.12, 0.28, "frame"],
+          [0.01, 0.01, 0.01, 15.99, 0.9, 0.26, "dark"],
+          [0, 6.12, 0, 16, 16, 0.245, "case"]
+        ],
+        "textures": {
+          "frame": "nina_mc_mod:block/hospital/metal",
+          "dark": "nina_mc_mod:block/hospital/rubber",
+          "case": "minecraft:block/white_concrete",
+          "teal": "minecraft:block/cyan_concrete",
+          "paper": "minecraft:block/quartz_block_bottom",
+          "gray": "minecraft:block/smooth_stone",
+          "red": "minecraft:block/red_concrete",
+          "blue": "minecraft:block/light_blue_concrete",
+          "lime": "minecraft:block/lime_concrete",
+          "screen": "minecraft:block/black_concrete",
+          "clear": "minecraft:block/light_blue_stained_glass",
+          "amber": "minecraft:block/yellow_terracotta"
+        },
+        "outline": [
+          [
+            0,
+            0,
+            0,
+            16,
+            16,
+            16
+          ]
+        ],
+        "iconScale": 0.76
       }
     ]
   },

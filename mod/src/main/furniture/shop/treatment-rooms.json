@@ -1,0 +1,294 @@
+[
+  {
+    "id": "hospital_water_dispenser",
+    "en": "Water Dispenser",
+    "zh": "饮水机",
+    "mount": "floor",
+    "behavior": "water",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "case"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "Water Dispenser",
+        "zh": "饮水机",
+        "boxes": [
+          [3, 0, 3.5, 13, 0.65, 13, "dark"],
+          [3.25, 0.65, 3.75, 12.75, 8.45, 12.75, "case"],
+          [3.7, 8.45, 9.65, 12.3, 11.1, 12.5, "case"],
+          [3.59, 8.51, 3.58, 5.04, 11.1, 9.75, "case"],
+          [10.96, 8.51, 3.58, 12.41, 11.1, 9.75, "case"],
+          [5.02, 8.51, 8.95, 10.98, 11, 9.59, "dark"],
+          [5.05, 8.51, 4, 10.95, 8.81, 9.51, "gray"],
+          [4.05, 11.1, 3.9, 11.95, 11.87, 12.2, "case"],
+          [6.87, 10.4, 5.45, 9.2, 11.14, 6.61, "frame"],
+          [7.68, 10.01, 5.75, 8.35, 10.57, 6.38, "frame"],
+          [5.02, 11.34, 3.83, 6.25, 11.68, 4.03, "teal"],
+          [5.73, 11.87, 6.19, 10.27, 14.8, 10.71, "clear"],
+          [6.35, 14.8, 6.79, 9.65, 15.61, 10.11, "blue"]
+        ],
+        "iconScale": 0.88
+      }
+    ]
+  },
+  {
+    "id": "hospital_stethoscope",
+    "en": "Stethoscope",
+    "zh": "听诊器",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "teal"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "Stethoscope",
+        "zh": "听诊器",
+        "boxes": [
+          [4.2, 0.14, 4, 4.48, 0.46, 8.95, "teal"],
+          [4.35, 0.14, 8.7, 5.22, 0.46, 9.84, "teal"],
+          [5.08, 0.14, 9.57, 7.72, 0.46, 9.86, "teal"],
+          [7.53, 0.14, 8.82, 7.84, 0.46, 9.76, "teal"],
+          [7.57, 0.14, 5.12, 7.88, 0.46, 8.89, "teal"],
+          [4.2, 0.2, 3.21, 4.48, 0.61, 4.01, "frame"],
+          [7.57, 0.2, 4.25, 7.88, 0.61, 5.14, "frame"],
+          [4, 0.42, 2.83, 4.77, 0.69, 3.4, "dark"],
+          [7.36, 0.42, 3.85, 8.16, 0.69, 4.4, "dark"],
+          [7.84, 0.14, 8.9, 10.4, 0.47, 9.22, "teal"],
+          [10.16, 0.14, 9, 10.48, 0.47, 11.64, "teal"],
+          [9.45, 0.04, 11.03, 11.46, 0.37, 12.92, "frame"],
+          [9.91, 0.01, 11.43, 11.01, 0.13, 12.53, "dark"]
+        ],
+        "iconScale": 1.1
+      }
+    ]
+  },
+  {
+    "id": "hospital_medicine_box",
+    "en": "Medicine Carton",
+    "zh": "药盒",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "teal",
+      "blue"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "Medicine Carton",
+        "zh": "药盒",
+        "boxes": [
+          [4.13, 0, 5.42, 11.87, 3.22, 10.61, "paper"],
+          [4.12, 0, 5.35, 11.88, 0.83, 10.65, "teal"],
+          [4.92, 1.43, 5.33, 9.24, 1.68, 5.42, "gray"],
+          [4.92, 2, 5.33, 8.42, 2.23, 5.42, "gray"],
+          [10.23, 1.38, 5.31, 11.4, 2.58, 5.42, "blue"],
+          [9.45, 3.17, 5.42, 11.87, 3.26, 10.61, "blue"]
+        ],
+        "iconScale": 1.06
+      }
+    ]
+  },
+  {
+    "id": "hospital_medicine_bottle",
+    "en": "Medicine Bottle",
+    "zh": "药瓶",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "teal"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "Medicine Bottle",
+        "zh": "药瓶",
+        "boxes": [
+          [5.52, 0, 5.51, 10.48, 4.88, 10.49, "amber"],
+          [6.19, 4.88, 6.2, 9.81, 5.26, 9.8, "amber"],
+          [6.04, 5.26, 6.04, 9.96, 6.25, 9.96, "case"],
+          [5.51, 1.55, 5.46, 10.49, 3.8, 7.01, "paper"],
+          [5.85, 1.66, 5.4, 10.15, 2.36, 5.47, "teal"],
+          [6, 2.87, 5.4, 8.42, 3.04, 5.46, "gray"]
+        ],
+        "iconScale": 1.07
+      }
+    ]
+  },
+  {
+    "id": "hospital_first_aid_kit",
+    "en": "First Aid Kit",
+    "zh": "急救箱",
+    "mount": "surface",
+    "behavior": "plain",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "teal"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "First Aid Kit",
+        "zh": "急救箱",
+        "boxes": [
+          [3.1, 0.17, 4.28, 12.9, 5.98, 11.72, "teal"],
+          [3.35, 0.1, 4.35, 12.65, 0.36, 11.65, "dark"],
+          [3.05, 3.25, 4.22, 12.95, 3.49, 11.78, "case"],
+          [7.8, 0.72, 4.19, 8.2, 5.66, 4.32, "dark"],
+          [4, 0.1, 4.22, 4.55, 5.78, 4.45, "frame"],
+          [11.45, 0.1, 4.22, 12, 5.78, 4.45, "frame"],
+          [5.78, 5.92, 7.45, 6.35, 7.04, 8.55, "dark"],
+          [9.65, 5.92, 7.45, 10.21, 7.04, 8.55, "dark"],
+          [5.78, 6.89, 7.45, 10.22, 7.4, 8.55, "dark"],
+          [6.23, 4.1, 4.15, 9.77, 5.25, 4.29, "paper"],
+          [6.6, 4.55, 4.1, 9.4, 4.75, 4.17, "teal"]
+        ],
+        "iconScale": 0.99
+      }
+    ]
+  },
+  {
+    "id": "hospital_xray_viewer",
+    "en": "X-ray Viewing Panel",
+    "zh": "X 光看片灯",
+    "mount": "wall",
+    "behavior": "lamp",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "nina_mc_mod:block/hospital/rubber",
+      "case": "minecraft:block/white_concrete",
+      "teal": "minecraft:block/cyan_concrete",
+      "paper": "minecraft:block/quartz_block_bottom",
+      "gray": "minecraft:block/smooth_stone",
+      "red": "minecraft:block/red_concrete",
+      "blue": "minecraft:block/light_blue_concrete",
+      "lime": "minecraft:block/lime_concrete",
+      "screen": "minecraft:block/black_concrete",
+      "clear": "minecraft:block/light_blue_stained_glass",
+      "amber": "minecraft:block/yellow_terracotta",
+      "panel": "nina_mc_mod:block/hospital/panel"
+    },
+    "tint": [
+      "frame"
+    ],
+    "variants": [
+      {
+        "id": "standard",
+        "en": "X-ray Viewing Panel",
+        "zh": "X 光看片灯",
+        "boxes": [
+          [0.6, 2.15, 13, 15.4, 13.86, 16, "frame"],
+          [1.25, 2.81, 12.57, 14.75, 13.24, 13.06, "dark"],
+          [1.72, 3.12, 12.48, 14.28, 12.93, 12.63, "clear", {"lightEmission": 9, "litOnly": true}],
+          [2.09, 3.74, 12.42, 7.66, 12.38, 12.49, "screen", {"lightEmission": 9, "litOnly": true}],
+          [8.31, 3.74, 12.42, 13.91, 12.38, 12.49, "screen", {"lightEmission": 9, "litOnly": true}],
+          [4.77, 4.82, 12.36, 4.99, 10.63, 12.44, "panel", {"lightEmission": 9, "litOnly": true}],
+          [10.93, 4.85, 12.36, 11.23, 10.62, 12.44, "case", {"lightEmission": 9, "litOnly": true}],
+          [3.0, 5.77, 12.35, 6.72, 6.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [3.12, 6.569999999999999, 12.35, 6.569999999999999, 6.84, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [3.24, 7.369999999999999, 12.35, 6.42, 7.640000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [3.36, 8.17, 12.35, 6.27, 8.440000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [3.48, 8.969999999999999, 12.35, 6.12, 9.24, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [3.6, 9.77, 12.35, 5.97, 10.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.0, 5.77, 12.35, 12.85, 6.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.12, 6.569999999999999, 12.35, 12.7, 6.84, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.24, 7.369999999999999, 12.35, 12.549999999999999, 7.640000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.36, 8.17, 12.35, 12.4, 8.440000000000001, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.48, 8.969999999999999, 12.35, 12.25, 9.24, 12.44, "paper", {"lightEmission": 9, "litOnly": true}],
+          [9.6, 9.77, 12.35, 12.1, 10.04, 12.44, "paper", {"lightEmission": 9, "litOnly": true}]
+        ],
+        "light": 5,
+        "iconScale": 0.9
+      }
+    ]
+  }
+]

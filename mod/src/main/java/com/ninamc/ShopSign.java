@@ -93,15 +93,19 @@ final class ShopSign extends ShopFixture implements EntityBlock {
             ((AttachmentTarget) viewer).setAttached(EDITING, new Editing(world, sign, token, content));
             boolean filtered = viewer.isTextFilteringEnabled();
             ServerPlayNetworking.send(viewer, new Open(token, content.first(filtered), content.second(filtered),
-                state.is(ShopFixture.block(CHALKBOARD)), content.open(), hospitalDirection(state)));
+                state.is(ShopFixture.block(CHALKBOARD)), content.open(), !hospitalStyle(state).isEmpty()));
         }
         return InteractionResult.SUCCESS;
     }
 
-    static boolean hospitalDirection(BlockState state) {
-        var wall = ShopFixture.block(WALL);
-        return state.is(wall) && FurnitureAppearance.Kind.SHOP_WALL_SIGN.styles
-            .get(wall.styleIndex(state.getValue(STYLE))).startsWith("hospital_direction_");
+    static String hospitalStyle(BlockState state) {
+        var kind = FurnitureAppearance.Kind.of(state);
+        if (kind != FurnitureAppearance.Kind.SHOP_WALL_SIGN && kind != FurnitureAppearance.Kind.SHOP_CHALKBOARD) {
+            return "";
+        }
+        var block = (ShopFixture) state.getBlock();
+        var style = kind.styles.get(block.styleIndex(state.getValue(STYLE)));
+        return style.startsWith("hospital_") ? style : "";
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel world, BlockPos pos) {

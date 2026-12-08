@@ -406,6 +406,41 @@
           [13.75,0.55,9.65,14.9,1.15,10.25,"curtain_brass"],
           [14.35,0.55,6.35,14.9,1.15,9.65,"curtain_brass"]
         ]
+      },
+      {
+        "id": "hospital_instruments",
+        "en": "Medical Instrument Tray",
+        "zh": "医用器械托盘",
+        "boxes": [
+          [2, 0.2, 3.3, 14, 0.58, 12.7, "gray"],
+          [1.65, 0.58, 2.95, 2.2, 1.07, 13.05, "frame"],
+          [13.8, 0.58, 2.95, 14.35, 1.07, 13.05, "frame"],
+          [2.18, 0.58, 2.95, 13.82, 1.07, 3.52, "frame"],
+          [2.18, 0.58, 12.48, 13.82, 1.07, 13.05, "frame"],
+          [3, 0.59, 3.94, 13, 0.73, 12.04, "paper"],
+          [4.3, 0.73, 5.14, 4.69, 1.03, 10.82, "frame"],
+          [6.0, 0.73, 5.63, 6.22, 0.96, 11.18, "frame"],
+          [6.75, 0.73, 5.63, 6.97, 0.96, 11.18, "frame"],
+          [6.05, 0.91, 10.15, 6.92, 1.09, 11.66, "frame"],
+          [9.1, 0.73, 5.29, 11.74, 1.52, 8.1, "panel"],
+          [9.27, 1.52, 5.43, 11.57, 1.65, 7.96, "teal"]
+        ],
+        "textures": {
+          "frame": "nina_mc_mod:block/hospital/metal",
+          "dark": "nina_mc_mod:block/hospital/rubber",
+          "case": "minecraft:block/white_concrete",
+          "teal": "minecraft:block/cyan_concrete",
+          "paper": "minecraft:block/quartz_block_bottom",
+          "gray": "minecraft:block/smooth_stone",
+          "red": "minecraft:block/red_concrete",
+          "blue": "minecraft:block/light_blue_concrete",
+          "lime": "minecraft:block/lime_concrete",
+          "screen": "minecraft:block/black_concrete",
+          "clear": "minecraft:block/light_blue_stained_glass",
+          "amber": "minecraft:block/yellow_terracotta",
+          "panel": "nina_mc_mod:block/hospital/panel"
+        },
+        "iconScale": 0.93
       }
     ]
   },

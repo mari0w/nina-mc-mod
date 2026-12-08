@@ -11,10 +11,12 @@ enum DecorationCatalog {
         "wall_closet", "nightstand", "furniture_bed", "curtain", "fireplace", "rocking_chair",
         "study_desk", "office_chair", "baby_crib", "rocking_cradle", "shop_display_window",
         "shop_display_case", "shop_goods_shelf", "shop_checkout_counter", "shop_wall_finish", "shop_metal_trim",
-        "hospital_iv_stand", "hospital_monitor", "hospital_call_bell"),
-    LIGHTS("lights", "ceiling_lamp", "pendant_lamp", "floor_lamp", "table_lamp", "neon_garland", "shop_wall_lantern"),
+        "hospital_iv_stand", "hospital_monitor", "hospital_call_bell", "hospital_wheelchair",
+        "hospital_stretcher", "hospital_medical_cart", "hospital_overbed_table"),
+    LIGHTS("lights", "ceiling_lamp", "pendant_lamp", "floor_lamp", "table_lamp", "neon_garland", "shop_wall_lantern",
+        "hospital_xray_viewer"),
     KITCHEN_BATH("kitchen_bath", "kitchen_cabinet", "refrigerator", "cooktop", "range_hood", "washbasin",
-        "toilet", "shower", "bathtub", "washing_machine", "trash_can"),
+        "toilet", "shower", "bathtub", "washing_machine", "trash_can", "hospital_water_dispenser"),
     OUTDOORS("outdoors", "villa_railing", "garden_swing", "playground_slide",
         "shop_wall_sign", "shop_projecting_sign", "shop_chalkboard", "shop_awning",
         "shop_flower_box", "shop_hanging_basket", "shop_welcome_mat"),
@@ -26,7 +28,8 @@ enum DecorationCatalog {
         "wall_air_conditioner", "floor_air_conditioner", "air_conditioner_outdoor_unit", "storage_hub",
         "baby_stroller", "baby_blanket", "xiaobai_bed", "xiaobai_bowls", "xiaobai_fetch_ball",
         "shop_cash_register", "shop_payment_placard", "shop_service_bell", "shop_paper_bag", "shop_croissant",
-        "shop_cake_slice", "shop_coffee_cup", "shop_serving_tray", "shop_flower_bouquet");
+        "shop_cake_slice", "shop_coffee_cup", "shop_serving_tray", "shop_flower_bouquet",
+        "hospital_stethoscope", "hospital_medicine_box", "hospital_medicine_bottle", "hospital_first_aid_kit");
 
     private static final DecorationCatalog[] GROUPS = values();
     final String key;

@@ -36,10 +36,11 @@ ext.kitchenCabinetModel = { String style, String type ->
     boolean oak = style == 'oak_glass'
     boolean graphite = style == 'graphite_glass'
     boolean walnut = style == 'walnut_drawers'
-    boolean glazed = oak || graphite
+    boolean pharmacy = style == 'hospital_pharmacy'
+    boolean glazed = oak || graphite || pharmacy
     String body = oak ? 'oak' : graphite ? 'slate' : walnut ? 'walnut' : 'paint'
-    String trim = graphite ? 'iron' : walnut ? 'walnut_edge' : 'oak_edge'
-    String handle = graphite ? 'steel' : 'brass'
+    String trim = pharmacy ? 'steel' : graphite ? 'iron' : walnut ? 'walnut_edge' : 'oak_edge'
+    String handle = (graphite || pharmacy) ? 'steel' : 'brass'
     def textures = [
         oak: 'nina_mc_mod:block/dining/oak', oak_edge: 'nina_mc_mod:block/dining/oak_edge',
         slate: 'nina_mc_mod:block/dining/slate', paint: 'nina_mc_mod:block/washbasin_porcelain',
@@ -141,7 +142,13 @@ ext.kitchenCabinetModel = { String style, String type ->
                     .rotation = [origin: [middleX, y, middleZ], y: side * 45]
             }
         }
-        if (oak) {
+        if (pharmacy) {
+            [[2, 2.14, 'blue'], [6.08, 2.14, 'rim'], [10.14, 2.14, 'glaze'],
+                [2, 8.33, 'rim'], [6.08, 8.33, 'glaze'], [10.14, 8.33, 'blue']].each { x, y, material ->
+                box([x, y, 3.4], [x + 3.75, y + 2.55, 8.6], material)
+                box([x + .32, y + .7, 3.33], [x + 2.97, y + 1.46, 3.42], 'porcelain')
+            }
+        } else if (oak) {
             disc(4.32, 11.15, 6.8, 2.61, .28, 'porcelain', true)
             disc(4.32, 11.15, 6.76, 2.15, .057, 'rim', true)
             disc(4.32, 11.15, 6.70, 1.83, .065, 'porcelain', true)

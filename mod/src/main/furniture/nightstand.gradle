@@ -4,6 +4,7 @@ def designs = [
     oak_drawers: [body: 'washbasin_oak', front: 'washbasin_oak', hardware: 'washbasin_graphite', inset: 'washbasin_inner'],
     cream_arch: [body: 'washbasin_porcelain', front: 'refrigerator_cream', hardware: 'washbasin_bronze', inset: 'washbasin_inner'],
     walnut_vintage: [body: 'washbasin_walnut', front: 'washbasin_walnut', hardware: 'washbasin_bronze', inset: 'washbasin_graphite'],
+    hospital_drawers: [body: 'washbasin_porcelain', front: 'refrigerator_cream', hardware: 'washbasin_chrome', inset: 'washbasin_graphite'],
     open_shelf: [body: 'washbasin_graphite', front: 'washbasin_oak', hardware: 'washbasin_chrome', inset: 'washbasin_graphite']
 ]
 
@@ -49,6 +50,19 @@ def parts = { String style ->
         box(1.76, 3.48, 1.83, 14.24, 9.22, 2.08, 'inset')
         drawer(2.18, 13.82, 3.76, 6.14, true)
         drawer(2.18, 13.82, 6.48, 8.95, true)
+    } else if (style == 'hospital_drawers') {
+        for (def x : [2.05, 12.05]) {
+            for (def z : [3.0, 11.75]) {
+                box(x, 0, z, x + 1.55, 1.4, z + 1.55, 'inset')
+                box(x + .25, 1.35, z + .25, x + 1.3, 2.45, z + 1.3, 'hardware')
+            }
+        }
+        box(1.1, 2.38, 2.0, 14.9, 9.77, 14.06, 'body')
+        box(1.73, 2.62, 1.84, 14.27, 9.63, 2.12, 'inset')
+        drawer(2.01, 13.99, 2.89, 5.94, false)
+        drawer(2.01, 13.99, 6.24, 9.36, false)
+        box(.81, 9.61, 1.63, 15.19, 10.65, 14.4, 'body')
+        box(1.07, 10.65, 13.75, 14.93, 11.11, 14.31, 'hardware')
     } else {
         box(1.22, 0, 2.32, 2.28, 10.1, 13.85, 'body')
         box(13.72, 0, 2.32, 14.78, 10.1, 13.85, 'body')

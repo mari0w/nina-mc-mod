@@ -30,6 +30,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 final class TrashCan extends HorizontalDirectionalBlock {
     ${trashCanCodecField}
     private static final VoxelShape SHAPE = box(4.425, 0, 4.425, 11.575, 8.525, 11.575);
+    private static final FurnitureAppearance.Kind KIND = FurnitureAppearance.Kind.TRASH_CAN;
+    private static final int HOSPITAL_STYLE = KIND.styles.indexOf("hospital_waste");
+    private static final VoxelShape HOSPITAL_SHAPE = box(3.8, 0, 3.6, 12.2, 10.7, 12.4);
     private static final Component TITLE = Component.translatable("block.nina_mc_mod.trash_can");
     static final TrashCan BLOCK = registerBlock();
 
@@ -66,7 +69,7 @@ final class TrashCan extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(KIND.style) == HOSPITAL_STYLE ? HOSPITAL_SHAPE : SHAPE;
     }
 
     @Override

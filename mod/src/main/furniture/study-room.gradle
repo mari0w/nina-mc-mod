@@ -121,11 +121,20 @@ ext.generateStudyRoom = { options, File output, writeJson, select ->
     }
     writeJson('models/item/office_chair/base', [textures: chairTextures, elements: chassis.collect { element(it, faces) }])
     writeJson('items/office_chair_base', [model: [type: 'minecraft:model', model: 'nina_mc_mod:item/office_chair/base']])
-    def original = [mesh: '687582', cushioned: 'C7B094', executive: '756858']
+    def original = [mesh: '687582', cushioned: 'C7B094', executive: '756858', hospital_stool: '6C9292']
     def tunes = [item: [], seat: []]
     options.furniture.office_chair.styles.eachWithIndex { style, index ->
         def seat = [box(2.5, 7.7, 2.8, 13.5, 9.05, 13, 'seat'), box(6.8, 8.8, 12.3, 9.2, 14, 13.3, 'metal')]
         switch (style) {
+            case 'hospital_stool':
+                seat.clear()
+                seat.add(box(4.8, 7.28, 4.8, 11.2, 7.78, 11.2, 'metal'))
+                seat.add(box(4.5, 7.78, 3.12, 11.5, 9.05, 12.88, 'seat'))
+                seat.add(box(3.15, 7.78, 4.44, 4.5, 9.05, 11.56, 'seat'))
+                seat.add(box(11.5, 7.78, 4.44, 12.85, 9.05, 11.56, 'seat'))
+                seat.add(box(5.15, 9.05, 4.1, 10.85, 9.24, 11.9, 'seat'))
+                seat.add(box(4.02, 6.14, 7.51, 7.26, 6.47, 8.1, 'metal'))
+                break
             case 'mesh':
                 seat.add(box(2.7, 10.7, 12.6, 13.3, 18.9, 13.4, 'metal'))
                 [3, 5.2, 7.4, 9.6, 11.8].each { x ->
