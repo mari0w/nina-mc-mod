@@ -173,14 +173,14 @@ ext.shopJavaKinds = {
 }
 
 def assemblyModel = { design, List pieces ->
-    [textures: [particle: design.textures.values().first()] + design.textures,
+    removeCoplanarFaces([textures: [particle: design.textures.values().first()] + design.textures,
         elements: pieces.collect { piece ->
             [from: piece.from, to: piece.to, faces: piece.faces.collectEntries { face ->
                 def painted = [texture: "#${piece.material}".toString(), uv: [0, 0, 16, 16]]
                 if (design.tint.contains(piece.material)) painted.tintindex = 0
                 [(face): painted]
             }]
-        }]
+        }])
 }
 def generateAssembly = { design, List palettes, Closure writeJson, Closure select ->
     String id = design.id
@@ -232,11 +232,12 @@ def generateAssembly = { design, List palettes, Closure writeJson, Closure selec
     writeJson("items/${id}", [model: icons.size() == 1 ? icons.first().model : select('style', icons, icons.first().model)])
 }
 
-def shopModel = { design, List boxes, Map textures ->
-    [
+def shopModel = { design, List boxes, Map textures, boolean lit = true ->
+    removeCoplanarFaces([
         textures: [particle: "#${boxes.first()[6]}"] + design.textures + textures,
-        elements: boxes.collect { box ->
+        elements: boxes.findResults { box ->
             def (x, y, z, right, top, back, material, boxOptions) = box
+            if (!lit && boxOptions?.litOnly) return null
             def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
                 north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
                 west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
@@ -248,7 +249,7 @@ def shopModel = { design, List boxes, Map textures ->
                 }
                 [(side): face]
             }]
-            if (boxOptions?.lightEmission) {
+            if (lit && boxOptions?.lightEmission) {
                 part.light_emission = boxOptions.lightEmission
             }
             if (boxOptions?.rotation) {
@@ -256,7 +257,7 @@ def shopModel = { design, List boxes, Map textures ->
             }
             part
         }
-    ]
+    ])
 }
 
 def shopIcon = { String icon, Map model, List boxes, Number scale, List palettes, Closure writeJson, Closure select ->
@@ -311,19 +312,7 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             if (variant.offBoxes != null) {
                 writeJson("models/${modelName}_off", shopModel(design, variant.offBoxes, variant.textures ?: [:]))
             } else if (switchable) {
-                def off = model + [elements: model.elements.withIndex().findResults { element, boxIndex ->
-                    def box = variant.boxes[boxIndex]
-                    if (box.size() > 7 && box[7].litOnly) {
-                        return null
-                    }
-                    if (!element.containsKey('light_emission')) {
-                        return element
-                    }
-                    def dark = new LinkedHashMap(element)
-                    dark.remove('light_emission')
-                    dark
-                }]
-                writeJson("models/${modelName}_off", off)
+                writeJson("models/${modelName}_off", shopModel(design, variant.boxes, variant.textures ?: [:], false))
             }
             facings.eachWithIndex { facing, turn ->
                 def indices = [index]

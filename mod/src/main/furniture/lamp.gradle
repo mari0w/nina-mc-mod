@@ -102,7 +102,7 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
             def scale = 15.2 / [maxY - minY, width, depth].max()
             def icon = "item/furniture/${id}/${name}"
             def itemTextures = textures + [diffuser: textureNames[['diffuser', 'lit']]]
-            writeJson("models/${icon}", [textures: itemTextures, elements: style.elements.collect { piece ->
+            writeJson("models/${icon}", removeCoplanarFaces([textures: itemTextures, elements: style.elements.collect { piece ->
                 geometry(piece, true) { p -> [8 + (p[0] - 8) * scale, 8 + (p[1] - centerY) * scale, 8 + (p[2] - 8) * scale] }
             }, display: [
                 gui: [rotation: [28, 42, 0], scale: [0.88, 0.88, 0.88]],
@@ -112,7 +112,7 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
                 firstperson_lefthand: [rotation: [0, 225, 0], scale: [0.46, 0.46, 0.46]],
                 thirdperson_righthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.4, 0.4, 0.4]],
                 thirdperson_lefthand: [rotation: [75, 45, 0], translation: [0, 2.5, 0], scale: [0.4, 0.4, 0.4]]
-            ]])
+            ]]))
 
             def parts = (0..<maxParts).collect { part ->
                 if (part >= count) {
@@ -124,10 +124,10 @@ ext.generateLampResources = { options, File output, writeJson, selection ->
                 def prefix = "block/furniture/${id}/${name}/part_${part}"
                 def model = { boolean lit ->
                     def path = lit ? prefix + '_lit' : prefix
-                    writeJson("models/${path}", [
+                    writeJson("models/${path}", removeCoplanarFaces([
                         textures: lit ? itemTextures : textures,
                         elements: pieces.collect { piece -> geometry(piece, lit) { p -> [p[0], p[1] - bottom, p[2]] } }
-                    ])
+                    ]))
                     path
                 }
                 [off: model(false), on: pieces.any { it[0] == 'diffuser' } ? model(true) : prefix]

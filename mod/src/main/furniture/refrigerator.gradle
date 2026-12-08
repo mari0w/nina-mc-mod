@@ -99,7 +99,7 @@ ext.refrigeratorModels = { String style ->
         }]
     }
     def model = { low, high, item ->
-        [textures: textures, elements: boxes.collect { element(it, low, high, item) }.findAll { it != null }]
+        removeCoplanarFaces([textures: textures, elements: boxes.findResults { element(it, low, high, item) }])
     }
     def item = model(0, 32, true)
     item.display = [gui: [rotation: [22, 220, 0], translation: [0, 0, 0], scale: [0.88, 0.88, 0.88]]]

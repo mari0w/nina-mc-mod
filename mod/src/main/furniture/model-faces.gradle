@@ -1,0 +1,86 @@
+// The U and V axes follow Minecraft's default UV orientation for each face.
+def directions = [
+    west:  [0, false, 2, false, 1, true],
+    east:  [0, true,  2, true,  1, true],
+    down:  [1, false, 0, false, 2, true],
+    up:    [1, true,  0, false, 2, false],
+    north: [2, false, 0, true,  1, true],
+    south: [2, true,  0, false, 1, true]
+]
+
+def subtractRectangle = { List face, List cover ->
+    def left = [face[0], cover[0]].max()
+    def bottom = [face[1], cover[1]].max()
+    def right = [face[2], cover[2]].min()
+    def top = [face[3], cover[3]].min()
+    if (left >= right || bottom >= top) {
+        return [face]
+    }
+    [
+        [face[0], face[1], left, face[3]],
+        [right, face[1], face[2], face[3]],
+        [left, face[1], right, bottom],
+        [left, top, right, face[3]]
+    ].findAll { it[0] < it[2] && it[1] < it[3] }
+}
+
+def uvRange = { Number min, Number max, Number low, Number high, Number start, Number end, boolean reverse ->
+    double span = max - min
+    def fractions = reverse ? [(max - high) / span, (max - low) / span]
+        : [(low - min) / span, (high - min) / span]
+    fractions.collect { start + it * (end - start) }
+}
+
+ext.removeCoplanarFaces = { Map model ->
+    def planes = [:].withDefault { [] }
+    model.elements.eachWithIndex { element, index ->
+        if (element.rotation) return
+        element.faces.each { side, face ->
+            def (normal, high, u, reverseU, v, reverseV) = directions[side]
+            Number plane = (high ? element.to : element.from)[normal]
+            def bounds = [element.from[u], element.from[v], element.to[u], element.to[v]]
+            if (bounds[0] >= bounds[2] || bounds[1] >= bounds[3]) return
+            def texture = model.textures[face.texture.substring(1)]
+            // Where frame and glass meet, retain the solid surface in their shared area.
+            def glass = texture instanceof Map ? texture.force_translucent == true
+                : texture == 'minecraft:block/glass' || texture?.endsWith('_stained_glass')
+            planes[[side, plane.floatValue()]].add([index: index, bounds: bounds, glass: glass])
+        }
+    }
+
+    def elements = model.elements.collect { it + [faces: new LinkedHashMap(it.faces)] }
+    def fragments = []
+    planes.each { plane, faces ->
+        if (faces.size() < 2) return
+        String side = plane[0]
+        def (u, reverseU, v, reverseV) = directions[side].drop(2)
+        // Later detail pieces cover the base texture when both use the same plane.
+        faces.sort { first, second -> (first.glass <=> second.glass) ?: (second.index <=> first.index) }
+        def covered = []
+        faces.each { face ->
+            def bounds = face.bounds
+            def visible = [bounds]
+            covered.each { cover -> visible = visible.collectMany { subtractRectangle(it, cover) } }
+            covered.add(bounds)
+            if (visible == [bounds]) return
+
+            def element = elements[face.index]
+            def material = element.faces.remove(side)
+            def (s0, t0, s1, t1) = material.uv
+            visible.each { rect ->
+                def (left, bottom, right, top) = rect
+                def from = new ArrayList(element.from)
+                def to = new ArrayList(element.to)
+                from[u] = left
+                from[v] = bottom
+                to[u] = right
+                to[v] = top
+                def (sMin, sMax) = uvRange(bounds[0], bounds[2], left, right, s0, s1, reverseU)
+                def (tMin, tMax) = uvRange(bounds[1], bounds[3], bottom, top, t0, t1, reverseV)
+                fragments.add(element + [from: from, to: to,
+                    faces: [(side): material + [uv: [sMin, tMin, sMax, tMax]]]])
+            }
+        }
+    }
+    model + [elements: elements.findAll { it.faces } + fragments]
+}
