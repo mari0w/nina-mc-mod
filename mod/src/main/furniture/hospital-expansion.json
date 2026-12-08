@@ -1,0 +1,422 @@
+[
+  {
+    "id": "hospital_handrail",
+    "en": "Medical Handrail",
+    "zh": "医用扶手",
+    "mount": "wall",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "handrail",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "rubber": "nina_mc_mod:block/hospital/rubber"
+    },
+    "variants": [
+      {
+        "id": "straight",
+        "en": "Corridor Rail",
+        "zh": "走廊直段",
+        "boxes": [
+          [0, 12, 12, 16, 14, 14, "accent"],
+          [2, 10, 14, 4, 15, 16, "frame"],
+          [12, 10, 14, 14, 15, 16, "frame"],
+          [3, 12.4, 13.6, 4, 13.6, 15, "frame"],
+          [12, 12.4, 13.6, 13, 13.6, 15, "frame"]
+        ],
+        "iconScale": 0.77,
+        "outline": [
+          [0, 12, 12, 16, 14, 14],
+          [2, 10, 14, 4, 15, 16],
+          [12, 10, 14, 14, 15, 16]
+        ]
+      },
+      {
+        "id": "corner",
+        "en": "Corner Rail",
+        "zh": "走廊转角",
+        "boxes": [
+          [0, 12, 12, 14, 14, 14, "accent"],
+          [12, 12, 0, 14, 14, 12, "accent"],
+          [2, 10, 14, 4, 15, 16, "frame"],
+          [14, 10, 2, 16, 15, 4, "frame"],
+          [13.5, 12.4, 2.5, 15, 13.6, 3.5, "frame"],
+          [3, 12.4, 13.5, 4, 13.6, 15, "frame"]
+        ],
+        "iconScale": 0.77,
+        "outline": [
+          [0, 12, 12, 14, 14, 14],
+          [12, 12, 0, 14, 14, 12],
+          [2, 10, 14, 4, 15, 16],
+          [14, 10, 2, 16, 15, 4]
+        ]
+      },
+      {
+        "id": "folding",
+        "en": "Folding Grab Rail",
+        "zh": "可翻折扶手",
+        "boxes": [
+          [5, 10, 14, 11, 16, 16, "frame"],
+          [6.4, 11.5, 12.5, 9.6, 14.5, 14, "frame"],
+          [6.6, 12, 1, 9.4, 14, 13.6, "accent"],
+          [6.55, 12.15, 1.7, 9.45, 13.85, 6.2, "rubber"]
+        ],
+        "iconScale": 0.77,
+        "outline": [
+          [5, 10, 14, 11, 16, 16],
+          [6.4, 11.5, 12.5, 9.6, 14.5, 14],
+          [6.6, 12, 1, 9.4, 14, 13.6]
+        ],
+        "offBoxes": [
+          [5, 10, 14, 11, 16, 16, "frame"],
+          [6.4, 11.5, 12.5, 9.6, 14.5, 14, "frame"],
+          [6.6, 3, 11.3, 9.4, 14.5, 13.6, "accent"],
+          [7.1, 4, 10.9, 8.9, 8.5, 11.3, "rubber"]
+        ],
+        "offOutline": [
+          [5, 10, 14, 11, 16, 16],
+          [6.4, 11.5, 12.5, 9.6, 14.5, 14],
+          [6.6, 3, 11.3, 9.4, 14.5, 13.6]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hospital_wayfinding_lightbox",
+    "en": "Hospital Wayfinding Lightbox",
+    "zh": "吊挂式导诊灯箱",
+    "mount": "ceiling",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "sign",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "minecraft:block/black_concrete",
+      "blue": "minecraft:block/cyan_concrete"
+    },
+    "variants": [
+      {
+        "id": "double_sided",
+        "en": "Double-sided Lightbox",
+        "zh": "双面吊挂灯箱",
+        "boxes": [
+          [1, 5, 5.5, 15, 12.5, 10.5, "frame"],
+          [0.5, 5.2, 5.2, 15.5, 12.3, 10.8, "accent"],
+          [1.2, 6, 4.9, 14.8, 11.5, 5.2, "dark"],
+          [1.2, 6, 10.8, 14.8, 11.5, 11.1, "dark"],
+          [2, 12.3, 6.8, 3.4, 16, 9.2, "frame"],
+          [12.6, 12.3, 6.8, 14, 16, 9.2, "frame"],
+          [1, 5.5, 4.85, 15, 6, 5.15, "blue", { "lightEmission": 9 }],
+          [1, 5.5, 10.85, 15, 6, 11.15, "blue", { "lightEmission": 9 }]
+        ],
+        "iconScale": 0.83,
+        "light": 7
+      }
+    ]
+  },
+  {
+    "id": "hospital_pharmacy_hatch",
+    "en": "Pharmacy Pick-up Hatch",
+    "zh": "药房取药窗口",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "plain",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "white": "minecraft:block/white_concrete",
+      "glass": "minecraft:block/light_blue_stained_glass",
+      "trim": "minecraft:block/smooth_stone"
+    },
+    "variants": [
+      {
+        "id": "glazed",
+        "en": "Glazed Pick-up Hatch",
+        "zh": "带交接台的玻璃窗",
+        "boxes": [
+          [0, 0, 3, 16, 2, 14, "accent"],
+          [0, 2, 4, 16, 3, 14, "white"],
+          [0, 3, 6, 2, 16, 10, "frame"],
+          [14, 3, 6, 16, 16, 10, "frame"],
+          [2, 14.6, 6, 14, 16, 10, "accent"],
+          [2, 3, 7, 4, 14.6, 8, "glass"],
+          [12, 3, 7, 14, 14.6, 8, "glass"],
+          [4, 8, 7, 12, 14.6, 8, "glass"],
+          [4, 7.6, 6.6, 12, 8.1, 8.3, "frame"],
+          [3.7, 2.9, 3.2, 12.3, 3.3, 10.6, "trim"]
+        ],
+        "iconScale": 0.75,
+        "outline": [
+          [0, 0, 3, 16, 3.3, 14],
+          [0, 3, 6, 2, 16, 10],
+          [14, 3, 6, 16, 16, 10],
+          [2, 8, 6.6, 14, 16, 10]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hospital_elevator",
+    "en": "Stretcher Elevator Landing",
+    "zh": "担架电梯站板",
+    "mount": "free",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "elevator",
+    "textures": {
+      "trim": "minecraft:block/smooth_stone",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "dark": "minecraft:block/black_concrete",
+      "blue": "minecraft:block/cyan_concrete",
+      "gold": "minecraft:block/yellow_terracotta",
+      "white": "minecraft:block/white_concrete",
+      "accent": "minecraft:block/white_concrete"
+    },
+    "variants": [
+      {
+        "id": "medical",
+        "en": "Arrow Landing",
+        "zh": "双向站板",
+        "boxes": [
+          [0, 0, 0, 16, 14.9, 16, "trim"],
+          [0, 14.9, 0, 16, 15.3, 16, "frame"],
+          [0, 15.3, 0, 16, 16, 1, "dark"],
+          [0, 15.3, 15, 16, 16, 16, "dark"],
+          [0, 15.3, 1, 1, 16, 15, "dark"],
+          [15, 15.3, 1, 16, 16, 15, "dark"],
+          [1, 15.3, 1, 15, 15.75, 7.8, "blue"],
+          [1, 15.3, 8.2, 15, 15.75, 15, "gold"],
+          [1, 15.3, 7.8, 15, 16, 8.2, "dark"],
+          [7, 15.75, 2, 9, 16, 3, "white"],
+          [6, 15.75, 3, 10, 16, 4, "white"],
+          [5, 15.75, 4, 11, 16, 5, "white"],
+          [7, 15.75, 5, 9, 16, 6, "white"],
+          [7, 15.75, 6, 9, 16, 7, "white"],
+          [7, 15.75, 9, 9, 16, 10, "dark"],
+          [7, 15.75, 10, 9, 16, 11, "dark"],
+          [5, 15.75, 11, 11, 16, 12, "dark"],
+          [6, 15.75, 12, 10, 16, 13, "dark"],
+          [7, 15.75, 13, 9, 16, 14, "dark"],
+          [1, 15.75, 1, 4, 16, 1.55, "accent"],
+          [12, 15.75, 1, 15, 16, 1.55, "accent"],
+          [1, 15.75, 14.45, 4, 16, 15, "accent"],
+          [12, 15.75, 14.45, 15, 16, 15, "accent"]
+        ],
+        "iconScale": 0.75,
+        "outline": [
+          [0, 0, 0, 16, 16, 16]
+        ]
+      }
+    ],
+    "fullCube": true
+  },
+  {
+    "id": "hospital_anesthesia_machine",
+    "en": "Anesthesia Machine",
+    "zh": "麻醉机",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "lamp",
+    "textures": {
+      "white": "minecraft:block/white_concrete",
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "green": "minecraft:block/lime_concrete",
+      "blue": "minecraft:block/cyan_concrete",
+      "dark": "minecraft:block/black_concrete",
+      "rubber": "nina_mc_mod:block/hospital/rubber",
+      "gold": "minecraft:block/yellow_terracotta"
+    },
+    "variants": [
+      {
+        "id": "monitor",
+        "en": "Monitor Console",
+        "zh": "带监护屏麻醉机",
+        "boxes": [
+          [2, 1, 3, 14, 12, 12.7, "white"],
+          [1.5, 4, 2.5, 14.5, 10, 5, "accent"],
+          [3, 6, 2.25, 12.8, 9.8, 2.65, "dark"],
+          [3.8, 6.75, 2.13, 8, 7.9, 2.23, "green", { "lightEmission": 12, "litOnly": true }],
+          [9, 6.6, 2.07, 12.2, 8.7, 2.21, "blue", { "lightEmission": 9, "litOnly": true }],
+          [2.5, 10.7, 3, 13.5, 12.4, 12.9, "frame"],
+          [3.2, 12.4, 6.4, 12.8, 15.8, 10.8, "frame"],
+          [4, 13.1, 6.22, 12, 15.2, 6.43, "dark"],
+          [4.25, 14.08, 6.12, 11.5, 14.6, 6.2, "green", { "lightEmission": 13, "litOnly": true }],
+          [12.8, 10.8, 9, 14.4, 13.75, 10.4, "rubber"],
+          [12.8, 12.9, 7, 14.4, 14.25, 10.4, "rubber"],
+          [1.2, 9, 8, 2.6, 13.4, 10, "gold"],
+          [2, 0, 3.5, 4, 1.8, 5.5, "rubber"],
+          [2, 0, 10, 4, 1.8, 12, "rubber"],
+          [12, 0, 3.5, 14, 1.8, 5.5, "rubber"],
+          [12, 0, 10, 14, 1.8, 12, "rubber"]
+        ],
+        "iconScale": 0.72,
+        "light": 4
+      }
+    ]
+  },
+  {
+    "id": "hospital_incubator",
+    "en": "Neonatal Incubator",
+    "zh": "新生儿保温箱",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "lamp",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "white": "minecraft:block/white_concrete",
+      "glass": "minecraft:block/light_blue_stained_glass",
+      "linen": "nina_mc_mod:block/hospital/linen",
+      "dark": "minecraft:block/black_concrete",
+      "green": "minecraft:block/lime_concrete",
+      "gold": "minecraft:block/yellow_terracotta",
+      "blue": "minecraft:block/cyan_concrete",
+      "rubber": "nina_mc_mod:block/hospital/rubber"
+    },
+    "variants": [
+      {
+        "id": "clear_hood",
+        "en": "Clear-hood Incubator",
+        "zh": "透明罩保温箱",
+        "boxes": [
+          [1, 1.4, 3, 15, 5.5, 13, "accent"],
+          [1, 4.7, 2.6, 15, 6.1, 13.4, "white"],
+          [1.5, 6.1, 3, 14.5, 14.8, 13, "glass"],
+          [1.5, 6.1, 3, 14.5, 7, 13, "white"],
+          [2.6, 7.05, 4.3, 13.5, 7.8, 11.6, "linen"],
+          [1.3, 14.6, 3, 14.7, 15.6, 13, "white"],
+          [2, 2.3, 2.87, 8.5, 4, 3.08, "dark"],
+          [2.46, 2.8, 2.72, 4, 3.6, 2.88, "green", { "lightEmission": 8, "litOnly": true }],
+          [10, 2.5, 2.75, 11.3, 3.8, 3.05, "gold"],
+          [12, 2.5, 2.75, 13.3, 3.8, 3.05, "blue"],
+          [2, 0, 3.4, 4, 1.8, 5.4, "rubber"],
+          [2, 0, 10, 4, 1.8, 12, "rubber"],
+          [12, 0, 3.4, 14, 1.8, 5.4, "rubber"],
+          [12, 0, 10, 14, 1.8, 12, "rubber"]
+        ],
+        "iconScale": 0.71,
+        "light": 3
+      }
+    ]
+  },
+  {
+    "id": "hospital_parallel_bars",
+    "en": "Rehabilitation Parallel Bars",
+    "zh": "康复训练平行杠",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "plain",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "rubber": "nina_mc_mod:block/hospital/rubber"
+    },
+    "variants": [
+      {
+        "id": "segment",
+        "en": "Modular Parallel Bars",
+        "zh": "可拼接训练段",
+        "boxes": [
+          [0, 0, 0, 2, 1.3, 16, "rubber"],
+          [0.35, 1.3, 3, 1.65, 12, 4.8, "frame"],
+          [0.35, 1.3, 12, 1.65, 12, 13.8, "frame"],
+          [0, 11, 0, 2, 13, 16, "accent"],
+          [14, 0, 0, 16, 1.3, 16, "rubber"],
+          [14.35, 1.3, 3, 15.65, 12, 4.8, "frame"],
+          [14.35, 1.3, 12, 15.65, 12, 13.8, "frame"],
+          [14, 11, 0, 16, 13, 16, "accent"]
+        ],
+        "iconScale": 0.78,
+        "outline": [
+          [0, 0, 0, 2, 1.3, 16],
+          [0.35, 1.3, 3, 1.65, 12, 4.8],
+          [0.35, 1.3, 12, 1.65, 12, 13.8],
+          [0, 11, 0, 2, 13, 16],
+          [14, 0, 0, 16, 1.3, 16],
+          [14.35, 1.3, 3, 15.65, 12, 4.8],
+          [14.35, 1.3, 12, 15.65, 12, 13.8],
+          [14, 11, 0, 16, 13, 16]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hospital_walker",
+    "en": "Rolling Walker",
+    "zh": "康复助行器",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "plain",
+    "textures": {
+      "accent": "minecraft:block/white_concrete",
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "rubber": "nina_mc_mod:block/hospital/rubber"
+    },
+    "variants": [
+      {
+        "id": "two_wheel",
+        "en": "Two-Wheel Walker",
+        "zh": "两轮助行器",
+        "boxes": [
+          [1.4, 1.5, 3, 2.8, 13.9, 4.6, "frame"],
+          [1.4, 0, 10.2, 2.8, 13.9, 11.8, "frame"],
+          [1.25, 12.7, 4.25, 2.95, 14, 11.5, "accent"],
+          [0.9999999999999999, 0, 2.2, 3.2, 2.5, 5.3, "rubber"],
+          [1.2, 0, 10, 3.0, 1, 12.1, "rubber"],
+          [13.2, 1.5, 3, 14.6, 13.9, 4.6, "frame"],
+          [13.2, 0, 10.2, 14.6, 13.9, 11.8, "frame"],
+          [13.049999999999999, 12.7, 4.25, 14.75, 14, 11.5, "accent"],
+          [12.799999999999999, 0, 2.2, 15.0, 2.5, 5.3, "rubber"],
+          [13.0, 0, 10, 14.799999999999999, 1, 12.1, "rubber"],
+          [2.8, 10.5, 3.25, 13.2, 12, 4.75, "accent"],
+          [2.6, 3.2, 3.35, 13.4, 4.25, 4.45, "frame"],
+          [2.1, 13.25, 4.2, 3.08, 14.32, 7.8, "rubber"],
+          [12.94, 13.25, 4.2, 13.92, 14.32, 7.8, "rubber"]
+        ],
+        "iconScale": 0.77
+      }
+    ],
+    "entity": true
+  },
+  {
+    "id": "hospital_registration_kiosk",
+    "en": "Registration Kiosk",
+    "zh": "自助挂号机",
+    "mount": "floor",
+    "solid": true,
+    "sound": "METAL",
+    "behavior": "kiosk",
+    "textures": {
+      "frame": "nina_mc_mod:block/hospital/metal",
+      "accent": "minecraft:block/white_concrete",
+      "white": "minecraft:block/white_concrete",
+      "dark": "minecraft:block/black_concrete",
+      "blue": "minecraft:block/cyan_concrete"
+    },
+    "variants": [
+      {
+        "id": "touchscreen",
+        "en": "Touchscreen Kiosk",
+        "zh": "立式触屏挂号机",
+        "boxes": [
+          [2.2, 0, 4.3, 13.8, 1.2, 13, "frame"],
+          [4, 1.2, 7, 12, 12.4, 12, "accent"],
+          [3, 8, 4, 13, 15.8, 12, "white"],
+          [3.5, 9.35, 3.5, 12.5, 15, 4.05, "dark"],
+          [4.15, 10, 3.35, 11.85, 14.4, 3.55, "blue", { "lightEmission": 9 }],
+          [5.6, 11.35, 3.23, 10.4, 13.15, 3.4, "accent", { "lightEmission": 10 }],
+          [5.65, 7.5, 5.6, 10.35, 8.4, 7.1, "dark"],
+          [6.25, 7.65, 5.1, 9.75, 7.96, 6.1, "white"]
+        ],
+        "iconScale": 0.72,
+        "light": 4
+      }
+    ]
+  }
+]

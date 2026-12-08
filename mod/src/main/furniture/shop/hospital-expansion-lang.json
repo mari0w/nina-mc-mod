@@ -1,0 +1,18 @@
+{
+  "en_us": {
+    "entity.nina_mc_mod.hospital_walker": "Rolling Walker",
+    "nina_mc_mod.hospital_elevator.boarding": "Stand on the landing with your transport.",
+    "nina_mc_mod.hospital_elevator.blocked": "The destination landing is blocked or unsafe.",
+    "nina_mc_mod.hospital_elevator.no_upper": "No elevator landing above.",
+    "nina_mc_mod.hospital_elevator.no_lower": "No elevator landing below.",
+    "nina_mc_mod.hospital_kiosk.ticket": "Registration ticket #%s"
+  },
+  "zh_cn": {
+    "entity.nina_mc_mod.hospital_walker": "康复助行器",
+    "nina_mc_mod.hospital_elevator.boarding": "请先和转运设备一起进入电梯站板范围。",
+    "nina_mc_mod.hospital_elevator.blocked": "目标楼层有障碍，或地面不安全。",
+    "nina_mc_mod.hospital_elevator.no_upper": "上方没有电梯站板。",
+    "nina_mc_mod.hospital_elevator.no_lower": "下方没有电梯站板。",
+    "nina_mc_mod.hospital_kiosk.ticket": "挂号凭条 %s 号"
+  }
+}

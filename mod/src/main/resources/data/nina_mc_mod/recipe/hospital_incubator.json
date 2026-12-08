@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GWG",
+    "QRQ"
+  ],
+  "key": {
+    "G": "minecraft:light_blue_stained_glass",
+    "W": "minecraft:white_wool",
+    "Q": "minecraft:smooth_quartz",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_incubator",
+    "count": 1
+  }
+}

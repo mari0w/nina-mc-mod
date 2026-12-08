@@ -4,11 +4,13 @@ import groovy.json.JsonSlurper
 def shopSource = fileTree('src/main/furniture/shop') { include '*.json' }
 def parkSource = file('src/main/furniture/park.json')
 def floralSource = file('src/main/furniture/floral.json')
-ext.shopFiles = files(shopSource, parkSource, floralSource)
+def hospitalExpansionSource = file('src/main/furniture/hospital-expansion.json')
+ext.shopFiles = files(shopSource, parkSource, floralSource, hospitalExpansionSource)
 def definitions = shopSource.files.findAll { !it.name.endsWith('-lang.json') }.sort { it.name }
     .collectMany { new JsonSlurper().parse(it) }
 // Append new furniture kinds after the published kinds.
-def additions = new JsonSlurper().parse(parkSource) + new JsonSlurper().parse(floralSource)
+def additions = new JsonSlurper().parse(parkSource) + new JsonSlurper().parse(floralSource) +
+    new JsonSlurper().parse(hospitalExpansionSource)
 def configuredInOptions = definitions.findAll { it.id in ['shop_flower_box', 'shop_hanging_basket'] } + additions
 definitions.addAll(additions)
 configuredInOptions.each { design ->
@@ -113,6 +115,10 @@ ext.hospitalAssemblyJavaDefinitions = {
 }
 
 ext.shopJavaDefinitions = {
+    def shapeFor = { boxes ->
+        def outlines = boxes.collect { "box(${it.join(', ')})" }
+        outlines.size() == 1 ? outlines.first() : "Shapes.or(${outlines.join(', ')})"
+    }
     definitions.findAll { it.entity != true }.collect { design ->
         def mount = design.mount.toUpperCase(Locale.ROOT)
         def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
@@ -122,9 +128,9 @@ ext.shopJavaDefinitions = {
                 *[0, 1, 2].collect { axis -> variant.boxes.collect { it[axis] }.min() },
                 *[3, 4, 5].collect { axis -> variant.boxes.collect { it[axis] }.max() }
             ]]
-            def outlines = boxes.collect { "box(${it.join(', ')})" }
-            def shape = outlines.size() == 1 ? outlines.first() : "Shapes.or(${outlines.join(', ')})"
-            "new Variant(${shape}, ${variant.light ?: 0})"
+            def shape = shapeFor(boxes)
+            def offShape = variant.offOutline == null ? '' : "${shapeFor(variant.offOutline)}, "
+            "new Variant(${shape}, ${offShape}${variant.light ?: 0})"
         }.join(', ')
         "new Design(\"${design.id}\", Mount.${mount}, SoundType.${design.sound}, ${design.solid}, " +
             "${design.fullCube == true}, ${design.surface == true}, Behavior.${behavior}, List.of(${variants}))"
@@ -270,12 +276,14 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             }
             model
         } : []
-        boolean switchable = design.behavior in ['lamp', 'xray']
         if (!assembled(design)) design.variants.eachWithIndex { variant, index ->
+            boolean switchable = variant.offBoxes != null || design.behavior in ['lamp', 'xray']
             def modelName = "block/shop/${design.id}/${variant.id}"
             def model = shopModel(design, variant.boxes, variant.textures ?: [:])
             writeJson("models/${modelName}", model)
-            if (switchable) {
+            if (variant.offBoxes != null) {
+                writeJson("models/${modelName}_off", shopModel(design, variant.offBoxes, variant.textures ?: [:]))
+            } else if (switchable) {
                 def off = model + [elements: model.elements.withIndex().findResults { element, boxIndex ->
                     def box = variant.boxes[boxIndex]
                     if (box.size() > 7 && box[7].litOnly) {

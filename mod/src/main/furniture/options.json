@@ -11,6 +11,80 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "hospital_handrail": {
+      "styles": [
+        "straight",
+        "corner",
+        "folding"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_wayfinding_lightbox": {
+      "styles": [
+        "double_sided"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_pharmacy_hatch": {
+      "styles": [
+        "glazed"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_elevator": {
+      "styles": [
+        "medical"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_anesthesia_machine": {
+      "styles": [
+        "monitor"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_incubator": {
+      "styles": [
+        "clear_hood"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_parallel_bars": {
+      "styles": [
+        "segment"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_walker": {
+      "styles": [
+        "two_wheel"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
+    "hospital_registration_kiosk": {
+      "styles": [
+        "touchscreen"
+      ],
+      "tintMaterials": [
+        "accent"
+      ]
+    },
     "decoration_cabinet": {
       "styles": ["glass_case", "open_shelves"],
       "tints": {"frame": ["washbasin_oak", 0]}

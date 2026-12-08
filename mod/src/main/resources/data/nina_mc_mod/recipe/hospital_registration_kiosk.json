@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " GR",
+    "QPC",
+    " S "
+  ],
+  "key": {
+    "Q": "minecraft:smooth_quartz",
+    "G": "minecraft:cyan_stained_glass_pane",
+    "R": "minecraft:redstone",
+    "P": "minecraft:paper",
+    "C": "minecraft:copper_ingot",
+    "S": "minecraft:smooth_stone"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_registration_kiosk",
+    "count": 1
+  }
+}

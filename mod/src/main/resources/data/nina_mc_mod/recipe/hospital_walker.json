@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "CIC",
+    "B B"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:stone_button"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_walker",
+    "count": 1
+  }
+}

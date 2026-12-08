@@ -44,6 +44,7 @@ final class HospitalTransportRenderer extends EntityRenderer<HospitalTransport, 
             case WHEELCHAIR -> transport.style() == 0 ? 0.4625F : 0.48125F;
             case STRETCHER -> 0.35625F;
             case CART, OVERBED_TABLE -> 0.451875F;
+            case WALKER -> 0.4475F;
         };
         var key = new Appearance(transport.design(), transport.style(), transport.palette());
         models.updateForNonLiving(state.model, appearances.computeIfAbsent(key, ignored -> transport.appearanceStack()),

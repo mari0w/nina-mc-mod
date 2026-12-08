@@ -69,6 +69,7 @@ public final class NinaMod implements ModInitializer {
         Nightstand.register();
         HospitalRecovery.register();
         HospitalTransport.register();
+        HospitalKiosk.register();
         Nightmare.register();
         ModernLamp.register();
         DiningTable.register();

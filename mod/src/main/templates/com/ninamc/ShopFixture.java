@@ -127,6 +127,9 @@ class ShopFixture extends HorizontalDirectionalBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                           Player player, InteractionHand hand, BlockHitResult hit) {
+        if (design.behavior == Behavior.ELEVATOR && HospitalTransport.isPlacementItem(stack)) {
+            return InteractionResult.PASS;
+        }
         if (design.behavior != Behavior.WATER || !stack.is(Items.GLASS_BOTTLE)
             || player.isSpectator() || player.isShiftKeyDown()) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -239,6 +242,33 @@ class ShopFixture extends HorizontalDirectionalBlock {
                 }
                 yield InteractionResult.SUCCESS;
             }
+            case HANDRAIL -> {
+                if (design.variant(state.getValue(STYLE)).offShapes == null) {
+                    yield InteractionResult.PASS;
+                }
+                if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
+                    var next = state.cycle(BlockStateProperties.LIT);
+                    if (world.isUnobstructed(next, pos, CollisionContext.empty())) {
+                        world.setBlockAndUpdate(pos, next);
+                        world.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.4F, 1.2F);
+                    }
+                }
+                yield InteractionResult.SUCCESS;
+            }
+            case ELEVATOR -> {
+                if (level instanceof ServerLevel world && player instanceof ServerPlayer rider
+                    && world.mayInteract(rider, pos)) {
+                    HospitalElevator.use(world, pos, state.getValue(FACING), rider, hit);
+                }
+                yield InteractionResult.SUCCESS;
+            }
+            case KIOSK -> {
+                if (level instanceof ServerLevel world && player instanceof ServerPlayer visitor
+                    && world.mayInteract(visitor, pos)) {
+                    HospitalKiosk.issueTicket(world, visitor);
+                }
+                yield InteractionResult.SUCCESS;
+            }
             default -> InteractionResult.PASS;
         };
     }
@@ -253,7 +283,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return design.variant(state.getValue(STYLE)).shapes.get(state.getValue(FACING));
+        return design.variant(state.getValue(STYLE)).shape(state);
     }
 
     @Override
@@ -271,7 +301,8 @@ class ShopFixture extends HorizontalDirectionalBlock {
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
     enum Behavior {
-        PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE, STETHOSCOPE
+        PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE,
+        STETHOSCOPE, HANDRAIL, ELEVATOR, KIOSK
     }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
@@ -285,9 +316,18 @@ class ShopFixture extends HorizontalDirectionalBlock {
         }
     }
 
-    record Variant(Map<Direction, VoxelShape> shapes, int light) {
+    record Variant(Map<Direction, VoxelShape> shapes, Map<Direction, VoxelShape> offShapes, int light) {
         Variant(VoxelShape outline, int light) {
-            this(Shapes.rotateHorizontal(outline), light);
+            this(Shapes.rotateHorizontal(outline), null, light);
+        }
+
+        Variant(VoxelShape outline, VoxelShape folded, int light) {
+            this(Shapes.rotateHorizontal(outline), Shapes.rotateHorizontal(folded), light);
+        }
+
+        VoxelShape shape(BlockState state) {
+            return (offShapes != null && !state.getValue(BlockStateProperties.LIT) ? offShapes : shapes)
+                .get(state.getValue(FACING));
         }
     }
 }

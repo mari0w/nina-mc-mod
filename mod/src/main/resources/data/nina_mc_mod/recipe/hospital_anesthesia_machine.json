@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "IRI",
+    "QCQ"
+  ],
+  "key": {
+    "G": "minecraft:tinted_glass",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone",
+    "Q": "minecraft:smooth_quartz",
+    "C": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_anesthesia_machine",
+    "count": 1
+  }
+}
