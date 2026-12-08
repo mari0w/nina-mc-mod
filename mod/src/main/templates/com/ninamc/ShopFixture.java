@@ -59,7 +59,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
         super(properties);
         this.design = design;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH)
-            .setValue(STYLE, 0).setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL)
+            .setValue(styleProperty(), 0).setValue(FurnitureAppearance.COLOR, FurnitureAppearance.Palette.ORIGINAL)
             .setValue(BlockStateProperties.LIT, true));
     }
 
@@ -68,9 +68,10 @@ class ShopFixture extends HorizontalDirectionalBlock {
         var materials = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("building_blocks"));
         for (var design : DESIGNS) {
             var key = ResourceKey.create(Registries.BLOCK, Platform.id(design.id));
+            var styleProperty = design.behavior == Behavior.ASSEMBLY ? HospitalAssembly.STYLE : STYLE;
             var properties = Properties.of().setId(key).strength(1.0F).sound(design.sound)
                 .pushReaction(PushReaction.${christmasTreePushReaction})
-                .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? design.variant(state.getValue(STYLE)).light : 0);
+                .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? design.variant(state.getValue(styleProperty)).light : 0);
             if (!design.fullCube) {
                 properties.noOcclusion();
             }
@@ -80,6 +81,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
             var block = switch (design.behavior) {
                 case SIGN -> new ShopSign(properties, design);
                 case DISPLAY -> new ShopDisplay(properties, design);
+                case ASSEMBLY -> HospitalAssembly.create(properties, design);
                 default -> new ShopFixture(properties, design);
             };
             Registry.register(BuiltInRegistries.BLOCK, key, block);
@@ -129,9 +131,13 @@ class ShopFixture extends HorizontalDirectionalBlock {
         return InteractionResult.SUCCESS;
     }
 
+    protected IntegerProperty styleProperty() {
+        return STYLE;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, STYLE, FurnitureAppearance.COLOR, BlockStateProperties.LIT);
+        builder.add(FACING, styleProperty(), FurnitureAppearance.COLOR, BlockStateProperties.LIT);
     }
 
     @Override
@@ -193,6 +199,14 @@ class ShopFixture extends HorizontalDirectionalBlock {
         if (player.isSpectator() || player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
+        if (design.id.equals("shop_checkout_counter")
+            && FurnitureAppearance.Kind.SHOP_CHECKOUT_COUNTER.styles.get(styleIndex(state.getValue(STYLE)))
+                .equals("hospital_ct_console")) {
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer && world.mayInteract(viewer, pos)) {
+                HospitalAssembly.toggleNearbyScanner(world, pos, viewer);
+            }
+            return InteractionResult.SUCCESS;
+        }
         return switch (design.behavior) {
             case BELL -> {
                 level.playSound(player, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.65F);
@@ -219,7 +233,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
     protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
         var stack = new ItemStack(this);
         stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY
-            .with(STYLE, styleIndex(state.getValue(STYLE))).with(FurnitureAppearance.COLOR, state));
+            .with(styleProperty(), styleIndex(state.getValue(styleProperty()))).with(FurnitureAppearance.COLOR, state));
         return stack;
     }
 
@@ -242,7 +256,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER }
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, ASSEMBLY }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {

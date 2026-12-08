@@ -233,7 +233,7 @@
     },
     "dining_stool": {
       "styles": ["oak", "graphite", "stone", "walnut", "oak_slatted", "graphite_sled", "cream_upholstered", "walnut_lowback",
-        "bistro_metal", "bistro_cane", "bistro_bench", "hospital_waiting"],
+        "bistro_metal", "bistro_cane", "bistro_bench", "hospital_waiting", "hospital_companion"],
       "tints": {
         "oak": ["dining/oak", 0],
         "oak_edge": ["dining/oak_edge", -15],

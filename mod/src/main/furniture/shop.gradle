@@ -9,11 +9,81 @@ assert definitions*.id.toSet().size() == definitions.size(): 'Duplicate shop ite
 ext.shopDesigns = definitions
 ext.shopMaxStyle = Math.max(1, (definitions.collect { it.variants.size() }.max() ?: 1) - 1)
 
+def assemblies = definitions.findAll { it.behavior == 'assembly' }
+def scannerSteps = 4
+ext.hospitalScannerSteps = scannerSteps
+def moving = { design -> design.slide != null }
+def frames = { design -> moving(design) ? (0..scannerSteps).toList() : [0] }
+def geometry = { design, int step, String key ->
+    def variant = design.variants.first()
+    def base = variant[key]
+    if (!moving(design)) return base
+    def shift = design.slide.distance * step / scannerSteps
+    base + design.slide[key].collect { box ->
+        def translated = new ArrayList(box)
+        translated[2] += shift
+        translated[5] += shift
+        translated
+    }
+}
+
+def cellsFor = { List boxes ->
+    def cells = [] as Set
+    boxes.each { b ->
+        def starts = (0..2).collect { Math.floor(b[it].doubleValue() / 16) as int }
+        def ends = (0..2).collect { (Math.ceil(b[it + 3].doubleValue() / 16) as int) - 1 }
+        (starts[0]..ends[0]).each { x ->
+            (starts[1]..ends[1]).each { y ->
+                (starts[2]..ends[2]).each { z -> cells.add([x, y, z]) }
+            }
+        }
+    }
+    cells
+}
+def layouts = assemblies.collectEntries { design ->
+    def cells = frames(design).collectMany { cellsFor(geometry(design, it, 'boxes')).toList() }.toSet()
+    assert cells.remove([0, 0, 0]): "Missing assembly origin: ${design.id}"
+    def ordered = cells.sort { a, b -> (a[1] <=> b[1]) ?: (a[2] <=> b[2]) ?: (a[0] <=> b[0]) }
+    [(design.id): [[0, 0, 0]] + ordered]
+}
+ext.hospitalAssemblyLastPart = (layouts.values()*.size().max() ?: 2) - 1
+ext.hospitalScannerLastPart = (layouts.hospital_ct_scanner?.size() ?: 2) - 1
+
+def slice = { List boxes, List cell ->
+    def lowFaces = ['west', 'down', 'north']
+    def highFaces = ['east', 'up', 'south']
+    boxes.findResults { b ->
+        def low = (0..2).collect { axis -> [0, b[axis] - 16 * cell[axis]].max() }
+        def high = (0..2).collect { axis -> [16, b[axis + 3] - 16 * cell[axis]].min() }
+        if ((0..2).any { axis -> low[axis] >= high[axis] }) return null
+        def faces = ['down', 'up', 'north', 'south', 'west', 'east']
+        (0..2).each { axis ->
+            if (b[axis] < 16 * cell[axis]) faces.remove(lowFaces[axis])
+            if (b[axis + 3] > 16 * (cell[axis] + 1)) faces.remove(highFaces[axis])
+        }
+        [from: low, to: high, material: b.size() > 6 ? b[6] : null, faces: faces]
+    }
+}
+ext.hospitalAssemblyJavaDefinitions = {
+    assemblies.collect { design ->
+        def floor = design.floor ?: []
+        def parts = layouts[design.id].collect { cell ->
+            def shapes = frames(design).collect { step ->
+                def model = slice(geometry(design, step, 'collision'), cell)
+                "oriented(${model.collect { "box(${(it.from + it.to).join(', ')})" }.join(', ')})"
+            }
+            "new Part(${cell.join(', ')}, ${floor.contains(cell)}, List.of(${shapes.join(', ')}))"
+        }
+        "Map.entry(\"${design.id}\", List.of(${parts.join(', ')}))"
+    }.join(',\n        ')
+}
+
 ext.shopJavaDefinitions = {
     definitions.findAll { it.entity != true }.collect { design ->
         def mount = design.mount.toUpperCase(Locale.ROOT)
         def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
         def variants = design.variants.collect { variant ->
+            if (design.behavior == 'assembly') return 'new Variant(Shapes.empty(), 0)'
             def boxes = variant.outline ?: [[
                 *[0, 1, 2].collect { axis -> variant.boxes.collect { it[axis] }.min() },
                 *[3, 4, 5].collect { axis -> variant.boxes.collect { it[axis] }.max() }
@@ -31,17 +101,68 @@ ext.shopJavaKinds = {
     definitions.collect { design ->
         def styles = design.variants.collect { "\"${it.id}\"" }.join(', ')
         def block = design.entity == true ? 'null' : "() -> ShopFixture.block(\"${design.id}\")"
-        "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", ${block}, List.of(${styles}), ShopFixture.STYLE)"
+        String style = design.behavior == 'assembly' ? 'HospitalAssembly.STYLE' : 'ShopFixture.STYLE'
+        "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", ${block}, List.of(${styles}), ${style})"
     }.join(',\n        ')
+}
+
+def assemblyModel = { design, List pieces ->
+    [textures: [particle: design.textures.values().first()] + design.textures,
+        elements: pieces.collect { piece ->
+            [from: piece.from, to: piece.to, faces: piece.faces.collectEntries { face ->
+                def painted = [texture: "#${piece.material}".toString(), uv: [0, 0, 16, 16]]
+                if (design.tint.contains(piece.material)) painted.tintindex = 0
+                [(face): painted]
+            }]
+        }]
+}
+def generateAssembly = { design, List palettes, Closure writeJson, Closure select ->
+    String id = design.id
+    int steps = moving(design) ? scannerSteps : 0
+    def multipart = []
+    layouts[id].eachWithIndex { cell, index ->
+        (0..steps).each { frame ->
+            String path = "block/shop/${id}/part_${index}_${frame}"
+            def built = assemblyModel(design, slice(geometry(design, frame, 'boxes'), cell).findAll { it.faces })
+            writeJson("models/${path}", built)
+            ['north', 'east', 'south', 'west'].eachWithIndex { facing, turn ->
+                def when = [facing: facing, part: index.toString()]
+                if (moving(design)) when.travel = frame.toString()
+                multipart.add([when: when, apply: [model: "nina_mc_mod:${path}", y: turn * 90]])
+            }
+        }
+    }
+    writeJson("blockstates/${id}", [multipart: multipart])
+    def boxes = geometry(design, 0, 'boxes')
+    def bounds = (0..2).collect { axis -> [boxes.collect { it[axis] }.min(), boxes.collect { it[axis + 3] }.max()] }
+    def scale = 17.0 / bounds.collect { it[1] - it[0] }.max()
+    def transform = { int axis, Number value -> 8 + (value - (bounds[axis][0] + bounds[axis][1]) / 2) * scale }
+    def iconPieces = boxes.collect { b ->
+        [from: (0..2).collect { transform(it, b[it]) }, to: (0..2).collect { transform(it, b[it + 3]) },
+            material: b[6], faces: ['down', 'up', 'north', 'south', 'west', 'east']]
+    }
+    String icon = "item/shop/${id}"
+    writeJson("models/${icon}", assemblyModel(design, iconPieces) + [display: [
+        gui: [rotation: [25, 146, 0], scale: [.83, .83, .83]],
+        ground: [scale: [.38, .38, .38]], fixed: [scale: [.55, .55, .55]]]])
+    def colors = palettes.collect { palette ->
+        def rgb = palette.id == 'original' ? 0xffffff : Integer.parseInt(palette.rgb, 16)
+        [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}",
+            tints: [[type: 'minecraft:constant', value: (int) (0xff000000 | rgb)]]]]
+    }
+    writeJson("items/${id}", [model: select('color', colors, colors.first().model)])
 }
 
 ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJson, Closure select ->
     def facings = ['north', 'east', 'south', 'west']
     definitions.each { design ->
+        if (design.behavior == 'assembly') {
+            generateAssembly(design, palettes, writeJson, select)
+        }
         def states = [:]
         def styles = []
         boolean switchable = design.behavior == 'lamp'
-        design.variants.eachWithIndex { variant, index ->
+        if (design.behavior != 'assembly') design.variants.eachWithIndex { variant, index ->
             def modelName = "block/shop/${design.id}/${variant.id}"
             def model = [
                 textures: [particle: "#${variant.boxes.first()[6]}"] + design.textures + (variant.textures ?: [:]),
@@ -120,11 +241,11 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             }
             styles.add([when: index.toString(), model: select('color', colors, colors.first().model)])
         }
-        writeJson("items/${design.id}", [model: select('style', styles, styles.first().model)])
-        if (design.entity == true) {
-            return
+        if (design.behavior != 'assembly') {
+            writeJson("items/${design.id}", [model: select('style', styles, styles.first().model)])
+            if (design.entity == true) return
+            writeJson("blockstates/${design.id}", [variants: states])
         }
-        writeJson("blockstates/${design.id}", [variants: states])
 
         def name = "nina_mc_mod:${design.id}"
         def modifiers = [[type: 'minecraft:copy_state', block: name, properties: ['style', 'color']]]
