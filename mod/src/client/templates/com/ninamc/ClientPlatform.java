@@ -34,6 +34,10 @@ final class ClientPlatform {
         ${festiveTints}
     }
 
+    static void registerDecorationCabinetRendering() {
+        ${decorationCabinetRendering}
+    }
+
     static void registerChristmasTreeModels() {
         ${christmasTreeModelResolver}
     }

@@ -161,6 +161,13 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.BLOCK.register(
             (state, world, pos, tint) -> FestiveDecoration.tint(state), FestiveDecoration.blocks());
 ''',
+        decorationCabinetStyles: furnitureStyles('decoration_cabinet'),
+        decorationCabinetCodecField: sdlInput ? '' :
+            'private static final com.mojang.serialization.MapCodec<DecorationCabinet> CODEC = simpleCodec(DecorationCabinet::new);',
+        decorationCabinetRendering: remapped ? '''
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(DecorationCabinet.BLOCK,
+            net.minecraft.client.renderer.RenderType.cutout());
+''' : '',
         washbasinStyles: furnitureStyles('washbasin'),
         slidingDoorStyles: furnitureStyles('sliding_door'),
         slidingDoorSteps: slidingDoorSteps,
