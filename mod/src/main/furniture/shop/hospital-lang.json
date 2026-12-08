@@ -3,24 +3,34 @@
     "nina_mc_mod.furniture.curtain.hospital_privacy": "Hospital Privacy Screen",
     "nina_mc_mod.furniture.dining_stool.hospital_waiting": "Hospital Waiting Seat",
     "nina_mc_mod.furniture.furniture_bed.hospital_exam": "Examination Table",
-    "nina_mc_mod.shop_sign.edit_hospital": "Edit Department Sign",
-    "nina_mc_mod.shop_sign.department": "Department",
+    "nina_mc_mod.shop_sign.edit_hospital": "Edit Hospital Sign",
+    "nina_mc_mod.shop_sign.department": "Sign Heading",
     "nina_mc_mod.shop_sign.default_department": "Clinic",
     "nina_mc_mod.hospital.call_staff_only_when_injured": "Use the call button when you need a doctor.",
     "nina_mc_mod.hospital.call_treatment_active": "Your treatment is already in progress.",
     "nina_mc_mod.hospital.call_no_doctor": "No doctor is within 20 blocks of your hospital bed.",
-    "nina_mc_mod.hospital.call_doctor_location": "Nearest doctor: %s, %s, %s. Speak to them to start treatment."
+    "nina_mc_mod.hospital.call_doctor_location": "Nearest doctor: %s, %s, %s. Speak to them to start treatment.",
+    "nina_mc_mod.shop_sign.default_entrance": "Hospital",
+    "nina_mc_mod.shop_sign.default_emergency": "Emergency",
+    "nina_mc_mod.shop_sign.default_room": "Patient Room",
+    "nina_mc_mod.shop_sign.default_queue": "Now Calling",
+    "nina_mc_mod.shop_sign.default_triage": "Triage"
   },
   "zh_cn": {
     "nina_mc_mod.furniture.curtain.hospital_privacy": "病床隔帘",
     "nina_mc_mod.furniture.dining_stool.hospital_waiting": "医院连排候诊椅",
     "nina_mc_mod.furniture.furniture_bed.hospital_exam": "诊室检查床",
-    "nina_mc_mod.shop_sign.edit_hospital": "编辑医院导诊牌",
-    "nina_mc_mod.shop_sign.department": "科室名称",
+    "nina_mc_mod.shop_sign.edit_hospital": "编辑医院标牌",
+    "nina_mc_mod.shop_sign.department": "标牌标题",
     "nina_mc_mod.shop_sign.default_department": "门诊",
     "nina_mc_mod.hospital.call_staff_only_when_injured": "需要治疗时，可以用呼叫铃找医生。",
     "nina_mc_mod.hospital.call_treatment_active": "医生正在给你治疗。",
     "nina_mc_mod.hospital.call_no_doctor": "病床 20 格内暂时没有医生。",
-    "nina_mc_mod.hospital.call_doctor_location": "最近的医生在 %s、%s、%s。到医生身边开始治疗。"
+    "nina_mc_mod.hospital.call_doctor_location": "最近的医生在 %s、%s、%s。到医生身边开始治疗。",
+    "nina_mc_mod.shop_sign.default_entrance": "医院大厅",
+    "nina_mc_mod.shop_sign.default_emergency": "急诊",
+    "nina_mc_mod.shop_sign.default_room": "病房",
+    "nina_mc_mod.shop_sign.default_queue": "候诊叫号",
+    "nina_mc_mod.shop_sign.default_triage": "预检分诊"
   }
 }

@@ -1,0 +1,32 @@
+{
+  "en_us": {
+    "nina_mc_mod.furniture.nightstand.hospital_drawers": "Bedside Clinical Cabinet",
+    "nina_mc_mod.furniture.office_chair.hospital_stool": "Rolling Examination Stool",
+    "nina_mc_mod.furniture.furniture_bed.hospital_surgery": "Operating Table",
+    "nina_mc_mod.furniture.ceiling_lamp.hospital_surgical": "Surgical Light",
+    "nina_mc_mod.furniture.sliding_door.hospital_glazed": "Hospital Frosted Door",
+    "nina_mc_mod.furniture.washbasin.hospital_scrub": "Clinical Washbasin",
+    "nina_mc_mod.furniture.kitchen_cabinet.hospital_pharmacy": "Pharmacy Cabinet",
+    "nina_mc_mod.furniture.trash_can.hospital_waste": "Clinical Waste Bin",
+    "entity.nina_mc_mod.hospital_transport": "Hospital Equipment",
+    "nina_mc_mod.hospital_transport.occupied": "Someone is using this equipment.",
+    "nina_mc_mod.hospital_transport.busy": "Someone else is pushing this equipment.",
+    "nina_mc_mod.hospital_transport.pushing": "Walk to push. Right-click again or sneak to release.",
+    "nina_mc_mod.hospital_transport.released": "Handle released."
+  },
+  "zh_cn": {
+    "nina_mc_mod.furniture.nightstand.hospital_drawers": "病房床头柜",
+    "nina_mc_mod.furniture.office_chair.hospital_stool": "带轮医生凳",
+    "nina_mc_mod.furniture.furniture_bed.hospital_surgery": "手术台",
+    "nina_mc_mod.furniture.ceiling_lamp.hospital_surgical": "手术无影灯",
+    "nina_mc_mod.furniture.sliding_door.hospital_glazed": "医院磨砂推拉门",
+    "nina_mc_mod.furniture.washbasin.hospital_scrub": "医用洗手池",
+    "nina_mc_mod.furniture.kitchen_cabinet.hospital_pharmacy": "玻璃药柜",
+    "nina_mc_mod.furniture.trash_can.hospital_waste": "医疗垃圾桶",
+    "entity.nina_mc_mod.hospital_transport": "医院转运设备",
+    "nina_mc_mod.hospital_transport.occupied": "设备正在使用中。",
+    "nina_mc_mod.hospital_transport.busy": "有人正在推这台设备。",
+    "nina_mc_mod.hospital_transport.pushing": "走动即可推行，再右键或潜行即可松手。",
+    "nina_mc_mod.hospital_transport.released": "已松开把手。"
+  }
+}

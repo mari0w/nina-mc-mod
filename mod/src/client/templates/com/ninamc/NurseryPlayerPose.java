@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.${wardrobeAvatarState};
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Mth;
 
 public final class NurseryPlayerPose {
     private static final RenderStateDataKey<RestPose> REST = RenderStateDataKey.create();
@@ -18,6 +19,14 @@ public final class NurseryPlayerPose {
         if (rider.getVehicle() instanceof NurseryBed bed) {
             data.setData(REST, new RestPose(bed.renderedAngle(partialTick), 0.135, -0.46));
             state.bodyRot = bed.getYRot();
+        } else if (rider.getVehicle() instanceof HospitalTransport transport) {
+            state.bodyRot = Mth.rotLerp(partialTick, transport.yRotO, transport.getYRot());
+            if (!transport.isStretcher()) {
+                data.setData(REST, null);
+                state.yRot = Mth.clamp(Mth.wrapDegrees(rider.getYHeadRot() - state.bodyRot), -65, 65);
+                return;
+            }
+            data.setData(REST, new RestPose(0, 0.12, -0.83));
         } else if (rider instanceof LivingEntity living && living.isSleeping() && living.getSleepingPos()
             .filter(pos -> living.level().getBlockState(pos).is(CribSleepBlock.BLOCK)).isPresent()
             && state.bedOrientation != null) {

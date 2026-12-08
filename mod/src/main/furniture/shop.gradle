@@ -10,7 +10,7 @@ ext.shopDesigns = definitions
 ext.shopMaxStyle = Math.max(1, (definitions.collect { it.variants.size() }.max() ?: 1) - 1)
 
 ext.shopJavaDefinitions = {
-    definitions.collect { design ->
+    definitions.findAll { it.entity != true }.collect { design ->
         def mount = design.mount.toUpperCase(Locale.ROOT)
         def behavior = (design.behavior ?: 'plain').toUpperCase(Locale.ROOT)
         def variants = design.variants.collect { variant ->
@@ -30,7 +30,8 @@ ext.shopJavaDefinitions = {
 ext.shopJavaKinds = {
     definitions.collect { design ->
         def styles = design.variants.collect { "\"${it.id}\"" }.join(', ')
-        "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", () -> ShopFixture.block(\"${design.id}\"), List.of(${styles}), ShopFixture.STYLE)"
+        def block = design.entity == true ? 'null' : "() -> ShopFixture.block(\"${design.id}\")"
+        "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", ${block}, List.of(${styles}), ShopFixture.STYLE)"
     }.join(',\n        ')
 }
 
@@ -51,7 +52,7 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
                         west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
                     def sides = boxOptions?.faces ?: uv.keySet()
                     def part = [from: [x, y, z], to: [right, top, back], faces: sides.collectEntries { side ->
-                        def face = [texture: "#${material}", uv: boxOptions?.uv ?: uv[side]]
+                        def face = [texture: "#${material}", uv: boxOptions?.uv ?: (design.entity == true ? [0, 0, 16, 16] : uv[side])]
                         if (design.tint?.contains(material)) {
                             face.tintindex = 0
                         }
@@ -119,8 +120,11 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             }
             styles.add([when: index.toString(), model: select('color', colors, colors.first().model)])
         }
-        writeJson("blockstates/${design.id}", [variants: states])
         writeJson("items/${design.id}", [model: select('style', styles, styles.first().model)])
+        if (design.entity == true) {
+            return
+        }
+        writeJson("blockstates/${design.id}", [variants: states])
 
         def name = "nina_mc_mod:${design.id}"
         def modifiers = [[type: 'minecraft:copy_state', block: name, properties: ['style', 'color']]]
@@ -143,7 +147,8 @@ ext.addShopTranslations = { File resourceRoot ->
         def text = path.getText('UTF-8').trim()
         def additional = [:]
         definitions.each { design ->
-            additional["block.nina_mc_mod.${design.id}".toString()] = design[language]
+            def prefix = design.entity == true ? 'item' : 'block'
+            additional["${prefix}.nina_mc_mod.${design.id}".toString()] = design[language]
             design.variants.each { variant ->
                 additional["nina_mc_mod.furniture.${design.id}.${variant.id}".toString()] = variant[language]
             }

@@ -6,6 +6,7 @@ def finishes = [
     black_glass: [frame: 'washbasin_graphite', rails: 'washbasin_graphite', pull: 'washbasin_chrome', infill: 'clear', stile: .84],
     frosted_cream: [frame: 'washbasin_porcelain', rails: 'refrigerator_cream', pull: 'washbasin_bronze', infill: 'frost', stile: 1.15],
     oak_lattice: [frame: 'washbasin_oak', rails: 'wardrobe_oak', pull: 'washbasin_graphite', infill: 'clear', stile: 1.05],
+    hospital_glazed: [frame: 'washbasin_porcelain', rails: 'washbasin_chrome', pull: 'washbasin_chrome', infill: 'frost', stile: .95],
     walnut_panel: [frame: 'washbasin_walnut', rails: 'fireplace_walnut', pull: 'washbasin_bronze', infill: 'wood', stile: 1.45]
 ]
 
@@ -57,6 +58,10 @@ def geometry = { String style, Number shift ->
                 }
                 for (def bar : [5.33, 10.1]) {
                     box(x + bar, bottom, z + .05, x + bar + .53, top, z + 1.35, 'frame')
+                }
+            } else if (style == 'hospital_glazed') {
+                for (def y : [13.5, 18.5]) {
+                    box(left + width, y, z + .48, right - width, y + .49, z + .91, 'stripe')
                 }
             } else if (style == 'frosted_cream') {
                 box(left + width, 15.5, z + .15, right - width, 16.5, z + 1.25, 'frame')
@@ -110,6 +115,7 @@ ext.generateSlidingDoorResources = { design, palettes, images, File output, writ
         def d = finishes[style]
         def textures = [frame: "nina_mc_mod:block/${d.frame}", rail: "nina_mc_mod:block/${d.rails}",
             pull: "nina_mc_mod:block/${d.pull}", particle: "nina_mc_mod:block/${d.frame}"]
+        if (style == 'hospital_glazed') textures.stripe = 'minecraft:block/cyan_terracotta'
         if (d.infill != 'wood') {
             textures.infill = [sprite: d.infill == 'clear' ? 'nina_mc_mod:block/villa_railing_glass'
                 : 'nina_mc_mod:block/sliding_door_frost', force_translucent: true]

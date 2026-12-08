@@ -71,6 +71,8 @@ final class FurnitureAppearance {
                 openSlide(player, slide);
             } else if (entity instanceof OfficeChair chair) {
                 openOfficeChair(player, chair);
+            } else if (entity instanceof HospitalTransport transport) {
+                openHospitalTransport(player, transport);
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) ->
@@ -308,6 +310,12 @@ final class FurnitureAppearance {
         }
     }
 
+    static void openHospitalTransport(ServerPlayer player, HospitalTransport transport) {
+        if (transport.canCustomize(player)) {
+            openEntity(player, transport, transport.design().kind(), transport.style(), transport.palette());
+        }
+    }
+
     private static void openEntity(ServerPlayer player, Entity entity, Kind kind, int style, Palette palette) {
         openEntity(player, entity, kind, style, palette, 0, 0);
     }
@@ -369,6 +377,13 @@ final class FurnitureAppearance {
         if (editing.entity instanceof OfficeChair chair) {
             if (chair.canCustomize(player)) {
                 chair.setAppearance(request.style, palette);
+                remember(player, kind, request.style, palette);
+            }
+            return;
+        }
+        if (editing.entity instanceof HospitalTransport transport) {
+            if (transport.canCustomize(player)) {
+                transport.setAppearance(request.style, palette);
                 remember(player, kind, request.style, palette);
             }
             return;

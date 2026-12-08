@@ -16,7 +16,7 @@
       "tints": {"frame": ["washbasin_oak", 0]}
     },
     "trash_can": {
-      "styles": ["pedal", "round", "swing"],
+      "styles": ["pedal", "round", "swing", "hospital_waste"],
       "tints": {
         "body": ["trash_can_body", 0],
         "lid": ["trash_can_lid", 9]
@@ -149,7 +149,7 @@
       }
     },
     "washbasin": {
-      "styles": ["floating_oak", "walnut_vanity", "ceramic_pedestal", "open_frame"],
+      "styles": ["floating_oak", "walnut_vanity", "ceramic_pedestal", "open_frame", "hospital_scrub"],
       "tints": {
         "body": ["washbasin_oak", 0],
         "pedestal": ["washbasin_porcelain", 4]
@@ -177,14 +177,14 @@
       "tints": { "case": ["air_conditioner/ivory", 0] }
     },
     "sliding_door": {
-      "styles": ["black_glass", "frosted_cream", "oak_lattice", "walnut_panel"],
+      "styles": ["black_glass", "frosted_cream", "oak_lattice", "walnut_panel", "hospital_glazed"],
       "tints": { "frame": ["washbasin_oak", 0] }
     },
     "wall_closet": {
       "styles": ["flush", "louver", "ribbed_glass", "open_shelf"]
     },
     "nightstand": {
-      "styles": ["oak_drawers", "cream_arch", "walnut_vintage", "open_shelf"],
+      "styles": ["oak_drawers", "cream_arch", "walnut_vintage", "open_shelf", "hospital_drawers"],
       "tints": { "body": ["washbasin_oak", 0], "front": ["washbasin_porcelain", 5] }
     },
     "bathtub": {
@@ -205,10 +205,10 @@
       }
     },
     "furniture_bed": {
-      "styles": ["oak", "slatted", "upholstered", "walnut", "platform", "hospital_exam"]
+      "styles": ["oak", "slatted", "upholstered", "walnut", "platform", "hospital_exam", "hospital_surgery"]
     },
     "ceiling_lamp": {
-      "styles": ["disc", "panel", "bar", "shop_track_direct", "shop_track_wash"]
+      "styles": ["disc", "panel", "bar", "shop_track_direct", "shop_track_wash", "hospital_surgical"]
     },
     "pendant_lamp": {
       "styles": ["cone", "globe", "cage"]
@@ -268,7 +268,7 @@
       }
     },
     "kitchen_cabinet": {
-      "styles": ["oak_glass", "graphite_glass", "cream_panel", "walnut_drawers"],
+      "styles": ["oak_glass", "graphite_glass", "cream_panel", "walnut_drawers", "hospital_pharmacy"],
       "tints": {
         "oak": ["dining/oak", 0],
         "slate": ["dining/slate", -8],
@@ -292,7 +292,7 @@
       "styles": ["oak", "modern", "walnut"]
     },
     "office_chair": {
-      "styles": ["mesh", "cushioned", "executive"]
+      "styles": ["mesh", "cushioned", "executive", "hospital_stool"]
     },
     "piano": {
       "styles": ["upright", "electric"]

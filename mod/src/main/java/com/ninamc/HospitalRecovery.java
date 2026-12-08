@@ -117,7 +117,7 @@ public final class HospitalRecovery {
         }
         var patient = patient(player);
         return (patient != null && patient.resting())
-            || player.getSleepingPos().filter(pos -> FurnitureBed.isExamTable(player.level().getBlockState(pos))).isPresent();
+            || player.getSleepingPos().filter(pos -> FurnitureBed.isClinicalTable(player.level().getBlockState(pos))).isPresent();
     }
 
     static boolean callForCare(ServerPlayer player) {

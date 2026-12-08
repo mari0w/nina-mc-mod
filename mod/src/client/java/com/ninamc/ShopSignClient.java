@@ -58,7 +58,7 @@ final class ShopSignClient {
         protected void init() {
             int fieldWidth = Math.min(MAX_WIDTH, width - 20);
             int left = (width - fieldWidth) / 2;
-            top = (height - (session.chalkboard() ? 138 : 112)) / 2;
+            top = (height - (hasStoreStatus() ? 138 : 112)) / 2;
 
             Component firstLabel = text(session.hospital() ? "department" : session.chalkboard() ? "menu_name" : "store_name");
             var firstLine = new EditBox(font, left, top + 25, fieldWidth, 20, firstLabel);
@@ -68,7 +68,7 @@ final class ShopSignClient {
             firstLine.setResponder(value -> first = value);
             addRenderableWidget(firstLine);
 
-            Component secondLabel = text(session.chalkboard() ? "menu_details" : "second_line");
+            Component secondLabel = text(hasStoreStatus() ? "menu_details" : "second_line");
             var secondLine = new EditBox(font, left, top + 51, fieldWidth, 20, secondLabel);
             secondLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
             secondLine.setValue(second);
@@ -77,7 +77,7 @@ final class ShopSignClient {
             addRenderableWidget(secondLine);
 
             int footer = top + 81;
-            if (session.chalkboard()) {
+            if (hasStoreStatus()) {
                 addRenderableWidget(CycleButton.booleanBuilder(text("open"), text("closed"), open)
                     .create(left, footer, fieldWidth, 20, text("status"), (button, value) -> open = value));
                 footer += 26;
@@ -101,6 +101,10 @@ final class ShopSignClient {
             graphics.centeredText(font, getTitle(), width / 2, top + 7, 0xffffffff);
         }
 
+        private boolean hasStoreStatus() {
+            return session.chalkboard() && !session.hospital();
+        }
+
         private void save() {
             if (ClientPlayNetworking.canSend(ShopSign.Apply.TYPE)) {
                 ClientPlayNetworking.send(new ShopSign.Apply(session.token(), first, second, open));
@@ -117,7 +121,7 @@ final class ShopSignClient {
         boolean nameless;
         boolean open;
         boolean lit;
-        boolean hospital;
+        String hospitalStyle;
     }
 
     private enum Face {
@@ -153,7 +157,7 @@ final class ShopSignClient {
             target.nameless = content.rawFirst().isEmpty() && content.rawSecond().isEmpty();
             target.open = content.open();
             target.lit = state.getLightEmission() > 0;
-            target.hospital = ShopSign.hospitalDirection(state);
+            target.hospitalStyle = ShopSign.hospitalStyle(state);
         }
 
         @Override
@@ -164,13 +168,23 @@ final class ShopSignClient {
             pose.translate(-0.5f, 0, -0.5f);
             int packedLight = state.lit ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
             if (state.face == Face.CHALKBOARD) {
-                Component heading = state.nameless ? text("default_menu") : Component.literal(state.first);
+                boolean triage = state.hospitalStyle.equals("hospital_triage");
+                Component heading = state.nameless ? text(triage ? "default_triage" : "default_menu") : Component.literal(state.first);
                 draw(pose, collector, heading, 8, 11.05f, 4.55f, 180, 9.6f, 1.96f, CHALK, packedLight);
                 draw(pose, collector, Component.literal(state.second), 8, 8.12f, 4.55f, 180, 9.6f, 1.65f, CHALK, packedLight);
-                draw(pose, collector, text(state.open ? "open" : "closed"), 8, 4.78f, 4.55f, 180, 9.8f, 1.7f,
-                    state.open ? 0xffafdca3 : 0xfff1ab95, packedLight);
+                if (!triage) {
+                    draw(pose, collector, text(state.open ? "open" : "closed"), 8, 4.78f, 4.55f, 180, 9.8f, 1.7f,
+                        state.open ? 0xffafdca3 : 0xfff1ab95, packedLight);
+                }
             } else {
-                Component first = state.nameless ? text(state.hospital ? "default_department" : "default_title")
+                Component first = state.nameless ? text(switch (state.hospitalStyle) {
+                    case "hospital_entrance" -> "default_entrance";
+                    case "hospital_emergency" -> "default_emergency";
+                    case "hospital_room" -> "default_room";
+                    case "hospital_queue" -> "default_queue";
+                    case "" -> "default_title";
+                    default -> "default_department";
+                })
                     : Component.literal(state.first);
                 Component second = Component.literal(state.second);
                 boolean twoLines = !second.getString().isEmpty();
@@ -183,8 +197,9 @@ final class ShopSignClient {
                         draw(pose, collector, second, 8.9f, 6.8f, 7.3f, 90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
                     }
                 } else {
-                    float center = state.hospital ? 6.3f : 8f;
-                    float maxWidth = state.hospital ? 10.5f : 12.15f;
+                    boolean arrow = state.hospitalStyle.startsWith("hospital_direction_");
+                    float center = arrow ? 6.3f : 8f;
+                    float maxWidth = arrow ? 10.5f : 12.15f;
                     draw(pose, collector, first, center, twoLines ? 9.6f : 8.4f, 12.13f, 180, maxWidth, 2.65f, SIGN_PAINT, packedLight);
                     if (twoLines) {
                         draw(pose, collector, second, center, 6.72f, 12.13f, 180, maxWidth, 1.75f, SIGN_PAINT, packedLight);
