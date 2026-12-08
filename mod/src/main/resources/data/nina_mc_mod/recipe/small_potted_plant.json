@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    " P "
+  ],
+  "key": {
+    "A": "minecraft:azalea",
+    "P": "minecraft:flower_pot"
+  },
+  "result": {
+    "id": "nina_mc_mod:small_potted_plant",
+    "count": 1
+  }
+}

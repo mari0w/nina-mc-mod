@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LAL",
+    "TDT"
+  ],
+  "key": {
+    "L": "minecraft:azalea_leaves",
+    "A": "minecraft:azalea",
+    "T": "minecraft:white_terracotta",
+    "D": "minecraft:rooted_dirt"
+  },
+  "result": {
+    "id": "nina_mc_mod:floor_plant",
+    "count": 1
+  }
+}

@@ -46,6 +46,9 @@ class HospitalAssembly extends ShopFixture {
         if (design.behavior() == Behavior.FOUNTAIN) {
             return new Fountain(properties, design);
         }
+        if (design.behavior() == Behavior.FLORAL_ASSEMBLY) {
+            return new FloralAssembly(properties, design);
+        }
         return design.id().equals("hospital_ct_scanner") ? new Scanner(properties, design) : new HospitalAssembly(properties, design);
     }
 
@@ -189,8 +192,8 @@ class HospitalAssembly extends ShopFixture {
         if (!canEdit(world, root, base, player)) {
             return;
         }
-        var next = base.setValue(STYLE, style).setValue(FurnitureAppearance.COLOR, palette);
-        if (style == base.getValue(STYLE) || clearFor(world, root, next, null)) {
+        var next = base.setValue(styleProperty(), style).setValue(FurnitureAppearance.COLOR, palette);
+        if (style == base.getValue(styleProperty()) || clearFor(world, root, next, null)) {
             writeAssembly(world, root, next);
         }
     }
@@ -205,8 +208,8 @@ class HospitalAssembly extends ShopFixture {
         for (int i = 0; i < parts.size(); i++) {
             var pos = root.offset(offset(parts.get(i), next.getValue(FACING)));
             var state = next.setValue(partProperty(), i);
-            var shape = getShape(state, world, pos, CollisionContext.empty());
-            if (shape != getShape(world.getBlockState(pos), world, pos, CollisionContext.empty())
+            var shape = collision(state);
+            if (shape != collision(world.getBlockState(pos))
                 && !world.isUnobstructed(patient, shape.move(pos.getX(), pos.getY(), pos.getZ()))) {
                 return false;
             }
@@ -237,14 +240,44 @@ class HospitalAssembly extends ShopFixture {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return part(state).shapes.get(styleIndex(state.getValue(STYLE))).get(travel(state)).get(state.getValue(FACING));
+        var part = part(state);
+        return part.outlines.isEmpty() ? collision(state)
+            : part.outlines.get(styleIndex(state.getValue(styleProperty()))).get(state.getValue(FACING));
     }
 
-    private record Part(int x, int y, int z, boolean needsFloor, List<List<Map<Direction, VoxelShape>>> shapes) {
+    final VoxelShape collision(BlockState state) {
+        return part(state).shapes.get(styleIndex(state.getValue(styleProperty()))).get(travel(state)).get(state.getValue(FACING));
+    }
+
+    private record Part(int x, int y, int z, boolean needsFloor, List<List<Map<Direction, VoxelShape>>> shapes,
+                        List<Map<Direction, VoxelShape>> outlines) {
     }
 
     private static Map<Direction, VoxelShape> oriented(VoxelShape... boxes) {
         return Shapes.rotateHorizontal(Shapes.or(Shapes.empty(), boxes));
+    }
+
+    private static final class FloralAssembly extends HospitalAssembly {
+        private static final IntegerProperty FLORAL_PART = IntegerProperty.create("part", 0, 1);
+
+        private FloralAssembly(Properties properties, Design design) {
+            super(properties, design);
+        }
+
+        @Override
+        protected IntegerProperty styleProperty() {
+            return ShopFixture.STYLE;
+        }
+
+        @Override
+        IntegerProperty partProperty() {
+            return FLORAL_PART;
+        }
+
+        @Override
+        protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return collision(state);
+        }
     }
 
     private static final class Fountain extends HospitalAssembly {

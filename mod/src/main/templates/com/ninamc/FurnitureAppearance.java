@@ -266,6 +266,9 @@ final class FurnitureAppearance {
             style = decoration.styleIndex(style);
         } else if (kind.block() instanceof ShopFixture fixture) {
             style = fixture.styleIndex(style);
+            if (fixture instanceof FlowerVase) {
+                firstDimension = base.getValue(FlowerVase.FLOWER);
+            }
         } else if (kind.block() instanceof ModernLamp lamp) {
             style = lamp.styleIndex(style);
         }

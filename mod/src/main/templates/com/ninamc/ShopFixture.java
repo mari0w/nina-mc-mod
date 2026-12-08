@@ -68,7 +68,8 @@ class ShopFixture extends HorizontalDirectionalBlock {
         var materials = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Platform.minecraftId("building_blocks"));
         for (var design : DESIGNS) {
             var key = ResourceKey.create(Registries.BLOCK, Platform.id(design.id));
-            var styleProperty = design.assembled() ? HospitalAssembly.STYLE : STYLE;
+            var styleProperty = design.behavior == Behavior.ASSEMBLY || design.behavior == Behavior.FOUNTAIN
+                ? HospitalAssembly.STYLE : STYLE;
             var properties = Properties.of().setId(key).strength(1.0F).sound(design.sound)
                 .pushReaction(PushReaction.${christmasTreePushReaction})
                 .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? design.variant(state.getValue(styleProperty)).light : 0);
@@ -81,7 +82,8 @@ class ShopFixture extends HorizontalDirectionalBlock {
             var block = switch (design.behavior) {
                 case SIGN -> new ShopSign(properties, design);
                 case DISPLAY -> new ShopDisplay(properties, design);
-                case ASSEMBLY, FOUNTAIN -> HospitalAssembly.create(properties, design);
+                case ASSEMBLY, FOUNTAIN, FLORAL_ASSEMBLY -> HospitalAssembly.create(properties, design);
+                case VASE -> new FlowerVase(properties, design);
                 case XRAY -> new XrayViewer(properties, design);
                 default -> new ShopFixture(properties, design);
             };
@@ -267,14 +269,10 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN }
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, SEAT, ASSEMBLY, XRAY, FOUNTAIN, FLORAL_ASSEMBLY, VASE }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {
-        boolean assembled() {
-            return behavior == Behavior.ASSEMBLY || behavior == Behavior.FOUNTAIN;
-        }
-
         int styleIndex(int index) {
             return index >= 0 && index < variants.size() ? index : 0;
         }

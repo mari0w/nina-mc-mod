@@ -312,6 +312,30 @@
       "styles": ["linen", "woven"],
       "originalSwatches": ["ADC2CD", "DEBB88"]
     },
+    "flower_vase": {
+      "styles": ["round_ceramic", "ribbed_glass", "glazed_clay"],
+      "tintMaterials": ["ceramic", "glass_trim", "terracotta"]
+    },
+    "small_potted_plant": {
+      "styles": ["rosette", "cactus", "fern"],
+      "tintMaterials": ["ceramic"]
+    },
+    "floor_plant": {
+      "styles": ["monstera", "fiddle_leaf", "olive_tree"],
+      "tintMaterials": ["ceramic", "weave"]
+    },
+    "plant_stand": {
+      "styles": ["oak_step", "studio_metal", "walnut_bench"],
+      "tintMaterials": ["wood", "ceramic", "walnut"]
+    },
+    "shop_flower_box": {
+      "styles": ["cottage_bloom", "lavender_herbs", "hydrangeas", "daisies", "geraniums"],
+      "tintMaterials": ["body"]
+    },
+    "shop_hanging_basket": {
+      "styles": ["woven", "pothos", "ivy", "petunias"],
+      "tintMaterials": ["woven"]
+    },
     "park_bench": {
       "styles": ["slatted", "plank"],
       "tintMaterials": ["wood"]

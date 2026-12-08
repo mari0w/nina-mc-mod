@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AP ",
+    "S P",
+    "FSF"
+  ],
+  "key": {
+    "A": "minecraft:azalea",
+    "P": "minecraft:flower_pot",
+    "S": "minecraft:oak_slab",
+    "F": "minecraft:oak_fence"
+  },
+  "result": {
+    "id": "nina_mc_mod:plant_stand",
+    "count": 1
+  }
+}
