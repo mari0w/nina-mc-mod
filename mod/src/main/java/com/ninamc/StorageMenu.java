@@ -7,6 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -33,11 +34,16 @@ final class StorageMenu extends AbstractContainerMenu {
     private static final int BACKPACK_END = CATALOG_SIZE + 27;
     private static final int REFRESH_TICKS = 20;
     static final MenuType<StorageMenu> TYPE = Registry.register(BuiltInRegistries.MENU, Platform.id("storage_hub"),
-        new MenuType<>(StorageMenu::new, FeatureFlags.DEFAULT_FLAGS));
+        new MenuType<>((id, inventory) -> new StorageMenu(id, inventory, null, BlockPos.ZERO, null, false),
+            FeatureFlags.DEFAULT_FLAGS));
+    static final MenuType<StorageMenu> CABINET_TYPE = Registry.register(BuiltInRegistries.MENU, Platform.id("decoration_cabinet"),
+        new MenuType<>((id, inventory) -> new StorageMenu(id, inventory, null, BlockPos.ZERO, null, true),
+            FeatureFlags.DEFAULT_FLAGS));
 
     private final ServerLevel level;
     private final BlockPos origin;
     private final ServerPlayer viewer;
+    private final boolean cabinet;
     private List<StoragePackets.Entry> stock = List.of();
     private StoragePackets.Page published;
     private StorageCategory category = StorageCategory.ALL;
@@ -68,15 +74,16 @@ final class StorageMenu extends AbstractContainerMenu {
         });
     }
 
-    private StorageMenu(int id, Inventory inventory) {
-        this(id, inventory, null, BlockPos.ZERO, null);
+    StorageMenu(int id, Inventory inventory, ServerLevel level, BlockPos origin, ServerPlayer viewer) {
+        this(id, inventory, level, origin, viewer, false);
     }
 
-    StorageMenu(int id, Inventory inventory, ServerLevel level, BlockPos origin, ServerPlayer viewer) {
-        super(TYPE, id);
+    StorageMenu(int id, Inventory inventory, ServerLevel level, BlockPos origin, ServerPlayer viewer, boolean cabinet) {
+        super(cabinet ? CABINET_TYPE : TYPE, id);
         this.level = level;
         this.origin = origin.immutable();
         this.viewer = viewer;
+        this.cabinet = cabinet;
         var catalogSlots = new SimpleContainer(CATALOG_SIZE);
         for (int slot = 0; slot < CATALOG_SIZE; slot++) {
             addSlot(new CatalogSlot(catalogSlots, slot, CATALOG_X + slot % COLUMNS * 18, CATALOG_Y + slot / COLUMNS * 18));
@@ -91,17 +98,22 @@ final class StorageMenu extends AbstractContainerMenu {
         }
     }
 
+    boolean cabinet() {
+        return cabinet;
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return level == null || (player.level() == level && player.isAlive() && !player.isSpectator()
             && level.getChunkSource().getChunkNow(origin.getX() >> 4, origin.getZ() >> 4) != null
             && level.mayInteract(player, origin)
-            && stillValid(ContainerLevelAccess.create(level, origin), player, StorageHub.BLOCK));
+            && (!cabinet || level.mayInteract(player, origin.above()) && DecorationCabinet.isComplete(level, origin))
+            && stillValid(ContainerLevelAccess.create(level, origin), player, cabinet ? DecorationCabinet.BLOCK : StorageHub.BLOCK));
     }
 
     @Override
     public void broadcastChanges() {
-        if (published != null && (inventoryDirty || level.getGameTime() >= refreshAt) && stillValid(viewer)) {
+        if (!cabinet && published != null && (inventoryDirty || level.getGameTime() >= refreshAt) && stillValid(viewer)) {
             refresh(nearby());
             publish(false);
         }
@@ -110,7 +122,7 @@ final class StorageMenu extends AbstractContainerMenu {
 
     static void chestChanged(ServerLevel level, BlockPos pos) {
         for (var player : level.players()) {
-            if (player.containerMenu instanceof StorageMenu menu && menu.level == level
+            if (player.containerMenu instanceof StorageMenu menu && !menu.cabinet && menu.level == level
                 && menu.origin.distSqr(pos) <= StorageNetwork.RADIUS * StorageNetwork.RADIUS) {
                 menu.inventoryDirty = true;
             }
@@ -119,7 +131,7 @@ final class StorageMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        if (viewer == null || index < CATALOG_SIZE || index >= slots.size() || !stillValid(player)) {
+        if (cabinet || viewer == null || index < CATALOG_SIZE || index >= slots.size() || !stillValid(player)) {
             return ItemStack.EMPTY;
         }
         var slot = getSlot(index);
@@ -152,7 +164,9 @@ final class StorageMenu extends AbstractContainerMenu {
         query = request.query().strip().toLowerCase(Locale.ROOT);
         foundIds = Set.copyOf(request.itemIds());
         page = Math.max(0, request.page());
-        if (published == null || inventoryDirty || level.getGameTime() >= refreshAt) {
+        if (cabinet) {
+            stock = DecorationCatalog.entries(request.category());
+        } else if (published == null || inventoryDirty || level.getGameTime() >= refreshAt) {
             refresh(nearby());
         }
         publish(true);
@@ -160,12 +174,14 @@ final class StorageMenu extends AbstractContainerMenu {
 
     private void transfer(StoragePackets.Transfer request) {
         if (request.operation() == StoragePackets.STORE_BACKPACK) {
-            storeBackpack();
+            if (!cabinet) {
+                storeBackpack();
+            }
             return;
         }
         if (request.operation() == StoragePackets.STORE) {
             var stack = getCarried();
-            if (!stack.isEmpty()) {
+            if (!cabinet && !stack.isEmpty()) {
                 var chests = nearby();
                 int moved = StorageNetwork.deposit(chests, stack);
                 setCarried(stack.copyWithCount(stack.getCount() - moved));
@@ -180,6 +196,16 @@ final class StorageMenu extends AbstractContainerMenu {
         }
 
         var item = published.entries().get(request.slot()).item();
+        if (cabinet) {
+            int count = request.operation() == StoragePackets.TAKE_TO_INVENTORY ? item.getMaxStackSize() : 1;
+            var taken = item.copyWithCount(count);
+            moveItemStackTo(taken, CATALOG_SIZE, slots.size(), true);
+            if (!taken.isEmpty()) {
+                viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.decoration_cabinet.inventory_full"));
+            }
+            super.broadcastChanges();
+            return;
+        }
         var chests = nearby();
         int limit = request.operation() == StoragePackets.TAKE_ONE ? 1 : item.getMaxStackSize();
         int quantity = StorageNetwork.available(chests, item, limit);
@@ -255,10 +281,11 @@ final class StorageMenu extends AbstractContainerMenu {
 
     private boolean matches(StoragePackets.Entry entry) {
         var item = entry.item();
-        if (category != StorageCategory.ALL && StorageCategory.of(item) != category) {
+        if (!cabinet && category != StorageCategory.ALL && StorageCategory.of(item) != category) {
             return false;
         }
         return query.isEmpty() || foundIds.contains(BuiltInRegistries.ITEM.getId(item.getItem()))
+            || cabinet && BuiltInRegistries.ITEM.getKey(item.getItem()).toString().contains(query)
             || item.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query);
     }
 

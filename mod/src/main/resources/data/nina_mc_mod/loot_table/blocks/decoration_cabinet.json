@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {"type": "minecraft:survives_explosion"},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "nina_mc_mod:decoration_cabinet",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "nina_mc_mod:decoration_cabinet",
+            "state": {"half": "lower"}
+          },
+          "modifier": [{"type": "minecraft:copy_state", "block": "nina_mc_mod:decoration_cabinet", "properties": ["style", "color"]}]
+        }
+      ]
+    }
+  ]
+}

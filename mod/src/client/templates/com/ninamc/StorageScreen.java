@@ -25,7 +25,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     private static final int ACCENT = 0xff9ce3d5;
     private static final int MUTED = 0xffb5b9b2;
     private final List<Button> tabs = new ArrayList<>();
-    private StorageCategory category = StorageCategory.ALL;
+    private int category;
     private StoragePackets.Page page;
     private Button previous;
     private Button next;
@@ -46,13 +46,17 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     protected void init() {
         super.init();
         tabs.clear();
-        for (var tab : StorageCategory.values()) {
-            var label = Component.translatable(tab.key);
+        var categories = menu.cabinet()
+            ? java.util.Arrays.stream(DecorationCatalog.values()).map(group -> group.key).toList()
+            : java.util.Arrays.stream(StorageCategory.values()).map(group -> group.key).toList();
+        for (int index = 0; index < categories.size(); index++) {
+            int tab = index;
+            var label = Component.translatable(categories.get(index));
             tabs.add(addRenderableWidget(Button.builder(label, button -> {
                 category = tab;
                 refreshButtons();
                 request(0);
-            }).bounds(leftPos + 10 + tab.ordinal() * 39, topPos + 23, 37, 17).build()));
+            }).bounds(leftPos + 10 + index * 39, topPos + 23, 37, 17).build()));
         }
 
         search = new EditBox(font, leftPos + 10, topPos + 44, 138, 16, label("search"));
@@ -64,11 +68,13 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             searchDelay = 4;
         });
         addRenderableWidget(search);
-        addRenderableWidget(Button.builder(label("store"), button -> transfer(-1, StoragePackets.STORE))
-            .bounds(leftPos + 154, topPos + 43, 60, 18).build());
-        addRenderableWidget(Button.builder(label("store_backpack"), button -> storeBackpack())
-            .tooltip(Tooltip.create(label("store_backpack_help")))
-            .bounds(leftPos + 220, topPos + 43, 60, 18).build());
+        if (!menu.cabinet()) {
+            addRenderableWidget(Button.builder(label("store"), button -> transfer(-1, StoragePackets.STORE))
+                .bounds(leftPos + 154, topPos + 43, 60, 18).build());
+            addRenderableWidget(Button.builder(label("store_backpack"), button -> storeBackpack())
+                .tooltip(Tooltip.create(label("store_backpack_help")))
+                .bounds(leftPos + 220, topPos + 43, 60, 18).build());
+        }
 
         previous = addRenderableWidget(Button.builder(Component.literal("‹"), button -> turnPage(-1))
             .bounds(leftPos + 66, topPos + 137, 26, 15).build());
@@ -101,7 +107,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
 
     private void refreshButtons() {
         for (int index = 0; index < tabs.size(); index++) {
-            tabs.get(index).active = index != category.ordinal();
+            tabs.get(index).active = index != category;
         }
         previous.active = page != null && page.page() > 0;
         next.active = page != null && page.page() + 1 < page.pages();
@@ -127,7 +133,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         focusCatalogOnResult = controllerFocus;
         refreshButtons();
         ClientPlayNetworking.send(new StoragePackets.Browse(menu.containerId, ++browseRequest,
-            category.ordinal(), index, query, matchedIds));
+            category, index, query, matchedIds));
     }
 
     private boolean turnPage(int step) {
@@ -143,8 +149,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     void stepCategory(int step) {
-        var categories = StorageCategory.values();
-        category = categories[Math.floorMod(category.ordinal() + step, categories.length)];
+        category = Math.floorMod(category + step, tabs.size());
         request(0, true);
     }
 
@@ -172,7 +177,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (slot != null && slot.index < StorageMenu.CATALOG_SIZE) {
             accessor.ninaSkipNextRelease(true);
             if (${mouseButtonCode} == InputConstants.MOUSE_BUTTON_LEFT) {
-                int operation = !menu.getCarried().isEmpty() ? StoragePackets.STORE
+                int operation = !menu.cabinet() && !menu.getCarried().isEmpty() ? StoragePackets.STORE
                     : ${storageShiftDown} ? StoragePackets.TAKE_TO_INVENTORY : StoragePackets.TAKE_STACK;
                 transfer(slot.index, operation);
             } else if (${mouseButtonCode} == InputConstants.MOUSE_BUTTON_RIGHT) {
@@ -203,7 +208,9 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
     }
 
     void storeBackpack() {
-        transfer(-1, StoragePackets.STORE_BACKPACK);
+        if (!menu.cabinet()) {
+            transfer(-1, StoragePackets.STORE_BACKPACK);
+        }
     }
 
     @Override
@@ -215,7 +222,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         graphics.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, 0xff233331);
         graphics.fill(x + 2, y + 2, x + imageWidth - 2, y + 3, 0xff6eb4a3);
         graphics.fill(x + 8, y + 62, x + imageWidth - 8, y + 136, 0xff172624);
-        int selectedTabX = x + 10 + category.ordinal() * 39;
+        int selectedTabX = x + 10 + category * 39;
         graphics.fill(selectedTabX + 2, y + 40, selectedTabX + 35, y + 41, 0xff6eb4a3);
         graphics.${hudText}(font, title, x + 10, y + 9, TEXT, false);
 
@@ -230,8 +237,13 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             centered(graphics, label("loading"), y + 93);
             return;
         }
-        var stats = Component.translatable(PREFIX + "counts", page.chests(), page.kinds());
-        graphics.${hudText}(font, stats, x + imageWidth - font.width(stats) - 10, y + 9, MUTED, false);
+        if (menu.cabinet()) {
+            var hint = Component.translatable("nina_mc_mod.decoration_cabinet.take_help");
+            graphics.${hudText}(font, hint, x + imageWidth - font.width(hint) - 10, y + 49, MUTED, false);
+        } else {
+            var stats = Component.translatable(PREFIX + "counts", page.chests(), page.kinds());
+            graphics.${hudText}(font, stats, x + imageWidth - font.width(stats) - 10, y + 9, MUTED, false);
+        }
         centered(graphics, Component.literal((page.page() + 1) + " / " + page.pages()), y + 140);
         if (controllerHints) {
             graphics.${hudText}(font, label("pad_tabs"), x + 10, y + 140, ACCENT, false);
@@ -239,7 +251,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
             graphics.${hudText}(font, pages, x + imageWidth - font.width(pages) - 10, y + 140, ACCENT, false);
         }
         if (page.entries().isEmpty()) {
-            centered(graphics, label(page.chests() == 0 ? "no_chests" : "empty"), y + 93);
+            centered(graphics, label(!menu.cabinet() && page.chests() == 0 ? "no_chests" : "empty"), y + 93);
         }
         for (int index = 0; index < page.entries().size(); index++) {
             var entry = page.entries().get(index);
@@ -254,7 +266,8 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 && menu.getCarried().isEmpty()) {
                 var name = entry.item().getHoverName();
                 var quantity = Component.translatable(PREFIX + "quantity", entry.count()).withColor(ACCENT & 0xffffff);
-                var lines = controllerHints ? List.of(name, quantity, label("pad_take_help")) : List.of(name, quantity);
+                var lines = menu.cabinet() ? List.of(name)
+                    : controllerHints ? List.of(name, quantity, label("pad_take_help")) : List.of(name, quantity);
                 int tooltipX = controllerHints ? leftPos + imageWidth - 10 : mouseX;
                 int tooltipY = controllerHints ? topPos + 170 : mouseY;
                 graphics.setTooltipForNextFrame(font, lines,

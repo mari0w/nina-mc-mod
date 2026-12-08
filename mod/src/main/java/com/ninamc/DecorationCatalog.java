@@ -1,0 +1,40 @@
+package com.ninamc;
+
+import java.util.Arrays;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+
+enum DecorationCatalog {
+    ALL("all"),
+    FURNITURE("furniture", "modern_sofa", "dining_table", "dining_stool", "wardrobe", "sliding_door",
+        "wall_closet", "nightstand", "furniture_bed", "curtain", "fireplace", "rocking_chair",
+        "study_desk", "office_chair", "baby_crib", "rocking_cradle"),
+    LIGHTS("lights", "ceiling_lamp", "pendant_lamp", "floor_lamp", "table_lamp", "neon_garland"),
+    KITCHEN_BATH("kitchen_bath", "kitchen_cabinet", "refrigerator", "cooktop", "range_hood", "washbasin",
+        "toilet", "shower", "bathtub", "washing_machine", "trash_can"),
+    OUTDOORS("outdoors", "villa_railing", "garden_swing", "playground_slide"),
+    FESTIVE("festive", "christmas_tree", "christmas_gift_box", "christmas_stocking", "christmas_wreath",
+        "christmas_spruce_garland", "christmas_candle_centerpiece", "christmas_gingerbread_house",
+        "christmas_cookie_plate", "christmas_tree_skirt", "christmas_snowflake_rug", "christmas_snowman",
+        "christmas_sleigh", "candy_cane_path_lamp", "music_disc_jingle_bells", "music_disc_silent_night"),
+    HOUSEWARES("housewares", "television", "computer", "piano", "gomoku_table", "ceiling_fan", "floor_fan",
+        "wall_air_conditioner", "floor_air_conditioner", "air_conditioner_outdoor_unit", "storage_hub",
+        "baby_stroller", "baby_blanket", "xiaobai_bed", "xiaobai_bowls", "xiaobai_fetch_ball");
+
+    private static final DecorationCatalog[] GROUPS = values();
+    final String key;
+    private final List<String> items;
+
+    DecorationCatalog(String name, String... items) {
+        this.key = "nina_mc_mod.decoration_cabinet.category." + name;
+        this.items = List.of(items);
+    }
+
+    static List<StoragePackets.Entry> entries(int group) {
+        var category = group > 0 && group < GROUPS.length ? GROUPS[group] : ALL;
+        var ids = category == ALL ? Arrays.stream(GROUPS).flatMap(g -> g.items.stream()) : category.items.stream();
+        return ids.map(Platform::id).map(BuiltInRegistries.ITEM::getValue).map(ItemStack::new)
+            .filter(stack -> !stack.isEmpty()).map(stack -> new StoragePackets.Entry(stack, 1)).toList();
+    }
+}

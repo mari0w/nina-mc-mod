@@ -1,0 +1,88 @@
+ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure writeJson, Closure selection ->
+    def id = 'decoration_cabinet'
+    def directions = ['north', 'east', 'south', 'west']
+    def textures = [
+        frame: 'nina_mc_mod:block/washbasin_oak', back: 'minecraft:block/smooth_sandstone',
+        glass: 'minecraft:block/glass', fittings: 'nina_mc_mod:block/curtain_brass',
+        cushion: 'minecraft:block/green_wool', book: 'minecraft:block/red_terracotta',
+        pages: 'minecraft:block/smooth_quartz', shade: 'minecraft:block/white_wool'
+    ]
+    def box = { List from, List to, String material ->
+        [from: from, to: to, faces: ['down', 'up', 'north', 'south', 'west', 'east'].collectEntries { face ->
+            [(face): [texture: "#${material}"]]
+        }]
+    }
+    def panel = { bottom, top ->
+        [from: [2, bottom, 2.55], to: [14, top, 2.6],
+            faces: [north: [texture: '#glass', uv: [0, 0, 16, 16]], south: [texture: '#glass', uv: [0, 0, 16, 16]]]]
+    }
+    def shell = [
+        box([1, 0, 2], [2.25, 16, 15], 'frame'),
+        box([13.75, 0, 2], [15, 16, 15], 'frame'),
+        box([2.25, 0, 14], [13.75, 16, 15], 'back')
+    ]
+    def lower = shell + [
+        box([2.25, 0, 2.25], [13.75, 4, 14], 'frame'),
+        box([5.8, 1.6, 1.7], [10.2, 2.45, 2.25], 'fittings'),
+        box([2.25, 15.2, 2.25], [13.75, 16, 14], 'frame'),
+        // A miniature sofa on the lower shelf.
+        box([4, 4, 6], [12.5, 5, 12.5], 'frame'),
+        box([4, 5, 6.25], [12.5, 6.7, 12.5], 'cushion'),
+        box([4, 6.7, 11.1], [12.5, 9, 12.5], 'cushion'),
+        box([4, 6.7, 6.25], [5.1, 8, 11.1], 'cushion'),
+        box([11.4, 6.7, 6.25], [12.5, 8, 11.1], 'cushion')
+    ]
+    def upper = shell + [
+        box([2.25, 0, 2.25], [13.75, 1.25, 14], 'frame'),
+        box([2.25, 14.25, 2.25], [13.75, 16, 14], 'frame'),
+        // Books and a table lamp on the upper shelf.
+        box([3.5, 1.25, 5], [7.25, 1.65, 10.3], 'book'),
+        box([3.65, 1.65, 5.2], [7.1, 2.45, 10], 'pages'),
+        box([3.5, 2.45, 5], [7.25, 2.85, 10.3], 'book'),
+        box([3.9, 2.85, 5.25], [7, 3.2, 10.25], 'cushion'),
+        box([4, 3.2, 5.4], [6.9, 3.85, 10.05], 'pages'),
+        box([3.9, 3.85, 5.25], [7, 4.15, 10.25], 'cushion'),
+        box([8.3, 1.25, 7.1], [11.7, 1.85, 10.25], 'fittings'),
+        box([9.65, 1.85, 8.3], [10.35, 6.25, 9], 'fittings'),
+        box([7.9, 6.25, 6.65], [12.1, 9.4, 10.85], 'shade'),
+        box([8.5, 9.4, 7.25], [11.5, 10.2, 10.25], 'shade')
+    ]
+    def variants = [:]
+    def styles = design.styles.withIndex().collect { style, index ->
+        boolean glazed = style == 'glass_case'
+        def halves = [lower: lower, upper: upper]
+        if (glazed) {
+            halves = [lower: lower + [panel(4, 15.2)],
+                upper: upper + [panel(1.25, 14.25), box([7.4, 4.9, 1.7], [8.6, 6.6, 2.56], 'fittings')]]
+        }
+        def itemBoxes = halves.lower.collect { part ->
+            part + [from: [part.from[0], part.from[1] - 8, part.from[2]], to: [part.to[0], part.to[1] - 8, part.to[2]]]
+        } + halves.upper.collect { part ->
+            part + [from: [part.from[0], part.from[1] + 8, part.from[2]], to: [part.to[0], part.to[1] + 8, part.to[2]]]
+        }
+        def colors = palettes.collect { palette ->
+            def modelTextures = textures + [particle: '#frame']
+            if (palette.id != 'original') {
+                modelTextures.frame = images[[id, palette.id, 'frame']]
+            }
+            def root = "block/furniture/${id}/${style}/${palette.id}"
+            halves.each { half, parts ->
+                writeJson("models/${root}_${half}", [textures: modelTextures, elements: parts])
+                directions.eachWithIndex { facing, rotation ->
+                    variants["facing=${facing},half=${half},style=${index},color=${palette.id}".toString()] =
+                        [model: "nina_mc_mod:${root}_${half}", y: rotation * 90]
+                }
+            }
+            def icon = "item/furniture/${id}/${style}/${palette.id}"
+            writeJson("models/${icon}", [parent: 'minecraft:block/block', textures: modelTextures, elements: itemBoxes,
+                display: [
+                    gui: [rotation: [19, 207, 0], scale: [0.48, 0.48, 0.48]],
+                    ground: [translation: [0, 2, 0], scale: [0.22, 0.22, 0.22]]
+                ]])
+            [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}"]]
+        }
+        [when: index.toString(), model: selection('color', colors, colors.first().model)]
+    }
+    writeJson("blockstates/${id}", [variants: variants])
+    writeJson("items/${id}", [model: selection('style', styles, styles.first().model)])
+}

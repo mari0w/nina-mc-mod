@@ -561,7 +561,8 @@ final class FurnitureAppearance {
         ROCKING_CRADLE("rocking_cradle", null, List.of(${rockingCradleStyles}), false),
         SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false),
         WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true),
-        ${festiveKinds};
+        ${festiveKinds},
+        DECORATION_CABINET("decoration_cabinet", () -> DecorationCabinet.BLOCK, List.of(${decorationCabinetStyles}), true);
 
         final String id;
         private final Supplier<Block> block;

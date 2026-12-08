@@ -270,6 +270,8 @@ apply from: studyRoomModelFile
 
 def wallClosetModelFile = file('src/main/furniture/wall-closet.gradle')
 apply from: wallClosetModelFile
+def decorationCabinetModelFile = file('src/main/furniture/decoration-cabinet.gradle')
+apply from: decorationCabinetModelFile
 
 def festiveModelFile = file('src/main/furniture/festive.gradle')
 apply from: festiveModelFile
@@ -286,6 +288,7 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
             'textures/entity/hospital/doctor*.png', 'textures/item/hospital_doctor*.png'
     })
     inputs.dir(doctorColorMasks)
+    inputs.file(decorationCabinetModelFile)
     outputs.dir(generated)
 
     doLast {
@@ -396,6 +399,10 @@ def furnitureResources = tasks.register('generateFurnitureResources') {
                 }
             }
 
+            if (kind == 'decoration_cabinet') {
+                generateDecorationCabinet(design, options.palettes, imagePaths, writeJson, selection)
+                return
+            }
             if (kind == 'sliding_door') {
                 generateSlidingDoorResources(design, options.palettes, imagePaths, output, writeJson, selection)
                 return
