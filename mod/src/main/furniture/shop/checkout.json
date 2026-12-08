@@ -67,7 +67,7 @@
         "textures": {
           "dark": "minecraft:block/polished_deepslate",
           "metal": "nina_mc_mod:block/hospital/metal",
-          "porcelain": "minecraft:block/smooth_quartz",
+          "porcelain": "minecraft:block/quartz_block_bottom",
           "main": "nina_mc_mod:block/hospital/panel",
           "panel": "minecraft:block/white_concrete"
         },
@@ -102,7 +102,7 @@
         "textures": {
           "dark": "minecraft:block/polished_deepslate",
           "metal": "nina_mc_mod:block/hospital/metal",
-          "porcelain": "minecraft:block/smooth_quartz",
+          "porcelain": "minecraft:block/quartz_block_bottom",
           "main": "nina_mc_mod:block/hospital/panel",
           "panel": "minecraft:block/white_concrete"
         },
