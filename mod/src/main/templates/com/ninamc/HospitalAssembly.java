@@ -1,0 +1,298 @@
+package com.ninamc;
+
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+class HospitalAssembly extends ShopFixture {
+    static final IntegerProperty STYLE = IntegerProperty.create("style", 0, 1);
+    private static final IntegerProperty PART = IntegerProperty.create("part", 0, ${hospitalAssemblyLastPart});
+    private static final int SYNC = UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE;
+    private static final Map<String, List<Part>> BLUEPRINTS = Map.ofEntries(${hospitalAssemblyDefinitions});
+    private final List<Part> parts;
+
+    static HospitalAssembly create(Properties properties, Design design) {
+        return design.id().equals("hospital_ct_scanner") ? new Scanner(properties, design) : new HospitalAssembly(properties, design);
+    }
+
+    static void toggleNearbyScanner(ServerLevel world, BlockPos console, ServerPlayer player) {
+        for (var pos : BlockPos.withinManhattan(console, 6)) {
+            if (!world.isLoaded(pos)) {
+                continue;
+            }
+            var state = world.getBlockState(pos);
+            if (state.getBlock() instanceof Scanner scanner) {
+                scanner.toggle(world, scanner.root(pos, state), player);
+                return;
+            }
+        }
+    }
+
+    private HospitalAssembly(Properties properties, Design design) {
+        super(properties, design);
+        this.parts = BLUEPRINTS.get(design.id());
+    }
+
+    @Override
+    protected IntegerProperty styleProperty() {
+        return STYLE;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(partProperty());
+    }
+
+    IntegerProperty partProperty() {
+        return PART;
+    }
+
+    private Part part(BlockState state) {
+        return parts.get(Math.min(state.getValue(partProperty()), parts.size() - 1));
+    }
+
+    final BlockPos root(BlockPos hit, BlockState state) {
+        return hit.subtract(offset(part(state), state.getValue(FACING)));
+    }
+
+    private static BlockPos offset(Part part, Direction facing) {
+        var right = facing.getClockWise();
+        var back = facing.getOpposite();
+        return new BlockPos(part.x * right.getStepX() + part.z * back.getStepX(), part.y,
+            part.x * right.getStepZ() + part.z * back.getStepZ());
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        if (context.getClickedFace() != Direction.UP) {
+            return null;
+        }
+        var root = context.getClickedPos();
+        var level = context.getLevel();
+        var player = context.getPlayer();
+        var base = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        for (int i = 0; i < parts.size(); i++) {
+            var part = parts.get(i);
+            var pos = root.offset(offset(part, base.getValue(FACING)));
+            var state = base.setValue(partProperty(), i);
+            if (!level.isInWorldBounds(pos) || !level.getWorldBorder().isWithinBounds(pos) || !level.isLoaded(pos)
+                || (i != 0 && !level.getBlockState(pos).isAir()) || !level.getFluidState(pos).isEmpty()
+                || (player != null && !level.mayInteract(player, pos)) || !canSurvive(state, level, pos)
+                || !level.isUnobstructed(state, pos, CollisionContext.empty())) {
+                return null;
+            }
+        }
+        return base;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        if (level instanceof ServerLevel world) {
+            writeAssembly(world, pos, state);
+        }
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (!part(state).needsFloor) {
+            return true;
+        }
+        var floor = pos.below();
+        return level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP, SupportType.CENTER);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
+                                     Direction direction, BlockPos neighbor, BlockState neighborState, RandomSource random) {
+        return direction == Direction.DOWN && !canSurvive(state, level, pos) ? Blocks.AIR.defaultBlockState() : state;
+    }
+
+    final boolean canEdit(ServerLevel world, BlockPos root, BlockState base, ServerPlayer player) {
+        return complete(world, root, base) && parts.stream().allMatch(part ->
+            world.mayInteract(player, root.offset(offset(part, base.getValue(FACING)))));
+    }
+
+    private boolean partsLoaded(ServerLevel world, BlockPos root, BlockState base) {
+        return parts.stream().allMatch(part -> world.isLoaded(root.offset(offset(part, base.getValue(FACING)))));
+    }
+
+    private boolean complete(ServerLevel world, BlockPos root, BlockState base) {
+        if (!base.is(this) || base.getValue(partProperty()) != 0) {
+            return false;
+        }
+        for (int i = 1; i < parts.size(); i++) {
+            var pos = root.offset(offset(parts.get(i), base.getValue(FACING)));
+            if (!world.isLoaded(pos) || world.getBlockState(pos) != base.setValue(partProperty(), i)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    final void changeAppearance(ServerLevel world, BlockPos root, BlockState base, ServerPlayer player, int style,
+                                FurnitureAppearance.Palette palette) {
+        if (canEdit(world, root, base, player)) {
+            writeAssembly(world, root, base.setValue(STYLE, style).setValue(FurnitureAppearance.COLOR, palette));
+        }
+    }
+
+    private void writeAssembly(ServerLevel world, BlockPos root, BlockState base) {
+        for (int i = 0; i < parts.size(); i++) {
+            world.setBlock(root.offset(offset(parts.get(i), base.getValue(FACING))), base.setValue(partProperty(), i), SYNC);
+        }
+    }
+
+    private boolean clearFor(ServerLevel world, BlockPos root, BlockState next) {
+        for (int i = 0; i < parts.size(); i++) {
+            var pos = root.offset(offset(parts.get(i), next.getValue(FACING)));
+            var state = next.setValue(partProperty(), i);
+            if (getShape(state, world, pos, CollisionContext.empty()) != getShape(world.getBlockState(pos), world, pos,
+                    CollisionContext.empty()) && !world.isUnobstructed(state, pos, CollisionContext.empty())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, world, pos, movedByPiston);
+        if (world.getBlockState(pos).is(this)) {
+            return;
+        }
+        var root = root(pos, state);
+        var facing = state.getValue(FACING);
+        for (int i = 0; i < parts.size(); i++) {
+            var otherPos = root.offset(offset(parts.get(i), facing));
+            var other = world.getBlockState(otherPos);
+            if (other.is(this) && other.getValue(partProperty()) == i && other.getValue(FACING) == facing) {
+                world.setBlock(otherPos, Blocks.AIR.defaultBlockState(), UPDATE_ALL | UPDATE_SUPPRESS_DROPS);
+            }
+        }
+    }
+
+    int travel(BlockState state) {
+        return 0;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return part(state).shape.get(travel(state)).get(state.getValue(FACING));
+    }
+
+    private record Part(int x, int y, int z, boolean needsFloor, List<Map<Direction, VoxelShape>> shape) {
+    }
+
+    private static Map<Direction, VoxelShape> oriented(VoxelShape... boxes) {
+        return Shapes.rotateHorizontal(Shapes.or(Shapes.empty(), boxes));
+    }
+
+    private static final class Scanner extends HospitalAssembly {
+        private static final int STEPS = ${hospitalScannerSteps};
+        private static final IntegerProperty SCANNER_PART = IntegerProperty.create("part", 0, ${hospitalScannerLastPart});
+        private static final IntegerProperty TRAVEL = IntegerProperty.create("travel", 0, STEPS);
+
+        private Scanner(Properties properties, Design design) {
+            super(properties, design);
+            registerDefaultState(defaultBlockState().setValue(TRAVEL, 0).setValue(BlockStateProperties.LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(TRAVEL);
+        }
+
+        @Override
+        IntegerProperty partProperty() {
+            return SCANNER_PART;
+        }
+
+        @Override
+        int travel(BlockState state) {
+            return state.getValue(TRAVEL);
+        }
+
+        @Override
+        protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+            return hand == InteractionHand.MAIN_HAND ? useWithoutItem(state, level, pos, player, hit) : InteractionResult.PASS;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (player.isSpectator() || player.isShiftKeyDown()) {
+                return InteractionResult.PASS;
+            }
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer) {
+                toggle(world, root(pos, state), viewer);
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        private void toggle(ServerLevel world, BlockPos root, ServerPlayer viewer) {
+            var base = world.getBlockState(root);
+            if (canEdit(world, root, base, viewer)) {
+                super.writeAssembly(world, root, base.cycle(BlockStateProperties.LIT));
+                world.playSound(null, root, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.38F, 0.82F);
+                world.scheduleTick(root, this, 2);
+            }
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+            int travel = travel(state);
+            int target = state.getValue(BlockStateProperties.LIT) ? STEPS : 0;
+            if (travel == target) {
+                return;
+            }
+            if (!super.partsLoaded(world, pos, state)) {
+                world.scheduleTick(pos, this, 10);
+                return;
+            }
+            if (!super.complete(world, pos, state)) {
+                return;
+            }
+            var next = state.setValue(TRAVEL, travel + Integer.signum(target - travel));
+            if (!super.clearFor(world, pos, next)) {
+                super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, travel != 0));
+                if (travel != 0 && travel != STEPS) {
+                    world.scheduleTick(pos, this, 8);
+                }
+                return;
+            }
+            super.writeAssembly(world, pos, next);
+            if (travel(next) != target) {
+                world.scheduleTick(pos, this, 2);
+            }
+        }
+    }
+}

@@ -192,6 +192,11 @@ final class FurnitureAppearance {
             if (!door.canEdit(level, pos, level.getBlockState(pos), player)) {
                 return;
             }
+        } else if (state.getBlock() instanceof HospitalAssembly assembly) {
+            pos = assembly.root(hit, state);
+            if (!assembly.canEdit(level, pos, level.getBlockState(pos), player)) {
+                return;
+            }
         } else if (kind == Kind.DECORATION_CABINET) {
             pos = DecorationCabinet.root(hit, state);
             if (!DecorationCabinet.canUse(level, pos, player)) {
@@ -216,6 +221,7 @@ final class FurnitureAppearance {
             || kind == Kind.DECORATION_CABINET
             || state.getBlock() instanceof KitchenAppliance
             || state.getBlock() instanceof Fan.FloorFan || state.getBlock() instanceof SlidingDoor
+            || state.getBlock() instanceof HospitalAssembly
             ? hit : pos;
         if (!canEdit(player, level, anchor)) {
             return;
@@ -460,6 +466,10 @@ final class FurnitureAppearance {
         }
         if (state.getBlock() instanceof SlidingDoor door) {
             door.changeAppearance(level, pos, state, player, request.style, palette);
+            return;
+        }
+        if (state.getBlock() instanceof HospitalAssembly assembly) {
+            assembly.changeAppearance(level, pos, state, player, request.style, palette);
             return;
         }
         if (state.getBlock() instanceof KitchenAppliance appliance) {
