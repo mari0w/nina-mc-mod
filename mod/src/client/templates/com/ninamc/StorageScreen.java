@@ -49,6 +49,8 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         var categories = menu.cabinet()
             ? java.util.Arrays.stream(DecorationCatalog.values()).map(group -> group.key).toList()
             : java.util.Arrays.stream(StorageCategory.values()).map(group -> group.key).toList();
+        int tabWidth = Math.min(39, (imageWidth - 12) / categories.size());
+        int tabLeft = tabWidth == 39 ? 10 : (imageWidth - categories.size() * tabWidth) / 2;
         for (int index = 0; index < categories.size(); index++) {
             int tab = index;
             var label = Component.translatable(categories.get(index));
@@ -56,7 +58,7 @@ public final class StorageScreen extends AbstractContainerScreen<StorageMenu> {
                 category = tab;
                 refreshButtons();
                 request(0);
-            }).bounds(leftPos + 10 + index * 39, topPos + 23, 37, 17).build()));
+            }).bounds(leftPos + tabLeft + index * tabWidth, topPos + 23, tabWidth - 2, 17).build()));
         }
 
         search = new EditBox(font, leftPos + 10, topPos + 44, 138, 16, label("search"));

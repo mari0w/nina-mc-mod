@@ -1,0 +1,18 @@
+{
+  "en_us": {
+    "itemGroup.nina_mc_mod.commercial_common": "Nina: Streets",
+    "itemGroup.nina_mc_mod.commercial_food": "Nina: Food Shops",
+    "itemGroup.nina_mc_mod.commercial_retail": "Nina: Retail Shops",
+    "itemGroup.nina_mc_mod.commercial_services": "Nina: Local Services",
+    "nina_mc_mod.commercial.item": "%1$s · %2$s",
+    "nina_mc_mod.decoration_cabinet.category.commercial": "Shops"
+  },
+  "zh_cn": {
+    "itemGroup.nina_mc_mod.commercial_common": "Nina · 街道共用",
+    "itemGroup.nina_mc_mod.commercial_food": "Nina · 餐饮",
+    "itemGroup.nina_mc_mod.commercial_retail": "Nina · 零售",
+    "itemGroup.nina_mc_mod.commercial_services": "Nina · 便民",
+    "nina_mc_mod.commercial.item": "%1$s · %2$s",
+    "nina_mc_mod.decoration_cabinet.category.commercial": "商街"
+  }
+}

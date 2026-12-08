@@ -1,0 +1,1034 @@
+[
+  {
+    "id": "street_sidewalk",
+    "en": "Street Paving",
+    "zh": "人行道砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "textures": {
+      "accent": "nina_mc_mod:block/commercial/paving",
+      "speckled": "nina_mc_mod:block/commercial/terrazzo"
+    },
+    "variants": [
+      {
+        "id": "ashlar",
+        "en": "Ashlar",
+        "zh": "暖灰错缝石砖",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "accent"]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "terrazzo",
+        "en": "Terrazzo",
+        "zh": "奶油水磨石",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "speckled"]
+        ],
+        "iconScale": 0.76
+      }
+    ],
+    "tint": ["accent", "speckled"],
+    "fullCube": true
+  },
+  {
+    "id": "street_curb",
+    "en": "Street Curb",
+    "zh": "路沿石",
+    "category": "common",
+    "mount": "floor",
+    "sound": "STONE",
+    "solid": true,
+    "textures": {
+      "accent": "nina_mc_mod:block/commercial/curb"
+    },
+    "variants": [
+      {
+        "id": "straight",
+        "en": "Straight",
+        "zh": "直边",
+        "boxes": [
+          [0, 0, 6, 16, 3.6, 16, "accent"]
+        ]
+      },
+      {
+        "id": "corner",
+        "en": "Corner",
+        "zh": "转角",
+        "boxes": [
+          [0, 0, 6, 16, 3.6, 16, "accent"],
+          [6, 0, 0, 16, 3.6, 6, "accent"]
+        ]
+      },
+      {
+        "id": "ramp",
+        "en": "Ramp",
+        "zh": "过渡缓坡",
+        "boxes": [
+          [0, 0, 6, 16, 0.85, 8, "accent"],
+          [0, 0, 8, 16, 1.55, 10, "accent"],
+          [0, 0, 10, 16, 2.2, 12, "accent"],
+          [0, 0, 12, 16, 2.9, 14, "accent"],
+          [0, 0, 14, 16, 3.6, 16, "accent"]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_crosswalk",
+    "en": "Road Tiles",
+    "zh": "道路标线砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "textures": {
+      "accent": "nina_mc_mod:block/commercial/zebra",
+      "asphalt": "nina_mc_mod:block/commercial/asphalt",
+      "edge": "nina_mc_mod:block/commercial/road_edge",
+      "center": "nina_mc_mod:block/commercial/road_center"
+    },
+    "variants": [
+      {
+        "id": "zebra",
+        "en": "Zebra Crossing",
+        "zh": "斑马线",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "accent"]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "asphalt",
+        "en": "Asphalt",
+        "zh": "柏油路面",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "asphalt"]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "edge",
+        "en": "Edge Line",
+        "zh": "白色路边线",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "edge"]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "center",
+        "en": "Center Lines",
+        "zh": "黄色双线",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "center"]
+        ],
+        "iconScale": 0.76
+      }
+    ],
+    "tint": ["accent", "asphalt", "edge", "center"],
+    "fullCube": true
+  },
+  {
+    "id": "street_roller_shutter",
+    "en": "Shop Roller Shutter",
+    "zh": "店铺卷帘门",
+    "category": "common",
+    "mount": "floor_or_wall",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "slat": "nina_mc_mod:block/commercial/shutter"
+    },
+    "variants": [
+      {
+        "id": "slatted",
+        "en": "Metal Slats",
+        "zh": "金属卷帘",
+        "boxes": [
+          [0, 0, 12, 1.15, 15.55, 15.15, "dark"],
+          [14.85, 0, 12, 16, 15.55, 15.15, "dark"],
+          [0, 13.45, 11.55, 16, 16, 15.9, "accent"],
+          [1.15, 0, 12.4, 14.85, 13.45, 14.55, "slat"],
+          [6.7, 1.25, 11.85, 9.3, 1.8, 12.5, "dark"]
+        ],
+        "offBoxes": [
+          [0, 0, 12, 1.15, 15.55, 15.15, "dark"],
+          [14.85, 0, 12, 16, 15.55, 15.15, "dark"],
+          [0, 13.45, 11.55, 16, 16, 15.9, "accent"],
+          [1.15, 12.65, 12.15, 14.85, 13.45, 14.7, "slat"]
+        ],
+        "outline": [
+          [0, 0, 11.55, 16, 16, 15.9]
+        ],
+        "offOutline": [
+          [0, 0, 12, 1.15, 15.55, 15.15],
+          [14.85, 0, 12, 16, 15.55, 15.15],
+          [0, 13.45, 11.55, 16, 16, 15.9]
+        ]
+      }
+    ],
+    "tint": ["accent"],
+    "surface": true,
+    "behavior": "handrail"
+  },
+  {
+    "id": "street_window_plinth",
+    "en": "Window Display Plinth",
+    "zh": "橱窗展台",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "oak": "minecraft:block/stripped_birch_log",
+      "wood": "minecraft:block/spruce_planks",
+      "iron": "minecraft:block/iron_block",
+      "cream": "minecraft:block/sandstone_top"
+    },
+    "variants": [
+      {
+        "id": "oak",
+        "en": "Oak Plinth",
+        "zh": "原木展台",
+        "boxes": [
+          [0.75, 0, 2.8, 15.25, 1.4, 13.3, "dark"],
+          [0, 1.4, 2, 16, 14.85, 14, "accent"],
+          [0, 14.85, 2, 16, 16, 14, "oak"],
+          [0.63, 2, 1.82, 15.37, 14.05, 2.03, "wood"],
+          [1, 12, 1.62, 15, 12.44, 1.84, "iron"]
+        ],
+        "iconScale": 0.76
+      },
+      {
+        "id": "stepped",
+        "en": "Stepped Stone",
+        "zh": "阶梯石台",
+        "boxes": [
+          [0, 0, 3, 16, 6, 14, "accent"],
+          [1, 6, 5, 15, 10.75, 14, "cream"],
+          [2, 10.75, 8, 14, 16, 14, "accent"]
+        ]
+      }
+    ],
+    "tint": ["accent"],
+    "surface": true
+  },
+  {
+    "id": "street_shop_lightbox",
+    "en": "Shop Lightbox",
+    "zh": "门店灯箱",
+    "category": "common",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "pale": "minecraft:block/pearlescent_froglight_top",
+      "light": "minecraft:block/ochre_froglight_top"
+    },
+    "variants": [
+      {
+        "id": "fascia",
+        "en": "Long Lightbox",
+        "zh": "横式灯箱",
+        "boxes": [
+          [0.2, 4, 11.5, 15.8, 4.75, 15.3, "accent"],
+          [0.2, 11.25, 11.5, 15.8, 12, 15.3, "accent"],
+          [0.2, 4.75, 11.5, 0.95, 11.25, 15.3, "accent"],
+          [15.05, 4.75, 11.5, 15.8, 11.25, 15.3, "accent"],
+          [2, 5.1, 15.3, 4, 10.9, 16, "dark"],
+          [12, 5.1, 14.8, 14, 10.9, 16, "dark"],
+          [0.95, 4.75, 11.35, 15.05, 11.25, 11.85, "pale", {"lightEmission": 13}]
+        ],
+        "light": 12
+      },
+      {
+        "id": "square",
+        "en": "Square Beacon",
+        "zh": "方形灯箱",
+        "boxes": [
+          [2.6, 2.8, 10.75, 13.4, 3.55, 15, "accent"],
+          [2.6, 12.45, 10.75, 13.4, 13.2, 15, "accent"],
+          [2.6, 3.55, 10.75, 3.35, 12.45, 15, "accent"],
+          [12.65, 3.55, 10.75, 13.4, 12.45, 15, "accent"],
+          [5, 4.6, 15, 11, 11.5, 16, "dark"],
+          [3.35, 3.55, 10.65, 12.65, 12.45, 11, "light", {"lightEmission": 13}]
+        ],
+        "light": 12
+      }
+    ],
+    "tint": ["accent"],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_door_notice",
+    "en": "Shop Door Notice",
+    "zh": "店门提示牌",
+    "category": "common",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "open": "nina_mc_mod:block/commercial/open",
+      "dark": "minecraft:block/gray_concrete",
+      "hours": "nina_mc_mod:block/commercial/hours"
+    },
+    "variants": [
+      {
+        "id": "open",
+        "en": "Open Sign",
+        "zh": "营业牌",
+        "boxes": [
+          [1, 3, 13.9, 15, 3.68, 15.5, "accent"],
+          [1, 12.32, 13.9, 15, 13, 15.5, "accent"],
+          [1, 3.68, 13.9, 1.6800000000000002, 12.32, 15.5, "accent"],
+          [14.32, 3.68, 13.9, 15, 12.32, 15.5, "accent"],
+          [1.68, 3.68, 13.77, 14.32, 12.32, 13.889999999999999, "open", {"faces": ["north"], "uv": [0, 0, 16, 16]}],
+          [3.4, 4, 12.8, 12.6, 12, 16, "dark"]
+        ]
+      },
+      {
+        "id": "hours",
+        "en": "Opening Hours",
+        "zh": "营业时间牌",
+        "boxes": [
+          [1, 3, 13.9, 15, 3.68, 15.5, "accent"],
+          [1, 12.32, 13.9, 15, 13, 15.5, "accent"],
+          [1, 3.68, 13.9, 1.6800000000000002, 12.32, 15.5, "accent"],
+          [14.32, 3.68, 13.9, 15, 12.32, 15.5, "accent"],
+          [1.68, 3.68, 13.77, 14.32, 12.32, 13.889999999999999, "hours", {"faces": ["north"], "uv": [0, 0, 16, 16]}],
+          [3.4, 4, 12.8, 12.6, 12, 16, "dark"]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_promo_board",
+    "en": "Promotion Board",
+    "zh": "促销立式牌",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "oak": "minecraft:block/stripped_birch_log",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "sale": "nina_mc_mod:block/commercial/sale"
+    },
+    "variants": [
+      {
+        "id": "sale",
+        "en": "Sale",
+        "zh": "促销牌",
+        "boxes": [
+          [2, 0, 4, 3.15, 1.6, 5.15, "dark"],
+          [2, 0, 10.85, 3.15, 1.6, 12.0, "dark"],
+          [12.85, 0, 4, 14.0, 1.6, 5.15, "dark"],
+          [12.85, 0, 10.85, 14.0, 1.6, 12.0, "dark"],
+          [2, 1.6, 9, 3, 13.8, 10.25, "oak"],
+          [13, 1.6, 9, 14, 13.8, 10.25, "oak"],
+          [2, 4, 5, 14, 13, 8, "accent"],
+          [2.7, 4.65, 4.85, 13.3, 12.35, 4.97, "sale", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_scanner",
+    "en": "Checkout Scanner",
+    "zh": "台面扫码器",
+    "category": "common",
+    "mount": "surface",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "black": "minecraft:block/black_concrete",
+      "berry": "minecraft:block/red_concrete"
+    },
+    "variants": [
+      {
+        "id": "countertop",
+        "en": "Countertop",
+        "zh": "台式扫码器",
+        "boxes": [
+          [4, 0, 4.7, 12, 1.1, 12, "accent"],
+          [5.35, 1.1, 7, 10.65, 9.7, 10.4, "dark"],
+          [5.6, 6.7, 5.1, 10.4, 10.05, 7, "accent"],
+          [6.25, 7.35, 4.95, 9.75, 9.4, 5.15, "black"],
+          [6.8, 8.05, 4.89, 9.2, 8.35, 4.98, "berry", {"lightEmission": 13}]
+        ],
+        "iconScale": 1.02
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_shopping_basket",
+    "en": "Shopping Basket",
+    "zh": "购物篮",
+    "category": "common",
+    "mount": "floor_or_wall",
+    "sound": "METAL",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "iron": "minecraft:block/iron_block",
+      "teal": "minecraft:block/cyan_terracotta"
+    },
+    "variants": [
+      {
+        "id": "wire",
+        "en": "Wire Basket",
+        "zh": "金属网篮",
+        "boxes": [
+          [2, 0, 3, 14, 0.7, 13, "accent"],
+          [2, 0.7, 3, 14, 5.15, 3.7, "dark"],
+          [2, 0.7, 12.3, 14, 5.15, 13, "dark"],
+          [2, 0.7, 3.7, 2.7, 5.15, 12.3, "dark"],
+          [13.3, 0.7, 3.7, 14, 5.15, 12.3, "dark"],
+          [2, 0.7, 3, 2.65, 5.4, 3.65, "accent"],
+          [2, 0.7, 12.35, 2.65, 5.4, 13.0, "accent"],
+          [13.35, 0.7, 3, 14.0, 5.4, 3.65, "accent"],
+          [13.35, 0.7, 12.35, 14.0, 5.4, 13.0, "accent"],
+          [3.7, 5.3, 7, 4.25, 8.4, 8, "iron"],
+          [11.75, 5.3, 7, 12.3, 8.4, 8, "iron"],
+          [4.25, 7.85, 7, 11.75, 8.4, 8, "iron"]
+        ],
+        "iconScale": 1.02
+      },
+      {
+        "id": "plastic",
+        "en": "Plastic Basket",
+        "zh": "塑料提篮",
+        "boxes": [
+          [2, 0, 3, 14, 0.7, 13, "teal"],
+          [2, 0.7, 3, 14, 5.8, 3.7, "accent"],
+          [2, 0.7, 12.3, 14, 5.8, 13, "accent"],
+          [2, 0.7, 3.7, 2.7, 5.8, 12.3, "accent"],
+          [13.3, 0.7, 3.7, 14, 5.8, 12.3, "accent"],
+          [2, 0.7, 3, 2.65, 6.05, 3.65, "teal"],
+          [2, 0.7, 12.35, 2.65, 6.05, 13.0, "teal"],
+          [13.35, 0.7, 3, 14.0, 6.05, 3.65, "teal"],
+          [13.35, 0.7, 12.35, 14.0, 6.05, 13.0, "teal"],
+          [3.6, 5.8, 7.2, 4.45, 9, 8.3, "dark"],
+          [11.55, 5.8, 7.2, 12.4, 9, 8.3, "dark"],
+          [4.45, 8.15, 7.2, 11.55, 9, 8.3, "dark"]
+        ],
+        "iconScale": 1.02
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_shopping_cart",
+    "en": "Shopping Cart",
+    "zh": "购物车",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "iron": "minecraft:block/iron_block"
+    },
+    "variants": [
+      {
+        "id": "wire",
+        "en": "Wire Basket",
+        "zh": "购物推车",
+        "boxes": [
+          [2.1, 0, 3, 4.2, 2.2, 5.1, "dark"],
+          [2.1, 0, 11.2, 4.2, 2.2, 13.299999999999999, "dark"],
+          [11.8, 0, 3, 13.9, 2.2, 5.1, "dark"],
+          [11.8, 0, 11.2, 13.9, 2.2, 13.299999999999999, "dark"],
+          [1.9, 4, 2.45, 14.1, 4.7, 13.45, "accent"],
+          [1.9, 4.7, 2.45, 14.1, 10.2, 3.1500000000000004, "iron"],
+          [1.9, 4.7, 12.75, 14.1, 10.2, 13.45, "iron"],
+          [1.9, 4.7, 3.1500000000000004, 2.5999999999999996, 10.2, 12.75, "iron"],
+          [13.4, 4.7, 3.1500000000000004, 14.1, 10.2, 12.75, "iron"],
+          [1.9, 4.7, 2.45, 2.55, 10.45, 3.1, "accent"],
+          [1.9, 4.7, 12.799999999999999, 2.55, 10.45, 13.45, "accent"],
+          [13.45, 4.7, 2.45, 14.1, 10.45, 3.1, "accent"],
+          [13.45, 4.7, 12.799999999999999, 14.1, 10.45, 13.45, "accent"],
+          [3.15, 1.3, 4, 12.85, 3.05, 13, "iron"],
+          [3.05, 2.15, 11.6, 4.05, 13.25, 12.8, "iron"],
+          [11.95, 2.15, 11.6, 12.95, 13.25, 12.8, "iron"],
+          [3.05, 12.3, 11.6, 12.95, 13.7, 14.4, "accent"]
+        ]
+      },
+      {
+        "id": "flatbed",
+        "en": "Flatbed",
+        "zh": "平板推车",
+        "boxes": [
+          [2.1, 0, 3, 4.2, 2.2, 5.1, "dark"],
+          [2.1, 0, 11.2, 4.2, 2.2, 13.299999999999999, "dark"],
+          [11.8, 0, 3, 13.9, 2.2, 5.1, "dark"],
+          [11.8, 0, 11.2, 13.9, 2.2, 13.299999999999999, "dark"],
+          [1.9, 2.3, 2.45, 14.1, 3.0, 13.45, "accent"],
+          [1.9, 3.0, 2.45, 14.1, 4.449999999999999, 3.1500000000000004, "iron"],
+          [1.9, 3.0, 12.75, 14.1, 4.449999999999999, 13.45, "iron"],
+          [1.9, 3.0, 3.1500000000000004, 2.5999999999999996, 4.449999999999999, 12.75, "iron"],
+          [13.4, 3.0, 3.1500000000000004, 14.1, 4.449999999999999, 12.75, "iron"],
+          [1.9, 3.0, 2.45, 2.55, 4.699999999999999, 3.1, "accent"],
+          [1.9, 3.0, 12.799999999999999, 2.55, 4.699999999999999, 13.45, "accent"],
+          [13.45, 3.0, 2.45, 14.1, 4.699999999999999, 3.1, "accent"],
+          [13.45, 3.0, 12.799999999999999, 14.1, 4.699999999999999, 13.45, "accent"],
+          [3.15, 1.3, 4, 12.85, 3.05, 13, "iron"],
+          [3.05, 2.15, 11.6, 4.05, 13.25, 12.8, "iron"],
+          [11.95, 2.15, 11.6, 12.95, 13.25, 12.8, "iron"],
+          [3.05, 12.3, 11.6, 12.95, 13.7, 14.4, "accent"]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_stock_shelf",
+    "en": "Stocked Store Shelf",
+    "zh": "商店库存货架",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "oak": "minecraft:block/stripped_birch_log",
+      "teal": "minecraft:block/cyan_terracotta",
+      "cream": "minecraft:block/sandstone_top",
+      "berry": "minecraft:block/red_concrete",
+      "face": "minecraft:block/white_concrete",
+      "sand": "minecraft:block/yellow_terracotta",
+      "pink": "minecraft:block/pink_terracotta",
+      "olive": "minecraft:block/green_terracotta"
+    },
+    "variants": [
+      {
+        "id": "empty",
+        "en": "Empty",
+        "zh": "空货架",
+        "boxes": [
+          [0, 0, 2, 16, 1.15, 14, "accent"],
+          [0, 1.15, 2.1, 0.8, 16, 13.9, "accent"],
+          [15.2, 1.15, 2.1, 16, 16, 13.9, "accent"],
+          [0.8, 1.15, 13.3, 15.2, 16, 13.9, "dark"],
+          [0.8, 1.15, 2.1, 15.2, 1.7, 13.3, "oak"],
+          [0.8, 1.27, 1.92, 15.2, 1.6199999999999999, 2.14, "accent"],
+          [0.8, 5.85, 2.1, 15.2, 6.3999999999999995, 13.3, "oak"],
+          [0.8, 5.97, 1.92, 15.2, 6.319999999999999, 2.14, "accent"],
+          [0.8, 10.35, 2.1, 15.2, 10.9, 13.3, "oak"],
+          [0.8, 10.469999999999999, 1.92, 15.2, 10.82, 2.14, "accent"],
+          [0.8, 15.25, 2.1, 15.2, 15.8, 13.3, "oak"],
+          [0.8, 15.37, 1.92, 15.2, 15.72, 2.14, "accent"]
+        ]
+      },
+      {
+        "id": "low",
+        "en": "Low Stock",
+        "zh": "少量陈列",
+        "boxes": [
+          [0, 0, 2, 16, 1.15, 14, "accent"],
+          [0, 1.15, 2.1, 0.8, 16, 13.9, "accent"],
+          [15.2, 1.15, 2.1, 16, 16, 13.9, "accent"],
+          [0.8, 1.15, 13.3, 15.2, 16, 13.9, "dark"],
+          [0.8, 1.15, 2.1, 15.2, 1.7, 13.3, "oak"],
+          [0.8, 1.27, 1.92, 15.2, 1.6199999999999999, 2.14, "accent"],
+          [0.8, 5.85, 2.1, 15.2, 6.3999999999999995, 13.3, "oak"],
+          [0.8, 5.97, 1.92, 15.2, 6.319999999999999, 2.14, "accent"],
+          [0.8, 10.35, 2.1, 15.2, 10.9, 13.3, "oak"],
+          [0.8, 10.469999999999999, 1.92, 15.2, 10.82, 2.14, "accent"],
+          [0.8, 15.25, 2.1, 15.2, 15.8, 13.3, "oak"],
+          [0.8, 15.37, 1.92, 15.2, 15.72, 2.14, "accent"],
+          [2.2, 10.9, 4, 4.6, 13.9, 7, "teal"],
+          [2.2, 13.9, 4.35, 4.6, 14.450000000000001, 6.65, "cream"],
+          [2.4800000000000004, 11.55, 3.91, 4.319999999999999, 13.4, 4.02, "cream"],
+          [11, 6.4, 4, 14, 9.65, 7, "berry"],
+          [11, 9.65, 4.35, 14, 10.200000000000001, 6.65, "cream"],
+          [11.28, 7.050000000000001, 3.91, 13.72, 9.15, 4.02, "face"]
+        ]
+      },
+      {
+        "id": "full",
+        "en": "Fully Stocked",
+        "zh": "满货架",
+        "boxes": [
+          [0, 0, 2, 16, 1.15, 14, "accent"],
+          [0, 1.15, 2.1, 0.8, 16, 13.9, "accent"],
+          [15.2, 1.15, 2.1, 16, 16, 13.9, "accent"],
+          [0.8, 1.15, 13.3, 15.2, 16, 13.9, "dark"],
+          [0.8, 1.15, 2.1, 15.2, 1.7, 13.3, "oak"],
+          [0.8, 1.27, 1.92, 15.2, 1.6199999999999999, 2.14, "accent"],
+          [0.8, 5.85, 2.1, 15.2, 6.3999999999999995, 13.3, "oak"],
+          [0.8, 5.97, 1.92, 15.2, 6.319999999999999, 2.14, "accent"],
+          [0.8, 10.35, 2.1, 15.2, 10.9, 13.3, "oak"],
+          [0.8, 10.469999999999999, 1.92, 15.2, 10.82, 2.14, "accent"],
+          [0.8, 15.25, 2.1, 15.2, 15.8, 13.3, "oak"],
+          [0.8, 15.37, 1.92, 15.2, 15.72, 2.14, "accent"],
+          [2.2, 10.9, 4, 4.6, 13.9, 7, "teal"],
+          [2.2, 13.9, 4.35, 4.6, 14.450000000000001, 6.65, "cream"],
+          [2.4800000000000004, 11.55, 3.91, 4.319999999999999, 13.4, 4.02, "cream"],
+          [11, 6.4, 4, 14, 9.65, 7, "berry"],
+          [11, 9.65, 4.35, 14, 10.200000000000001, 6.65, "cream"],
+          [11.28, 7.050000000000001, 3.91, 13.72, 9.15, 4.02, "face"],
+          [2, 1.7, 7.5, 5.05, 4.5, 11.1, "teal"],
+          [2, 4.5, 7.85, 5.05, 5.05, 10.75, "cream"],
+          [2.2800000000000002, 2.35, 7.41, 4.77, 4.0, 7.52, "cream"],
+          [5.9, 1.7, 7.5, 8.95, 4.5, 11.1, "sand"],
+          [5.9, 4.5, 7.85, 8.95, 5.05, 10.75, "cream"],
+          [6.180000000000001, 2.35, 7.41, 8.67, 4.0, 7.52, "cream"],
+          [10.2, 1.7, 7.5, 13.25, 4.5, 11.1, "pink"],
+          [10.2, 4.5, 7.85, 13.25, 5.05, 10.75, "cream"],
+          [10.479999999999999, 2.35, 7.41, 12.97, 4.0, 7.52, "cream"],
+          [2, 6.4, 7.5, 5.05, 9.2, 11.1, "sand"],
+          [2, 9.2, 7.85, 5.05, 9.75, 10.75, "cream"],
+          [2.2800000000000002, 7.050000000000001, 7.41, 4.77, 8.7, 7.52, "cream"],
+          [5.9, 6.4, 7.5, 8.95, 9.2, 11.1, "pink"],
+          [5.9, 9.2, 7.85, 8.95, 9.75, 10.75, "cream"],
+          [6.180000000000001, 7.050000000000001, 7.41, 8.67, 8.7, 7.52, "cream"],
+          [10.2, 6.4, 7.5, 13.25, 9.2, 11.1, "berry"],
+          [10.2, 9.2, 7.85, 13.25, 9.75, 10.75, "cream"],
+          [10.479999999999999, 7.050000000000001, 7.41, 12.97, 8.7, 7.52, "cream"],
+          [2, 10.9, 7.5, 5.05, 13.7, 11.1, "pink"],
+          [2, 13.7, 7.85, 5.05, 14.25, 10.75, "cream"],
+          [2.2800000000000002, 11.55, 7.41, 4.77, 13.2, 7.52, "cream"],
+          [5.9, 10.9, 7.5, 8.95, 13.7, 11.1, "berry"],
+          [5.9, 13.7, 7.85, 8.95, 14.25, 10.75, "cream"],
+          [6.180000000000001, 11.55, 7.41, 8.67, 13.2, 7.52, "cream"],
+          [10.2, 10.9, 7.5, 13.25, 13.7, 11.1, "olive"],
+          [10.2, 13.7, 7.85, 13.25, 14.25, 10.75, "cream"],
+          [10.479999999999999, 11.55, 7.41, 12.97, 13.2, 7.52, "cream"]
+        ]
+      }
+    ],
+    "tint": ["accent"],
+    "surface": true
+  },
+  {
+    "id": "street_price_tag",
+    "en": "Display Price Tags",
+    "zh": "商品价签",
+    "category": "common",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "clear": "minecraft:block/glass",
+      "face": "minecraft:block/white_concrete",
+      "dark": "minecraft:block/gray_concrete",
+      "teal": "minecraft:block/cyan_terracotta",
+      "iron": "minecraft:block/iron_block"
+    },
+    "variants": [
+      {
+        "id": "single",
+        "en": "Acrylic Tag",
+        "zh": "亚克力台签",
+        "boxes": [
+          [3.3, 0, 5.3, 12.7, 0.55, 11, "accent"],
+          [3.6, 0.55, 6, 12.4, 3.75, 7.2, "clear"],
+          [4.15, 0.96, 5.84, 11.85, 3.15, 6.04, "face"],
+          [5, 1.4, 5.76, 8.7, 1.76, 5.9, "dark"],
+          [5, 2.13, 5.76, 10.8, 2.34, 5.9, "teal"]
+        ],
+        "iconScale": 1.02
+      },
+      {
+        "id": "clip",
+        "en": "Clip Tag",
+        "zh": "夹式价签",
+        "boxes": [
+          [5, 0, 6, 11, 0.6, 10, "accent"],
+          [7.65, 0.6, 7.8, 8.35, 6.4, 8.5, "iron"],
+          [3.7, 4.8, 7.5, 12.3, 8, 8.1, "face"],
+          [4.5, 5.53, 7.38, 10.8, 5.86, 7.55, "dark"]
+        ],
+        "iconScale": 1.02
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_street_lamp",
+    "en": "Street Lantern",
+    "zh": "商业街路灯",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "light": "minecraft:block/ochre_froglight_top",
+      "pale": "minecraft:block/pearlescent_froglight_top"
+    },
+    "variants": [
+      {
+        "id": "lantern",
+        "en": "Warm Lantern",
+        "zh": "暖光马灯",
+        "boxes": [
+          [4.5, 0, 4.5, 11.5, 1.45, 11.5, "accent"],
+          [6.5, 1.45, 6.5, 9.5, 8.7, 9.5, "dark"],
+          [4.85, 8.7, 4.85, 11.15, 9.5, 11.15, "dark"],
+          [5.35, 9.5, 5.35, 10.65, 14.6, 10.65, "light", {"lightEmission": 13}],
+          [4.5, 14.6, 4.5, 11.5, 15.46, 11.5, "dark"],
+          [5.5, 15.46, 5.5, 10.5, 16, 10.5, "accent"],
+          [4.95, 9.5, 4.95, 5.38, 14.6, 5.38, "dark"],
+          [4.95, 9.5, 10.62, 5.38, 14.6, 11.049999999999999, "dark"],
+          [10.62, 9.5, 4.95, 11.049999999999999, 14.6, 5.38, "dark"],
+          [10.62, 9.5, 10.62, 11.049999999999999, 14.6, 11.049999999999999, "dark"]
+        ],
+        "light": 14
+      },
+      {
+        "id": "modern",
+        "en": "Modern Downlight",
+        "zh": "现代下照灯",
+        "boxes": [
+          [4.4, 0, 4.6, 11.6, 1.2, 11.4, "accent"],
+          [6.6, 1.2, 8.2, 9.4, 14.5, 11, "dark"],
+          [4.8, 14.5, 2.8, 11.2, 16, 11.7, "accent"],
+          [5.3, 14.12, 3.2, 10.7, 14.55, 7.8, "pale", {"lightEmission": 13}]
+        ],
+        "light": 14
+      }
+    ],
+    "tint": ["accent"],
+    "behavior": "lamp"
+  },
+  {
+    "id": "street_lamp_post",
+    "en": "Stackable Street Post",
+    "zh": "路灯支柱",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "pole",
+        "en": "Straight Post",
+        "zh": "直杆",
+        "boxes": [
+          [5.1, 0, 5.1, 10.9, 1.2, 10.9, "accent"],
+          [6.55, 1.2, 6.55, 9.45, 16, 9.45, "dark"]
+        ]
+      },
+      {
+        "id": "cap",
+        "en": "Decorative Post",
+        "zh": "装饰柱",
+        "boxes": [
+          [4.85, 0, 4.85, 11.15, 1.2, 11.15, "accent"],
+          [5.9, 1.2, 5.9, 10.1, 3.8, 10.1, "dark"],
+          [6.55, 3.8, 6.55, 9.45, 13.8, 9.45, "dark"],
+          [5.65, 13.8, 5.65, 10.35, 16, 10.35, "accent"]
+        ]
+      }
+    ],
+    "tint": ["accent"],
+    "surface": true
+  },
+  {
+    "id": "street_parking_rail",
+    "en": "Parking Barrier",
+    "zh": "停车栏杆",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "wheat": "minecraft:block/yellow_concrete",
+      "iron": "minecraft:block/iron_block"
+    },
+    "variants": [
+      {
+        "id": "fixed",
+        "en": "Fixed Bollards",
+        "zh": "固定双柱",
+        "boxes": [
+          [1.5, 0, 7, 3.75, 11.7, 9.25, "dark"],
+          [12.25, 0, 7, 14.5, 11.7, 9.25, "dark"],
+          [2.3, 9, 7.34, 13.7, 10.25, 8.91, "accent"],
+          [6, 9.1, 7.2, 10, 10.15, 7.4, "wheat"]
+        ]
+      },
+      {
+        "id": "folding",
+        "en": "Parking Lock",
+        "zh": "车位锁",
+        "boxes": [
+          [3, 0, 4, 13, 1.45, 12, "iron"],
+          [4.7, 1.45, 6.4, 6, 9.8, 8.6, "accent"],
+          [10, 1.45, 6.4, 11.3, 9.8, 8.6, "accent"],
+          [4.7, 9.8, 6.4, 11.3, 11, 8.6, "wheat"]
+        ],
+        "offBoxes": [
+          [3, 0, 4, 13, 1.45, 12, "iron"],
+          [4.7, 1.45, 3.3, 6, 3, 8.6, "accent"],
+          [10, 1.45, 3.3, 11.3, 3, 8.6, "accent"],
+          [4.7, 1.45, 3.3, 11.3, 3, 4.6, "wheat"]
+        ],
+        "offOutline": [
+          [3, 0, 3.3, 13, 3, 12]
+        ]
+      }
+    ],
+    "tint": ["accent"],
+    "behavior": "handrail"
+  },
+  {
+    "id": "street_wayfinding",
+    "en": "Street Wayfinding",
+    "zh": "街区导视牌",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "dark": "minecraft:block/gray_concrete",
+      "arrow": "nina_mc_mod:block/commercial/arrow",
+      "map": "nina_mc_mod:block/commercial/map"
+    },
+    "variants": [
+      {
+        "id": "arrow",
+        "en": "Direction Arrow",
+        "zh": "箭头路牌",
+        "boxes": [
+          [4.65, 0, 5, 11.35, 1.1, 11, "accent"],
+          [7.12, 1.1, 7.2, 8.88, 15.4, 8.8, "dark"],
+          [0.4, 9.8, 5.8, 15.6, 15, 7.2, "accent"],
+          [0.9, 10.2, 5.68, 15.1, 14.6, 5.8, "arrow", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ]
+      },
+      {
+        "id": "map",
+        "en": "Map Panel",
+        "zh": "街区平面图",
+        "boxes": [
+          [2, 0, 4, 14, 1, 12, "dark"],
+          [2, 1, 7, 3.5, 14.6, 9, "accent"],
+          [12.5, 1, 7, 14, 14.6, 9, "accent"],
+          [1.7, 4.5, 6, 14.3, 14.6, 8, "accent"],
+          [2.4, 5.2, 5.87, 13.6, 13.9, 5.99, "map", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_market_stall",
+    "en": "Market Stall",
+    "zh": "街边摊位",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "oak": "minecraft:block/stripped_birch_log",
+      "cream": "minecraft:block/sandstone_top",
+      "berry": "minecraft:block/red_concrete",
+      "iron": "minecraft:block/iron_block"
+    },
+    "variants": [
+      {
+        "id": "cart",
+        "en": "Canopied Pushcart",
+        "zh": "带棚推车",
+        "boxes": [
+          [2.1, 0, 3, 4.2, 2.2, 5.1, "dark"],
+          [2.1, 0, 11.2, 4.2, 2.2, 13.299999999999999, "dark"],
+          [11.8, 0, 3, 13.9, 2.2, 5.1, "dark"],
+          [11.8, 0, 11.2, 13.9, 2.2, 13.299999999999999, "dark"],
+          [1, 1.5, 3, 15, 8.05, 13, "accent"],
+          [0.4, 7.8, 2.4, 15.6, 8.9, 13.6, "oak"],
+          [1, 8.9, 11.6, 2, 14.1, 12.6, "dark"],
+          [14, 8.9, 11.6, 15, 14.1, 12.6, "dark"],
+          [0.4, 14.1, 2.2, 15.6, 15.45, 14.1, "cream"],
+          [1.4, 13.25, 2.15, 3.23, 15.45, 3.3, "berry"],
+          [5.2, 13.25, 2.15, 7.03, 15.45, 3.3, "berry"],
+          [9, 13.25, 2.15, 10.83, 15.45, 3.3, "berry"],
+          [12.8, 13.25, 2.15, 14.63, 15.45, 3.3, "berry"]
+        ]
+      },
+      {
+        "id": "folding_table",
+        "en": "Folding Stall Table",
+        "zh": "折叠摊台",
+        "boxes": [
+          [1.1, 0, 3.1, 2.25, 13.7, 4.25, "dark"],
+          [1.1, 0, 11.75, 2.25, 13.7, 12.9, "dark"],
+          [13.75, 0, 3.1, 14.9, 13.7, 4.25, "dark"],
+          [13.75, 0, 11.75, 14.9, 13.7, 12.9, "dark"],
+          [1.15, 4, 4, 2.25, 5, 12.2, "iron"],
+          [13.75, 4, 4, 14.85, 5, 12.2, "iron"],
+          [1, 12.9, 3, 15, 14.2, 13, "accent"],
+          [0.3, 14.2, 2.4, 15.7, 16, 13.6, "oak"]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_parasol",
+    "en": "Market Parasol",
+    "zh": "摊位遮阳伞",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "dark": "minecraft:block/gray_concrete",
+      "oak": "minecraft:block/stripped_birch_log",
+      "accent": "minecraft:block/quartz_block_bottom",
+      "cream": "minecraft:block/sandstone_top",
+      "berry": "minecraft:block/red_concrete",
+      "stone": "minecraft:block/smooth_stone"
+    },
+    "variants": [
+      {
+        "id": "striped",
+        "en": "Striped Canopy",
+        "zh": "条纹伞面",
+        "boxes": [
+          [4.7, 0, 4.7, 11.3, 1.55, 11.3, "dark"],
+          [7.35, 1.55, 7.35, 8.65, 14.8, 8.65, "oak"],
+          [2, 13.2, 2, 14, 14.2, 14, "accent"],
+          [3.4, 14.2, 3.4, 12.6, 15.2, 12.6, "cream"],
+          [5.2, 15.2, 5.2, 10.8, 15.8, 10.8, "accent"],
+          [2, 12.2, 2, 3.15, 14.2, 14, "berry"],
+          [5.5, 12.2, 2, 6.65, 14.2, 14, "berry"],
+          [9.35, 12.2, 2, 10.5, 14.2, 14, "berry"],
+          [12.85, 12.2, 2, 14.0, 14.2, 14, "berry"]
+        ]
+      },
+      {
+        "id": "canvas",
+        "en": "Plain Canvas",
+        "zh": "纯色布伞",
+        "boxes": [
+          [4, 0, 4, 12, 1.6, 12, "stone"],
+          [7.75, 1.6, 7.48, 8.8, 14.9, 8.51, "dark"],
+          [0.9, 13, 4, 15.1, 14.25, 12, "accent"],
+          [3.2, 14.25, 5.1, 12.8, 15.3, 10.9, "accent"],
+          [5.8, 15.3, 6.55, 10.2, 15.95, 9.45, "cream"]
+        ]
+      }
+    ],
+    "tint": ["accent"]
+  },
+  {
+    "id": "street_market_crate",
+    "en": "Market Crate",
+    "zh": "摊位木箱",
+    "category": "common",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "textures": {
+      "wood": "minecraft:block/spruce_planks",
+      "oak": "minecraft:block/stripped_birch_log"
+    },
+    "variants": [
+      {
+        "id": "slatted",
+        "en": "Slatted Crate",
+        "zh": "木条方箱",
+        "boxes": [
+          [1, 0, 2, 15, 0.7, 14, "wood"],
+          [1, 0.7, 2, 15, 5, 2.7, "oak"],
+          [1, 0.7, 13.3, 15, 5, 14, "oak"],
+          [1, 0.7, 2.7, 1.7, 5, 13.3, "oak"],
+          [14.3, 0.7, 2.7, 15, 5, 13.3, "oak"],
+          [1, 0.7, 2, 1.65, 5.25, 2.65, "wood"],
+          [1, 0.7, 13.35, 1.65, 5.25, 14.0, "wood"],
+          [14.35, 0.7, 2, 15.0, 5.25, 2.65, "wood"],
+          [14.35, 0.7, 13.35, 15.0, 5.25, 14.0, "wood"]
+        ],
+        "iconScale": 1.02
+      },
+      {
+        "id": "deep",
+        "en": "Deep Crate",
+        "zh": "加深木箱",
+        "boxes": [
+          [1, 0, 2, 15, 0.7, 14, "wood"],
+          [1, 0.7, 2, 15, 10, 2.7, "oak"],
+          [1, 0.7, 13.3, 15, 10, 14, "oak"],
+          [1, 0.7, 2.7, 1.7, 10, 13.3, "oak"],
+          [14.3, 0.7, 2.7, 15, 10, 13.3, "oak"],
+          [1, 0.7, 2, 1.65, 10.25, 2.65, "wood"],
+          [1, 0.7, 13.35, 1.65, 10.25, 14.0, "wood"],
+          [14.35, 0.7, 2, 15.0, 10.25, 2.65, "wood"],
+          [14.35, 0.7, 13.35, 15.0, 10.25, 14.0, "wood"]
+        ],
+        "iconScale": 1.02
+      }
+    ],
+    "tint": ["oak"]
+  },
+  {
+    "id": "street_counter_blackboard",
+    "en": "Counter Blackboard",
+    "zh": "台面小黑板",
+    "category": "common",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "textures": {
+      "accent": "minecraft:block/quartz_block_bottom",
+      "wood": "minecraft:block/spruce_planks",
+      "dark": "minecraft:block/gray_concrete",
+      "line": "minecraft:block/white_concrete"
+    },
+    "variants": [
+      {
+        "id": "a_frame",
+        "en": "A-Frame",
+        "zh": "迷你人字黑板",
+        "boxes": [
+          [3, 0, 5, 4, 9, 6.5, "accent"],
+          [12, 0, 5, 13, 9, 6.5, "accent"],
+          [3.5, 0, 10.3, 4.5, 8.3, 11.3, "wood"],
+          [11.5, 0, 10.3, 12.5, 8.3, 11.3, "wood"],
+          [3.5, 1.75, 5.2, 12.5, 8.65, 6.3, "dark"],
+          [5, 6.5, 5.12, 10.1, 6.85, 5.3, "line"],
+          [5, 4.85, 5.12, 8.6, 5.08, 5.3, "line"],
+          [5, 3.72, 5.12, 10.6, 3.94, 5.3, "line"]
+        ],
+        "iconScale": 1.02
+      }
+    ],
+    "tint": ["accent"]
+  }
+]

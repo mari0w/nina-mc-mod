@@ -11,6 +11,250 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "street_sidewalk": {
+      "styles": ["ashlar", "terrazzo"],
+      "tintMaterials": ["accent", "speckled"]
+    },
+    "street_curb": {
+      "styles": ["straight", "corner", "ramp"],
+      "tintMaterials": ["accent"]
+    },
+    "street_crosswalk": {
+      "styles": ["zebra", "asphalt", "edge", "center"],
+      "tintMaterials": ["accent", "asphalt", "edge", "center"]
+    },
+    "street_roller_shutter": {
+      "styles": ["slatted"],
+      "tintMaterials": ["accent"]
+    },
+    "street_window_plinth": {
+      "styles": ["oak", "stepped"],
+      "tintMaterials": ["accent"]
+    },
+    "street_shop_lightbox": {
+      "styles": ["fascia", "square"],
+      "tintMaterials": ["accent"]
+    },
+    "street_door_notice": {
+      "styles": ["open", "hours"],
+      "tintMaterials": ["accent"]
+    },
+    "street_promo_board": {
+      "styles": ["sale"],
+      "tintMaterials": ["accent"]
+    },
+    "street_scanner": {
+      "styles": ["countertop"],
+      "tintMaterials": ["accent"]
+    },
+    "street_shopping_basket": {
+      "styles": ["wire", "plastic"],
+      "tintMaterials": ["accent"]
+    },
+    "street_shopping_cart": {
+      "styles": ["wire", "flatbed"],
+      "tintMaterials": ["accent"]
+    },
+    "street_stock_shelf": {
+      "styles": ["empty", "low", "full"],
+      "tintMaterials": ["accent"]
+    },
+    "street_price_tag": {
+      "styles": ["single", "clip"],
+      "tintMaterials": ["accent"]
+    },
+    "street_street_lamp": {
+      "styles": ["lantern", "modern"],
+      "tintMaterials": ["accent"]
+    },
+    "street_lamp_post": {
+      "styles": ["pole", "cap"],
+      "tintMaterials": ["accent"]
+    },
+    "street_parking_rail": {
+      "styles": ["fixed", "folding"],
+      "tintMaterials": ["accent"]
+    },
+    "street_wayfinding": {
+      "styles": ["arrow", "map"],
+      "tintMaterials": ["accent"]
+    },
+    "street_market_stall": {
+      "styles": ["cart", "folding_table"],
+      "tintMaterials": ["accent"]
+    },
+    "street_parasol": {
+      "styles": ["striped", "canvas"],
+      "tintMaterials": ["accent"]
+    },
+    "street_market_crate": {
+      "styles": ["slatted", "deep"],
+      "tintMaterials": ["oak"]
+    },
+    "street_counter_blackboard": {
+      "styles": ["a_frame"],
+      "tintMaterials": ["accent"]
+    },
+    "street_bakery_counter": {
+      "styles": ["bread", "empty"],
+      "tintMaterials": ["accent"]
+    },
+    "street_bakery_fixtures": {
+      "styles": ["oven", "bread_rack"],
+      "tintMaterials": ["accent"]
+    },
+    "street_bakery_goods": {
+      "styles": ["loaf", "baguette", "bread_basket", "tray", "bag", "croissant"],
+      "tintMaterials": ["cream", "iron"]
+    },
+    "street_tea_fixtures": {
+      "styles": ["pickup", "sealer", "urn", "cups"],
+      "tintMaterials": ["accent"]
+    },
+    "street_tea_goods": {
+      "styles": ["milk_tea", "toppings", "straws"],
+      "tintMaterials": ["cream", "accent"]
+    },
+    "street_cafe_fixtures": {
+      "styles": ["espresso", "grinder", "pastry_case", "bistro_table"],
+      "tintMaterials": ["accent", "oak"]
+    },
+    "street_cafe_goods": {
+      "styles": ["cup", "saucer", "coffee_bag"],
+      "tintMaterials": ["accent", "face"]
+    },
+    "street_dessert_fixtures": {
+      "styles": ["cake_chiller", "ice_cream_freezer"],
+      "tintMaterials": ["accent"]
+    },
+    "street_dessert_goods": {
+      "styles": ["cone", "strawberry_cone", "cake", "tub", "cake_box"],
+      "tintMaterials": ["cream", "tan", "accent"]
+    },
+    "street_takeaway_menu": {
+      "styles": ["menu"],
+      "tintMaterials": ["accent"]
+    },
+    "street_takeaway_fixtures": {
+      "styles": ["fryer", "pizza_oven", "pass", "pickup"],
+      "tintMaterials": ["accent"]
+    },
+    "street_takeaway_goods": {
+      "styles": ["burger", "burger_box", "fries", "pizza_box", "pizza"],
+      "tintMaterials": ["cream", "accent", "tan"]
+    },
+    "street_food_signs": {
+      "styles": ["bakery", "tea", "cafe", "dessert", "takeaway"],
+      "tintMaterials": ["accent"]
+    },
+    "street_market_cooler": {
+      "styles": ["stocked", "empty"],
+      "tintMaterials": ["accent"]
+    },
+    "street_market_fixtures": {
+      "styles": ["snacks", "freezer"],
+      "tintMaterials": ["accent"]
+    },
+    "street_market_goods": {
+      "styles": ["soda", "snack", "noodles", "can", "milk"],
+      "tintMaterials": ["accent"]
+    },
+    "street_florist_fixtures": {
+      "styles": ["bucket", "workbench", "tall_bucket"],
+      "tintMaterials": ["accent"]
+    },
+    "street_florist_goods": {
+      "styles": ["cut_flowers", "bouquet", "ribbon", "wrapping", "card"],
+      "tintMaterials": ["accent"]
+    },
+    "street_produce_fixtures": {
+      "styles": ["stand", "crate", "basket", "scale"],
+      "tintMaterials": ["accent", "oak", "sand"]
+    },
+    "street_produce_goods": {
+      "styles": ["apple", "orange", "banana", "watermelon", "price_card"],
+      "tintMaterials": ["berry", "tan", "wheat", "accent"]
+    },
+    "street_toy_fixtures": {
+      "styles": ["teddy", "brick_display", "capsule"],
+      "tintMaterials": ["accent"]
+    },
+    "street_toy_goods": {
+      "styles": ["plush", "car", "blocks", "doll", "gift"],
+      "tintMaterials": ["accent"]
+    },
+    "street_bookcase": {
+      "styles": ["stocked", "empty"],
+      "tintMaterials": ["accent"]
+    },
+    "street_books_fixtures": {
+      "styles": ["magazine", "postcards"],
+      "tintMaterials": ["accent"]
+    },
+    "street_books_goods": {
+      "styles": ["open_book", "stack", "pen_cup", "notebook", "postcard"],
+      "tintMaterials": ["accent", "cream"]
+    },
+    "street_mannequin": {
+      "styles": ["tee", "coat"],
+      "tintMaterials": ["accent"]
+    },
+    "street_fitting_room": {
+      "styles": ["mirror", "curtain"],
+      "tintMaterials": ["accent"]
+    },
+    "street_apparel_fixtures": {
+      "styles": ["rack", "stocked_rack", "fold_table"],
+      "tintMaterials": ["accent"]
+    },
+    "street_apparel_goods": {
+      "styles": ["hanger", "clothes", "shoe_box"],
+      "tintMaterials": ["accent"]
+    },
+    "street_retail_signs": {
+      "styles": ["market", "florist", "produce", "toy", "books", "apparel"],
+      "tintMaterials": ["accent"]
+    },
+    "street_barber_pole": {
+      "styles": ["spinning"],
+      "tintMaterials": ["accent"]
+    },
+    "street_salon_chair": {
+      "styles": ["classic", "headrest"],
+      "tintMaterials": ["accent"]
+    },
+    "street_salon_station": {
+      "styles": ["workstation"],
+      "tintMaterials": ["accent"]
+    },
+    "street_salon_wash": {
+      "styles": ["shampoo"],
+      "tintMaterials": ["accent"]
+    },
+    "street_salon_goods": {
+      "styles": ["dryer", "scissors", "cape"],
+      "tintMaterials": ["accent", "iron"]
+    },
+    "street_pets_fixtures": {
+      "styles": ["bed", "cat_tree", "wash"],
+      "tintMaterials": ["accent"]
+    },
+    "street_pets_goods": {
+      "styles": ["food_bowl", "water_bowl", "food_bag", "leash"],
+      "tintMaterials": ["accent"]
+    },
+    "street_pharmacy_fixtures": {
+      "styles": ["medicine_shelf", "consultation", "consultation_hatch"],
+      "tintMaterials": ["accent"]
+    },
+    "street_pharmacy_goods": {
+      "styles": ["medicine_box", "bottle", "thermometer", "bandage", "mask"],
+      "tintMaterials": ["accent"]
+    },
+    "street_services_signs": {
+      "styles": ["salon", "pets", "pharmacy"],
+      "tintMaterials": ["accent"]
+    },
     "hospital_handrail": {
       "styles": [
         "straight",
