@@ -107,7 +107,7 @@ final class StorageMenu extends AbstractContainerMenu {
         return level == null || (player.level() == level && player.isAlive() && !player.isSpectator()
             && level.getChunkSource().getChunkNow(origin.getX() >> 4, origin.getZ() >> 4) != null
             && level.mayInteract(player, origin)
-            && (!cabinet || level.mayInteract(player, origin.above()) && DecorationCabinet.isComplete(level, origin))
+            && (!cabinet || DecorationCabinet.canUse(level, origin, viewer))
             && stillValid(ContainerLevelAccess.create(level, origin), player, cabinet ? DecorationCabinet.BLOCK : StorageHub.BLOCK));
     }
 

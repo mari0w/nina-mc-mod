@@ -13,7 +13,6 @@
   "furniture": {
     "decoration_cabinet": {
       "styles": ["glass_case", "open_shelves"],
-      "stacked": true,
       "tints": {"frame": ["washbasin_oak", 0]}
     },
     "trash_can": {

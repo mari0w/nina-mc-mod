@@ -5,7 +5,9 @@ ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure
         frame: 'nina_mc_mod:block/washbasin_oak', back: 'minecraft:block/sandstone_top',
         glass: 'minecraft:block/glass', fittings: 'nina_mc_mod:block/curtain_brass',
         cushion: 'minecraft:block/green_wool', book: 'minecraft:block/red_terracotta',
-        pages: 'minecraft:block/quartz_block_bottom', shade: 'minecraft:block/white_wool'
+        pages: 'minecraft:block/quartz_block_bottom', shade: 'minecraft:block/white_wool',
+        lining: 'minecraft:block/white_terracotta', pottery: 'minecraft:block/light_blue_terracotta',
+        ribbon: 'minecraft:block/yellow_wool', petals: 'minecraft:block/pink_wool'
     ]
     def box = { List from, List to, String material ->
         [from: from, to: to, faces: ['down', 'up', 'north', 'south', 'west', 'east'].collectEntries { face ->
@@ -47,6 +49,109 @@ ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure
         box([7.9, 6.25, 6.65], [12.1, 9.4, 10.85], 'shade'),
         box([8.5, 9.4, 7.25], [11.5, 10.2, 10.25], 'shade')
     ]
+    def ornaments = [
+        // Left bay, a miniature sofa and a tall vase.
+        box([3.9, 6.4, 6], [12.7, 7.25, 12], 'fittings'),
+        box([3.5, 7.25, 5.7], [13.1, 8.8, 12.6], 'cushion'),
+        box([3.5, 8.8, 11.1], [13.1, 11.6, 12.6], 'cushion'),
+        box([3.5, 8.8, 5.7], [4.85, 10.5, 11.1], 'cushion'),
+        box([11.75, 8.8, 5.7], [13.1, 10.5, 11.1], 'cushion'),
+        box([5.4, 8.8, 9.5], [7.2, 10.4, 11.1], 'shade'),
+        box([4.65, 17.2, 7.2], [10.85, 21.4, 12.8], 'pottery'),
+        box([5.85, 21.4, 8.4], [9.65, 23.15, 11.6], 'pottery'),
+        box([7.3, 23.15, 9.4], [7.7, 26.55, 9.8], 'cushion'),
+        box([9.25, 23.15, 10.1], [9.6, 24.9, 10.4], 'cushion'),
+        box([6.5, 26.35, 8.6], [8.5, 27.9, 10.6], 'petals'),
+        box([8.65, 24.85, 9.55], [10.2, 26.3, 11.1], 'shade'),
+        // Center bay, folded blankets and a table lamp.
+        box([20, 6.4, 6.35], [28, 8.2, 12.4], 'shade'),
+        box([20.4, 8.2, 6.65], [27.6, 9.65, 12.4], 'pottery'),
+        box([21, 9.65, 7.2], [27, 10.85, 12.4], 'petals'),
+        box([21.4, 17.2, 8.2], [26.6, 18.05, 12.4], 'fittings'),
+        box([23.55, 18.05, 9.75], [24.45, 24, 10.65], 'fittings'),
+        box([20.6, 24, 6.65], [27.4, 25.35, 13.35], 'shade'),
+        box([21.05, 25.35, 7.1], [26.95, 27.4, 12.9], 'shade'),
+        box([21.65, 27.4, 7.7], [26.35, 28.6, 12.3], 'shade'),
+        // Right bay, wrapped boxes and upright books.
+        box([34.2, 6.4, 7], [40, 10.7, 12.7], 'book'),
+        box([36.55, 10.7, 7], [37.65, 10.85, 12.7], 'ribbon'),
+        box([36.55, 6.55, 6.9], [37.65, 10.7, 7], 'ribbon'),
+        box([40.75, 6.4, 6.2], [44.25, 9.2, 10.35], 'pottery'),
+        box([34.1, 17.2, 8.35], [36, 24.55, 12.85], 'book'),
+        box([36.25, 17.2, 8.2], [38.45, 25.4, 12.9], 'cushion'),
+        box([38.7, 17.2, 8.15], [40.45, 23.15, 12.9], 'pottery'),
+        box([40.7, 17.2, 8.1], [43.6, 24.2, 12.9], 'book'),
+        box([36.65, 22.9, 8.075], [38.05, 23.4, 8.2], 'fittings'),
+        box([41, 21.3, 7.975], [43.3, 21.8, 8.1], 'fittings')
+    ]
+    def wideShell = [
+        box([0.5, 0, 2], [47.5, 1.25, 15.5], 'frame'),
+        box([0.75, 1.25, 3.2], [47.25, 2.1, 15.5], 'frame'),
+        box([0.5, 30, 2], [47.5, 31.1, 15.5], 'frame'),
+        box([0.5, 31.1, 1.5], [47.5, 32, 15.5], 'frame'),
+        box([1.7, 2.1, 14.3], [46.3, 30, 15.5], 'back'),
+        box([0.5, 1.25, 2.3], [1.7, 30, 15.5], 'frame'),
+        box([46.3, 1.25, 2.3], [47.5, 30, 15.5], 'frame'),
+        box([15.4, 2.1, 2.75], [16.6, 30, 14.3], 'frame'),
+        box([31.4, 2.1, 2.75], [32.6, 30, 14.3], 'frame'),
+        box([1.7, 5.55, 2.3], [46.3, 6.4, 14.3], 'frame'),
+        box([1.7, 15.55, 2.3], [46.3, 17.2, 14.3], 'frame'),
+        box([1.7, 16.2, 2.15], [46.3, 16.45, 2.3], 'fittings')
+    ]
+    def bayLefts = [1.7, 16.6, 32.6]
+    def bayRights = [15.4, 31.4, 46.3]
+    def drawers = (0..<3).collectMany { index ->
+        def x = bayLefts[index]
+        def edge = bayRights[index]
+        def mid = (x + edge) / 2
+        [
+            box([x + 0.25, 2.1, 2.6], [edge - 0.25, 5.55, 14.3], 'frame'),
+            box([x + 0.45, 2.35, 2.2], [edge - 0.45, 5.3, 2.6], 'frame'),
+            box([x + 0.85, 2.65, 2.1], [edge - 0.85, 5, 2.2], 'lining'),
+            box([mid - 1.55, 3.63, 1.5], [mid + 1.55, 4.12, 2.1], 'fittings')
+        ]
+    }
+    def doors = (0..<3).collectMany { index ->
+        def x = bayLefts[index] + 0.25
+        def edge = bayRights[index] - 0.25
+        [
+            box([x, 17.4, 2.5], [x + 0.58, 29.8, 3.15], 'frame'),
+            box([edge - 0.58, 17.4, 2.5], [edge, 29.8, 3.15], 'frame'),
+            box([x + 0.58, 17.4, 2.5], [edge - 0.58, 18, 3.15], 'frame'),
+            box([x + 0.58, 29.2, 2.5], [edge - 0.58, 29.8, 3.15], 'frame'),
+            [from: [x + 0.58, 18, 2.95], to: [edge - 0.58, 29.2, 3.0],
+                faces: [north: [texture: '#glass', uv: [0, 0, 16, 16]], south: [texture: '#glass', uv: [0, 0, 16, 16]]]],
+            box([edge - 1.05, 22.5, 1.85], [edge - 0.53, 25.1, 2.5], 'fittings')
+        ]
+    }
+    def slice = { List elements, int x, int y ->
+        elements.findResults { element ->
+            def left = [element.from[0], x].max()
+            def bottom = [element.from[1], y].max()
+            def right = [element.to[0], x + 16].min()
+            def top = [element.to[1], y + 16].min()
+            if (left >= right || bottom >= top) {
+                return null
+            }
+            def faces = element.faces.findAll { face, texture ->
+                (face != 'west' || left == element.from[0]) && (face != 'east' || right == element.to[0]) &&
+                    (face != 'down' || bottom == element.from[1]) && (face != 'up' || top == element.to[1])
+            }
+            def from = [left - x, bottom - y, element.from[2]]
+            def to = [right - x, top - y, element.to[2]]
+            def uv = [
+                down: [from[0], 16 - to[2], to[0], 16 - from[2]],
+                up: [from[0], from[2], to[0], to[2]],
+                north: [16 - to[0], 16 - to[1], 16 - from[0], 16 - from[1]],
+                south: [from[0], 16 - to[1], to[0], 16 - from[1]],
+                west: [from[2], 16 - to[1], to[2], 16 - from[1]],
+                east: [16 - to[2], 16 - to[1], 16 - from[2], 16 - from[1]]
+            ]
+            element + [from: from, to: to, faces: faces.collectEntries { face, texture ->
+                [(face): texture.uv == null ? texture + [uv: uv[face]] : texture]
+            }]
+        }
+    }
     def variants = [:]
     def styles = design.styles.withIndex().collect { style, index ->
         boolean glazed = style == 'glass_case'
@@ -55,10 +160,19 @@ ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure
             halves = [lower: lower + [panel(4, 15.2)],
                 upper: upper + [panel(1.25, 14.25), box([7.4, 4.9, 1.7], [8.6, 6.6, 2.56], 'fittings')]]
         }
-        def itemBoxes = halves.lower.collect { part ->
-            part + [from: [part.from[0], part.from[1] - 8, part.from[2]], to: [part.to[0], part.to[1] - 8, part.to[2]]]
-        } + halves.upper.collect { part ->
-            part + [from: [part.from[0], part.from[1] + 8, part.from[2]], to: [part.to[0], part.to[1] + 8, part.to[2]]]
+        def wide = wideShell + drawers + ornaments + (glazed ? doors : [])
+        def columns = [0: halves]
+        def itemBoxes = []
+        [2, 1, 3].eachWithIndex { column, x ->
+            columns[column] = [lower: slice(wide, x * 16, 0), upper: slice(wide, x * 16, 16)]
+            columns[column].each { half, parts ->
+                def dx = (x - 1) * 16
+                def dy = half == 'lower' ? -8 : 8
+                itemBoxes.addAll(parts.collect { part ->
+                    part + [from: [part.from[0] + dx, part.from[1] + dy, part.from[2]],
+                        to: [part.to[0] + dx, part.to[1] + dy, part.to[2]]]
+                })
+            }
         }
         def colors = palettes.collect { palette ->
             def modelTextures = textures + [particle: '#frame']
@@ -66,18 +180,21 @@ ext.generateDecorationCabinet = { Map design, List palettes, Map images, Closure
                 modelTextures.frame = images[[id, palette.id, 'frame']]
             }
             def root = "block/furniture/${id}/${style}/${palette.id}"
-            halves.each { half, parts ->
-                writeJson("models/${root}_${half}", [textures: modelTextures, elements: parts])
-                directions.eachWithIndex { facing, rotation ->
-                    variants["facing=${facing},half=${half},style=${index},color=${palette.id}".toString()] =
-                        [model: "nina_mc_mod:${root}_${half}", y: rotation * 90]
+            columns.each { column, partsByHalf ->
+                partsByHalf.each { half, parts ->
+                    def model = "${root}_${column}_${half}"
+                    writeJson("models/${model}", [textures: modelTextures, elements: parts])
+                    directions.eachWithIndex { facing, rotation ->
+                        variants["facing=${facing},half=${half},column=${column},style=${index},color=${palette.id}".toString()] =
+                            [model: "nina_mc_mod:${model}", y: rotation * 90]
+                    }
                 }
             }
             def icon = "item/furniture/${id}/${style}/${palette.id}"
             writeJson("models/${icon}", [parent: 'minecraft:block/block', textures: modelTextures, elements: itemBoxes,
                 display: [
-                    gui: [rotation: [19, 207, 0], scale: [0.48, 0.48, 0.48]],
-                    ground: [translation: [0, 2, 0], scale: [0.22, 0.22, 0.22]]
+                    gui: [rotation: [19, 207, 0], scale: [0.36, 0.36, 0.36]],
+                    ground: [translation: [0, 2, 0], scale: [0.20, 0.20, 0.20]]
                 ]])
             [when: palette.id, model: [type: 'minecraft:model', model: "nina_mc_mod:${icon}"]]
         }

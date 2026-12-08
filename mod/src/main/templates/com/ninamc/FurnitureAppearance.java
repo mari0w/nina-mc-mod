@@ -190,6 +190,11 @@ final class FurnitureAppearance {
             if (!door.canEdit(level, pos, level.getBlockState(pos), player)) {
                 return;
             }
+        } else if (kind == Kind.DECORATION_CABINET) {
+            pos = DecorationCabinet.root(hit, state);
+            if (!DecorationCabinet.canUse(level, pos, player)) {
+                return;
+            }
         } else if (state.getBlock() instanceof KitchenAppliance appliance) {
             pos = KitchenAppliance.root(hit, state);
             if (!level.isLoaded(pos) || !appliance.complete(level, pos, level.getBlockState(pos))) {
@@ -206,6 +211,7 @@ final class FurnitureAppearance {
             pos = hit.below();
         }
         var anchor = table != null || sofa != null || kind == Kind.TELEVISION || kind == Kind.CHRISTMAS_TREE
+            || kind == Kind.DECORATION_CABINET
             || state.getBlock() instanceof KitchenAppliance
             || state.getBlock() instanceof Fan.FloorFan || state.getBlock() instanceof SlidingDoor
             ? hit : pos;
@@ -411,6 +417,12 @@ final class FurnitureAppearance {
             }
             return;
         }
+        if (kind == Kind.DECORATION_CABINET) {
+            if (DecorationCabinet.changeAppearance(level, pos, player, request.style, palette)) {
+                rememberApplied(player, kind, pos, request.style, palette);
+            }
+            return;
+        }
         applyToFurniture(player, editing, state, request, palette);
         rememberApplied(player, kind, pos, request.style, palette);
     }
@@ -562,7 +574,7 @@ final class FurnitureAppearance {
         SLIDING_DOOR("sliding_door", () -> SlidingDoor.BLOCK, List.of(${slidingDoorStyles}), false),
         WALL_CLOSET("wall_closet", () -> WallCloset.BLOCK, List.of(${wallClosetStyles}), true),
         ${festiveKinds},
-        DECORATION_CABINET("decoration_cabinet", () -> DecorationCabinet.BLOCK, List.of(${decorationCabinetStyles}), true);
+        DECORATION_CABINET("decoration_cabinet", () -> DecorationCabinet.BLOCK, List.of(${decorationCabinetStyles}), false);
 
         final String id;
         private final Supplier<Block> block;
