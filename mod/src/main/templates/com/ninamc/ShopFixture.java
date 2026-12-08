@@ -82,6 +82,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
                 case SIGN -> new ShopSign(properties, design);
                 case DISPLAY -> new ShopDisplay(properties, design);
                 case ASSEMBLY -> HospitalAssembly.create(properties, design);
+                case XRAY -> new XrayViewer(properties, design);
                 default -> new ShopFixture(properties, design);
             };
             Registry.register(BuiltInRegistries.BLOCK, key, block);
@@ -256,7 +257,7 @@ class ShopFixture extends HorizontalDirectionalBlock {
 
     enum Mount { FLOOR, WALL, CEILING, SURFACE, FLOOR_OR_WALL, FREE }
 
-    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, ASSEMBLY }
+    enum Behavior { PLAIN, SIGN, DISPLAY, BELL, CALL_BELL, LAMP, WATER, ASSEMBLY, XRAY }
 
     record Design(String id, Mount mount, SoundType sound, boolean solid, boolean fullCube, boolean surface,
                   Behavior behavior, List<Variant> variants) {

@@ -1,0 +1,28 @@
+{
+  "en_us": {
+    "item.nina_mc_mod.ct_film": "Skeleton Photograph",
+    "item.nina_mc_mod.ct_film.adult": "Skeleton Photograph (%s)",
+    "item.nina_mc_mod.ct_film.baby": "Baby Skeleton Photograph (%s)",
+    "nina_mc_mod.ct.pose.rest": "Resting",
+    "nina_mc_mod.ct.pose.wave": "Waving",
+    "nina_mc_mod.ct.pose.raise": "Hands Up",
+    "nina_mc_mod.ct.pose_selected": "Photo pose: %s",
+    "nina_mc_mod.ct.lying": "Right-click the scanner to change pose. Another player can scan at the console.",
+    "nina_mc_mod.ct.scanning": "Taking a skeleton photograph…",
+    "nina_mc_mod.ct.photo_ready": "Your skeleton photograph is ready.",
+    "nina_mc_mod.ct.blocked": "Something stopped the scanner bed."
+  },
+  "zh_cn": {
+    "item.nina_mc_mod.ct_film": "骨架照片",
+    "item.nina_mc_mod.ct_film.adult": "成人骨架照片（%s）",
+    "item.nina_mc_mod.ct_film.baby": "宝宝骨架照片（%s）",
+    "nina_mc_mod.ct.pose.rest": "平躺",
+    "nina_mc_mod.ct.pose.wave": "挥手",
+    "nina_mc_mod.ct.pose.raise": "双手举高",
+    "nina_mc_mod.ct.pose_selected": "拍片姿势：%s",
+    "nina_mc_mod.ct.lying": "右键 CT 切换姿势，另一位玩家可在控制台拍片。",
+    "nina_mc_mod.ct.scanning": "正在拍摄骨架照片…",
+    "nina_mc_mod.ct.photo_ready": "你的骨架照片拍好了。",
+    "nina_mc_mod.ct.blocked": "检查床遇到障碍，拍片已停止。"
+  }
+}

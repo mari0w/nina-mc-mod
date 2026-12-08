@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -12,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -27,6 +29,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -52,6 +55,26 @@ class HospitalAssembly extends ShopFixture {
                 scanner.toggle(world, scanner.root(pos, state), player);
                 return;
             }
+        }
+    }
+
+    static boolean isScannerRoot(ServerLevel world, BlockPos root) {
+        var state = world.getBlockState(root);
+        return state.getBlock() instanceof Scanner scanner && state.getValue(scanner.partProperty()) == 0;
+    }
+
+    static void alignPatient(ServerLevel world, BlockPos root, CtSeat seat) {
+        var state = world.getBlockState(root);
+        if (state.getBlock() instanceof Scanner scanner) {
+            seat.moveWithBed(state.getValue(FACING), scanner.travel(state) / (double) Scanner.STEPS);
+        }
+    }
+
+    static void returnAfterAbandonedScan(ServerLevel world, BlockPos root) {
+        var state = world.getBlockState(root);
+        if (state.getBlock() instanceof Scanner scanner && ((HospitalAssembly) scanner).complete(world, root, state)) {
+            ((HospitalAssembly) scanner).writeAssembly(world, root, state.setValue(BlockStateProperties.LIT, false));
+            world.scheduleTick(root, scanner, 2);
         }
     }
 
@@ -170,12 +193,13 @@ class HospitalAssembly extends ShopFixture {
         }
     }
 
-    private boolean clearFor(ServerLevel world, BlockPos root, BlockState next) {
+    private boolean clearFor(ServerLevel world, BlockPos root, BlockState next, Entity patient) {
         for (int i = 0; i < parts.size(); i++) {
             var pos = root.offset(offset(parts.get(i), next.getValue(FACING)));
             var state = next.setValue(partProperty(), i);
-            if (getShape(state, world, pos, CollisionContext.empty()) != getShape(world.getBlockState(pos), world, pos,
-                    CollisionContext.empty()) && !world.isUnobstructed(state, pos, CollisionContext.empty())) {
+            var shape = getShape(state, world, pos, CollisionContext.empty());
+            if (shape != getShape(world.getBlockState(pos), world, pos, CollisionContext.empty())
+                && !world.isUnobstructed(patient, shape.move(pos.getX(), pos.getY(), pos.getZ()))) {
                 return false;
             }
         }
@@ -253,25 +277,58 @@ class HospitalAssembly extends ShopFixture {
                 return InteractionResult.PASS;
             }
             if (level instanceof ServerLevel world && player instanceof ServerPlayer viewer) {
-                toggle(world, root(pos, state), viewer);
+                var root = root(pos, state);
+                var base = world.getBlockState(root);
+                if (!base.is(this)) {
+                    return InteractionResult.SUCCESS;
+                }
+                var seat = CtSeat.at(world, root);
+                if (seat != null && seat.patient() == viewer) {
+                    if (travel(base) == 0) {
+                        seat.nextGesture(viewer);
+                    }
+                } else if (seat == null && travel(base) == 0 && !base.getValue(BlockStateProperties.LIT)
+                    && hitsMattress(root, base.getValue(FACING), hit.getLocation()) && canEdit(world, root, base, viewer)) {
+                    CtSeat.mount(world, root, base.getValue(FACING), viewer);
+                } else {
+                    toggle(world, root, viewer);
+                }
             }
             return InteractionResult.SUCCESS;
         }
 
+        private static boolean hitsMattress(BlockPos root, Direction facing, Vec3 hit) {
+            var relative = hit.subtract(Vec3.atBottomCenterOf(root));
+            var axis = new Vec3(facing.getStepX(), 0, facing.getStepZ());
+            double depth = 0.5 - relative.dot(axis);
+            return relative.y >= 0.47 && relative.y <= 0.70 && depth >= 0 && depth < 2
+                && Math.abs(relative.x * axis.z - relative.z * axis.x) <= 0.45;
+        }
+
         private void toggle(ServerLevel world, BlockPos root, ServerPlayer viewer) {
             var base = world.getBlockState(root);
-            if (canEdit(world, root, base, viewer)) {
-                super.writeAssembly(world, root, base.cycle(BlockStateProperties.LIT));
-                world.playSound(null, root, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.38F, 0.82F);
-                world.scheduleTick(root, this, 2);
+            if (!canEdit(world, root, base, viewer)) {
+                return;
             }
+            var seat = CtSeat.at(world, root);
+            if (seat != null && (seat.patient() == viewer || seat.scanning())) {
+                return;
+            }
+            boolean inward = !base.getValue(BlockStateProperties.LIT);
+            if (seat != null && inward && travel(base) == 0) {
+                seat.startScan();
+                viewer.sendOverlayMessage(Component.translatable("nina_mc_mod.ct.scanning"));
+            }
+            super.writeAssembly(world, root, base.setValue(BlockStateProperties.LIT, inward));
+            world.playSound(null, root, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.38F, 0.82F);
+            world.scheduleTick(root, this, 2);
         }
 
         @Override
         protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
             int travel = travel(state);
             int target = state.getValue(BlockStateProperties.LIT) ? STEPS : 0;
-            if (travel == target) {
+            if (travel == target && target == 0) {
                 return;
             }
             if (!super.partsLoaded(world, pos, state)) {
@@ -281,17 +338,39 @@ class HospitalAssembly extends ShopFixture {
             if (!super.complete(world, pos, state)) {
                 return;
             }
+            var seat = CtSeat.at(world, pos);
+            if (travel == target) {
+                if (seat != null && seat.finishScan()) {
+                    world.playSound(null, pos, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 0.55F, 1.7F);
+                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
+                    world.scheduleTick(pos, this, 35);
+                }
+                return;
+            }
             var next = state.setValue(TRAVEL, travel + Integer.signum(target - travel));
-            if (!super.clearFor(world, pos, next)) {
-                super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, travel != 0));
-                if (travel != 0 && travel != STEPS) {
-                    world.scheduleTick(pos, this, 8);
+            if (!super.clearFor(world, pos, next, seat == null ? null : seat.patient())) {
+                if (seat != null && seat.scanning()) {
+                    seat.cancelScan();
+                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, false));
+                    if (travel != 0) {
+                        world.scheduleTick(pos, this, 8);
+                    }
+                } else {
+                    super.writeAssembly(world, pos, state.setValue(BlockStateProperties.LIT, travel != 0));
+                    if (travel != 0 && travel != STEPS) {
+                        world.scheduleTick(pos, this, 8);
+                    }
                 }
                 return;
             }
             super.writeAssembly(world, pos, next);
+            if (seat != null) {
+                alignPatient(world, pos, seat);
+            }
             if (travel(next) != target) {
                 world.scheduleTick(pos, this, 2);
+            } else if (target == STEPS && seat != null && seat.scanning()) {
+                world.scheduleTick(pos, this, 12);
             }
         }
     }
