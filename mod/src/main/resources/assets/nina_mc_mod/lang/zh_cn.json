@@ -566,5 +566,17 @@
   "nina_mc_mod.nursery_bed.resting": "已躺下，按潜行键起身。",
   "nina_mc_mod.nursery_bed.rocking": "摇篮开始摇动。",
   "nina_mc_mod.nursery_bed.stopped": "摇篮正在停下。",
-  "nina_mc_mod.nursery_bed.blocked": "请在结实的地板上留出相邻两格。"
+  "nina_mc_mod.nursery_bed.blocked": "请在结实的地板上留出相邻两格。",
+  "nina_mc_mod.town.role.tea": "奶茶店收银员",
+  "nina_mc_mod.town.role.cafe": "咖啡店收银员",
+  "nina_mc_mod.town.role.toys": "玩具店店员",
+  "nina_mc_mod.town.role.reception": "医院接待员",
+  "nina_mc_mod.town.role.shopper": "逛街市民",
+  "nina_mc_mod.town.role.visitor": "医院访客",
+  "nina_mc_mod.town.role.nurse": "值班护士",
+  "nina_mc_mod.town.reception.directions": "请先到这里登记。候诊座位在入口两侧。叫到号后，跟着指示牌去诊室。",
+  "nina_mc_mod.town.tea": "本店奶茶",
+  "nina_mc_mod.town.enabled": "已启用街区生活：%s",
+  "nina_mc_mod.town.disabled": "街区生活已关闭。",
+  "nina_mc_mod.town.profile_error": "无法读取街区配置：%s"
 }

@@ -566,5 +566,17 @@
   "nina_mc_mod.nursery_bed.resting": "Resting. Press Sneak to get up.",
   "nina_mc_mod.nursery_bed.rocking": "Cradle rocking.",
   "nina_mc_mod.nursery_bed.stopped": "Cradle stopping.",
-  "nina_mc_mod.nursery_bed.blocked": "Clear two spaces on a solid floor."
+  "nina_mc_mod.nursery_bed.blocked": "Clear two spaces on a solid floor.",
+  "nina_mc_mod.town.role.tea": "Tea shop cashier",
+  "nina_mc_mod.town.role.cafe": "Café cashier",
+  "nina_mc_mod.town.role.toys": "Toy shop clerk",
+  "nina_mc_mod.town.role.reception": "Hospital reception",
+  "nina_mc_mod.town.role.shopper": "Shopper",
+  "nina_mc_mod.town.role.visitor": "Hospital visitor",
+  "nina_mc_mod.town.role.nurse": "Ward nurse",
+  "nina_mc_mod.town.reception.directions": "Report to this desk. The waiting seats are beside the entrance. Follow the signs when you are called.",
+  "nina_mc_mod.town.tea": "House milk tea",
+  "nina_mc_mod.town.enabled": "Town life enabled: %s",
+  "nina_mc_mod.town.disabled": "Town life is off.",
+  "nina_mc_mod.town.profile_error": "Could not load town profile: %s"
 }
