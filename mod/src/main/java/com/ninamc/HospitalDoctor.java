@@ -127,7 +127,7 @@ final class HospitalDoctor extends PathfinderMob {
         return true;
     }
 
-    private boolean canInteract(ServerPlayer player) {
+    boolean canInteract(ServerPlayer player) {
         return isAlive() && player.isAlive() && !player.isSpectator() && player.level() == level()
             && player.isWithinEntityInteractionRange(this, 0) && player.hasLineOfSight(this);
     }

@@ -100,7 +100,7 @@ def bedResources = tasks.register('generateBedResources') {
             def materials = bed.materials.collectEntries { key, spec ->
                 [(key): texture("${base}/${key}", Integer.parseInt(spec[0], 16), spec[1])]
             }
-            materials.particle = materials.wood
+            materials.particle = materials[bed.particle ?: 'wood']
             def partModels = pieces[style].indices.collect { index ->
                 def name = "${base}/piece_${index}"
                 writeJson("models/${name}", [textures: materials, elements: pieces[style][index].collect(elementModel)])

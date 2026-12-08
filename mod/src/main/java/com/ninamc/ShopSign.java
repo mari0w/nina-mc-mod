@@ -93,9 +93,15 @@ final class ShopSign extends ShopFixture implements EntityBlock {
             ((AttachmentTarget) viewer).setAttached(EDITING, new Editing(world, sign, token, content));
             boolean filtered = viewer.isTextFilteringEnabled();
             ServerPlayNetworking.send(viewer, new Open(token, content.first(filtered), content.second(filtered),
-                state.is(ShopFixture.block(CHALKBOARD)), content.open()));
+                state.is(ShopFixture.block(CHALKBOARD)), content.open(), hospitalDirection(state)));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    static boolean hospitalDirection(BlockState state) {
+        var wall = ShopFixture.block(WALL);
+        return state.is(wall) && FurnitureAppearance.Kind.SHOP_WALL_SIGN.styles
+            .get(wall.styleIndex(state.getValue(STYLE))).startsWith("hospital_direction_");
     }
 
     private static boolean canEdit(ServerPlayer player, ServerLevel world, BlockPos pos) {
@@ -228,11 +234,13 @@ final class ShopSign extends ShopFixture implements EntityBlock {
         }
     }
 
-    record Open(UUID token, String first, String second, boolean chalkboard, boolean open) implements CustomPacketPayload {
+    record Open(UUID token, String first, String second, boolean chalkboard, boolean open, boolean hospital)
+            implements CustomPacketPayload {
         static final Type<Open> TYPE = new Type<>(Platform.id("shop_sign_open"));
         static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC, Open::token, NETWORK_LINE, Open::first, NETWORK_LINE, Open::second,
-            ByteBufCodecs.BOOL, Open::chalkboard, ByteBufCodecs.BOOL, Open::open, Open::new);
+            ByteBufCodecs.BOOL, Open::chalkboard, ByteBufCodecs.BOOL, Open::open,
+            ByteBufCodecs.BOOL, Open::hospital, Open::new);
 
         @Override
         public Type<Open> type() {

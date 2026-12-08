@@ -47,7 +47,7 @@ final class ShopSignClient {
         private int top;
 
         EditScreen(ShopSign.Open session) {
-            super(text(session.chalkboard() ? "edit_board" : "edit_sign"));
+            super(text(session.hospital() ? "edit_hospital" : session.chalkboard() ? "edit_board" : "edit_sign"));
             this.session = session;
             first = session.first();
             second = session.second();
@@ -60,7 +60,7 @@ final class ShopSignClient {
             int left = (width - fieldWidth) / 2;
             top = (height - (session.chalkboard() ? 138 : 112)) / 2;
 
-            Component firstLabel = text(session.chalkboard() ? "menu_name" : "store_name");
+            Component firstLabel = text(session.hospital() ? "department" : session.chalkboard() ? "menu_name" : "store_name");
             var firstLine = new EditBox(font, left, top + 25, fieldWidth, 20, firstLabel);
             firstLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
             firstLine.setValue(first);
@@ -117,6 +117,7 @@ final class ShopSignClient {
         boolean nameless;
         boolean open;
         boolean lit;
+        boolean hospital;
     }
 
     private enum Face {
@@ -152,6 +153,7 @@ final class ShopSignClient {
             target.nameless = content.rawFirst().isEmpty() && content.rawSecond().isEmpty();
             target.open = content.open();
             target.lit = state.getLightEmission() > 0;
+            target.hospital = ShopSign.hospitalDirection(state);
         }
 
         @Override
@@ -168,7 +170,8 @@ final class ShopSignClient {
                 draw(pose, collector, text(state.open ? "open" : "closed"), 8, 4.78f, 4.55f, 180, 9.8f, 1.7f,
                     state.open ? 0xffafdca3 : 0xfff1ab95, packedLight);
             } else {
-                Component first = state.nameless ? text("default_title") : Component.literal(state.first);
+                Component first = state.nameless ? text(state.hospital ? "default_department" : "default_title")
+                    : Component.literal(state.first);
                 Component second = Component.literal(state.second);
                 boolean twoLines = !second.getString().isEmpty();
                 if (state.face == Face.PROJECTING) {
@@ -180,9 +183,11 @@ final class ShopSignClient {
                         draw(pose, collector, second, 8.9f, 6.8f, 7.3f, 90, 7.2f, 1.55f, SIGN_PAINT, packedLight);
                     }
                 } else {
-                    draw(pose, collector, first, 8, twoLines ? 9.6f : 8.4f, 12.13f, 180, 12.15f, 2.65f, SIGN_PAINT, packedLight);
+                    float center = state.hospital ? 6.3f : 8f;
+                    float maxWidth = state.hospital ? 10.5f : 12.15f;
+                    draw(pose, collector, first, center, twoLines ? 9.6f : 8.4f, 12.13f, 180, maxWidth, 2.65f, SIGN_PAINT, packedLight);
                     if (twoLines) {
-                        draw(pose, collector, second, 8, 6.72f, 12.13f, 180, 12.15f, 1.75f, SIGN_PAINT, packedLight);
+                        draw(pose, collector, second, center, 6.72f, 12.13f, 180, maxWidth, 1.75f, SIGN_PAINT, packedLight);
                     }
                 }
             }

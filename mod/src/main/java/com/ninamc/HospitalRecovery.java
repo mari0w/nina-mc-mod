@@ -3,6 +3,7 @@ package com.ninamc;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashMap;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -20,6 +21,7 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
@@ -41,6 +43,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class HospitalRecovery {
@@ -58,6 +61,7 @@ public final class HospitalRecovery {
         builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
     private static final Map<UUID, Admission> PENDING_ADMISSIONS = new HashMap<>();
     private static final Map<ServerPlayer, Vec3> LAST_IN_RANGE = new WeakHashMap<>();
+    private static final Map<ServerPlayer, Long> LAST_CALL = new WeakHashMap<>();
 
     private HospitalRecovery() {
     }
@@ -107,9 +111,49 @@ public final class HospitalRecovery {
         return isPatient(player) ? InteractionResult.FAIL : InteractionResult.PASS;
     }
 
-    public static boolean isResting(ServerPlayer player) {
+    public static boolean isClinicalRest(ServerPlayer player) {
+        if (!player.isSleeping()) {
+            return false;
+        }
         var patient = patient(player);
-        return patient != null && patient.resting() && player.isSleeping();
+        return (patient != null && patient.resting())
+            || player.getSleepingPos().filter(pos -> FurnitureBed.isExamTable(player.level().getBlockState(pos))).isPresent();
+    }
+
+    static boolean callForCare(ServerPlayer player) {
+        var level = player.level();
+        long now = time(level);
+        var previous = LAST_CALL.get(player);
+        if (previous != null && now - previous < 40) {
+            return false;
+        }
+        LAST_CALL.put(player, now);
+        var patient = patient(player);
+        if (patient == null) {
+            notice(player, "call_staff_only_when_injured");
+            return true;
+        }
+        if (patient.treatmentEndsAt() > 0) {
+            notice(player, "call_treatment_active");
+            return true;
+        }
+        if (!within(patient.bed(), level, player.position())) {
+            notice(player, "doctor_outside");
+            return true;
+        }
+        var room = new AABB(patient.bed().head()).inflate(Math.sqrt(LIMIT_SQUARED));
+        var doctor = level.getEntitiesOfClass(HospitalDoctor.class, room,
+                found -> found.isAlive() && within(patient.bed(), level, found.position())).stream()
+            .min(Comparator.comparingDouble(found -> found.distanceToSqr(player))).orElse(null);
+        if (doctor == null) {
+            notice(player, "call_no_doctor");
+        } else if (doctor.canInteract(player) && !patient.resting()) {
+            consult(player, doctor, false);
+        } else {
+            BlockPos location = doctor.blockPosition();
+            notice(player, "call_doctor_location", location.getX(), location.getY(), location.getZ());
+        }
+        return true;
     }
 
     static void consult(ServerPlayer player, HospitalDoctor doctor, boolean confirmed) {

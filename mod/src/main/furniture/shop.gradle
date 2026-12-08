@@ -68,7 +68,11 @@ ext.generateShopResources = { List palettes, File resourceRoot, Closure writeJso
             ]
             writeJson("models/${modelName}", model)
             if (switchable) {
-                def off = model + [elements: model.elements.collect { element ->
+                def off = model + [elements: model.elements.withIndex().findResults { element, boxIndex ->
+                    def box = variant.boxes[boxIndex]
+                    if (box.size() > 7 && box[7].litOnly) {
+                        return null
+                    }
                     if (!element.containsKey('light_emission')) {
                         return element
                     }

@@ -4,7 +4,8 @@ def profiles = [
     pinch_pleat: [cloth: 'ivory', hem: 'ivory_hem', rod: 'nickel', step: 2, depth: 0.35],
     blackout: [cloth: 'slate', hem: 'slate_hem', rod: 'graphite', step: 4, depth: 0.55],
     linen_tieback: [cloth: 'linen', hem: 'linen_hem', rod: 'brass', step: 2, depth: 0.45],
-    oak_valance: [cloth: 'sage', hem: 'sage_hem', rod: 'oak', step: 2, depth: 0.3]
+    oak_valance: [cloth: 'sage', hem: 'sage_hem', rod: 'oak', step: 2, depth: 0.3],
+    hospital_privacy: [cloth: 'sage', hem: 'sage_hem', rod: 'nickel', step: 2, depth: 0.42]
 ]
 
 ext.curtainModel = { String style, String column, String row, boolean open ->
@@ -45,6 +46,9 @@ ext.curtainModel = { String style, String column, String row, boolean open ->
                 box(15.05, 5.95, 12.65, 15.6, 7.3, 14.2, 'rod')
                 box(14.3, 6.05, 13.85, 15.1, 7.15, 16, 'rod')
             }
+            if (style == 'hospital_privacy') {
+                box(railStart, 6.9, 12.72, railEnd, 7.35, 14.03, 'rod')
+            }
         }
     }
 
@@ -70,7 +74,7 @@ ext.curtainModel = { String style, String column, String row, boolean open ->
                 'cloth', verticalSeams)
             box(from + foldWidth * 0.55, lower, depth + 0.22, from + foldWidth * 0.72, yMax, 13.19,
                 'hem', verticalSeams)
-            if (top && style != 'oak_valance' && (i % 2 == 0 || open && i == folds - 1)) {
+            if (top && style != 'oak_valance' && (style == 'hospital_privacy' || i % 2 == 0 || open && i == folds - 1)) {
                 box(from + foldWidth * 0.28, 5.72, 12.88, from + foldWidth * 0.65, 6.62, 13.64, 'rod')
             }
         }

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(SleepStatus.class)
 abstract class HospitalSleepStatusMixin {
     @ModifyVariable(method = {"update", "areEnoughDeepSleeping"}, at = @At("HEAD"), argsOnly = true)
-    private List<ServerPlayer> nina$excludePatients(List<ServerPlayer> players) {
-        return players.stream().filter(player -> !HospitalRecovery.isResting(player)).toList();
+    private List<ServerPlayer> nina$excludeClinicalRest(List<ServerPlayer> players) {
+        return players.stream().filter(player -> !HospitalRecovery.isClinicalRest(player)).toList();
     }
 }
