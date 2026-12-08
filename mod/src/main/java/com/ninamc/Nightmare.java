@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,7 +37,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Unit;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -53,7 +51,7 @@ import net.minecraft.world.phys.Vec3;
 
 final class Nightmare {
     static final ResourceKey<Level> LEVEL = ResourceKey.create(Registries.DIMENSION, Platform.id("nightmare"));
-    static final int REWARD = 1200;
+    static final int REWARD = 16;
     private static final int MUSIC_TICKS = 640;
     private static final int ENTRY_TICKS = 24;
     private static final int COUNTDOWN_TICKS = 60;
@@ -202,10 +200,8 @@ final class Nightmare {
     private static void enter(ServerPlayer player, CompoundTag inventory, ServerLevel arena, Vec3 position) {
         ((NightmarePlayer) player).nina$setDreamEscrow(inventory);
         player.getInventory().clearContent();
-        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
-        sword.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
         player.getInventory().setSelectedSlot(0);
-        player.getInventory().setItem(0, sword);
+        player.getInventory().setItem(0, new ItemStack(Items.IRON_SWORD));
         player.setGameMode(GameType.ADVENTURE);
         player.removeAllEffects();
         player.setAbsorptionAmount(0);
@@ -346,9 +342,9 @@ final class Nightmare {
                 }
                 int style = index % 3;
                 switch (style) {
-                    case 0 -> guard.prepare(style, 20, 0.25, 3.5);
-                    case 1 -> guard.prepare(style, 24, 0.21, 4.0);
-                    case 2 -> guard.prepare(style, 18, 0.29, 3.0);
+                    case 0 -> guard.prepare(style, 32, 0.25, 4.5);
+                    case 1 -> guard.prepare(style, 36, 0.21, 5.0);
+                    case 2 -> guard.prepare(style, 28, 0.29, 4.0);
                 }
                 Vec3 pos = spawnPosition(index);
                 guard.snapTo(pos.x, pos.y, -pos.z + 1, 0, 0);
