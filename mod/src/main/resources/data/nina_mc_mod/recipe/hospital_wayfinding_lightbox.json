@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "RGR",
+    " Q "
+  ],
+  "key": {
+    "N": "minecraft:iron_chain",
+    "R": "minecraft:redstone",
+    "G": "minecraft:cyan_stained_glass",
+    "Q": "minecraft:smooth_quartz"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_wayfinding_lightbox",
+    "count": 1
+  }
+}

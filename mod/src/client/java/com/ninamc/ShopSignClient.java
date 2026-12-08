@@ -125,7 +125,7 @@ final class ShopSignClient {
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD
+        WALL, PROJECTING, CHALKBOARD, HANGING
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -151,6 +151,7 @@ final class ShopSignClient {
             boolean filterText = Minecraft.getInstance().isTextFilteringEnabled();
             target.facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             target.face = state.is(ShopFixture.block(ShopSign.CHALKBOARD)) ? Face.CHALKBOARD
+                : state.is(ShopFixture.block(ShopSign.HANGING)) ? Face.HANGING
                 : state.is(ShopFixture.block(ShopSign.PROJECTING)) ? Face.PROJECTING : Face.WALL;
             target.first = content.first(filterText);
             target.second = content.second(filterText);
@@ -188,7 +189,17 @@ final class ShopSignClient {
                     : Component.literal(state.first);
                 Component second = Component.literal(state.second);
                 boolean twoLines = !second.getString().isEmpty();
-                if (state.face == Face.PROJECTING) {
+                if (state.face == Face.HANGING) {
+                    float y = twoLines ? 10.15f : 8.75f;
+                    draw(pose, collector, first, 8, y, 4.78f, 180, 12.8f, 2.3f, SIGN_PAINT, packedLight);
+                    draw(pose, collector, state.nameless ? first : reverseArrows(state.first), 8, y, 11.22f, 0,
+                        12.8f, 2.3f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, 8, 7.3f, 4.78f, 180, 12.8f, 1.7f, SIGN_PAINT, packedLight);
+                        draw(pose, collector, reverseArrows(state.second), 8, 7.3f, 11.22f, 0,
+                            12.8f, 1.7f, SIGN_PAINT, packedLight);
+                    }
+                } else if (state.face == Face.PROJECTING) {
                     float y = twoLines ? 9.55f : 8.45f;
                     draw(pose, collector, first, 7.1f, y, 7.3f, -90, 7.3f, 1.92f, SIGN_PAINT, packedLight);
                     draw(pose, collector, first, 8.9f, y, 7.3f, 90, 7.3f, 1.92f, SIGN_PAINT, packedLight);
@@ -207,6 +218,18 @@ final class ShopSignClient {
                 }
             }
             pose.popPose();
+        }
+
+        private static Component reverseArrows(String line) {
+            var mirrored = new StringBuilder(line.length());
+            for (int index = 0; index < line.length(); index++) {
+                mirrored.append(switch (line.charAt(index)) {
+                    case '←' -> '→';
+                    case '→' -> '←';
+                    default -> line.charAt(index);
+                });
+            }
+            return Component.literal(mirrored.toString());
         }
 
         private void draw(PoseStack pose, SubmitNodeCollector collector, Component line, float x, float y, float z,

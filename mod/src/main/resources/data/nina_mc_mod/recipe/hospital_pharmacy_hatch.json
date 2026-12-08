@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "G G",
+    "QQQ"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:light_blue_stained_glass_pane",
+    "Q": "minecraft:smooth_quartz"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_pharmacy_hatch",
+    "count": 2
+  }
+}

@@ -45,6 +45,7 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static final String WALL = "shop_wall_sign";
     static final String PROJECTING = "shop_projecting_sign";
     static final String CHALKBOARD = "shop_chalkboard";
+    static final String HANGING = "hospital_wayfinding_lightbox";
     static final String UI = "nina_mc_mod.shop_sign.";
     static final int MAX_LINE_LENGTH = 36;
     private static final AttachmentType<Editing> EDITING = AttachmentRegistry.create(Platform.id("shop_sign_editing"));
@@ -62,7 +63,7 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static void register() {
         TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Platform.id("shop_sign"),
             FabricBlockEntityTypeBuilder.create(Text::new, ShopFixture.block(WALL),
-                ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD)).build());
+                ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD), ShopFixture.block(HANGING)).build());
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) -> apply(context.player(), request));
@@ -102,6 +103,8 @@ final class ShopSign extends ShopFixture implements EntityBlock {
         final FurnitureAppearance.Kind kind;
         if (state.is(ShopFixture.block(WALL))) {
             kind = FurnitureAppearance.Kind.SHOP_WALL_SIGN;
+        } else if (state.is(ShopFixture.block(HANGING))) {
+            return "hospital_hanging";
         } else if (state.is(ShopFixture.block(CHALKBOARD))) {
             kind = FurnitureAppearance.Kind.SHOP_CHALKBOARD;
         } else {

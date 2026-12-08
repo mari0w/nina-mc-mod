@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QEQ",
+    "ICI",
+    "QGQ"
+  ],
+  "key": {
+    "Q": "minecraft:smooth_quartz",
+    "E": "minecraft:ender_pearl",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:compass",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "nina_mc_mod:hospital_elevator",
+    "count": 2
+  }
+}

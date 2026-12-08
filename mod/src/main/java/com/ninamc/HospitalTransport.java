@@ -78,7 +78,8 @@ public final class HospitalTransport extends Entity {
         WHEELCHAIR("hospital_wheelchair", 0.44, 0.46, 1.12),
         STRETCHER("hospital_stretcher", 0.43, 0.96, 1.59),
         CART("hospital_medical_cart", 0.45, 0.44, 1.07),
-        OVERBED_TABLE("hospital_overbed_table", 0.45, 0.38, 1.05);
+        OVERBED_TABLE("hospital_overbed_table", 0.45, 0.38, 1.05),
+        WALKER("hospital_walker", 0.44, 0.39, 0.98);
 
         final String id;
         final double halfWidth;
@@ -103,6 +104,7 @@ public final class HospitalTransport extends Entity {
                 case STRETCHER -> FurnitureAppearance.Kind.HOSPITAL_STRETCHER;
                 case CART -> FurnitureAppearance.Kind.HOSPITAL_MEDICAL_CART;
                 case OVERBED_TABLE -> FurnitureAppearance.Kind.HOSPITAL_OVERBED_TABLE;
+                case WALKER -> FurnitureAppearance.Kind.HOSPITAL_WALKER;
             };
         }
     }
@@ -135,7 +137,8 @@ public final class HospitalTransport extends Entity {
 
     static boolean supports(FurnitureAppearance.Kind kind) {
         return kind == FurnitureAppearance.Kind.HOSPITAL_WHEELCHAIR || kind == FurnitureAppearance.Kind.HOSPITAL_STRETCHER
-            || kind == FurnitureAppearance.Kind.HOSPITAL_MEDICAL_CART || kind == FurnitureAppearance.Kind.HOSPITAL_OVERBED_TABLE;
+            || kind == FurnitureAppearance.Kind.HOSPITAL_MEDICAL_CART || kind == FurnitureAppearance.Kind.HOSPITAL_OVERBED_TABLE
+            || kind == FurnitureAppearance.Kind.HOSPITAL_WALKER;
     }
 
     static ItemStack appearanceStack(FurnitureAppearance.Kind kind, int style, FurnitureAppearance.Palette palette) {
@@ -232,6 +235,19 @@ public final class HospitalTransport extends Entity {
             && !BabyStroller.isHoldingHandle(player) && player.distanceToSqr(this) <= MAX_PUSH_DISTANCE_SQUARED;
     }
 
+    static HospitalTransport pushedBy(ServerPlayer player) {
+        var transport = ((AttachmentTarget) player).getAttached(PUSHING);
+        return transport != null && transport.pusher == player && transport.canPush(player) ? transport : null;
+    }
+
+    static boolean isPlacementItem(ItemStack stack) {
+        return stack.getItem() instanceof TransportItem;
+    }
+
+    AABB elevatorFootprint() {
+        return footprint(position(), getYRot());
+    }
+
     private void release() {
         if (pusher != null) {
             var target = (AttachmentTarget) pusher;
@@ -306,12 +322,15 @@ public final class HospitalTransport extends Entity {
     }
 
     private boolean passengerFits(ServerPlayer player, Vec3 position) {
+        return level().noBlockCollision(player, passengerFootprint(player, position));
+    }
+
+    AABB passengerFootprint(ServerPlayer player, Vec3 position) {
         if (isStretcher()) {
             var bounds = footprint(position, getYRot()).inflate(0.01, 0, 0.01);
-            return level().noBlockCollision(player,
-                new AABB(bounds.minX, position.y + 0.52, bounds.minZ, bounds.maxX, position.y + 0.98, bounds.maxZ));
+            return new AABB(bounds.minX, position.y + 0.52, bounds.minZ, bounds.maxX, position.y + 0.98, bounds.maxZ);
         }
-        return level().noBlockCollision(player, player.getDimensions(Pose.STANDING).makeBoundingBox(position.add(0, WHEELCHAIR_SEAT_HEIGHT, 0)));
+        return player.getDimensions(Pose.STANDING).makeBoundingBox(position.add(0, WHEELCHAIR_SEAT_HEIGHT, 0));
     }
 
     @Override
