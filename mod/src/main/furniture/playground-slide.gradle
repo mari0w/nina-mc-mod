@@ -19,10 +19,11 @@ ext.generatePlaygroundSlide = { options, writeJson, selection ->
         component
     }
     def styles = options.furniture.playground_slide.styles.withIndex().collect { style, index ->
-        boolean garden = index == 1
-        def colors = garden ? ['B4DED0', 'E5AC56'] : ['E99681', 'F4CA83']
+        boolean garden = index != 0
+        boolean park = style == 'bay_park'
+        def colors = park ? ['D6B371', '819477'] : garden ? ['B4DED0', 'E5AC56'] : ['E99681', 'F4CA83']
         def textures = [white: 'minecraft:block/white_concrete', graphite: 'minecraft:block/gray_concrete',
-            wood: 'nina_mc_mod:block/wardrobe_oak', particle: '#white']
+            wood: park ? 'nina_mc_mod:block/danny_park/wood' : 'nina_mc_mod:block/wardrobe_oak', particle: '#white']
         def support = garden ? 'wood' : 'white'
         def parts = [
             box([0.4, deck - 0.9, startZ], [15.6, deck, 26.6], 'white', 0),
@@ -41,6 +42,11 @@ ext.generatePlaygroundSlide = { options, writeJson, selection ->
         }
         for (int y = 3; y < 24; y += 4) {
             parts.add(box([1.5, y, 25.1], [14.5, y + 0.92, 27.1], garden ? 'wood' : 'graphite'))
+        }
+        if (park) {
+            parts.add(box([0.15, 30.7, 15.6], [15.85, 32.5, 27.4], 'white', 1))
+            parts.add(box([0.1, 27.4, 15.6], [1.3, 30.7, 26.2], 'white', 1))
+            parts.add(box([14.7, 27.4, 15.6], [15.9, 30.7, 26.2], 'white', 1))
         }
         def path = "item/playground_slide/${style}"
         writeJson("models/${path}", [textures: textures, elements: parts, display: [
