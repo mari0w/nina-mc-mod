@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.34'
+version = '0.10.35'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
