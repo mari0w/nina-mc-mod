@@ -371,7 +371,7 @@
       }
     ],
     "behavior": "seat",
-    "seat": [0.512, 0.21]
+    "seat": [0.52, 0.21]
   },
   {
     "id": "bay_park_flowers",
