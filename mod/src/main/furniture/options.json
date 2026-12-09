@@ -355,6 +355,22 @@
       "styles": ["clay", "patina", "gable_clay", "gable_patina", "clay_half", "patina_half", "gable_clay_half", "gable_patina_half"],
       "tintMaterials": ["tile"]
     },
+    "bay_park_pergola_vine": {
+      "styles": ["climbing", "canopy", "trailing"],
+      "tintMaterials": ["vine"]
+    },
+    "bay_park_terrace_planter": {
+      "styles": ["straight", "corner", "low"],
+      "tintMaterials": ["ivory"]
+    },
+    "bay_park_picnic": {
+      "styles": ["left", "right", "side"],
+      "tintMaterials": ["wood"]
+    },
+    "bay_park_companion_seat": {
+      "styles": ["companion", "picnic"],
+      "tintMaterials": ["wood", "linen"]
+    },
     "bay_park_paving": {
       "styles": ["ivory", "clay", "rubber", "bank", "wood"],
       "tintMaterials": ["ivory", "clay", "rubber", "bank", "wood"]
@@ -368,7 +384,7 @@
       "tintMaterials": ["iron"]
     },
     "bay_park_timber": {
-      "styles": ["post", "pergola", "shelter", "edge", "rail", "pergola_column", "shelter_column"],
+      "styles": ["post", "pergola", "shelter", "edge", "rail", "pergola_column", "shelter_column", "basket_joist"],
       "tintMaterials": ["wood"]
     },
     "bay_park_seat": {
