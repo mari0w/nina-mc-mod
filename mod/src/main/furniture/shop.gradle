@@ -235,9 +235,9 @@ def generateAssembly = { design, List palettes, Closure writeJson, Closure selec
 def shopModel = { design, List boxes, Map textures, boolean lit = true ->
     removeCoplanarFaces([
         textures: [particle: "#${boxes.first()[6]}"] + design.textures + textures,
-        elements: boxes.findResults { box ->
+        elements: boxes.collectMany { box ->
             def (x, y, z, right, top, back, material, boxOptions) = box
-            if (!lit && boxOptions?.litOnly) return null
+            if (!lit && boxOptions?.litOnly) return []
             def uv = [down: [x, 16-back, right, 16-z], up: [x, z, right, back],
                 north: [16-right, 16-top, 16-x, 16-y], south: [x, 16-top, right, 16-y],
                 west: [z, 16-top, back, 16-y], east: [16-back, 16-top, 16-z, 16-y]]
@@ -255,7 +255,14 @@ def shopModel = { design, List boxes, Map textures, boolean lit = true ->
             if (boxOptions?.rotation) {
                 part.rotation = boxOptions.rotation
             }
-            part
+            def endFaceInset = boxOptions?.endFaceInset
+            if (endFaceInset == null) return [part]
+            // Move only the tile's end faces behind the flush plaster. Keep the
+            // roof surface at its original width so adjacent tiles still meet.
+            def ends = part.faces.subMap(['west', 'east'])
+            part.faces = part.faces.findAll { face, unused -> !ends.containsKey(face) }
+            [part, part + [from: [x + endFaceInset, y, z],
+                to: [right - endFaceInset, top, back], faces: ends]]
         }
     ])
 }
