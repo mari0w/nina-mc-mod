@@ -11,6 +11,38 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "xiaobuwan_track_edge": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12", "section_13"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_track_lane": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_track_inner": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_football_touchline": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_football_markings": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_basketball_line": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_basketball_arc": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12", "section_13"],
+      "tintMaterials": ["top", "side"]
+    },
+    "xiaobuwan_basketball_key": {
+      "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12", "section_13"],
+      "tintMaterials": ["top", "side"]
+    },
     "street_cozy_pendant": {
       "styles": ["linen", "opal", "triple"],
       "tintMaterials": ["fabric"]
