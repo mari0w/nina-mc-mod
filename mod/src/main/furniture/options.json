@@ -355,6 +355,30 @@
       "styles": ["clay", "patina", "gable_clay", "gable_patina", "clay_half", "patina_half", "gable_clay_half", "gable_patina_half"],
       "tintMaterials": ["tile"]
     },
+    "bay_park_paving": {
+      "styles": ["ivory", "clay", "rubber", "bank", "wood"],
+      "tintMaterials": ["ivory", "clay", "rubber", "bank", "wood"]
+    },
+    "bay_park_stonework": {
+      "styles": ["ledge", "column", "display", "display_center"],
+      "tintMaterials": ["ivory"]
+    },
+    "bay_park_lamp": {
+      "styles": ["base", "upright", "wreath", "lantern", "bollard"],
+      "tintMaterials": ["iron"]
+    },
+    "bay_park_timber": {
+      "styles": ["post", "pergola", "shelter", "edge", "rail", "pergola_column", "shelter_column"],
+      "tintMaterials": ["wood"]
+    },
+    "bay_park_seat": {
+      "styles": ["open", "back"],
+      "tintMaterials": ["wood"]
+    },
+    "bay_park_flowers": {
+      "styles": ["rose", "cream", "green"],
+      "tintMaterials": ["wood"]
+    },
     "street_shop_roof": {
       "styles": ["clay_lower", "clay_upper", "clay_gable_lower", "clay_gable_upper", "clay_ridge_lower", "clay_ridge_upper", "clay_gable_ridge_lower", "clay_gable_ridge_upper", "clay_eave", "patina_lower", "patina_upper", "patina_gable_lower", "patina_gable_upper", "patina_ridge_lower", "patina_ridge_upper", "patina_gable_ridge_lower", "patina_gable_ridge_upper", "patina_eave"],
       "tintMaterials": ["plaster", "timber"]
@@ -1075,10 +1099,10 @@
       "tintMaterials": ["top"]
     },
     "playground_slide": {
-      "styles": ["indoor", "garden"]
+      "styles": ["indoor", "garden", "bay_park"]
     },
     "garden_swing": {
-      "styles": ["timber", "slatted", "cushioned"],
+      "styles": ["timber", "slatted", "cushioned", "bay_park"],
       "cushionRgb": "8FA58E"
     },
     "baby_stroller": {

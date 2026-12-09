@@ -37,8 +37,11 @@ ext.generateSwingResources = { options, writeJson, selection ->
     design.styles.eachWithIndex { style, index ->
         boolean metal = style == 'slatted'
         boolean upholstered = style == 'cushioned'
+        boolean park = style == 'bay_park'
+        def materials = park ? textures + [timber: 'nina_mc_mod:block/danny_park/wood',
+            rope: 'nina_mc_mod:block/danny_park/iron', fittings: 'nina_mc_mod:block/danny_park/gold'] : textures
         def structure = metal ? 'steel' : 'timber'
-        double post = metal ? 0.65 : 1.0
+        double post = metal ? 0.65 : park ? 1.28 : 1.0
         def frame = [box([-6.8, 30.15, 6.85], [22.8, 32, 9.15], structure, 0)]
         for (double x : [-5.15, 21.15]) {
             if (metal) {
@@ -89,7 +92,7 @@ ext.generateSwingResources = { options, writeJson, selection ->
 
         [full: frame + ropes + seat, frame: frame, seat: seat, ropes: ropes].each { part, elements ->
             def path = "${asset}/${style}/${part}"
-            def model = [textures: textures, elements: elements]
+            def model = [textures: materials, elements: elements]
             if (part == 'full') {
                 model.display = display
             }
