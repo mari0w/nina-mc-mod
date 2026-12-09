@@ -1,0 +1,183 @@
+name: Publish Nina v0.10.35
+
+on:
+  push:
+    branches:
+      - 'codex/publish-nina-v0.10.35'
+
+concurrency:
+  group: publish-nina-v0.10.35
+
+jobs:
+  publish:
+    if: github.repository == 'mari0w/nina-mc-mod'
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: v0.10.35
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: cd5ee26457fa735941bcf0c7b14412b7bdb0c5f0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source
+        shell: bash
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$DEFAULT_BRANCH")"
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build and test
+        run: .\gradlew.bat --no-daemon build
+      - name: Package Windows installer
+        run: .\launcher\windows\package.ps1 -ExpectedVersion ($env:RELEASE_TAG.Substring(1))
+      - name: Verify Windows installation and double-click entry point
+        run: |
+          $installer = (Resolve-Path 'build/launcher/NinaSetup.exe').Path
+          $target = Join-Path $env:RUNNER_TEMP 'Nina Install Test'
+          $log = Join-Path $env:RUNNER_TEMP 'nina-install.log'
+          $setup = Start-Process $installer -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"", "/LOG=`"$log`""
+          ) -PassThru
+          if (-not $setup.WaitForExit(120000) -or $setup.ExitCode -ne 0) {
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
+            throw 'NinaSetup.exe did not install successfully.'
+          }
+          $standalone = (Get-FileHash 'build/launcher/Nina.jar').Hash
+          $bundled = (Get-FileHash (Join-Path $target 'app/Nina.jar')).Hash
+          if ($standalone -ne $bundled) { throw 'The installer JAR differs from the standalone JAR.' }
+          if (Test-Path (Join-Path $target 'runtime')) { throw 'The installer unexpectedly includes a Java runtime.' }
+          $expectedJavaHome = (Resolve-Path $env:JAVA_HOME).Path
+          $classes = New-Item -Path (Join-Path $env:RUNNER_TEMP 'nina-probe-classes') -ItemType Directory
+          $manifest = Join-Path $env:RUNNER_TEMP 'nina-probe.mf'
+          $agent = Join-Path $env:RUNNER_TEMP 'nina-probe.jar'
+          $result = Join-Path $env:RUNNER_TEMP 'nina-window.txt'
+          javac -d $classes.FullName 'launcher/windows/LaunchProbe.java'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not compile the window probe.' }
+          Set-Content $manifest 'Premain-Class: LaunchProbe' -Encoding ascii
+          jar --create --file $agent --manifest $manifest -C $classes.FullName .
+          if ($LASTEXITCODE -ne 0) { throw 'Could not package the window probe.' }
+          $env:JAVA_TOOL_OPTIONS = "-javaagent:`"$agent`""
+          $env:NINA_LAUNCH_PROBE_RESULT = $result
+          $nina = Start-Process (Join-Path $target 'Nina.exe') -Environment @{ JAVA_HOME = $null } -PassThru
+          $launchedPid = $null
+          try {
+            if (-not $nina.WaitForExit(10000) -or $nina.ExitCode -ne 0) {
+              throw 'Nina.exe failed to launch the Java installation on PATH.'
+            }
+            for ($attempt = 0; $attempt -lt 60; $attempt++) {
+              if (Test-Path $result) {
+                $opened = @(Get-Content $result)
+                if ($opened[0] -like 'Dialog:*' -or $opened[0] -like 'Frame:*') {
+                  throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                }
+                if ($opened.Count -eq 3 -and $opened[2] -match '^\d+$') {
+                  $launchedPid = [int] $opened[2]
+                  if ($opened[0] -ne 'Nina' -or $opened[1] -ne $expectedJavaHome) {
+                    throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                  }
+                  Write-Output 'Nina.exe opened the launcher using Java 25 found on the system PATH.'
+                  exit 0
+                }
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            throw 'Nina.exe did not report opening the launcher window.'
+          } finally {
+            if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
+            if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
+          }
+      - name: Verify the bundled campus gameplay
+        run: |
+          $launcher = [IO.Compression.ZipFile]::OpenRead((Resolve-Path 'build/launcher/Nina.jar').Path)
+          $nested = Join-Path $env:RUNNER_TEMP 'release-nina-mod.jar'
+          try {
+            $entry = $launcher.GetEntry('mods/Nina.jar')
+            if ($null -eq $entry) { throw 'The launcher is missing its bundled Nina mod.' }
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $nested, $true)
+          } finally { $launcher.Dispose() }
+          $files = @(jar tf $nested)
+          if ($LASTEXITCODE -ne 0) { throw 'Could not read the packaged mod.' }
+          $expected = @(
+            'com/ninamc/CampusBall.class',
+            'com/ninamc/CampusBall$Kick.class',
+            'assets/nina_mc_mod/items/campus_basketball.json',
+            'assets/nina_mc_mod/items/campus_football.json',
+            'assets/nina_mc_mod/textures/block/school_track/markings.png',
+            'assets/nina_mc_mod/textures/block/school_track/half_court.png'
+          )
+          foreach ($file in $expected) {
+            if ($file -notin $files) { throw "Missing bundled mod file: $file" }
+          }
+      - name: Build update patch from the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --order desc `
+            --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // empty'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not find the previous Nina release.' }
+          if (-not $previous) { return }
+          if ([version]($previous.Substring(1)) -ge [version]($env:RELEASE_TAG.Substring(1))) {
+            throw 'The Nina release tag must be newer than the previous release.'
+          }
+
+          $base = Join-Path $env:RUNNER_TEMP 'nina-previous-release'
+          gh release download $previous --repo $env:GITHUB_REPOSITORY --pattern Nina.jar --dir $base
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'The previous release package is unavailable. Publish the full update.'
+            exit 0
+          }
+          $launcher = (Resolve-Path 'build/launcher/Nina.jar').Path
+          java -cp $launcher com.ninamc.launcher.NinaPatch (Join-Path $base 'Nina.jar') $launcher 'build/launcher/delta'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build a verified Nina update patch.' }
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @('build/launcher/NinaSetup.exe', 'build/launcher/Nina.jar')
+          if (Test-Path 'build/launcher/delta') {
+            $assets += @(Get-ChildItem 'build/launcher/delta' -Filter 'Nina-from-*.patch.gz' -File |
+              ForEach-Object { $_.FullName })
+          }
+          git fetch origin $env:DEFAULT_BRANCH
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the current default branch.' }
+          $commit = (git rev-parse HEAD).Trim()
+          if ($commit -ne (git rev-parse FETCH_HEAD).Trim()) {
+            throw 'The default branch advanced during the release. Build its current HEAD before publishing.'
+          }
+          $tag = @(git ls-remote origin "refs/tags/$env:RELEASE_TAG")
+          if ($LASTEXITCODE -ne 0) { throw 'Could not check for an existing release tag.' }
+          if ($tag.Count -eq 0) {
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$env:RELEASE_TAG" -f "sha=$commit" | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'The release tag could not be created.' }
+          } elseif (($tag[0] -split '\s+')[0] -ne $commit) {
+            throw 'The existing release tag points to a different commit.'
+          }
+          gh release create $env:RELEASE_TAG @assets `
+            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
+            --notes 'Minecraft 26.3。新增小布湾小学教学设备、连续双道跑道、重画的篮球半场，以及可投篮和踢进球门计分的篮球与足球。也包含已合并的商业街、公园和小镇改进。Windows 下载 NinaSetup.exe，macOS 可使用 Java 25 打开 Nina.jar。'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish Nina.' }
+      - name: Verify the published release and downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.tag_name -ne $env:RELEASE_TAG -or $release.draft -or $release.prerelease) {
+            throw 'The latest published release does not match the requested build.'
+          }
+          $assetsToVerify = @('build/launcher/NinaSetup.exe', 'build/launcher/Nina.jar')
+          if (Test-Path 'build/launcher/delta') {
+            $assetsToVerify += @(Get-ChildItem 'build/launcher/delta' -Filter 'Nina-from-*.patch.gz' -File |
+              ForEach-Object { $_.FullName })
+          }
+          foreach ($path in $assetsToVerify) {
+            $name = Split-Path -Leaf $path
+            $asset = $release.assets | Where-Object { $_.name -eq $name -and $_.size -gt 0 -and $_.state -eq 'uploaded' }
+            if (-not $asset) { throw "Missing release download: $name" }
+            Write-Output $asset.browser_download_url
+          }
