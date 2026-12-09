@@ -355,6 +355,10 @@
       "styles": ["clay", "patina", "gable_clay", "gable_patina", "clay_half", "patina_half", "gable_clay_half", "gable_patina_half"],
       "tintMaterials": ["tile"]
     },
+    "street_shop_roof": {
+      "styles": ["clay_lower", "clay_upper", "clay_gable_lower", "clay_gable_upper", "clay_ridge_lower", "clay_ridge_upper", "clay_gable_ridge_lower", "clay_gable_ridge_upper", "clay_eave", "patina_lower", "patina_upper", "patina_gable_lower", "patina_gable_upper", "patina_ridge_lower", "patina_ridge_upper", "patina_gable_ridge_lower", "patina_gable_ridge_upper", "patina_eave"],
+      "tintMaterials": ["plaster", "timber"]
+    },
     "street_cottage_eave": {
       "styles": ["clay", "patina", "soffit"],
       "tintMaterials": ["tile", "timber"]
