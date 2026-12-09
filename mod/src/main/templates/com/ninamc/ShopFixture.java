@@ -288,7 +288,11 @@ class ShopFixture extends HorizontalDirectionalBlock {
             }
             case LAMP -> {
                 if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
-                    world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
+                    if (design.id.equals("xiaobuwan_campus_screen")) {
+                        toggleCampusDisplay(world, pos, state, player);
+                    } else {
+                        world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
+                    }
                 }
                 yield InteractionResult.SUCCESS;
             }
@@ -321,6 +325,33 @@ class ShopFixture extends HorizontalDirectionalBlock {
             }
             default -> InteractionResult.PASS;
         };
+    }
+
+    private void toggleCampusDisplay(ServerLevel world, BlockPos pos, BlockState state, Player player) {
+        int style = state.getValue(STYLE);
+        var facing = state.getValue(FACING);
+        boolean lit = !state.getValue(BlockStateProperties.LIT);
+        if (style < 3) {
+            var right = facing.getCounterClockWise();
+            var start = pos.relative(right.getOpposite(), style);
+            for (int i = 0; i < 3; i++) {
+                var target = start.relative(right, i);
+                if (!world.isLoaded(target) || !world.mayInteract(player, target)) {
+                    return;
+                }
+                var panel = world.getBlockState(target);
+                if (!panel.is(this) || panel.getValue(FACING) != facing || panel.getValue(STYLE) != i) {
+                    world.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, lit));
+                    return;
+                }
+            }
+            for (int i = 0; i < 3; i++) {
+                var target = start.relative(right, i);
+                world.setBlockAndUpdate(target, world.getBlockState(target).setValue(BlockStateProperties.LIT, lit));
+            }
+            return;
+        }
+        world.setBlockAndUpdate(pos, state.setValue(BlockStateProperties.LIT, lit));
     }
 
     @Override
