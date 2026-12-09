@@ -245,7 +245,13 @@ final class ShopSign extends ShopFixture implements EntityBlock {
         @Override
         protected void loadAdditional(ValueInput input) {
             super.loadAdditional(input);
+            var previous = content;
             content = input.read(TAG, Content.CODEC).orElse(INITIAL_CONTENT);
+            var world = getLevel();
+            var state = getBlockState();
+            if (world != null && world.isClientSide() && state.is(ShopFixture.block(SCHOOL_BOARD)) && !previous.equals(content)) {
+                world.sendBlockUpdated(getBlockPos(), state, state, UPDATE_CLIENTS);
+            }
         }
 
         @Override
