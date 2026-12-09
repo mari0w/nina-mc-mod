@@ -42,16 +42,27 @@ def vase = definitions.find { it.behavior == 'vase' }
 assert vase?.inserts && vase.inserts*.item.toSet().size() == vase.inserts.size(): 'Missing or duplicate vase flowers'
 ext.vaseFlowers = vase.inserts.collect { "Items.${it.item.toUpperCase(Locale.ROOT)}" }.join(', ')
 
-def assembled = { design -> design.behavior in ['assembly', 'fountain', 'floral_assembly', 'seating_assembly'] }
+def assembled = { design -> design.behavior in ['assembly', 'fountain', 'floral_assembly', 'seating_assembly', 'estate_gate'] }
 def assemblies = definitions.findAll(assembled)
 def scannerSteps = 4
 ext.hospitalScannerSteps = scannerSteps
-def moving = { design -> design.slide != null }
+def moving = { design -> design.slide != null || design.behavior == 'estate_gate' }
 def frames = { design -> moving(design) ? (0..scannerSteps).toList() : [0] }
 def geometry = { design, int style, int step, String key ->
     def variant = design.variants[style]
     def base = variant[key]
     if (!moving(design)) return base
+    if (design.behavior == 'estate_gate') {
+        return base + variant.panels.collectMany { panel ->
+            BigDecimal shift = panel.distance * step / scannerSteps
+            panel[key].collect { box ->
+                def translated = new ArrayList(box)
+                translated[0] += shift
+                translated[3] += shift
+                translated
+            }
+        }
+    }
     def shift = design.slide.distance * step / scannerSteps
     base + design.slide[key].collect { box ->
         def translated = new ArrayList(box)
@@ -87,7 +98,9 @@ def layouts = assemblies.collectEntries { design ->
     def ordered = cells.sort { a, b -> (a[1] <=> b[1]) ?: (a[2] <=> b[2]) ?: (a[0] <=> b[0]) }
     [(design.id): [[0, 0, 0]] + ordered]
 }
-ext.hospitalAssemblyLastPart = (layouts.values()*.size().max() ?: 2) - 1
+ext.hospitalAssemblyLastPart = (assemblies.findAll { it.behavior != 'estate_gate' }.collect { layouts[it.id].size() }.max() ?: 2) - 1
+ext.estateDrivewayLastPart = layouts.estate_driveway_gate.size() - 1
+ext.estatePedestrianLastPart = layouts.estate_pedestrian_gate.size() - 1
 ext.hospitalScannerLastPart = (layouts.hospital_ct_scanner?.size() ?: 2) - 1
 
 def slice = { List boxes, List cell ->
@@ -167,7 +180,7 @@ ext.shopJavaKinds = {
     definitions.collect { design ->
         def styles = design.variants.collect { "\"${it.id}\"" }.join(', ')
         def block = design.entity == true ? 'null' : "() -> ShopFixture.block(\"${design.id}\")"
-        String style = design.behavior in ['assembly', 'fountain'] ? 'HospitalAssembly.STYLE' : 'ShopFixture.STYLE'
+        String style = design.behavior in ['assembly', 'fountain', 'estate_gate'] ? 'HospitalAssembly.STYLE' : 'ShopFixture.STYLE'
         "${design.id.toUpperCase(Locale.ROOT)}(\"${design.id}\", ${block}, List.of(${styles}), ${style})"
     }.join(',\n        ')
 }

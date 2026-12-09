@@ -127,7 +127,7 @@ final class ShopSignClient {
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD
+        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD, ESTATE
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -157,12 +157,13 @@ final class ShopSignClient {
                 case ShopSign.HANGING -> Face.HANGING;
                 case ShopSign.PROJECTING, ShopSign.CARTOUCHE -> Face.PROJECTING;
                 case ShopSign.FASCIA -> Face.FASCIA;
+                case ShopSign.ESTATE_SIGN -> Face.ESTATE;
                 case ShopSign.PRICE_CARD -> Face.PRICE_CARD;
                 default -> Face.WALL;
             };
             target.fasciaPanels = 1;
             target.fasciaCenter = 8;
-            if (target.face == Face.FASCIA && sign.getLevel() != null) {
+            if ((target.face == Face.FASCIA || target.face == Face.ESTATE) && sign.getLevel() != null) {
                 int left = fasciaNeighbor(sign, target.facing.getCounterClockWise());
                 int right = fasciaNeighbor(sign, target.facing.getClockWise());
                 target.fasciaPanels += left + right;
@@ -179,7 +180,9 @@ final class ShopSignClient {
         private static int fasciaNeighbor(ShopSign.Text sign, Direction side) {
             var state = sign.getBlockState();
             var neighbor = sign.getLevel().getBlockState(sign.getBlockPos().relative(side));
-            return neighbor.is(ShopFixture.block(ShopSign.FASCIA_PANEL))
+            String panel = state.is(ShopFixture.block(ShopSign.ESTATE_SIGN))
+                ? ShopSign.ESTATE_SIGN_PANEL : ShopSign.FASCIA_PANEL;
+            return neighbor.is(ShopFixture.block(panel))
                 && neighbor.getValue(BlockStateProperties.HORIZONTAL_FACING) == state.getValue(BlockStateProperties.HORIZONTAL_FACING)
                 && neighbor.getValue(ShopFixture.STYLE).equals(state.getValue(ShopFixture.STYLE)) ? 1 : 0;
         }
@@ -237,6 +240,13 @@ final class ShopSignClient {
                     if (twoLines) {
                         draw(pose, collector, second, state.fasciaCenter, 6.35f, 12.13f,
                             180, width, 1.65f, SIGN_PAINT, packedLight);
+                    }
+                } else if (state.face == Face.ESTATE) {
+                    float width = state.fasciaPanels * 16f - 3;
+                    draw(pose, collector, first, state.fasciaCenter, twoLines ? 10.8f : 9.3f, 12.13f,
+                        180, width, 4.9f, SIGN_PAINT, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, state.fasciaCenter, 6.25f, 12.13f, 180, width, 1.8f, SIGN_PAINT, packedLight);
                     }
                 } else if (state.face == Face.PRICE_CARD) {
                     draw(pose, collector, first, 8, twoLines ? 3.32f : 2.38f, 12.25f,
