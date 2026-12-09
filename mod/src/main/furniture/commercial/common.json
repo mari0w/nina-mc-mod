@@ -127,6 +127,42 @@
           [1, 0, 7, 15, 3.6, 10],
           [0, 0, 10, 16, 3.6, 16]
         ]
+      },
+      {
+        "id": "wide_bevel",
+        "en": "Wide Chamfered Curb",
+        "zh": "加宽倒角路沿",
+        "boxes": [
+          [0, 0, 2, 16, 2.15, 3, "accent"],
+          [0, 0, 3, 16, 3.6, 16, "accent"]
+        ],
+        "outline": [
+          [0, 0, 2, 16, 2.15, 3],
+          [0, 0, 3, 16, 3.6, 16]
+        ]
+      },
+      {
+        "id": "wide_round",
+        "en": "Wide Rounded Corner",
+        "zh": "加宽圆弧路沿",
+        "boxes": [
+          [12, 0, 0, 16, 3.6, 1.5, "accent"],
+          [9, 0, 1.5, 16, 3.6, 3, "accent"],
+          [6.5, 0, 3, 16, 3.6, 4.5, "accent"],
+          [4.5, 0, 4.5, 16, 3.6, 6.5, "accent"],
+          [3, 0, 6.5, 16, 3.6, 9, "accent"],
+          [1.5, 0, 9, 16, 3.6, 12, "accent"],
+          [0, 0, 12, 16, 3.6, 16, "accent"]
+        ],
+        "outline": [
+          [12, 0, 0, 16, 3.6, 1.5],
+          [9, 0, 1.5, 16, 3.6, 3],
+          [6.5, 0, 3, 16, 3.6, 4.5],
+          [4.5, 0, 4.5, 16, 3.6, 6.5],
+          [3, 0, 6.5, 16, 3.6, 9],
+          [1.5, 0, 9, 16, 3.6, 12],
+          [0, 0, 12, 16, 3.6, 16]
+        ]
       }
     ],
     "tint": [
@@ -219,6 +255,18 @@
         "textures": {
           "asphalt": "nina_mc_mod:block/commercial/danny_fine_stop_line"
         }
+      },
+      {
+        "id": "local_dash",
+        "en": "Residential Dashed Line",
+        "zh": "住宅街白色虚线",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "asphalt"]
+        ],
+        "textures": {
+          "asphalt": "nina_mc_mod:block/commercial/danny_residential_dash"
+        },
+        "iconScale": 0.76
       }
     ],
     "tint": [
