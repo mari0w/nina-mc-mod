@@ -123,11 +123,12 @@ final class ShopSignClient {
         boolean lit;
         String hospitalStyle;
         int fasciaPanels;
+        boolean districtFascia;
         float fasciaCenter;
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD, ESTATE
+        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD, ESTATE, IDENTITY
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -158,14 +159,18 @@ final class ShopSignClient {
                 case ShopSign.PROJECTING, ShopSign.CARTOUCHE -> Face.PROJECTING;
                 case ShopSign.FASCIA -> Face.FASCIA;
                 case ShopSign.ESTATE_SIGN -> Face.ESTATE;
+                case ShopSign.IDENTITY_SIGN -> Face.IDENTITY;
                 case ShopSign.PRICE_CARD -> Face.PRICE_CARD;
                 default -> Face.WALL;
             };
             target.fasciaPanels = 1;
             target.fasciaCenter = 8;
-            if ((target.face == Face.FASCIA || target.face == Face.ESTATE) && sign.getLevel() != null) {
-                int left = fasciaNeighbor(sign, target.facing.getCounterClockWise());
-                int right = fasciaNeighbor(sign, target.facing.getClockWise());
+            target.districtFascia = target.face == Face.IDENTITY
+                && state.getValue(ShopFixture.STYLE) == FurnitureAppearance.Kind.STREET_IDENTITY_SIGN.styles.indexOf("district");
+            if ((target.face == Face.FASCIA || target.face == Face.ESTATE || target.face == Face.IDENTITY) && sign.getLevel() != null) {
+                int limit = target.districtFascia ? 2 : 1;
+                int left = fasciaNeighbors(sign, target.facing.getCounterClockWise(), limit);
+                int right = fasciaNeighbors(sign, target.facing.getClockWise(), limit);
                 target.fasciaPanels += left + right;
                 target.fasciaCenter += 8 * (right - left);
             }
@@ -177,14 +182,22 @@ final class ShopSignClient {
             target.hospitalStyle = ShopSign.hospitalStyle(state);
         }
 
-        private static int fasciaNeighbor(ShopSign.Text sign, Direction side) {
+        private static int fasciaNeighbors(ShopSign.Text sign, Direction side, int limit) {
             var state = sign.getBlockState();
-            var neighbor = sign.getLevel().getBlockState(sign.getBlockPos().relative(side));
-            String panel = state.is(ShopFixture.block(ShopSign.ESTATE_SIGN))
-                ? ShopSign.ESTATE_SIGN_PANEL : ShopSign.FASCIA_PANEL;
-            return neighbor.is(ShopFixture.block(panel))
-                && neighbor.getValue(BlockStateProperties.HORIZONTAL_FACING) == state.getValue(BlockStateProperties.HORIZONTAL_FACING)
-                && neighbor.getValue(ShopFixture.STYLE).equals(state.getValue(ShopFixture.STYLE)) ? 1 : 0;
+            String panel = switch (((ShopFixture) state.getBlock()).fixtureId()) {
+                case ShopSign.ESTATE_SIGN -> ShopSign.ESTATE_SIGN_PANEL;
+                case ShopSign.IDENTITY_SIGN -> ShopSign.IDENTITY_PANEL;
+                default -> ShopSign.FASCIA_PANEL;
+            };
+            for (int distance = 1; distance <= limit; distance++) {
+                var neighbor = sign.getLevel().getBlockState(sign.getBlockPos().relative(side, distance));
+                if (!neighbor.is(ShopFixture.block(panel))
+                    || neighbor.getValue(BlockStateProperties.HORIZONTAL_FACING) != state.getValue(BlockStateProperties.HORIZONTAL_FACING)
+                    || !neighbor.getValue(ShopFixture.STYLE).equals(state.getValue(ShopFixture.STYLE))) {
+                    return distance - 1;
+                }
+            }
+            return limit;
         }
 
         @Override
@@ -240,6 +253,15 @@ final class ShopSignClient {
                     if (twoLines) {
                         draw(pose, collector, second, state.fasciaCenter, 6.35f, 12.13f,
                             180, width, 1.65f, SIGN_PAINT, packedLight);
+                    }
+                } else if (state.face == Face.IDENTITY) {
+                    float width = state.fasciaPanels * 16f - 3.4f;
+                    float titleHeight = state.districtFascia ? 6.4f : 5.2f;
+                    draw(pose, collector, first, state.fasciaCenter, twoLines ? 10.5f : 8.0f, 12.15f,
+                        180, width, titleHeight, 0xfffae9cc, packedLight);
+                    if (twoLines) {
+                        draw(pose, collector, second, state.fasciaCenter, 5.15f, 12.15f, 180, width,
+                            state.districtFascia ? 2.7f : 2.2f, 0xffdfbe87, packedLight);
                     }
                 } else if (state.face == Face.ESTATE) {
                     float width = state.fasciaPanels * 16f - 3;

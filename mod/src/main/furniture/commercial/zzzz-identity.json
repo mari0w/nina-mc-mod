@@ -1,0 +1,279 @@
+[
+  {
+    "id": "street_portal_stonework",
+    "en": "Commercial Gateway Stonework",
+    "zh": "商街牌坊组件",
+    "behavior": "plain",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "textures": {
+      "limestone": "nina_mc_mod:block/commercial/identity_limestone",
+      "copper": "nina_mc_mod:block/commercial/identity_copper",
+      "brass": "nina_mc_mod:block/commercial/identity_brass",
+      "bronze": "nina_mc_mod:block/commercial/identity_bronze",
+      "light": "nina_mc_mod:block/commercial/identity_light"
+    },
+    "variants": [
+      {
+        "id": "plinth",
+        "en": "Stepped limestone footing",
+        "zh": "浅石柱脚",
+        "boxes": [
+          [0, 0, 0, 16, 2.3, 16, "bronze"],
+          [0.4, 2.3, 0.4, 15.6, 5.7, 15.6, "limestone"],
+          [1.65, 5.7, 1.65, 14.35, 13.7, 14.35, "limestone"],
+          [2.5, 13.7, 2.5, 13.5, 16, 13.5, "limestone"],
+          [1.4, 5.7, 1.4, 14.6, 6.45, 14.6, "brass"]
+        ],
+        "iconScale": 0.78
+      },
+      {
+        "id": "pilaster",
+        "en": "Recessed stone pilaster",
+        "zh": "凹线石柱",
+        "boxes": [
+          [2.5, 0, 2.5, 13.5, 16, 13.5, "limestone"],
+          [3.4, 0, 1.8, 4.4, 16, 2.5, "bronze"],
+          [11.6, 0, 1.8, 12.6, 16, 2.5, "bronze"],
+          [3.4, 0, 13.5, 4.4, 16, 14.2, "bronze"],
+          [11.6, 0, 13.5, 12.6, 16, 14.2, "bronze"],
+          [5.45, 0, 1.95, 10.55, 16, 2.5, "limestone"],
+          [5.45, 0, 13.5, 10.55, 16, 14.05, "limestone"]
+        ],
+        "iconScale": 0.77
+      },
+      {
+        "id": "capital",
+        "en": "Moulded capital",
+        "zh": "叠边柱头",
+        "boxes": [
+          [2.5, 0, 2.5, 13.5, 8, 13.5, "limestone"],
+          [1.5, 8, 1.5, 14.5, 11.75, 14.5, "limestone"],
+          [1.0, 11.75, 1.0, 15, 13.15, 15, "brass"],
+          [0, 13.15, 0, 16, 16, 16, "limestone"]
+        ],
+        "iconScale": 0.78
+      },
+      {
+        "id": "beam",
+        "en": "Copper-capped beam",
+        "zh": "铜绿檐口横梁",
+        "boxes": [
+          [0, 0, 4.7, 16, 2.1, 11.3, "bronze"],
+          [0, 2.1, 3.2, 16, 11.9, 12.8, "limestone"],
+          [0, 11.9, 1.9, 16, 13.1, 14.1, "brass"],
+          [0, 13.1, 0, 16, 16, 16, "copper"],
+          [0, 0.3, 5.6, 16, 0.65, 6.2, "light", {"lightEmission": 12}],
+          [0, 0.3, 9.8, 16, 0.65, 10.4, "light", {"lightEmission": 12}]
+        ],
+        "light": 8,
+        "iconScale": 0.8
+      },
+      {
+        "id": "crest",
+        "en": "Brass crown rail",
+        "zh": "铜饰脊线",
+        "boxes": [
+          [0, 0, 3.05, 16, 3.12, 12.95, "copper"],
+          [0, 3.12, 4.05, 16, 3.82, 11.95, "brass"],
+          [5, 3.82, 6.7, 11, 5.6, 9.3, "bronze"],
+          [6.5, 5.6, 7, 9.5, 8.1, 9, "brass"],
+          [7.25, 8.1, 7.2, 8.75, 9.55, 8.8, "brass"]
+        ],
+        "iconScale": 0.8
+      },
+      {
+        "id": "lantern",
+        "en": "Recessed pier lantern",
+        "zh": "嵌入式柱灯",
+        "boxes": [
+          [2.5, 0, 2.5, 13.5, 16, 13.5, "limestone"],
+          [3.4, 0, 1.8, 4.4, 16, 2.5, "bronze"],
+          [11.6, 0, 1.8, 12.6, 16, 2.5, "bronze"],
+          [3.4, 0, 13.5, 4.4, 16, 14.2, "bronze"],
+          [11.6, 0, 13.5, 12.6, 16, 14.2, "bronze"],
+          [5.45, 0, 1.95, 10.55, 16, 2.5, "limestone"],
+          [5.45, 0, 13.5, 10.55, 16, 14.05, "limestone"],
+          [4.55, 5.2, 1.16, 11.45, 12.7, 1.8, "bronze"],
+          [5.2, 6.0, 0.94, 10.8, 11.9, 1.16, "light", {"lightEmission": 13}],
+          [4.55, 5.2, 14.2, 11.45, 12.7, 14.84, "bronze"],
+          [5.2, 6.0, 14.84, 10.8, 11.9, 15.06, "light", {"lightEmission": 13}],
+          [3.85, 12.7, 0.9, 12.15, 13.35, 2.55, "brass"],
+          [3.85, 12.7, 13.45, 12.15, 13.35, 15.1, "brass"]
+        ],
+        "light": 11,
+        "iconScale": 0.78
+      }
+    ]
+  },
+  {
+    "id": "street_identity_sign",
+    "en": "Editable Commercial Fascia",
+    "zh": "商街珐琅门头",
+    "behavior": "sign",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": false,
+    "textures": {
+      "copper": "nina_mc_mod:block/commercial/identity_copper",
+      "brass": "nina_mc_mod:block/commercial/identity_brass",
+      "bronze": "nina_mc_mod:block/commercial/identity_bronze",
+      "ink": "nina_mc_mod:block/commercial/identity_ink",
+      "moss": "nina_mc_mod:block/commercial/identity_moss",
+      "claret": "nina_mc_mod:block/commercial/identity_claret",
+      "light": "nina_mc_mod:block/commercial/identity_light"
+    },
+    "variants": [
+      {
+        "id": "claret",
+        "en": "Burgundy enamel",
+        "zh": "酒红珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "claret"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"],
+          [4.75, 5, 14.35, 11.25, 11.5, 16, "bronze"]
+        ],
+        "light": 6,
+        "iconScale": 0.8
+      },
+      {
+        "id": "moss",
+        "en": "Forest enamel",
+        "zh": "苔绿珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "moss"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"],
+          [4.75, 5, 14.35, 11.25, 11.5, 16, "bronze"]
+        ],
+        "light": 6,
+        "iconScale": 0.8
+      },
+      {
+        "id": "harbour",
+        "en": "Harbour blue enamel",
+        "zh": "海蓝珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "ink"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"],
+          [4.75, 5, 14.35, 11.25, 11.5, 16, "bronze"]
+        ],
+        "light": 6,
+        "iconScale": 0.8
+      },
+      {
+        "id": "district",
+        "en": "Gateway enamel",
+        "zh": "铜绿牌坊字牌",
+        "boxes": [
+          [0, 1.0, 12.36, 16, 14.75, 14.35, "bronze"],
+          [0, 1.9, 12.18, 16, 13.9, 12.36, "ink"],
+          [0, 1.28, 11.96, 16, 1.7, 12.37, "brass"],
+          [0, 14.09, 11.96, 16, 14.52, 12.37, "brass"],
+          [0, 14.75, 12.2, 16, 15.37, 15, "copper"],
+          [0, 0.65, 12.08, 16, 1.0, 14.2, "brass"],
+          [0, 0.87, 11.95, 16, 1.12, 12.14, "light", {"lightEmission": 11}],
+          [4.75, 5, 14.35, 11.25, 11.5, 16, "bronze"]
+        ],
+        "light": 9,
+        "iconScale": 0.8
+      }
+    ]
+  },
+  {
+    "id": "street_identity_panel",
+    "en": "Commercial Sign Extension",
+    "zh": "商街招牌接长板",
+    "behavior": "plain",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": false,
+    "textures": {
+      "copper": "nina_mc_mod:block/commercial/identity_copper",
+      "brass": "nina_mc_mod:block/commercial/identity_brass",
+      "bronze": "nina_mc_mod:block/commercial/identity_bronze",
+      "ink": "nina_mc_mod:block/commercial/identity_ink",
+      "moss": "nina_mc_mod:block/commercial/identity_moss",
+      "claret": "nina_mc_mod:block/commercial/identity_claret",
+      "light": "nina_mc_mod:block/commercial/identity_light"
+    },
+    "variants": [
+      {
+        "id": "claret",
+        "en": "Burgundy enamel",
+        "zh": "酒红珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "claret"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"]
+        ],
+        "light": 0,
+        "iconScale": 0.8
+      },
+      {
+        "id": "moss",
+        "en": "Forest enamel",
+        "zh": "苔绿珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "moss"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"]
+        ],
+        "light": 0,
+        "iconScale": 0.8
+      },
+      {
+        "id": "harbour",
+        "en": "Harbour blue enamel",
+        "zh": "海蓝珐琅",
+        "boxes": [
+          [0, 2.0, 12.36, 16, 14.0, 14.35, "bronze"],
+          [0, 2.9, 12.18, 16, 13.15, 12.36, "ink"],
+          [0, 2.2800000000000002, 11.96, 16, 2.7, 12.37, "brass"],
+          [0, 13.34, 11.96, 16, 13.77, 12.37, "brass"],
+          [0, 14.0, 12.2, 16, 14.62, 15, "copper"],
+          [0, 1.65, 12.08, 16, 2.0, 14.2, "brass"]
+        ],
+        "light": 0,
+        "iconScale": 0.8
+      },
+      {
+        "id": "district",
+        "en": "Gateway enamel",
+        "zh": "铜绿牌坊字牌",
+        "boxes": [
+          [0, 1.0, 12.36, 16, 14.75, 14.35, "bronze"],
+          [0, 1.9, 12.18, 16, 13.9, 12.36, "ink"],
+          [0, 1.28, 11.96, 16, 1.7, 12.37, "brass"],
+          [0, 14.09, 11.96, 16, 14.52, 12.37, "brass"],
+          [0, 14.75, 12.2, 16, 15.37, 15, "copper"],
+          [0, 0.65, 12.08, 16, 1.0, 14.2, "brass"],
+          [0, 0.87, 11.95, 16, 1.12, 12.14, "light", {"lightEmission": 11}]
+        ],
+        "light": 0,
+        "iconScale": 0.8
+      }
+    ]
+  }
+]
