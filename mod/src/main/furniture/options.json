@@ -371,6 +371,22 @@
       "styles": ["companion", "picnic"],
       "tintMaterials": ["wood", "linen"]
     },
+    "xiaobuwan_campus_screen": {
+      "styles": ["left", "center", "right", "single"],
+      "tintMaterials": ["graphite"]
+    },
+    "xiaobuwan_campus_teaching": {
+      "styles": ["lectern", "projector", "speaker"],
+      "tintMaterials": ["ivory", "blue"]
+    },
+    "xiaobuwan_campus_washroom": {
+      "styles": ["partition", "top", "mirror", "soap", "dryer", "refill"],
+      "tintMaterials": ["ivory", "blue", "silver"]
+    },
+    "xiaobuwan_campus_sports": {
+      "styles": ["ping_left", "ping_right", "basket_post", "basket_hoop", "goal_post", "goal_bar", "goal_mesh"],
+      "tintMaterials": ["court", "graphite", "white"]
+    },
     "xiaobuwan_school_sports_paving": {
       "styles": ["track", "track_line", "track_turn", "court", "court_edge", "court_corner", "court_center", "court_circle"],
       "tintMaterials": ["track", "court"]

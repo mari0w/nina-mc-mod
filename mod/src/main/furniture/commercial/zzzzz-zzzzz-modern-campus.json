@@ -1,0 +1,423 @@
+[
+  {
+    "id": "xiaobuwan_campus_screen",
+    "en": "Campus Display Panels",
+    "zh": "校园多媒体屏",
+    "category": "common",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "graphite": "nina_mc_mod:block/modern_campus/graphite",
+      "rubber": "nina_mc_mod:block/modern_campus/rubber",
+      "lesson": "nina_mc_mod:block/modern_campus/lesson",
+      "silver": "nina_mc_mod:block/modern_campus/silver"
+    },
+    "variants": [
+      {
+        "id": "left",
+        "en": "Left screen edge",
+        "zh": "电子屏左段",
+        "boxes": [
+          [0, 1, 13.3, 16, 15.3, 16, "graphite"],
+          [0.4, 1.6, 12.9, 15.6, 14.65, 13.3, "rubber"],
+          [
+            0.6,
+            1.8,
+            12.76,
+            15.6,
+            14.42,
+            12.9,
+            "lesson",
+            {
+              "faces": [
+                "north"
+              ],
+              "uv": [0, 0, 5.33, 16],
+              "litOnly": true,
+              "lightEmission": 8
+            }
+          ]
+        ],
+        "outline": [
+          [0, 1, 13, 16, 15.3, 16]
+        ],
+        "light": 5
+      },
+      {
+        "id": "center",
+        "en": "Central teaching display",
+        "zh": "电子屏中央",
+        "boxes": [
+          [0, 1, 13.3, 16, 15.3, 16, "graphite"],
+          [0.4, 1.6, 12.9, 15.6, 14.65, 13.3, "rubber"],
+          [
+            0.4,
+            1.8,
+            12.76,
+            15.6,
+            14.42,
+            12.9,
+            "lesson",
+            {
+              "faces": [
+                "north"
+              ],
+              "uv": [5.33, 0, 10.66, 16],
+              "litOnly": true,
+              "lightEmission": 8
+            }
+          ]
+        ],
+        "outline": [
+          [0, 1, 13, 16, 15.3, 16]
+        ],
+        "light": 5
+      },
+      {
+        "id": "right",
+        "en": "Right screen edge",
+        "zh": "电子屏右段",
+        "boxes": [
+          [0, 1, 13.3, 16, 15.3, 16, "graphite"],
+          [0.4, 1.6, 12.9, 15.6, 14.65, 13.3, "rubber"],
+          [
+            0.4,
+            1.8,
+            12.76,
+            15.4,
+            14.42,
+            12.9,
+            "lesson",
+            {
+              "faces": [
+                "north"
+              ],
+              "uv": [10.66, 0, 16, 16],
+              "litOnly": true,
+              "lightEmission": 8
+            }
+          ]
+        ],
+        "outline": [
+          [0, 1, 13, 16, 15.3, 16]
+        ],
+        "light": 5
+      },
+      {
+        "id": "single",
+        "en": "Single classroom display",
+        "zh": "单格电子教学屏",
+        "boxes": [
+          [0, 1, 13.3, 16, 15.3, 16, "graphite"],
+          [0.4, 1.6, 12.9, 15.6, 14.65, 13.3, "rubber"],
+          [
+            0.6,
+            1.8,
+            12.76,
+            15.4,
+            14.42,
+            12.9,
+            "lesson",
+            {
+              "faces": [
+                "north"
+              ],
+              "uv": [0, 0, 16, 16],
+              "litOnly": true,
+              "lightEmission": 8
+            }
+          ]
+        ],
+        "outline": [
+          [0, 1, 13, 16, 15.3, 16]
+        ],
+        "light": 5
+      }
+    ],
+    "behavior": "lamp"
+  },
+  {
+    "id": "xiaobuwan_campus_teaching",
+    "en": "Classroom AV Desk and Projector",
+    "zh": "校园讲台与投影设备",
+    "category": "common",
+    "mount": "free",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "graphite": "nina_mc_mod:block/modern_campus/graphite",
+      "silver": "nina_mc_mod:block/modern_campus/silver",
+      "ivory": "nina_mc_mod:block/modern_campus/ivory",
+      "blue": "nina_mc_mod:block/modern_campus/blue",
+      "yellow": "nina_mc_mod:block/modern_campus/yellow"
+    },
+    "variants": [
+      {
+        "id": "lectern",
+        "en": "AV lectern",
+        "zh": "多媒体讲台",
+        "boxes": [
+          [3, 0, 3, 13, 1.8, 13, "graphite"],
+          [4, 1.8, 5, 12, 11.4, 11, "ivory"],
+          [1.6, 11.35, 2.8, 14.4, 13.2, 13.2, "graphite"],
+          [3, 13.2, 4.2, 9, 13.65, 8.05, "blue"],
+          [10, 13.2, 5.4, 12.6, 13.62, 8, "yellow"]
+        ],
+        "outline": [
+          [2, 0, 3, 14, 13.2, 13]
+        ]
+      },
+      {
+        "id": "projector",
+        "en": "Ceiling projector",
+        "zh": "吊装投影机",
+        "boxes": [
+          [6, 14.65, 6, 10, 16, 10, "graphite"],
+          [7.3, 10.9, 7.3, 8.7, 15, 8.7, "silver"],
+          [3, 7.8, 3.6, 13, 11.6, 12.4, "ivory"],
+          [5.8, 8.5, 3.06, 8.5, 10.8, 3.7, "blue"],
+          [9.4, 8.75, 3.5, 11.5, 9.25, 3.62, "graphite"]
+        ],
+        "outline": [
+          [3, 7.8, 3, 13, 16, 13]
+        ]
+      },
+      {
+        "id": "speaker",
+        "en": "AV speaker",
+        "zh": "壁挂音箱",
+        "boxes": [
+          [4, 1.8, 12.4, 12, 14.9, 16, "graphite"],
+          [4.7, 3, 11.9, 11.3, 13.6, 12.4, "blue"],
+          [6.3, 4.5, 11.8, 9.7, 7.9, 11.96, "graphite"],
+          [6.65, 9.4, 11.81, 9.35, 12, 11.96, "graphite"]
+        ],
+        "outline": [
+          [4, 1.8, 11.8, 12, 14.9, 16]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_campus_washroom",
+    "en": "Campus Washroom Fittings",
+    "zh": "校园洗手间配件",
+    "category": "common",
+    "mount": "free",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "silver": "nina_mc_mod:block/modern_campus/silver",
+      "graphite": "nina_mc_mod:block/modern_campus/graphite",
+      "ivory": "nina_mc_mod:block/modern_campus/ivory",
+      "blue": "nina_mc_mod:block/modern_campus/blue",
+      "yellow": "nina_mc_mod:block/modern_campus/yellow",
+      "white": "nina_mc_mod:block/modern_campus/white"
+    },
+    "variants": [
+      {
+        "id": "partition",
+        "en": "Metal stall divider",
+        "zh": "金属隔间板",
+        "boxes": [
+          [7.15, 0, 0, 8.85, 16, 16, "blue"],
+          [6.85, 0, 0, 9.15, 1.35, 16, "silver"]
+        ],
+        "outline": [
+          [7, 0, 0, 9, 16, 16]
+        ]
+      },
+      {
+        "id": "top",
+        "en": "Upper divider panel",
+        "zh": "隔间上段",
+        "boxes": [
+          [7.15, 0, 0, 8.85, 11.5, 16, "blue"],
+          [6.85, 11.35, 0, 9.15, 12.75, 16, "silver"]
+        ],
+        "outline": [
+          [7, 0, 0, 9.2, 12.75, 16]
+        ]
+      },
+      {
+        "id": "mirror",
+        "en": "Vanity mirror",
+        "zh": "洗手台镜面",
+        "boxes": [
+          [0.8, 1.6, 14.4, 15.2, 14.6, 16, "graphite"],
+          [1.25, 2.05, 14.12, 14.75, 14.15, 14.4, "silver"],
+          [2.2, 11.8, 14.08, 13.8, 12.9, 14.15, "white"]
+        ],
+        "outline": [
+          [0.8, 1.6, 14, 15.2, 14.6, 16]
+        ]
+      },
+      {
+        "id": "soap",
+        "en": "Soap dispenser",
+        "zh": "按压皂液器",
+        "boxes": [
+          [5.3, 6, 12.6, 10.7, 13.15, 16, "ivory"],
+          [6, 7.5, 12.25, 10, 10.1, 12.65, "blue"],
+          [7.3, 5, 11.3, 8.7, 6.25, 13.2, "graphite"]
+        ],
+        "outline": [
+          [5, 5, 11, 11, 14, 16]
+        ]
+      },
+      {
+        "id": "dryer",
+        "en": "Hand dryer",
+        "zh": "壁挂烘手机",
+        "boxes": [
+          [3.3, 4.1, 10.8, 12.7, 13.75, 16, "ivory"],
+          [4.6, 4, 10.6, 11.4, 5.25, 16, "graphite"],
+          [5.1, 8, 10.6, 10.9, 8.55, 10.83, "blue"]
+        ],
+        "outline": [
+          [3, 4, 10.6, 13, 14, 16]
+        ]
+      },
+      {
+        "id": "refill",
+        "en": "Bottle refill station",
+        "zh": "走廊接水台",
+        "boxes": [
+          [2.1, 0, 6.5, 13.9, 15.8, 15.85, "ivory"],
+          [2.8, 8.1, 5.9, 13.2, 15.1, 6.62, "blue"],
+          [3.5, 9.4, 5.7, 12.5, 13.9, 6.1, "graphite"],
+          [3.7, 8.1, 4.85, 12.3, 9.45, 6.8, "silver"],
+          [7.35, 12.1, 5.25, 8.65, 13.4, 6.95, "silver"]
+        ],
+        "outline": [
+          [2, 0, 5, 14, 16, 16]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_campus_sports",
+    "en": "Campus Sports Fixtures",
+    "zh": "校园球场与乒乓球器材",
+    "category": "common",
+    "mount": "free",
+    "sound": "METAL",
+    "solid": true,
+    "textures": {
+      "court": "nina_mc_mod:block/modern_campus/court",
+      "graphite": "nina_mc_mod:block/modern_campus/graphite",
+      "orange": "nina_mc_mod:block/modern_campus/orange",
+      "white": "nina_mc_mod:block/modern_campus/white",
+      "silver": "nina_mc_mod:block/modern_campus/silver"
+    },
+    "variants": [
+      {
+        "id": "ping_left",
+        "en": "Table tennis left half",
+        "zh": "乒乓球桌左半",
+        "boxes": [
+          [0, 10.6, 2, 16, 12, 14, "court"],
+          [1.2, 1, 3.2, 2.5, 10.6, 4.6, "graphite"],
+          [1.2, 1, 11.4, 2.5, 10.6, 12.8, "graphite"],
+          [0, 11.94, 2, 16, 12.04, 2.32, "white"],
+          [0, 11.94, 13.68, 16, 12.04, 14, "white"],
+          [15.15, 12, 1.7, 15.85, 15.85, 14.3, "graphite"],
+          [15.13, 12.9, 2.1, 15.87, 13.08, 13.9, "white"],
+          [15.13, 13.8, 2.1, 15.87, 13.98, 13.9, "white"],
+          [15.13, 14.7, 2.1, 15.87, 14.879999999999999, 13.9, "white"],
+          [15.13, 15.6, 2.1, 15.87, 15.78, 13.9, "white"],
+          [15.1, 12.35, 2.2, 15.9, 15.7, 2.39, "silver"],
+          [15.1, 12.35, 4.45, 15.9, 15.7, 4.640000000000001, "silver"],
+          [15.1, 12.35, 6.7, 15.9, 15.7, 6.890000000000001, "silver"],
+          [15.1, 12.35, 8.95, 15.9, 15.7, 9.139999999999999, "silver"],
+          [15.1, 12.35, 11.2, 15.9, 15.7, 11.389999999999999, "silver"],
+          [15.1, 12.35, 13.45, 15.9, 15.7, 13.639999999999999, "silver"]
+        ],
+        "outline": [
+          [0, 10.6, 2, 16, 12.05, 14],
+          [1, 0, 3, 3, 10.6, 13]
+        ]
+      },
+      {
+        "id": "ping_right",
+        "en": "Table tennis right half",
+        "zh": "乒乓球桌右半",
+        "boxes": [
+          [0, 10.6, 2, 16, 12, 14, "court"],
+          [13.5, 1, 3.2, 14.8, 10.6, 4.6, "graphite"],
+          [13.5, 1, 11.4, 14.8, 10.6, 12.8, "graphite"],
+          [0, 11.94, 2, 16, 12.04, 2.32, "white"],
+          [0, 11.94, 13.68, 16, 12.04, 14, "white"]
+        ],
+        "outline": [
+          [0, 10.6, 2, 16, 12.05, 14],
+          [13, 0, 3, 15, 10.6, 13]
+        ]
+      },
+      {
+        "id": "basket_post",
+        "en": "Basketball pole",
+        "zh": "篮球架立杆",
+        "boxes": [
+          [7.05, 0, 10, 8.95, 16, 12, "graphite"]
+        ]
+      },
+      {
+        "id": "basket_hoop",
+        "en": "Backboard and rim",
+        "zh": "篮板与篮圈",
+        "boxes": [
+          [7.05, 0, 10, 8.95, 16, 12, "graphite"],
+          [7, 9.4, 4.1, 9, 11.1, 10.4, "graphite"],
+          [1.6, 6, 4.1, 14.4, 13.8, 5.8, "white"],
+          [5.1, 7.4, 3.75, 10.9, 10.85, 4.15, "orange"],
+          [6.05, 8.2, 3.55, 9.95, 10.1, 3.78, "white"],
+          [4.8, 6.15, 0.4, 5.55, 6.88, 4.1, "orange"],
+          [10.45, 6.15, 0.4, 11.2, 6.88, 4.1, "orange"],
+          [5.5, 6.15, 0.4, 10.5, 6.88, 1.15, "orange"]
+        ],
+        "outline": [
+          [7, 0, 10, 9, 16, 12],
+          [1.6, 6, 4, 14.4, 13.8, 5.8]
+        ]
+      },
+      {
+        "id": "goal_post",
+        "en": "Football goal post",
+        "zh": "足球门立柱",
+        "boxes": [
+          [6.75, 0, 5.85, 9.25, 16, 8.35, "white"]
+        ]
+      },
+      {
+        "id": "goal_bar",
+        "en": "Football crossbar",
+        "zh": "足球门横梁",
+        "boxes": [
+          [0, 0, 5.85, 16, 1.85, 8.35, "white"]
+        ]
+      },
+      {
+        "id": "goal_mesh",
+        "en": "Goal mesh panel",
+        "zh": "足球球门网",
+        "boxes": [
+          [0, 0, 11.2, 0.22, 16, 11.38, "white"],
+          [4, 0, 11.2, 4.22, 16, 11.38, "white"],
+          [8, 0, 11.2, 8.22, 16, 11.38, "white"],
+          [12, 0, 11.2, 12.22, 16, 11.38, "white"],
+          [15.7, 0, 11.2, 15.92, 16, 11.38, "white"],
+          [0, 0, 11.2, 16, 0.2, 11.38, "white"],
+          [0, 4, 11.2, 16, 4.2, 11.38, "white"],
+          [0, 8, 11.2, 16, 8.2, 11.38, "white"],
+          [0, 12, 11.2, 16, 12.2, 11.38, "white"],
+          [0, 15.8, 11.2, 16, 16.0, 11.38, "white"]
+        ],
+        "outline": [
+          [0, 0, 11.2, 16, 16, 11.4]
+        ]
+      }
+    ]
+  }
+]
