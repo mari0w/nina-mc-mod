@@ -1,13 +1,17 @@
 package com.ninamc;
 
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,10 +26,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
 
 public final class CampusBall extends ItemEntity {
     public static final EntityType<CampusBall> BASKETBALL = registerType("campus_basketball");
@@ -58,13 +64,13 @@ public final class CampusBall extends ItemEntity {
             out.accept(basketball);
             out.accept(football);
         });
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (!(entity instanceof CampusBall ball) || hand != InteractionHand.MAIN_HAND) {
-                return InteractionResult.PASS;
+        Platform.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (request, context) -> {
+            var player = context.player();
+            var world = player.level();
+            if (canPlay(player) && world.getEntity(request.entityId()) instanceof CampusBall ball && ball.isFootball()) {
+                ball.kick(world, player);
             }
-            if (!canPlay(player) || ball.isBasketball()) return InteractionResult.FAIL;
-            if (level instanceof ServerLevel world) ball.kick(world, player);
-            return InteractionResult.SUCCESS;
         });
     }
 
@@ -85,14 +91,13 @@ public final class CampusBall extends ItemEntity {
         return getType() == BASKETBALL;
     }
 
-    @Override
-    public boolean isPickable() {
-        return !isRemoved();
+    public boolean isFootball() {
+        return getType() == FOOTBALL;
     }
 
     @Override
-    public boolean isAttackable() {
-        return true;
+    public boolean isPickable() {
+        return !isRemoved();
     }
 
     @Override
@@ -110,6 +115,10 @@ public final class CampusBall extends ItemEntity {
     private void kick(ServerLevel world, Player player) {
         long now = world.getGameTime();
         if (!player.mayInteract(world, blockPosition()) || (lastKickTick != Long.MIN_VALUE && now - lastKickTick < 6)) return;
+        var eye = player.getEyePosition();
+        var target = getBoundingBox().getCenter();
+        if (eye.distanceToSqr(target) > 16 || world.clip(new ClipContext(eye, target, ClipContext.Block.COLLIDER,
+            ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) return;
         var forward = player.getLookAngle().multiply(1, 0, 1).normalize();
         if (forward.lengthSqr() < .01) return;
         lastKickTick = now;
@@ -297,6 +306,17 @@ public final class CampusBall extends ItemEntity {
                 stack.consume(1, player);
             }
             return InteractionResult.SUCCESS;
+        }
+    }
+
+    public record Kick(int entityId) implements CustomPacketPayload {
+        public static final Type<Kick> TYPE = new Type<>(Platform.id("kick_campus_football"));
+        static final StreamCodec<RegistryFriendlyByteBuf, Kick> CODEC =
+            StreamCodec.composite(ByteBufCodecs.VAR_INT, Kick::entityId, Kick::new);
+
+        @Override
+        public Type<Kick> type() {
+            return TYPE;
         }
     }
 }
