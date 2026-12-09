@@ -275,16 +275,32 @@
       "styles": ["produce"],
       "tintMaterials": ["body"]
     },
+    "street_median_hedge": {
+      "styles": ["run", "bloom", "end"],
+      "tintMaterials": ["leaf"]
+    },
+    "street_tactile_paving": {
+      "styles": ["ribs", "dots"],
+      "tintMaterials": ["tile"]
+    },
+    "street_tree_pit": {
+      "styles": ["oak", "stone", "trunk"],
+      "tintMaterials": ["frame", "bark"]
+    },
+    "street_tiled_porch": {
+      "styles": ["clay", "patina"],
+      "tintMaterials": ["tile"]
+    },
     "street_sidewalk": {
-      "styles": ["ashlar", "terrazzo"],
+      "styles": ["ashlar", "terrazzo", "large_square"],
       "tintMaterials": ["accent", "speckled"]
     },
     "street_curb": {
-      "styles": ["straight", "corner", "ramp"],
+      "styles": ["straight", "corner", "ramp", "rounded_corner", "rounded_end"],
       "tintMaterials": ["accent"]
     },
     "street_crosswalk": {
-      "styles": ["zebra", "asphalt", "edge", "center"],
+      "styles": ["zebra", "asphalt", "edge", "center", "fine_asphalt", "fine_zebra", "fine_stop_line"],
       "tintMaterials": ["accent", "asphalt", "edge", "center"]
     },
     "street_roller_shutter": {
