@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
@@ -30,12 +31,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,6 +48,7 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static final String WALL = "shop_wall_sign";
     static final String PROJECTING = "shop_projecting_sign";
     static final String CHALKBOARD = "shop_chalkboard";
+    static final String SCHOOL_BOARD = "xiaobuwan_school_chalkboard";
     static final String HANGING = "hospital_wayfinding_lightbox";
     static final String FASCIA = "street_fascia_sign";
     static final String ESTATE_SIGN = "estate_nameplate";
@@ -74,8 +78,10 @@ final class ShopSign extends ShopFixture implements EntityBlock {
             FabricBlockEntityTypeBuilder.create(Text::new, ShopFixture.block(WALL),
                 ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD), ShopFixture.block(HANGING),
                 ShopFixture.block(FASCIA), ShopFixture.block(CARTOUCHE), ShopFixture.block(MENU_STAND),
-                ShopFixture.block(PRICE_CARD), ShopFixture.block(ESTATE_SIGN), ShopFixture.block(IDENTITY_SIGN)).build());
+                ShopFixture.block(PRICE_CARD), ShopFixture.block(ESTATE_SIGN), ShopFixture.block(IDENTITY_SIGN),
+                ShopFixture.block(SCHOOL_BOARD)).build());
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
+        Platform.clientboundPlay().register(SchoolOpen.TYPE, SchoolOpen.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) -> apply(context.player(), request));
     }
@@ -97,17 +103,42 @@ final class ShopSign extends ShopFixture implements EntityBlock {
         if (player.isSpectator() || player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
+        boolean school = state.is(ShopFixture.block(SCHOOL_BOARD));
         if (player instanceof ServerPlayer viewer && level instanceof ServerLevel world
-            && world.getBlockEntity(pos) instanceof Text sign && canEdit(viewer, world, pos)
-            && ServerPlayNetworking.canSend(viewer, Open.TYPE)) {
+            && canEdit(viewer, world, pos) && ServerPlayNetworking.canSend(viewer, school ? SchoolOpen.TYPE : Open.TYPE)) {
+            var owner = schoolBoardOwner(world, pos, state);
+            if (!canEdit(viewer, world, owner) || !(world.getBlockEntity(owner) instanceof Text sign)) {
+                return InteractionResult.SUCCESS;
+            }
             var token = UUID.randomUUID();
             var content = sign.content;
             ((AttachmentTarget) viewer).setAttached(EDITING, new Editing(world, sign, token, content));
             boolean filtered = viewer.isTextFilteringEnabled();
-            ServerPlayNetworking.send(viewer, new Open(token, content.first(filtered), content.second(filtered),
-                state.is(ShopFixture.block(CHALKBOARD)), content.open(), !hospitalStyle(state).isEmpty()));
+            var editor = new Open(token, content.first(filtered), content.second(filtered),
+                state.is(ShopFixture.block(CHALKBOARD)), content.open(), !hospitalStyle(state).isEmpty());
+            ServerPlayNetworking.send(viewer, school ? new SchoolOpen(editor) : editor);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    static BlockPos schoolBoardOwner(BlockGetter level, BlockPos pos, BlockState state) {
+        if (!state.is(ShopFixture.block(SCHOOL_BOARD)) || state.getValue(STYLE) != 0) {
+            return pos;
+        }
+        var facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+        var first = pos.relative(facing.getClockWise());
+        var second = pos.relative(facing.getCounterClockWise());
+        boolean firstIsCenter = isSchoolBoard(level.getBlockState(first), facing, 1);
+        boolean secondIsCenter = isSchoolBoard(level.getBlockState(second), facing, 1);
+        if (firstIsCenter == secondIsCenter) {
+            return pos;
+        }
+        return firstIsCenter ? first : second;
+    }
+
+    static boolean isSchoolBoard(BlockState state, Direction facing, int style) {
+        return state.is(ShopFixture.block(SCHOOL_BOARD)) && state.getValue(BlockStateProperties.HORIZONTAL_FACING) == facing
+            && state.getValue(STYLE) == style;
     }
 
     static String hospitalStyle(BlockState state) {
@@ -266,6 +297,17 @@ final class ShopSign extends ShopFixture implements EntityBlock {
 
         @Override
         public Type<Open> type() {
+            return TYPE;
+        }
+    }
+
+    record SchoolOpen(Open editor) implements CustomPacketPayload {
+        static final Type<SchoolOpen> TYPE = new Type<>(Platform.id("school_board_open"));
+        static final StreamCodec<RegistryFriendlyByteBuf, SchoolOpen> CODEC =
+            Open.CODEC.map(SchoolOpen::new, SchoolOpen::editor);
+
+        @Override
+        public Type<SchoolOpen> type() {
             return TYPE;
         }
     }
