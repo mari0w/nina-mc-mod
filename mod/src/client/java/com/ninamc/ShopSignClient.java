@@ -31,7 +31,9 @@ final class ShopSignClient {
     static void register() {
         BlockEntityRendererRegistry.register(ShopSign.TYPE, Renderer::new);
         ClientPlayNetworking.registerGlobalReceiver(ShopSign.Open.TYPE, (message, context) ->
-            ClientPlatform.setScreen(context.client(), new EditScreen(message)));
+            ClientPlatform.setScreen(context.client(), new EditScreen(message, false)));
+        ClientPlayNetworking.registerGlobalReceiver(ShopSign.SchoolOpen.TYPE, (message, context) ->
+            ClientPlatform.setScreen(context.client(), new EditScreen(message.editor(), true)));
     }
 
     private static Component text(String key) {
@@ -41,14 +43,17 @@ final class ShopSignClient {
     private static final class EditScreen extends Screen {
         private static final int MAX_WIDTH = 236;
         private final ShopSign.Open session;
+        private final boolean school;
         private String first;
         private String second;
         private boolean open;
         private int top;
 
-        EditScreen(ShopSign.Open session) {
-            super(text(session.hospital() ? "edit_hospital" : session.chalkboard() ? "edit_board" : "edit_sign"));
+        EditScreen(ShopSign.Open session, boolean school) {
+            super(text(school ? "edit_school_board"
+                : session.hospital() ? "edit_hospital" : session.chalkboard() ? "edit_board" : "edit_sign"));
             this.session = session;
+            this.school = school;
             first = session.first();
             second = session.second();
             open = session.open();
@@ -60,7 +65,8 @@ final class ShopSignClient {
             int left = (width - fieldWidth) / 2;
             top = (height - (hasStoreStatus() ? 138 : 112)) / 2;
 
-            Component firstLabel = text(session.hospital() ? "department" : session.chalkboard() ? "menu_name" : "store_name");
+            Component firstLabel = text(school ? "first_line"
+                : session.hospital() ? "department" : session.chalkboard() ? "menu_name" : "store_name");
             var firstLine = new EditBox(font, left, top + 25, fieldWidth, 20, firstLabel);
             firstLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
             firstLine.setValue(first);
@@ -121,6 +127,7 @@ final class ShopSignClient {
         boolean nameless;
         boolean open;
         boolean lit;
+        boolean drawSchoolText;
         String hospitalStyle;
         int fasciaPanels;
         boolean districtFascia;
@@ -128,7 +135,7 @@ final class ShopSignClient {
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD, HANGING, FASCIA, PRICE_CARD, ESTATE, IDENTITY
+        WALL, PROJECTING, CHALKBOARD, SCHOOL_BOARD, HANGING, FASCIA, PRICE_CARD, ESTATE, IDENTITY
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -155,6 +162,7 @@ final class ShopSignClient {
             target.facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             target.face = switch (((ShopFixture) state.getBlock()).fixtureId()) {
                 case ShopSign.CHALKBOARD -> Face.CHALKBOARD;
+                case ShopSign.SCHOOL_BOARD -> Face.SCHOOL_BOARD;
                 case ShopSign.HANGING -> Face.HANGING;
                 case ShopSign.PROJECTING, ShopSign.CARTOUCHE -> Face.PROJECTING;
                 case ShopSign.FASCIA -> Face.FASCIA;
@@ -174,12 +182,33 @@ final class ShopSignClient {
                 target.fasciaPanels += left + right;
                 target.fasciaCenter += 8 * (right - left);
             }
+            target.drawSchoolText = true;
+            if (target.face == Face.SCHOOL_BOARD && sign.getLevel() != null) {
+                var level = sign.getLevel();
+                var pos = sign.getBlockPos();
+                target.drawSchoolText = ShopSign.schoolBoardOwner(level, pos, state).equals(pos);
+                if (state.getValue(ShopFixture.STYLE) == 1) {
+                    int left = schoolPanel(sign, target.facing.getCounterClockWise());
+                    int right = schoolPanel(sign, target.facing.getClockWise());
+                    target.fasciaPanels += left + right;
+                    target.fasciaCenter += 8 * (right - left);
+                }
+            }
             target.first = content.first(filterText);
             target.second = content.second(filterText);
             target.nameless = content.rawFirst().isEmpty() && content.rawSecond().isEmpty();
             target.open = content.open();
             target.lit = state.getLightEmission() > 0;
             target.hospitalStyle = ShopSign.hospitalStyle(state);
+        }
+
+        private static int schoolPanel(ShopSign.Text sign, Direction side) {
+            var level = sign.getLevel();
+            var center = sign.getBlockPos();
+            var panel = center.relative(side);
+            var state = level.getBlockState(panel);
+            var facing = sign.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+            return ShopSign.isSchoolBoard(state, facing, 0) && ShopSign.schoolBoardOwner(level, panel, state).equals(center) ? 1 : 0;
         }
 
         private static int fasciaNeighbors(ShopSign.Text sign, Direction side, int limit) {
@@ -202,12 +231,26 @@ final class ShopSignClient {
 
         @Override
         public void submit(RenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            if (state.face == Face.SCHOOL_BOARD && (!state.drawSchoolText || state.nameless)) {
+                return;
+            }
             pose.pushPose();
             pose.translate(0.5f, 0, 0.5f);
             pose.rotateDegrees(Axis.YP, 180f - state.facing.toYRot());
             pose.translate(-0.5f, 0, -0.5f);
             int packedLight = state.lit ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
-            if (state.face == Face.CHALKBOARD) {
+            if (state.face == Face.SCHOOL_BOARD) {
+                float width = state.fasciaPanels * 16f - 1.8f;
+                if (state.first.isEmpty() || state.second.isEmpty()) {
+                    draw(pose, collector, Component.literal(state.first.isEmpty() ? state.second : state.first),
+                        state.fasciaCenter, 8.2f, 13.78f, 180, width, 6.4f, CHALK, packedLight);
+                } else {
+                    draw(pose, collector, Component.literal(state.first), state.fasciaCenter, 10.55f, 13.78f,
+                        180, width, 3.7f, CHALK, packedLight);
+                    draw(pose, collector, Component.literal(state.second), state.fasciaCenter, 5.85f, 13.78f,
+                        180, width, 3.7f, CHALK, packedLight);
+                }
+            } else if (state.face == Face.CHALKBOARD) {
                 boolean triage = state.hospitalStyle.equals("hospital_triage");
                 Component heading = state.nameless ? text(triage ? "default_triage" : "default_menu") : Component.literal(state.first);
                 draw(pose, collector, heading, 8, 11.05f, 4.55f, 180, 9.6f, 1.96f, CHALK, packedLight);

@@ -1,6 +1,8 @@
 {
   "en_us": {
     "nina_mc_mod.shop_sign.edit_board": "Edit sidewalk chalkboard",
+    "nina_mc_mod.shop_sign.edit_school_board": "Edit classroom chalkboard",
+    "nina_mc_mod.shop_sign.first_line": "First line",
     "nina_mc_mod.shop_sign.edit_sign": "Edit shop sign",
     "nina_mc_mod.shop_sign.store_name": "Shop name",
     "nina_mc_mod.shop_sign.second_line": "Second line",
@@ -14,6 +16,8 @@
   },
   "zh_cn": {
     "nina_mc_mod.shop_sign.edit_board": "编辑门口菜单黑板",
+    "nina_mc_mod.shop_sign.edit_school_board": "编辑教室黑板",
+    "nina_mc_mod.shop_sign.first_line": "第一行",
     "nina_mc_mod.shop_sign.edit_sign": "编辑门店招牌",
     "nina_mc_mod.shop_sign.store_name": "店名",
     "nina_mc_mod.shop_sign.second_line": "第二行",
