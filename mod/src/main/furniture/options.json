@@ -371,6 +371,30 @@
       "styles": ["companion", "picnic"],
       "tintMaterials": ["wood", "linen"]
     },
+    "xiaobuwan_school_sports_paving": {
+      "styles": ["track", "track_line", "track_turn", "court", "court_edge", "court_corner", "court_center", "court_circle"],
+      "tintMaterials": ["track", "court"]
+    },
+    "xiaobuwan_school_desk": {
+      "styles": ["student", "teacher"],
+      "tintMaterials": ["oak"]
+    },
+    "xiaobuwan_school_chair": {
+      "styles": ["classroom", "reading"],
+      "tintMaterials": ["oak", "leaf"]
+    },
+    "xiaobuwan_school_chalkboard": {
+      "styles": ["panel", "lesson"],
+      "tintMaterials": ["slate"]
+    },
+    "xiaobuwan_school_assembly_flag": {
+      "styles": ["base", "pole", "flag"],
+      "tintMaterials": ["gold", "iron", "cream"]
+    },
+    "xiaobuwan_school_gate_beam": {
+      "styles": ["beam", "crest"],
+      "tintMaterials": ["oak"]
+    },
     "bay_park_paving": {
       "styles": ["ivory", "clay", "rubber", "bank", "wood"],
       "tintMaterials": ["ivory", "clay", "rubber", "bank", "wood"]
