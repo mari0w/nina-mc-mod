@@ -275,6 +275,10 @@
       "styles": ["produce"],
       "tintMaterials": ["body"]
     },
+    "street_cottage_ridge": {
+      "styles": ["clay", "patina", "gable_clay", "gable_patina"],
+      "tintMaterials": ["tile"]
+    },
     "street_cottage_roof": {
       "styles": ["clay_lower", "clay_upper", "patina_lower", "patina_upper", "gable_clay_lower", "gable_clay_upper", "gable_patina_lower", "gable_patina_upper"],
       "tintMaterials": ["tile"]
