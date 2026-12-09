@@ -1,0 +1,1161 @@
+[
+  {
+    "id": "xiaobuwan_track_edge",
+    "en": "Outer Running Track Tile",
+    "zh": "跑道外缘地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "nina_mc_mod:block/school/track",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Outer Running Track Tile 1",
+        "zh": "跑道外缘地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 0.25, 0.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Outer Running Track Tile 2",
+        "zh": "跑道外缘地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 0.25, 1.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Outer Running Track Tile 3",
+        "zh": "跑道外缘地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 0.25, 2.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Outer Running Track Tile 4",
+        "zh": "跑道外缘地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 0.25, 3.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Outer Running Track Tile 5",
+        "zh": "跑道外缘地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 0.25, 4.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Outer Running Track Tile 6",
+        "zh": "跑道外缘地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 0.25, 5.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Outer Running Track Tile 7",
+        "zh": "跑道外缘地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 0.25, 6.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Outer Running Track Tile 8",
+        "zh": "跑道外缘地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 0.25, 7.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Outer Running Track Tile 9",
+        "zh": "跑道外缘地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 0.25, 8.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Outer Running Track Tile 10",
+        "zh": "跑道外缘地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 0.25, 9.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Outer Running Track Tile 11",
+        "zh": "跑道外缘地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 0.25, 10.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_12",
+        "en": "Outer Running Track Tile 12",
+        "zh": "跑道外缘地砖 12",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 0.25, 11.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_13",
+        "en": "Outer Running Track Tile 13",
+        "zh": "跑道外缘地砖 13",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 0.25, 12.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_track_lane",
+    "en": "Running Lane Tile",
+    "zh": "跑道分道地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "nina_mc_mod:block/school/track",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Running Lane Tile 1",
+        "zh": "跑道分道地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [13.25, 0.25, 13.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Running Lane Tile 2",
+        "zh": "跑道分道地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 0.25, 14.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Running Lane Tile 3",
+        "zh": "跑道分道地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [15.25, 0.25, 15.75, 0.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Running Lane Tile 4",
+        "zh": "跑道分道地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 1.25, 0.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Running Lane Tile 5",
+        "zh": "跑道分道地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 1.25, 1.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Running Lane Tile 6",
+        "zh": "跑道分道地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 1.25, 2.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Running Lane Tile 7",
+        "zh": "跑道分道地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 1.25, 3.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Running Lane Tile 8",
+        "zh": "跑道分道地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 1.25, 4.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Running Lane Tile 9",
+        "zh": "跑道分道地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 1.25, 5.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Running Lane Tile 10",
+        "zh": "跑道分道地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 1.25, 6.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Running Lane Tile 11",
+        "zh": "跑道分道地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 1.25, 7.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_track_inner",
+    "en": "Inner Running Track Tile",
+    "zh": "跑道内缘地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "nina_mc_mod:block/school/track",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Inner Running Track Tile 1",
+        "zh": "跑道内缘地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 1.25, 8.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Inner Running Track Tile 2",
+        "zh": "跑道内缘地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 1.25, 9.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Inner Running Track Tile 3",
+        "zh": "跑道内缘地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 1.25, 10.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Inner Running Track Tile 4",
+        "zh": "跑道内缘地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 1.25, 11.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Inner Running Track Tile 5",
+        "zh": "跑道内缘地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 1.25, 12.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Inner Running Track Tile 6",
+        "zh": "跑道内缘地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [13.25, 1.25, 13.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Inner Running Track Tile 7",
+        "zh": "跑道内缘地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 1.25, 14.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Inner Running Track Tile 8",
+        "zh": "跑道内缘地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [15.25, 1.25, 15.75, 1.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Inner Running Track Tile 9",
+        "zh": "跑道内缘地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 2.25, 0.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Inner Running Track Tile 10",
+        "zh": "跑道内缘地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 2.25, 1.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Inner Running Track Tile 11",
+        "zh": "跑道内缘地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 2.25, 2.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_12",
+        "en": "Inner Running Track Tile 12",
+        "zh": "跑道内缘地砖 12",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 2.25, 3.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_football_touchline",
+    "en": "Football Touchline Tile",
+    "zh": "足球场边线地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "nina_mc_mod:block/school/court",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Football Touchline Tile 1",
+        "zh": "足球场边线地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 2.25, 4.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Football Touchline Tile 2",
+        "zh": "足球场边线地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 2.25, 5.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Football Touchline Tile 3",
+        "zh": "足球场边线地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 2.25, 6.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Football Touchline Tile 4",
+        "zh": "足球场边线地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 2.25, 7.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Football Touchline Tile 5",
+        "zh": "足球场边线地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 2.25, 8.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Football Touchline Tile 6",
+        "zh": "足球场边线地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 2.25, 9.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Football Touchline Tile 7",
+        "zh": "足球场边线地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 2.25, 10.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Football Touchline Tile 8",
+        "zh": "足球场边线地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 2.25, 11.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Football Touchline Tile 9",
+        "zh": "足球场边线地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 2.25, 12.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_football_markings",
+    "en": "Football Marking Tile",
+    "zh": "足球场标线地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "nina_mc_mod:block/school/court",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Football Marking Tile 1",
+        "zh": "足球场标线地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [13.25, 2.25, 13.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Football Marking Tile 2",
+        "zh": "足球场标线地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 2.25, 14.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Football Marking Tile 3",
+        "zh": "足球场标线地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [15.25, 2.25, 15.75, 2.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Football Marking Tile 4",
+        "zh": "足球场标线地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 3.25, 0.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Football Marking Tile 5",
+        "zh": "足球场标线地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 3.25, 1.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Football Marking Tile 6",
+        "zh": "足球场标线地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 3.25, 2.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Football Marking Tile 7",
+        "zh": "足球场标线地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 3.25, 3.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Football Marking Tile 8",
+        "zh": "足球场标线地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 3.25, 4.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Football Marking Tile 9",
+        "zh": "足球场标线地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 3.25, 5.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Football Marking Tile 10",
+        "zh": "足球场标线地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 3.25, 6.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Football Marking Tile 11",
+        "zh": "足球场标线地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 3.25, 7.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_12",
+        "en": "Football Marking Tile 12",
+        "zh": "足球场标线地砖 12",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 3.25, 8.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_basketball_line",
+    "en": "Basketball Boundary Tile",
+    "zh": "篮球场边线地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "minecraft:block/light_blue_concrete",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Basketball Boundary Tile 1",
+        "zh": "篮球场边线地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 3.25, 9.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Basketball Boundary Tile 2",
+        "zh": "篮球场边线地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 3.25, 10.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Basketball Boundary Tile 3",
+        "zh": "篮球场边线地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 3.25, 11.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Basketball Boundary Tile 4",
+        "zh": "篮球场边线地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 3.25, 12.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Basketball Boundary Tile 5",
+        "zh": "篮球场边线地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [13.25, 3.25, 13.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Basketball Boundary Tile 6",
+        "zh": "篮球场边线地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 3.25, 14.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Basketball Boundary Tile 7",
+        "zh": "篮球场边线地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [15.25, 3.25, 15.75, 3.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Basketball Boundary Tile 8",
+        "zh": "篮球场边线地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 4.25, 0.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Basketball Boundary Tile 9",
+        "zh": "篮球场边线地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 4.25, 1.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Basketball Boundary Tile 10",
+        "zh": "篮球场边线地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 4.25, 2.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_basketball_arc",
+    "en": "Basketball Arc Tile",
+    "zh": "篮球场弧线地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "minecraft:block/light_blue_concrete",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Basketball Arc Tile 1",
+        "zh": "篮球场弧线地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 4.25, 3.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Basketball Arc Tile 2",
+        "zh": "篮球场弧线地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 4.25, 4.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Basketball Arc Tile 3",
+        "zh": "篮球场弧线地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 4.25, 5.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Basketball Arc Tile 4",
+        "zh": "篮球场弧线地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 4.25, 6.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Basketball Arc Tile 5",
+        "zh": "篮球场弧线地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 4.25, 7.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Basketball Arc Tile 6",
+        "zh": "篮球场弧线地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 4.25, 8.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Basketball Arc Tile 7",
+        "zh": "篮球场弧线地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 4.25, 9.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Basketball Arc Tile 8",
+        "zh": "篮球场弧线地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 4.25, 10.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Basketball Arc Tile 9",
+        "zh": "篮球场弧线地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 4.25, 11.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Basketball Arc Tile 10",
+        "zh": "篮球场弧线地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 4.25, 12.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Basketball Arc Tile 11",
+        "zh": "篮球场弧线地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [13.25, 4.25, 13.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_12",
+        "en": "Basketball Arc Tile 12",
+        "zh": "篮球场弧线地砖 12",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 4.25, 14.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_13",
+        "en": "Basketball Arc Tile 13",
+        "zh": "篮球场弧线地砖 13",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [15.25, 4.25, 15.75, 4.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  },
+  {
+    "id": "xiaobuwan_basketball_key",
+    "en": "Basketball Key Tile",
+    "zh": "篮球场罚球区地砖",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": true,
+    "textures": {
+      "side": "minecraft:block/light_blue_concrete",
+      "top": "nina_mc_mod:block/school_track/markings"
+    },
+    "variants": [
+      {
+        "id": "section_01",
+        "en": "Basketball Key Tile 1",
+        "zh": "篮球场罚球区地砖 1",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 5.25, 0.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_02",
+        "en": "Basketball Key Tile 2",
+        "zh": "篮球场罚球区地砖 2",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [1.25, 5.25, 1.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_03",
+        "en": "Basketball Key Tile 3",
+        "zh": "篮球场罚球区地砖 3",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 5.25, 2.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_04",
+        "en": "Basketball Key Tile 4",
+        "zh": "篮球场罚球区地砖 4",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [3.25, 5.25, 3.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_05",
+        "en": "Basketball Key Tile 5",
+        "zh": "篮球场罚球区地砖 5",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 5.25, 4.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_06",
+        "en": "Basketball Key Tile 6",
+        "zh": "篮球场罚球区地砖 6",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [5.25, 5.25, 5.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_07",
+        "en": "Basketball Key Tile 7",
+        "zh": "篮球场罚球区地砖 7",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 5.25, 6.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_08",
+        "en": "Basketball Key Tile 8",
+        "zh": "篮球场罚球区地砖 8",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [7.25, 5.25, 7.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_09",
+        "en": "Basketball Key Tile 9",
+        "zh": "篮球场罚球区地砖 9",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 5.25, 8.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_10",
+        "en": "Basketball Key Tile 10",
+        "zh": "篮球场罚球区地砖 10",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [9.25, 5.25, 9.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_11",
+        "en": "Basketball Key Tile 11",
+        "zh": "篮球场罚球区地砖 11",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 5.25, 10.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_12",
+        "en": "Basketball Key Tile 12",
+        "zh": "篮球场罚球区地砖 12",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [11.25, 5.25, 11.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      },
+      {
+        "id": "section_13",
+        "en": "Basketball Key Tile 13",
+        "zh": "篮球场罚球区地砖 13",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}],
+          [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 5.25, 12.75, 5.75]}]
+        ],
+        "outline": [[0, 0, 0, 16, 16, 16]],
+        "iconScale": 0.82
+      }
+    ]
+  }
+]
