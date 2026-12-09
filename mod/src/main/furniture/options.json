@@ -275,6 +275,26 @@
       "styles": ["produce"],
       "tintMaterials": ["body"]
     },
+    "street_cottage_canvas": {
+      "styles": ["rose", "rose_column", "sage", "sage_column"],
+      "tintMaterials": ["cloth"]
+    },
+    "street_cottage_column": {
+      "styles": ["stone_foot", "shaft"],
+      "tintMaterials": ["wood"]
+    },
+    "street_garden_edging": {
+      "styles": ["straight", "corner"],
+      "tintMaterials": ["stone"]
+    },
+    "street_garden_groundcover": {
+      "styles": ["grasses", "daisies", "pinks"],
+      "tintMaterials": ["tip"]
+    },
+    "street_cottage_rose_gable": {
+      "styles": ["clay_lower", "clay_upper", "patina_lower", "patina_upper", "clay_ridge", "patina_ridge"],
+      "tintMaterials": ["tile"]
+    },
     "street_cottage_ridge": {
       "styles": ["clay", "patina", "gable_clay", "gable_patina"],
       "tintMaterials": ["tile"]
@@ -324,7 +344,7 @@
       "tintMaterials": ["accent", "speckled"]
     },
     "street_curb": {
-      "styles": ["straight", "corner", "ramp", "rounded_corner", "rounded_end", "wide_bevel", "wide_round"],
+      "styles": ["straight", "corner", "ramp", "rounded_corner", "rounded_end", "wide_bevel", "wide_round", "wide_ramp"],
       "tintMaterials": ["accent"]
     },
     "street_crosswalk": {
