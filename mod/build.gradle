@@ -169,6 +169,8 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
         hospitalAssemblyDefinitions: hospitalAssemblyJavaDefinitions(),
         hospitalAssemblyLastPart: hospitalAssemblyLastPart,
         hospitalScannerSteps: hospitalScannerSteps,
+        estateDrivewayLastPart: estateDrivewayLastPart,
+        estatePedestrianLastPart: estatePedestrianLastPart,
         hospitalScannerLastPart: hospitalScannerLastPart,
         shopMaxStyle: shopMaxStyle,
         shopFixtureCodec: sdlInput ? '' : '''

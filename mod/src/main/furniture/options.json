@@ -11,6 +11,30 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "estate_driveway_gate": {
+      "styles": ["louvre", "cedar"],
+      "tintMaterials": ["metal"]
+    },
+    "estate_pedestrian_gate": {
+      "styles": ["louvre", "cedar"],
+      "tintMaterials": ["metal"]
+    },
+    "estate_fence": {
+      "styles": ["louvre", "cedar"],
+      "tintMaterials": ["stone"]
+    },
+    "estate_wall": {
+      "styles": ["privacy", "pier", "cap", "canopy", "bollard", "canopy_pier"],
+      "tintMaterials": ["stone"]
+    },
+    "estate_nameplate": {
+      "styles": ["stone", "bronze"],
+      "tintMaterials": ["stone"]
+    },
+    "estate_nameplate_panel": {
+      "styles": ["stone", "bronze"],
+      "tintMaterials": ["stone"]
+    },
     "street_shop_backbar": {
       "styles": ["rinse_sink", "dough_mixer", "ice_well"],
       "tintMaterials": ["body"]

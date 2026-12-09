@@ -25,6 +25,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SupportType;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -43,6 +44,9 @@ class HospitalAssembly extends ShopFixture {
     private final List<Part> parts;
 
     static HospitalAssembly create(Properties properties, Design design) {
+        if (design.behavior() == Behavior.ESTATE_GATE) {
+            return design.id().equals("estate_driveway_gate") ? new DrivewayGate(properties, design) : new EstateGate(properties, design);
+        }
         if (design.behavior() == Behavior.FOUNTAIN) {
             return new Fountain(properties, design);
         }
@@ -366,6 +370,149 @@ class HospitalAssembly extends ShopFixture {
                     origin.getZ() + 0.5, Math.cos(angle) * drift, 0.16 + random.nextDouble() * 0.05,
                     Math.sin(angle) * drift);
             }
+        }
+    }
+
+    private static class EstateGate extends HospitalAssembly {
+        private static final int STEPS = ${hospitalScannerSteps};
+        private static final int HOLD_TICKS = 100;
+        private static final IntegerProperty GATE_PART = IntegerProperty.create("part", 0, ${estatePedestrianLastPart});
+        private static final IntegerProperty TRAVEL = IntegerProperty.create("travel", 0, STEPS);
+
+        private EstateGate(Properties properties, Design design) {
+            super(properties, design);
+            registerDefaultState(defaultBlockState().setValue(TRAVEL, 0).setValue(BlockStateProperties.LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
+            builder.add(TRAVEL);
+        }
+
+        @Override
+        IntegerProperty partProperty() {
+            return GATE_PART;
+        }
+
+        @Override
+        int travel(BlockState state) {
+            return state.getValue(TRAVEL);
+        }
+
+        @Override
+        protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+            return hand == InteractionHand.MAIN_HAND ? useWithoutItem(state, level, pos, player, hit) : InteractionResult.PASS;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                   Player player, BlockHitResult hit) {
+            if (player.isSpectator() || player.isShiftKeyDown()) {
+                return InteractionResult.PASS;
+            }
+            if (level instanceof ServerLevel world && player instanceof ServerPlayer operator) {
+                var origin = root(pos, state);
+                var base = world.getBlockState(origin);
+                if (canEdit(world, origin, base, operator)) {
+                    startOpening(world, origin, base);
+                }
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbor,
+                                       Orientation orientation, boolean movedByPiston) {
+            if (level instanceof ServerLevel world) {
+                var origin = root(pos, state);
+                var base = world.getBlockState(origin);
+                if (!super.complete(world, origin, base)) {
+                    return;
+                }
+                if (!base.getValue(BlockStateProperties.LIT) && world.hasNeighborSignal(pos)) {
+                    startOpening(world, origin, base);
+                } else if (travel(base) == STEPS && base.getValue(BlockStateProperties.LIT)) {
+                    world.scheduleTick(origin, this, HOLD_TICKS);
+                }
+            }
+        }
+
+        // A gate can take a signal on either side, including a powered block under the track.
+        private boolean powered(ServerLevel world, BlockPos origin, BlockState base) {
+            for (var part : super.parts) {
+                if (world.hasNeighborSignal(origin.offset(offset(part, base.getValue(FACING))))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void startOpening(ServerLevel world, BlockPos origin, BlockState base) {
+            if (!base.getValue(BlockStateProperties.LIT)) {
+                writeAssembly(world, origin, base.setValue(BlockStateProperties.LIT, true));
+                world.playSound(null, origin, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.45F, 0.7F);
+                world.scheduleTick(origin, this, 1);
+            }
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+            if (state.getValue(partProperty()) != 0) {
+                return;
+            }
+            if (!super.partsLoaded(world, pos, state)) {
+                world.scheduleTick(pos, this, 20);
+                return;
+            }
+            if (!super.complete(world, pos, state)) {
+                return;
+            }
+            int current = travel(state);
+            boolean opening = state.getValue(BlockStateProperties.LIT);
+            if (current == STEPS && opening) {
+                if (powered(world, pos, state)) {
+                    return;
+                }
+                if (!super.clearFor(world, pos, state.setValue(TRAVEL, 0), null)) {
+                    world.scheduleTick(pos, this, 10);
+                    return;
+                }
+                opening = false;
+            } else if (current == 0 && !opening) {
+                return;
+            }
+            var next = state.setValue(BlockStateProperties.LIT, opening).setValue(TRAVEL, current + (opening ? 1 : -1));
+            if (!super.clearFor(world, pos, next, null)) {
+                if (!opening) {
+                    startOpening(world, pos, state.setValue(BlockStateProperties.LIT, false));
+                } else {
+                    world.scheduleTick(pos, this, 10);
+                }
+                return;
+            }
+            writeAssembly(world, pos, next);
+            if (!opening && travel(next) == 0) {
+                world.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.45F, 0.7F);
+            } else if (opening && travel(next) == STEPS) {
+                world.scheduleTick(pos, this, HOLD_TICKS);
+            } else {
+                world.scheduleTick(pos, this, 2);
+            }
+        }
+    }
+
+    private static final class DrivewayGate extends EstateGate {
+        private static final IntegerProperty DRIVEWAY_PART = IntegerProperty.create("part", 0, ${estateDrivewayLastPart});
+
+        private DrivewayGate(Properties properties, Design design) {
+            super(properties, design);
+        }
+
+        @Override
+        IntegerProperty partProperty() {
+            return DRIVEWAY_PART;
         }
     }
 
