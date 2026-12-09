@@ -11,6 +11,22 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "street_cozy_pendant": {
+      "styles": ["linen", "opal", "triple"],
+      "tintMaterials": ["fabric"]
+    },
+    "street_cozy_rug": {
+      "styles": ["weave", "scallop", "quilt"],
+      "tintMaterials": ["fabric"]
+    },
+    "street_cozy_seat": {
+      "styles": ["chair", "banquette", "pouf"],
+      "tintMaterials": ["fabric"]
+    },
+    "street_cozy_side_table": {
+      "styles": ["tea", "books"],
+      "tintMaterials": ["wood", "fabric"]
+    },
     "street_portal_stonework": {
       "styles": ["plinth", "pilaster", "capital", "beam", "crest", "lantern"],
       "tintMaterials": ["limestone", "copper"]
