@@ -1,5 +1,6 @@
 package com.ninamc.mixin;
 
+import com.ninamc.CampusBall;
 import com.ninamc.XiaobaiBall;
 import com.ninamc.XiaobaiDog;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -30,7 +31,14 @@ abstract class NinaFriendlyAttackMixin {
         if (player == null || player.isSpectator()) {
             return;
         }
-        if (XiaobaiBall.isHeldBy(player) && ClientPlayNetworking.canSend(XiaobaiBall.Throw.TYPE)) {
+        if (hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof CampusBall ball) {
+            nina$ballPress = true;
+            gameMode.stopDestroyBlock();
+            if (ball.isFootball() && ClientPlayNetworking.canSend(CampusBall.Kick.TYPE)) {
+                ClientPlayNetworking.send(new CampusBall.Kick(ball.getId()));
+            }
+            callback.setReturnValue(false);
+        } else if (XiaobaiBall.isHeldBy(player) && ClientPlayNetworking.canSend(XiaobaiBall.Throw.TYPE)) {
             nina$ballPress = true;
             gameMode.stopDestroyBlock();
             player.connection.send(new ServerboundSetCarriedItemPacket(player.getInventory().getSelectedSlot()));

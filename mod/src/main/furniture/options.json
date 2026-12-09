@@ -11,6 +11,10 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "xiaobuwan_basketball_corner": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05", "panel_06", "panel_07", "panel_08", "panel_09", "panel_10", "panel_11", "panel_12", "panel_13", "panel_14", "panel_15"], "tintMaterials": ["top", "side"]},
+    "xiaobuwan_basketball_wing": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05", "panel_06", "panel_07", "panel_08", "panel_09", "panel_10", "panel_11", "panel_12", "panel_13", "panel_14", "panel_15"], "tintMaterials": ["top", "side"]},
+    "xiaobuwan_basketball_free_throw": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05"], "tintMaterials": ["top", "side"]},
+    "xiaobuwan_basketball_half": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05", "panel_06", "panel_07", "panel_08", "panel_09", "panel_10", "panel_11"], "tintMaterials": ["top", "side"]},
     "xiaobuwan_track_edge": {
       "styles": ["section_01", "section_02", "section_03", "section_04", "section_05", "section_06", "section_07", "section_08", "section_09", "section_10", "section_11", "section_12", "section_13"],
       "tintMaterials": ["top", "side"]

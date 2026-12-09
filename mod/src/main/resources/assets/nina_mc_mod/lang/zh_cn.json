@@ -580,5 +580,11 @@
   "nina_mc_mod.town.tea": "本店奶茶",
   "nina_mc_mod.town.enabled": "已启用街区生活：%s",
   "nina_mc_mod.town.disabled": "街区生活已关闭。",
-  "nina_mc_mod.town.profile_error": "无法读取街区配置：%s"
+  "nina_mc_mod.town.profile_error": "无法读取街区配置：%s",
+  "item.nina_mc_mod.campus_basketball": "篮球",
+  "item.nina_mc_mod.campus_football": "足球",
+  "message.nina_mc_mod.nina_baskets": "篮球得分",
+  "message.nina_mc_mod.nina_goals": "足球进球",
+  "message.nina_mc_mod.nina_baskets.score": "投进了！+2 分 · 累计 %s 分",
+  "message.nina_mc_mod.nina_goals.score": "进球了！累计 %s 球"
 }
