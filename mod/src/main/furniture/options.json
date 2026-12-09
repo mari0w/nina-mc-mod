@@ -11,6 +11,10 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "street_shop_backbar": {
+      "styles": ["rinse_sink", "dough_mixer", "ice_well"],
+      "tintMaterials": ["body"]
+    },
     "street_booth_table": {
       "styles": ["timber", "stone"],
       "tintMaterials": ["body"]
