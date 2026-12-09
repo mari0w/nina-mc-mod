@@ -580,5 +580,11 @@
   "nina_mc_mod.town.tea": "House milk tea",
   "nina_mc_mod.town.enabled": "Town life enabled: %s",
   "nina_mc_mod.town.disabled": "Town life is off.",
-  "nina_mc_mod.town.profile_error": "Could not load town profile: %s"
+  "nina_mc_mod.town.profile_error": "Could not load town profile: %s",
+  "item.nina_mc_mod.campus_basketball": "Basketball",
+  "item.nina_mc_mod.campus_football": "Football",
+  "message.nina_mc_mod.nina_baskets": "Basketball points",
+  "message.nina_mc_mod.nina_goals": "Football goals",
+  "message.nina_mc_mod.nina_baskets.score": "Basket! +2 points · Total %s",
+  "message.nina_mc_mod.nina_goals.score": "Goal! · Total %s"
 }

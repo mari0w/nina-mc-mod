@@ -1,0 +1,438 @@
+[
+{
+  "id": "xiaobuwan_basketball_corner",
+  "en": "Basketball corner tile",
+  "zh": "篮球半场底角地砖",
+  "category": "common",
+  "mount": "free",
+  "sound": "STONE",
+  "solid": true,
+  "fullCube": true,
+  "surface": true,
+  "textures": {
+    "side": "minecraft:block/light_blue_concrete",
+    "top": "nina_mc_mod:block/school_track/half_court"
+  },
+  "variants": [
+    {
+      "id": "panel_01",
+      "en": "Basketball corner tile 1",
+      "zh": "篮球半场底角地砖 1",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 0.25, 1.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_02",
+      "en": "Basketball corner tile 2",
+      "zh": "篮球半场底角地砖 2",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 0.25, 3.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_03",
+      "en": "Basketball corner tile 3",
+      "zh": "篮球半场底角地砖 3",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 0.25, 5.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_04",
+      "en": "Basketball corner tile 4",
+      "zh": "篮球半场底角地砖 4",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 0.25, 7.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_05",
+      "en": "Basketball corner tile 5",
+      "zh": "篮球半场底角地砖 5",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 0.25, 9.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_06",
+      "en": "Basketball corner tile 6",
+      "zh": "篮球半场底角地砖 6",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 0.25, 11.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_07",
+      "en": "Basketball corner tile 7",
+      "zh": "篮球半场底角地砖 7",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 0.25, 13.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_08",
+      "en": "Basketball corner tile 8",
+      "zh": "篮球半场底角地砖 8",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 0.25, 15.75, 1.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_09",
+      "en": "Basketball corner tile 9",
+      "zh": "篮球半场底角地砖 9",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 2.25, 1.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_10",
+      "en": "Basketball corner tile 10",
+      "zh": "篮球半场底角地砖 10",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 2.25, 3.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_11",
+      "en": "Basketball corner tile 11",
+      "zh": "篮球半场底角地砖 11",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 2.25, 5.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_12",
+      "en": "Basketball corner tile 12",
+      "zh": "篮球半场底角地砖 12",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 2.25, 7.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_13",
+      "en": "Basketball corner tile 13",
+      "zh": "篮球半场底角地砖 13",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 2.25, 9.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_14",
+      "en": "Basketball corner tile 14",
+      "zh": "篮球半场底角地砖 14",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 2.25, 11.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_15",
+      "en": "Basketball corner tile 15",
+      "zh": "篮球半场底角地砖 15",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 2.25, 13.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    }
+  ]
+},
+{
+  "id": "xiaobuwan_basketball_wing",
+  "en": "Basketball wing tile",
+  "zh": "篮球半场三分线地砖",
+  "category": "common",
+  "mount": "free",
+  "sound": "STONE",
+  "solid": true,
+  "fullCube": true,
+  "surface": true,
+  "textures": {
+    "side": "minecraft:block/light_blue_concrete",
+    "top": "nina_mc_mod:block/school_track/half_court"
+  },
+  "variants": [
+    {
+      "id": "panel_01",
+      "en": "Basketball wing tile 1",
+      "zh": "篮球半场三分线地砖 1",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 2.25, 15.75, 3.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_02",
+      "en": "Basketball wing tile 2",
+      "zh": "篮球半场三分线地砖 2",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 4.25, 1.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_03",
+      "en": "Basketball wing tile 3",
+      "zh": "篮球半场三分线地砖 3",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 4.25, 3.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_04",
+      "en": "Basketball wing tile 4",
+      "zh": "篮球半场三分线地砖 4",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 4.25, 5.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_05",
+      "en": "Basketball wing tile 5",
+      "zh": "篮球半场三分线地砖 5",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 4.25, 7.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_06",
+      "en": "Basketball wing tile 6",
+      "zh": "篮球半场三分线地砖 6",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 4.25, 9.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_07",
+      "en": "Basketball wing tile 7",
+      "zh": "篮球半场三分线地砖 7",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 4.25, 11.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_08",
+      "en": "Basketball wing tile 8",
+      "zh": "篮球半场三分线地砖 8",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 4.25, 13.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_09",
+      "en": "Basketball wing tile 9",
+      "zh": "篮球半场三分线地砖 9",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 4.25, 15.75, 5.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_10",
+      "en": "Basketball wing tile 10",
+      "zh": "篮球半场三分线地砖 10",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 6.25, 1.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_11",
+      "en": "Basketball wing tile 11",
+      "zh": "篮球半场三分线地砖 11",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 6.25, 3.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_12",
+      "en": "Basketball wing tile 12",
+      "zh": "篮球半场三分线地砖 12",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 6.25, 5.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_13",
+      "en": "Basketball wing tile 13",
+      "zh": "篮球半场三分线地砖 13",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 6.25, 7.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_14",
+      "en": "Basketball wing tile 14",
+      "zh": "篮球半场三分线地砖 14",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 6.25, 9.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_15",
+      "en": "Basketball wing tile 15",
+      "zh": "篮球半场三分线地砖 15",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 6.25, 11.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    }
+  ]
+},
+{
+  "id": "xiaobuwan_basketball_free_throw",
+  "en": "Basketball free-throw tile",
+  "zh": "篮球半场罚球线地砖",
+  "category": "common",
+  "mount": "free",
+  "sound": "STONE",
+  "solid": true,
+  "fullCube": true,
+  "surface": true,
+  "textures": {
+    "side": "minecraft:block/light_blue_concrete",
+    "top": "nina_mc_mod:block/school_track/half_court"
+  },
+  "variants": [
+    {
+      "id": "panel_01",
+      "en": "Basketball free-throw tile 1",
+      "zh": "篮球半场罚球线地砖 1",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 6.25, 13.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_02",
+      "en": "Basketball free-throw tile 2",
+      "zh": "篮球半场罚球线地砖 2",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 6.25, 15.75, 7.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_03",
+      "en": "Basketball free-throw tile 3",
+      "zh": "篮球半场罚球线地砖 3",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 8.25, 1.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_04",
+      "en": "Basketball free-throw tile 4",
+      "zh": "篮球半场罚球线地砖 4",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 8.25, 3.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_05",
+      "en": "Basketball free-throw tile 5",
+      "zh": "篮球半场罚球线地砖 5",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 8.25, 5.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    }
+  ]
+},
+{
+  "id": "xiaobuwan_basketball_half",
+  "en": "Basketball half-court tile",
+  "zh": "篮球半场中线地砖",
+  "category": "common",
+  "mount": "free",
+  "sound": "STONE",
+  "solid": true,
+  "fullCube": true,
+  "surface": true,
+  "textures": {
+    "side": "minecraft:block/light_blue_concrete",
+    "top": "nina_mc_mod:block/school_track/half_court"
+  },
+  "variants": [
+    {
+      "id": "panel_01",
+      "en": "Basketball half-court tile 1",
+      "zh": "篮球半场中线地砖 1",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 8.25, 7.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_02",
+      "en": "Basketball half-court tile 2",
+      "zh": "篮球半场中线地砖 2",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 8.25, 9.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_03",
+      "en": "Basketball half-court tile 3",
+      "zh": "篮球半场中线地砖 3",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 8.25, 11.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_04",
+      "en": "Basketball half-court tile 4",
+      "zh": "篮球半场中线地砖 4",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [12.25, 8.25, 13.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_05",
+      "en": "Basketball half-court tile 5",
+      "zh": "篮球半场中线地砖 5",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [14.25, 8.25, 15.75, 9.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_06",
+      "en": "Basketball half-court tile 6",
+      "zh": "篮球半场中线地砖 6",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [0.25, 10.25, 1.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_07",
+      "en": "Basketball half-court tile 7",
+      "zh": "篮球半场中线地砖 7",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [2.25, 10.25, 3.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_08",
+      "en": "Basketball half-court tile 8",
+      "zh": "篮球半场中线地砖 8",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [4.25, 10.25, 5.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_09",
+      "en": "Basketball half-court tile 9",
+      "zh": "篮球半场中线地砖 9",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [6.25, 10.25, 7.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_10",
+      "en": "Basketball half-court tile 10",
+      "zh": "篮球半场中线地砖 10",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [8.25, 10.25, 9.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    },
+    {
+      "id": "panel_11",
+      "en": "Basketball half-court tile 11",
+      "zh": "篮球半场中线地砖 11",
+      "boxes": [[0, 0, 0, 16, 16, 16, "side", {"faces": ["down", "north", "south", "west", "east"]}], [0, 0, 0, 16, 16, 16, "top", {"faces": ["up"], "uv": [10.25, 10.25, 11.75, 11.75]}]],
+      "outline": [[0, 0, 0, 16, 16, 16]],
+      "iconScale": 0.82
+    }
+  ]
+}
+]
