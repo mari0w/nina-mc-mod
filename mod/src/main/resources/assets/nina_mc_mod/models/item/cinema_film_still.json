@@ -1,0 +1,18 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "frame": "nina_mc_mod:item/cinema_film_still",
+    "particle": "#frame"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 7.99],
+      "to": [16, 16, 8.01],
+      "light_emission": 15,
+      "faces": {
+        "south": {"uv": [0, 0, 16, 16], "texture": "#frame"},
+        "north": {"uv": [0, 0, 16, 16], "texture": "#frame"}
+      }
+    }
+  ]
+}
