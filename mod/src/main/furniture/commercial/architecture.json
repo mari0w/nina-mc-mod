@@ -1964,6 +1964,7 @@
     "solid": true,
     "textures": {
       "plaster": "nina_mc_mod:block/commercial/town_lime_plaster",
+      "brick": "nina_mc_mod:block/commercial/cinema_salmon_brick",
       "stone": "nina_mc_mod:block/commercial/town_limestone",
       "timber": "nina_mc_mod:block/commercial/town_timber"
     },
@@ -2138,6 +2139,18 @@
           [0, 4, 0, 4, 8, 1.08, "stone"],
           [0, 8, 0, 6, 12, 1.08, "stone"],
           [0, 12, 0, 4, 16, 1.08, "stone"]
+        ],
+        "outline": [
+          [0, 0, 0, 16, 16, 16]
+        ],
+        "iconScale": 0.73
+      },
+      {
+        "id": "cinema_salmon_brick",
+        "en": "Salmon Cinema Brick",
+        "zh": "影院暖鲑红砖",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "brick"]
         ],
         "outline": [
           [0, 0, 0, 16, 16, 16]
