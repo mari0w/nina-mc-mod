@@ -266,8 +266,8 @@
       "tintMaterials": ["tile", "brick", "stone"]
     },
     "street_facade_wall": {
-      "styles": ["plaster", "stone_base", "vertical_bay", "horizontal_beam", "cross_bay", "brace_left", "brace_right", "quoins"],
-      "tintMaterials": ["plaster", "stone"]
+      "styles": ["plaster", "stone_base", "vertical_bay", "horizontal_beam", "cross_bay", "brace_left", "brace_right", "quoins", "cinema_salmon_brick"],
+      "tintMaterials": ["plaster", "stone", "brick"]
     },
     "street_facade_trim": {
       "styles": ["stone_sill", "lintel", "stringcourse", "jettied_soffit", "pilaster", "arch_left", "arch_right", "arch_key"],
