@@ -1,0 +1,193 @@
+[
+  {
+    "id": "cinema_marquee_fascia",
+    "en": "Cinema Marquee Fascia",
+    "zh": "影院珊瑚檐板",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "behavior": "plain",
+    "textures": {
+      "paint": "nina_mc_mod:block/cinema/coral_enamel",
+      "metal": "nina_mc_mod:block/commercial/interiors/brass",
+      "back": "minecraft:block/white_concrete"
+    },
+    "variants": [
+      {
+        "id": "enamel",
+        "en": "Enamel",
+        "zh": "珐琅饰面",
+        "boxes": [
+          [0, 0, 3, 16, 16, 16, "back"],
+          [0, 1, 0.75, 16, 15, 3, "paint"],
+          [0, 2.2, 0.5, 16, 2.8, 0.75, "metal"],
+          [0, 13.1, 0.5, 16, 13.5, 0.75, "metal"]
+        ],
+        "outline": [
+          [0, 0, 3, 16, 16, 16],
+          [0, 1, 0.5, 16, 15, 3]
+        ],
+        "iconScale": 0.87
+      }
+    ]
+  },
+  {
+    "id": "cinema_marquee_light",
+    "en": "Cinema Marquee Light",
+    "zh": "影院暖光檐灯",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": false,
+    "behavior": "lamp",
+    "textures": {
+      "case": "minecraft:block/smooth_quartz",
+      "trim": "nina_mc_mod:block/commercial/interiors/brass",
+      "lens": "nina_mc_mod:block/cinema/warm_diffuser",
+      "frost": "minecraft:block/white_concrete"
+    },
+    "variants": [
+      {
+        "id": "linear",
+        "en": "Linear",
+        "zh": "线形",
+        "boxes": [
+          [0, 12.8, 0.8, 16, 16, 5, "case"],
+          [0, 13.6, 0.55, 16, 15.25, 0.8, "trim"],
+          [
+            0,
+            13.85,
+            0.35,
+            16,
+            14.9,
+            0.55,
+            "lens",
+            {
+              "faces": ["north"],
+              "lightEmission": 13
+            }
+          ],
+          [
+            0,
+            12.64,
+            1,
+            16,
+            12.8,
+            4.7,
+            "lens",
+            {
+              "faces": ["down"],
+              "lightEmission": 11
+            }
+          ]
+        ],
+        "outline": [
+          [0, 12.64, 0.35, 16, 16, 5]
+        ],
+        "iconScale": 0.9,
+        "light": 11,
+        "offBoxes": [
+          [0, 12.8, 0.8, 16, 16, 5, "case"],
+          [0, 13.6, 0.55, 16, 15.25, 0.8, "trim"],
+          [
+            0,
+            13.85,
+            0.35,
+            16,
+            14.9,
+            0.55,
+            "frost",
+            {
+              "faces": ["north"]
+            }
+          ],
+          [
+            0,
+            12.64,
+            1,
+            16,
+            12.8,
+            4.7,
+            "frost",
+            {
+              "faces": ["down"]
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cinema_fluted_tile",
+    "en": "Cinema Fluted Ceramic Trim",
+    "zh": "影院湖蓝竖纹饰板",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "behavior": "plain",
+    "textures": {
+      "glaze": "nina_mc_mod:block/cinema/turquoise_glaze",
+      "back": "minecraft:block/white_concrete"
+    },
+    "variants": [
+      {
+        "id": "fluted",
+        "en": "Fluted",
+        "zh": "竖纹",
+        "boxes": [
+          [0, 0, 3, 16, 16, 16, "back"],
+          [0, 0, 1.6, 16, 16, 3, "glaze"],
+          [1, 0, 0.25, 3.2, 16, 1.6, "glaze"],
+          [5, 0, 0.25, 7.2, 16, 1.6, "glaze"],
+          [9, 0, 0.25, 11.2, 16, 1.6, "glaze"],
+          [13, 0, 0.25, 15.2, 16, 1.6, "glaze"]
+        ],
+        "outline": [
+          [0, 0, 0.25, 16, 16, 16]
+        ],
+        "iconScale": 0.86
+      }
+    ]
+  },
+  {
+    "id": "cinema_lobby_glass",
+    "en": "Cinema Lobby Glazing",
+    "zh": "影院通透玻璃",
+    "category": "common",
+    "mount": "free",
+    "sound": "GLASS",
+    "solid": true,
+    "behavior": "plain",
+    "textures": {
+      "glass": "nina_mc_mod:block/cinema/glazing"
+    },
+    "variants": [
+      {
+        "id": "clear",
+        "en": "Clear",
+        "zh": "通透",
+        "boxes": [
+          [
+            0,
+            0,
+            7.4,
+            16,
+            16,
+            8.6,
+            "glass",
+            {
+              "faces": ["north", "south"],
+              "uv": [0, 0, 16, 16]
+            }
+          ]
+        ],
+        "outline": [
+          [0, 0, 7.4, 16, 16, 8.6]
+        ],
+        "iconScale": 0.83
+      }
+    ]
+  }
+]
