@@ -42,7 +42,7 @@
     "solid": false,
     "behavior": "lamp",
     "textures": {
-      "case": "minecraft:block/smooth_quartz",
+      "case": "minecraft:block/quartz_block_bottom",
       "trim": "nina_mc_mod:block/commercial/interiors/brass",
       "lens": "nina_mc_mod:block/cinema/warm_diffuser",
       "frost": "minecraft:block/white_concrete"
@@ -186,6 +186,22 @@
         "outline": [
           [0, 0, 7.4, 16, 16, 8.6]
         ],
+        "iconScale": 0.83
+      },
+      {
+        "id": "safety_band",
+        "en": "Safety Band",
+        "zh": "细防撞线",
+        "textures": {
+          "glass": "nina_mc_mod:block/cinema/glazing_safety_band"
+        },
+        "boxes": [
+          [0, 0, 7.4, 16, 16, 8.6, "glass", {
+            "faces": ["north", "south"],
+            "uv": [0, 0, 16, 16]
+          }]
+        ],
+        "outline": [[0, 0, 7.4, 16, 16, 8.6]],
         "iconScale": 0.83
       }
     ]
