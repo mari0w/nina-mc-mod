@@ -1,0 +1,205 @@
+[
+  {
+    "id": "cinema_carpet_tread",
+    "en": "Cinema Carpet Tread",
+    "zh": "影院绒面踏步",
+    "category": "common",
+    "mount": "free",
+    "sound": "WOOL",
+    "solid": true,
+    "fullCube": false,
+    "surface": true,
+    "behavior": "plain",
+    "textures": {
+      "fabric": "nina_mc_mod:block/cinema/charcoal_velour"
+    },
+    "variants": [
+      {
+        "id": "half",
+        "en": "Half Tread",
+        "zh": "半格踏步",
+        "boxes": [
+          [0, 0, 0, 16, 8, 16, "fabric"]
+        ],
+        "outline": [
+          [0, 0, 0, 16, 8, 16]
+        ],
+        "iconScale": 0.8
+      },
+      {
+        "id": "full",
+        "en": "Full Tread",
+        "zh": "整格踏步",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "fabric"]
+        ],
+        "outline": [
+          [0, 0, 0, 16, 16, 16]
+        ],
+        "iconScale": 0.8
+      }
+    ]
+  },
+  {
+    "id": "cinema_house_sconce",
+    "en": "Cinema House Sconce",
+    "zh": "影厅暖光壁灯",
+    "category": "common",
+    "mount": "wall",
+    "sound": "METAL",
+    "solid": false,
+    "fullCube": false,
+    "surface": false,
+    "behavior": "lamp",
+    "textures": {
+      "body": "nina_mc_mod:block/cinema/charcoal_velour",
+      "trim": "nina_mc_mod:block/commercial/interiors/brass",
+      "frost": "minecraft:block/gray_concrete",
+      "lens": "nina_mc_mod:block/cinema/warm_diffuser"
+    },
+    "variants": [
+      {
+        "id": "column",
+        "en": "Low-glare Column",
+        "zh": "遮光柱形",
+        "boxes": [
+          [4.8, 1.4, 12, 11.2, 14.6, 16, "body"],
+          [5.5, 2.2, 10.0, 10.5, 3.5, 12, "trim"],
+          [5.5, 12.5, 10, 10.5, 13.8, 12, "trim"],
+          [5.8, 3.5, 10.4, 10.2, 12.5, 12, "frost"],
+          [
+            6.3,
+            4,
+            10.15,
+            9.7,
+            12,
+            10.4,
+            "lens",
+            {
+              "faces": ["north"],
+              "lightEmission": 9
+            }
+          ]
+        ],
+        "outline": [
+          [4.8, 1.4, 10, 11.2, 14.6, 16]
+        ],
+        "iconScale": 0.8,
+        "offBoxes": [
+          [4.8, 1.4, 12, 11.2, 14.6, 16, "body"],
+          [5.5, 2.2, 10.0, 10.5, 3.5, 12, "trim"],
+          [5.5, 12.5, 10, 10.5, 13.8, 12, "trim"],
+          [5.8, 3.5, 10.4, 10.2, 12.5, 12, "frost"]
+        ],
+        "light": 13
+      }
+    ]
+  },
+  {
+    "id": "cinema_projector",
+    "en": "Cinema Projector",
+    "zh": "影院放映机",
+    "category": "common",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "fullCube": false,
+    "surface": false,
+    "behavior": "lamp",
+    "textures": {
+      "feet": "minecraft:block/black_concrete",
+      "body": "minecraft:block/gray_concrete",
+      "lid": "nina_mc_mod:block/cinema/charcoal_velour",
+      "ring": "nina_mc_mod:block/commercial/interiors/brass",
+      "glass": "minecraft:block/light_blue_concrete",
+      "dark": "minecraft:block/black_concrete",
+      "status": "minecraft:block/lime_concrete"
+    },
+    "variants": [
+      {
+        "id": "digital",
+        "en": "Digital",
+        "zh": "数字放映",
+        "boxes": [
+          [1, 0, 3, 15, 2, 13, "feet"],
+          [1.25, 2, 3, 14.75, 10.4, 14, "body"],
+          [1.9, 10.4, 3.7, 14.1, 11.4, 13.4, "lid"],
+          [4.6, 3.25, 1.5, 11.4, 8.8, 3, "ring"],
+          [
+            5.45,
+            4,
+            1.15,
+            10.55,
+            8.05,
+            1.5,
+            "glass",
+            {
+              "faces": ["north"],
+              "litOnly": true,
+              "lightEmission": 5
+            }
+          ],
+          [
+            5.45,
+            4,
+            1.18,
+            10.55,
+            8.05,
+            1.5,
+            "dark",
+            {
+              "faces": ["north"]
+            }
+          ],
+          [
+            11.9,
+            5,
+            2.65,
+            13.25,
+            6.25,
+            3,
+            "status",
+            {
+              "faces": ["north"],
+              "litOnly": true,
+              "lightEmission": 5
+            }
+          ]
+        ],
+        "outline": [
+          [1, 0, 1.15, 15, 11.4, 14]
+        ],
+        "iconScale": 0.8
+      }
+    ]
+  },
+  {
+    "id": "cinema_matte_screen",
+    "en": "Matte Cinema Screen",
+    "zh": "影院黑色银幕",
+    "category": "common",
+    "mount": "free",
+    "sound": "STONE",
+    "solid": true,
+    "fullCube": true,
+    "surface": false,
+    "behavior": "plain",
+    "textures": {
+      "canvas": "nina_mc_mod:block/cinema/projection_black"
+    },
+    "variants": [
+      {
+        "id": "matte",
+        "en": "Matte",
+        "zh": "哑光",
+        "boxes": [
+          [0, 0, 0, 16, 16, 16, "canvas"]
+        ],
+        "outline": [
+          [0, 0, 0, 16, 16, 16]
+        ],
+        "iconScale": 0.8
+      }
+    ]
+  }
+]
