@@ -201,5 +201,41 @@
         "iconScale": 0.8
       }
     ]
+  },
+  {
+    "id": "cinema_ceiling_light",
+    "en": "Cinema Ceiling Light",
+    "zh": "影院嵌入式顶灯",
+    "category": "common",
+    "mount": "ceiling",
+    "sound": "METAL",
+    "solid": false,
+    "fullCube": false,
+    "surface": false,
+    "behavior": "lamp",
+    "textures": {
+      "body": "nina_mc_mod:block/cinema/charcoal_velour",
+      "trim": "nina_mc_mod:block/commercial/interiors/brass",
+      "frost": "minecraft:block/gray_concrete",
+      "lens": "nina_mc_mod:block/cinema/warm_diffuser"
+    },
+    "variants": [
+      {
+        "id": "recessed",
+        "en": "Recessed Panel",
+        "zh": "嵌入面板",
+        "boxes": [
+          [1, 14.75, 1, 15, 16, 15, "body"],
+          [2, 14.375, 2, 14, 14.75, 14, "trim"],
+          [2.75, 14.125, 2.75, 13.25, 14.375, 13.25, "frost"],
+          [2.75, 14.0625, 2.75, 13.25, 14.125, 13.25, "lens", {"faces": ["down"], "lightEmission": 14, "litOnly": true}]
+        ],
+        "outline": [
+          [1, 14.0625, 1, 15, 16, 15]
+        ],
+        "iconScale": 0.8,
+        "light": 15
+      }
+    ]
   }
 ]

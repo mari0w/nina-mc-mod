@@ -15,6 +15,7 @@
     "cinema_house_sconce": {"styles": ["column"], "tintMaterials": ["body"]},
     "cinema_projector": {"styles": ["digital"], "tintMaterials": ["body"]},
     "cinema_matte_screen": {"styles": ["matte"], "tintMaterials": ["canvas"]},
+    "cinema_ceiling_light": {"styles": ["recessed"], "tintMaterials": ["body"]},
     "cinema_marquee_fascia": {"styles": ["enamel"], "tintMaterials": ["paint"]},
     "cinema_marquee_light": {"styles": ["linear"], "tintMaterials": ["case"]},
     "cinema_fluted_tile": {"styles": ["fluted"], "tintMaterials": ["glaze"]},
