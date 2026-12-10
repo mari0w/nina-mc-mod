@@ -1,5 +1,7 @@
 package com.ninamc;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -290,6 +292,8 @@ class ShopFixture extends HorizontalDirectionalBlock {
                 if (level instanceof ServerLevel world && world.mayInteract(player, pos)) {
                     if (design.id.equals("xiaobuwan_campus_screen")) {
                         toggleCampusDisplay(world, pos, state, player);
+                    } else if (design.id.equals("cinema_screen_panel")) {
+                        toggleCinemaScreen(world, pos, state, player);
                     } else {
                         world.setBlockAndUpdate(pos, state.cycle(BlockStateProperties.LIT));
                     }
@@ -325,6 +329,39 @@ class ShopFixture extends HorizontalDirectionalBlock {
             }
             default -> InteractionResult.PASS;
         };
+    }
+
+    private void toggleCinemaScreen(ServerLevel world, BlockPos pos, BlockState state, Player player) {
+        var facing = state.getValue(FACING);
+        var right = facing.getClockWise();
+        var directions = List.of(right, right.getOpposite(), Direction.UP, Direction.DOWN);
+        var visited = new HashSet<BlockPos>();
+        var panels = new LinkedHashMap<BlockPos, BlockState>();
+        var pending = new ArrayDeque<BlockPos>();
+        pending.add(pos);
+        visited.add(pos);
+        while (!pending.isEmpty()) {
+            var target = pending.removeFirst();
+            if (!world.isLoaded(target)) {
+                return;
+            }
+            var panel = world.getBlockState(target);
+            if (!panel.is(this) || panel.getValue(FACING) != facing) {
+                continue;
+            }
+            if (panels.size() == 16 * 9 || !world.mayInteract(player, target)) {
+                return;
+            }
+            panels.put(target, panel);
+            for (var direction : directions) {
+                var neighbor = target.relative(direction);
+                if (visited.add(neighbor)) {
+                    pending.addLast(neighbor);
+                }
+            }
+        }
+        boolean lit = !state.getValue(BlockStateProperties.LIT);
+        panels.forEach((target, panel) -> world.setBlockAndUpdate(target, panel.setValue(BlockStateProperties.LIT, lit)));
     }
 
     private void toggleCampusDisplay(ServerLevel world, BlockPos pos, BlockState state, Player player) {

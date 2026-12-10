@@ -11,6 +11,11 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "cinema_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
+    "cinema_tier_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
+    "cinema_screen_panel": {"styles": ["matte"], "tintMaterials": ["edge"]},
+    "cinema_popcorn_warmer": {"styles": ["countertop"], "tintMaterials": ["case"]},
+    "cinema_aisle_light": {"styles": ["shielded"], "tintMaterials": ["frame"]},
     "xiaobuwan_basketball_corner": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05", "panel_06", "panel_07", "panel_08", "panel_09", "panel_10", "panel_11", "panel_12", "panel_13", "panel_14", "panel_15"], "tintMaterials": ["top", "side"]},
     "xiaobuwan_basketball_wing": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05", "panel_06", "panel_07", "panel_08", "panel_09", "panel_10", "panel_11", "panel_12", "panel_13", "panel_14", "panel_15"], "tintMaterials": ["top", "side"]},
     "xiaobuwan_basketball_free_throw": {"styles": ["panel_01", "panel_02", "panel_03", "panel_04", "panel_05"], "tintMaterials": ["top", "side"]},
