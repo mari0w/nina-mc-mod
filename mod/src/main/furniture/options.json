@@ -11,6 +11,10 @@
     {"id": "slate", "rgb": "84898F"}
   ],
   "furniture": {
+    "cinema_marquee_fascia": {"styles": ["enamel"], "tintMaterials": ["paint"]},
+    "cinema_marquee_light": {"styles": ["linear"], "tintMaterials": ["case"]},
+    "cinema_fluted_tile": {"styles": ["fluted"], "tintMaterials": ["glaze"]},
+    "cinema_lobby_glass": {"styles": ["clear", "safety_band"], "tintMaterials": ["glass"]},
     "cinema_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
     "cinema_tier_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
     "cinema_screen_panel": {"styles": ["matte"], "tintMaterials": ["edge"]},
