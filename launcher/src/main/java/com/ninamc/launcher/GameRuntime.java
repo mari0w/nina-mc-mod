@@ -83,6 +83,9 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         var arguments = launchArguments(vanilla, fabric, system, values);
         if (!loadShaders) {
             arguments.addFirst("-Dfabric.debug.disableModIds=iris,sodium");
+            if (system.equals("osx")) {
+                arguments.addAll(List.of("--graphicsBackend", "opengl"));
+            }
         } else if (shaderWarning.isEmpty() && system.equals("osx")
                 && List.of("arm64", "aarch64").contains(System.getProperty("os.arch"))
                 && installation.usesDefaultGraphicsBackend()) {

@@ -82,7 +82,14 @@ class GameRuntimeTest {
             assertTrue(game.waitFor(10, TimeUnit.SECONDS));
             assertEquals(0, game.exitValue());
             var result = Files.readString(installation.root().resolve("last-launch.log")).strip();
-            assertEquals("LocalPlayer:0" + (loadShaders ? "" : ":iris,sodium"), result);
+            String expected = "LocalPlayer:0";
+            if (!loadShaders) {
+                if (system.equals("osx")) {
+                    expected += ":--graphicsBackend:opengl";
+                }
+                expected += ":iris,sodium";
+            }
+            assertEquals(expected, result);
         }
         assertTrue(statuses.stream().anyMatch(status -> status.contains("another-iris.jar")));
         assertTrue(Files.isRegularFile(installation.game().resolve("mods/another-iris.jar")));

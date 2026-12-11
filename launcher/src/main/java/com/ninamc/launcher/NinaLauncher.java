@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -25,6 +26,8 @@ public final class NinaLauncher {
     private UpdatePhase updatePhase = UpdatePhase.IDLE;
     private boolean showCheckResult;
     private boolean gameRunning;
+    private Process runningGame;
+    private boolean stoppingGame;
     private PendingUpdate pendingUpdate;
 
     NinaLauncher(NinaUpdates updates) {
@@ -72,6 +75,7 @@ public final class NinaLauncher {
         var updateTimer = new Timer(UPDATE_INTERVAL_MILLIS,
                 event -> checkUpdate(window, view, currentVersion, updateLog, false));
         view.updates.addActionListener(event -> checkUpdate(window, view, currentVersion, updateLog, true));
+        view.stopGame.addActionListener(event -> stopGame(window, view));
         view.shaders.addActionListener(event -> {
             try {
                 installation.saveLoadShaders(view.shaders.isSelected());
@@ -123,7 +127,12 @@ public final class NinaLauncher {
             new SwingWorker<Integer, String>() {
                 @Override
                 protected Integer doInBackground() throws Exception {
-                    return runtime.launch(playerName, loadShaders, this::publish).waitFor();
+                    Process process = runtime.launch(playerName, loadShaders, this::publish);
+                    SwingUtilities.invokeLater(() -> {
+                        runningGame = process;
+                        view.stopGame.setVisible(process.isAlive());
+                    });
+                    return process.waitFor();
                 }
 
                 @Override
@@ -134,9 +143,17 @@ public final class NinaLauncher {
                 @Override
                 protected void done() {
                     gameRunning = false;
+                    runningGame = null;
+                    view.stopGame.setVisible(false);
+                    view.stopGame.setEnabled(true);
                     view.setLaunching(false);
                     try {
-                        view.status.setText(get() == 0 ? "游戏已退出。" : "游戏未能启动。详情见 last-launch.log。");
+                        int exitCode = get();
+                        if (stoppingGame) {
+                            view.status.setText("游戏已结束。黑屏时可取消「加载光影」后重试。");
+                        } else {
+                            view.status.setText(exitCode == 0 ? "游戏已退出。" : "游戏未能启动。详情见 last-launch.log。");
+                        }
                     } catch (InterruptedException interrupted) {
                         Thread.currentThread().interrupt();
                         view.status.setText("启动已中断。");
@@ -145,6 +162,7 @@ public final class NinaLauncher {
                         JOptionPane.showMessageDialog(window, failed.getCause().getMessage(),
                                 "无法启动游戏", JOptionPane.ERROR_MESSAGE);
                     }
+                    stoppingGame = false;
                     applyPendingUpdate(window, view, updateLog);
                 }
             }.execute();
@@ -165,6 +183,27 @@ public final class NinaLauncher {
             updateTimer.start();
             checkUpdate(window, view, currentVersion, updateLog, false);
         }
+    }
+
+    private void stopGame(JFrame window, NinaLauncherView view) {
+        Process process = runningGame;
+        if (process == null || !process.isAlive() || stoppingGame) {
+            return;
+        }
+        int choice = JOptionPane.showConfirmDialog(window, "要结束 Minecraft 吗？未保存的游戏进度可能丢失。",
+                "结束游戏", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION || runningGame != process || !process.isAlive()) {
+            return;
+        }
+        stoppingGame = true;
+        view.stopGame.setEnabled(false);
+        view.status.setText("正在结束游戏…");
+        process.destroy();
+        process.onExit().completeOnTimeout(process, 5, TimeUnit.SECONDS).thenAccept(game -> {
+            if (game.isAlive()) {
+                game.destroyForcibly();
+            }
+        });
     }
 
     private void checkUpdate(JFrame window, NinaLauncherView view, String installedVersion, Path log, boolean interactive) {

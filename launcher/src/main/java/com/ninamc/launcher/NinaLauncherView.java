@@ -58,6 +58,7 @@ final class NinaLauncherView extends JPanel {
     final JButton play;
     final JButton saves;
     final JButton updates;
+    final JButton stopGame;
     final JCheckBox shaders;
     private final JProgressBar downloadProgress = new JProgressBar();
 
@@ -92,6 +93,8 @@ final class NinaLauncherView extends JPanel {
         updateStatus.setVisible(false);
         saves = new ActionButton("打开存档目录", Symbol.FOLDER, ui.deriveFont(13f), false);
         updates = new ActionButton("检查更新", null, ui.deriveFont(13f), false);
+        stopGame = new ActionButton("结束游戏", null, ui.deriveFont(13f), false);
+        stopGame.setVisible(false);
         shaders = new JCheckBox("加载光影", loadShaders);
         shaders.setForeground(TEXT);
         shaders.setOpaque(false);
@@ -154,6 +157,8 @@ final class NinaLauncherView extends JPanel {
         actions.add(shaders);
         actions.add(Box.createHorizontalStrut(6));
         actions.add(saves);
+        actions.add(Box.createHorizontalStrut(6));
+        actions.add(stopGame);
         footer.add(actions, BorderLayout.LINE_END);
         add(footer, BorderLayout.SOUTH);
     }

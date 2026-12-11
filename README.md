@@ -19,6 +19,8 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 Windows 和 macOS 的 Nina 在开始游戏时会自动准备光影。首次启用默认使用最轻的 `Potato` 档，已有档位和开关会保留。进游戏按 `I` 调档，按 `K` 开关光影。需要以原版渲染启动时，可以在启动器取消「加载光影」。
 
+如果 Minecraft 窗口卡住，可回到 Nina 点「结束游戏」。Mac 上取消「加载光影」后会使用 OpenGL 兼容启动。
+
 Nina 的默认光影由 [Complementary Development](https://www.complementary.dev/shaders/) 提供，使用 Complementary Reimagined，通过 Modrinth 下载原包。Nina 负责这套光影的集成和使用支持。
 
 ## 单独安装模组
