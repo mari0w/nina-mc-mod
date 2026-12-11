@@ -33,6 +33,20 @@ public final class NinaLauncher {
 
     public static void main(String[] args) {
         System.setProperty("java.net.useSystemProxies", System.getProperty("java.net.useSystemProxies", "true"));
+        if (List.of(args).equals(List.of("--install-shaders"))) {
+            try {
+                NinaShaders.install(NinaInstallation.current());
+                System.out.println("光影已安装。首次使用默认 Potato，进游戏后按 I 调整。");
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                System.err.println("光影安装已中断，可以重试。");
+                System.exit(1);
+            } catch (IOException failure) {
+                System.err.println(failure.getMessage());
+                System.exit(1);
+            }
+            return;
+        }
         SwingUtilities.invokeLater(() -> {
             UIManager.put("OptionPane.okButtonText", "确定");
             try {

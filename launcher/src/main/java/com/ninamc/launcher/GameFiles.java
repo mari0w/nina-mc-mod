@@ -108,7 +108,7 @@ record GameFiles(Path root, List<Path> existingInstallations) {
         return path;
     }
 
-    private static boolean matches(Path file, String sha1) throws IOException {
+    static boolean matches(Path file, String sha1) throws IOException {
         if (!Files.isRegularFile(file)) {
             return false;
         }

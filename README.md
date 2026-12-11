@@ -15,6 +15,16 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 后台检查时，按钮会显示「检查中…」。点它可以查看这次检查的结果。下载和应用更新时，按钮也会显示当前阶段。
 
+### 可选光影
+
+退出游戏后，在 Windows 或 macOS 的终端进入 `Nina.jar` 所在目录，然后运行下面的命令。
+
+```sh
+java -jar Nina.jar --install-shaders
+```
+
+安装会下载并校验 Minecraft 26.3 所用的 Iris、Sodium 和 Complementary Reimagined。第一次安装默认从最轻的 `Potato` 档开始，已有光影偏好会保留。重新进入游戏后按 `I` 调整档位，按 `K` 开关光影。光影组件只需安装在客户端。
+
 ## 单独安装模组
 
 Minecraft 26.3 使用 Fabric Loader 0.20.1 或以上。把 Nina 和对应的 Fabric API 放进 `mods`。升级时用新版 JAR 替换旧版。单人游戏装在客户端即可。联机前，客户端和服务器都要更新到同一个最新发布版 Nina。
