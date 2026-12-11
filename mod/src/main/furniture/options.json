@@ -605,6 +605,10 @@
       "styles": ["cart", "folding_table"],
       "tintMaterials": ["accent"]
     },
+    "street_food_truck": {
+      "styles": ["burger_van"],
+      "tintMaterials": ["paint"]
+    },
     "street_parasol": {
       "styles": ["striped", "canvas"],
       "tintMaterials": ["accent"]

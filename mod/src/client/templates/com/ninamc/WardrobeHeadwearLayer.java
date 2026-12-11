@@ -38,9 +38,11 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
         if (look == null && baby == null) {
             return;
         }
+        boolean babyCrown = baby == WardrobeLook.Baby.RAINBOW_CROWN;
         var headwear = baby != null ? switch (baby) {
             case TUFTS -> HEADWEAR.getChild("baby_tufts");
             case TWIN_BRAIDS -> HEADWEAR.getChild("baby_twin_braids");
+            case RAINBOW_CROWN -> HEADWEAR.getChild("crown");
             default -> null;
         } : switch (look.outfitId()) {
             case "rainbow_crown" -> HEADWEAR.getChild("crown");
@@ -48,8 +50,8 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
             case "pink_blossom" -> HEADWEAR.getChild("sunhat");
             default -> null;
         };
-        boolean showHat = headwear != null && (baby != null || state.showHat && !HospitalClient.bandaged(state)) && state.headEquipment.isEmpty()
-            && state.wornHeadType == null && state.headItem.isEmpty();
+        boolean showHat = headwear != null && (baby != null && !babyCrown || state.showHat && !HospitalClient.bandaged(state))
+            && state.headEquipment.isEmpty() && state.wornHeadType == null && state.headItem.isEmpty();
         var hair = look == null ? null : switch (look.hair()) {
             case 1 -> HEADWEAR.getChild("bob");
             case 2 -> HEADWEAR.getChild("long_hair");
@@ -70,6 +72,11 @@ public final class WardrobeHeadwearLayer extends RenderLayer<${wardrobeAvatarSta
             draw(hair, HAIR_TEXTURES.get(look.hairColor()), poses, collector, light);
         }
         if (showHat) {
+            if (babyCrown) {
+                float crownHeight = .68f;
+                poses.translate(0, (crownHeight - 1) * .5f, 0);
+                poses.scale(1, crownHeight, 1);
+            }
             draw(headwear, baby == WardrobeLook.Baby.TUFTS ? HAIR_TEXTURES.getFirst() : TEXTURE, poses, collector, light);
         }
         poses.popPose();

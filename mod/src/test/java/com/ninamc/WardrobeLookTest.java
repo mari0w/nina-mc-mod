@@ -41,12 +41,21 @@ final class WardrobeLookTest {
     }
 
     @Test
-    void babyPresetsKeepTheirIdsAndIncludeTwinBraids() {
+    void babyPresetsKeepTheirIds() {
         assertEquals(WardrobeLook.Baby.CURL, WardrobeLook.Baby.find("baby"));
         assertEquals(WardrobeLook.Baby.BLOND, WardrobeLook.Baby.find("baby_blond"));
         assertEquals(WardrobeLook.Baby.TUFTS, WardrobeLook.Baby.find("baby_tufts"));
         assertEquals(WardrobeLook.Baby.SIDE_PART, WardrobeLook.Baby.find("baby_side_part"));
         assertEquals(WardrobeLook.Baby.TWIN_BRAIDS, WardrobeLook.Baby.find("baby_twin_braids"));
         assertNull(WardrobeLook.Baby.find("baby_unknown"));
+    }
+
+    @Test
+    void crownOutfitHasSeparateBabyAndAdultLooks() {
+        assertEquals(WardrobeLook.Baby.RAINBOW_CROWN, WardrobeLook.Baby.find("baby_rainbow_crown"));
+        assertNull(WardrobeLook.decode("baby_rainbow_crown"));
+        assertNull(WardrobeLook.Baby.find("rainbow_crown"));
+        assertEquals("rainbow_crown", WardrobeLook.decode("rainbow_crown").outfitId());
+        assertEquals("rainbow_crown", WardrobeLook.decode("rainbow_crown_female").outfitId());
     }
 }

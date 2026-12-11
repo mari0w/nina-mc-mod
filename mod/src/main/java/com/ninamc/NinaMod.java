@@ -51,6 +51,7 @@ public final class NinaMod implements ModInitializer {
         FestiveDecoration.register();
         Stethoscope.registerSound();
         ShopFixture.register();
+        FoodTruckMenu.register();
         CampusBall.register();
         CommercialStreet.register();
         ShopSign.register();
