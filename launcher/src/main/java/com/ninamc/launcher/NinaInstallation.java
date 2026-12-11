@@ -49,6 +49,26 @@ record NinaInstallation(Path root, Versions versions) {
         return root.resolve("instances/nina/minecraft");
     }
 
+    boolean loadShaders() {
+        return Files.notExists(root.resolve("disable-shader-mods"));
+    }
+
+    void saveLoadShaders(boolean enabled) throws IOException {
+        Path preference = root.resolve("disable-shader-mods");
+        if (enabled) {
+            Files.deleteIfExists(preference);
+        } else {
+            Files.createDirectories(root);
+            Files.writeString(preference, "");
+        }
+    }
+
+    boolean usesDefaultGraphicsBackend() throws IOException {
+        return Files.readString(game().resolve("options.txt")).lines()
+                .filter(line -> line.startsWith("preferredGraphicsBackend:"))
+                .allMatch(line -> line.equals("preferredGraphicsBackend:\"default\""));
+    }
+
     GameFiles gameFiles(String system) {
         if (system.equals("windows")) {
             return new GameFiles(root.resolve("runtime"), List.of(root.resolveSibling(".minecraft")));

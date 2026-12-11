@@ -32,9 +32,19 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         throw new IOException("Nina 支持 Windows 和 macOS。");
     }
 
-    Process launch(String playerName, Consumer<String> status) throws IOException, InterruptedException {
+    Process launch(String playerName, boolean loadShaders, Consumer<String> status) throws IOException, InterruptedException {
         Path java = installation.gameJava(system);
         installation.prepare();
+        String shaderWarning = "";
+        if (loadShaders) {
+            status.accept("正在检查光影组件…");
+            try {
+                NinaShaders.install(installation);
+            } catch (IOException failure) {
+                shaderWarning = "光影准备未完成。";
+                status.accept(shaderWarning + failure.getMessage());
+            }
+        }
         String minecraft = installation.versions().minecraft();
         String loader = installation.versions().fabricLoader();
         Path versionPath = Path.of("versions", minecraft, minecraft + ".json");
@@ -71,7 +81,14 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         Files.createDirectories(natives);
         Map<String, String> values = launchValues(installation, files.root(), natives, assetId, classpath, playerName);
         var arguments = launchArguments(vanilla, fabric, system, values);
-        status.accept("正在打开 Minecraft，进入「单人游戏」后选择世界。");
+        if (!loadShaders) {
+            arguments.addFirst("-Dfabric.debug.disableModIds=iris,sodium");
+        } else if (shaderWarning.isEmpty() && system.equals("osx")
+                && List.of("arm64", "aarch64").contains(System.getProperty("os.arch"))
+                && installation.usesDefaultGraphicsBackend()) {
+            arguments.addAll(List.of("--graphicsBackend", "vulkan"));
+        }
+        status.accept(shaderWarning + "正在打开 Minecraft，进入「单人游戏」后选择世界。");
         return installation.start(java, arguments);
     }
 

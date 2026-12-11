@@ -120,4 +120,4 @@ jobs:
           }
           gh release create $env:RELEASE_TAG @assets `
             --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
-            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。'
+            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。开始游戏时会自动准备默认光影，由 [Complementary Development](https://www.complementary.dev/shaders/) 提供。光影通过 Modrinth 下载，Nina 负责集成和使用支持。'

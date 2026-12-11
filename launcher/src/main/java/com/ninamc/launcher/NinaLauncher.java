@@ -25,7 +25,6 @@ public final class NinaLauncher {
     private UpdatePhase updatePhase = UpdatePhase.IDLE;
     private boolean showCheckResult;
     private boolean gameRunning;
-    private boolean installingShaders;
     private PendingUpdate pendingUpdate;
 
     NinaLauncher(NinaUpdates updates) {
@@ -66,13 +65,21 @@ public final class NinaLauncher {
         JFrame window = new JFrame("Nina");
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.setMinimumSize(new Dimension(760, 490));
-        var view = new NinaLauncherView(installation.versions(), installation.localName(System.getProperty("user.name")));
+        var view = new NinaLauncherView(installation.versions(),
+                installation.localName(System.getProperty("user.name")), installation.loadShaders());
         String currentVersion = installation.versions().nina();
         Path updateLog = installation.root().resolve("last-update.log");
         var updateTimer = new Timer(UPDATE_INTERVAL_MILLIS,
                 event -> checkUpdate(window, view, currentVersion, updateLog, false));
         view.updates.addActionListener(event -> checkUpdate(window, view, currentVersion, updateLog, true));
-        view.shaders.addActionListener(event -> installShaders(window, view, installation, updateLog));
+        view.shaders.addActionListener(event -> {
+            try {
+                installation.saveLoadShaders(view.shaders.isSelected());
+            } catch (IOException failure) {
+                view.shaders.setSelected(installation.loadShaders());
+                JOptionPane.showMessageDialog(window, failure.getMessage(), "无法保存光影设置", JOptionPane.ERROR_MESSAGE);
+            }
+        });
         view.saves.addActionListener(event -> {
             try {
                 Files.createDirectories(installation.saves());
@@ -109,13 +116,14 @@ public final class NinaLauncher {
                 return;
             }
             gameRunning = true;
+            boolean loadShaders = view.shaders.isSelected();
             view.setLaunching(true);
             view.status.setText("正在准备游戏…");
 
             new SwingWorker<Integer, String>() {
                 @Override
                 protected Integer doInBackground() throws Exception {
-                    return runtime.launch(playerName, this::publish).waitFor();
+                    return runtime.launch(playerName, loadShaders, this::publish).waitFor();
                 }
 
                 @Override
@@ -157,41 +165,6 @@ public final class NinaLauncher {
             updateTimer.start();
             checkUpdate(window, view, currentVersion, updateLog, false);
         }
-    }
-
-    private void installShaders(JFrame window, NinaLauncherView view, NinaInstallation installation, Path updateLog) {
-        if (gameRunning || installingShaders || updatePhase == UpdatePhase.APPLYING) {
-            return;
-        }
-        installingShaders = true;
-        view.setInstallingShaders(true);
-        view.status.setText("正在下载并校验光影组件…");
-        new SwingWorker<Void, Void>() {
-            @Override
-            protected Void doInBackground() throws IOException, InterruptedException {
-                NinaShaders.install(installation);
-                return null;
-            }
-
-            @Override
-            protected void done() {
-                try {
-                    get();
-                    view.status.setText("光影已安装。进游戏按 I 调档，按 K 开关。");
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                    view.status.setText("光影安装已中断，可以重试。");
-                } catch (ExecutionException failed) {
-                    view.status.setText("光影安装未完成，可以重试。");
-                    JOptionPane.showMessageDialog(window, failed.getCause().getMessage(),
-                            "无法安装光影", JOptionPane.ERROR_MESSAGE);
-                } finally {
-                    installingShaders = false;
-                    view.setInstallingShaders(false);
-                }
-                applyPendingUpdate(window, view, updateLog);
-            }
-        }.execute();
     }
 
     private void checkUpdate(JFrame window, NinaLauncherView view, String installedVersion, Path log, boolean interactive) {
@@ -288,8 +261,6 @@ public final class NinaLauncher {
         setUpdatePhase(view, UpdatePhase.IDLE);
         if (pendingUpdate != null && gameRunning) {
             view.showUpdateStatus("v" + pendingUpdate.release().version() + " 更新已就绪，退出游戏后会自动应用。");
-        } else if (pendingUpdate != null && installingShaders) {
-            view.showUpdateStatus("v" + pendingUpdate.release().version() + " 更新已就绪，光影安装结束后会自动应用。");
         } else if (status != null) {
             view.showUpdateStatus(status);
         }
@@ -297,8 +268,7 @@ public final class NinaLauncher {
     }
 
     private void applyPendingUpdate(JFrame window, NinaLauncherView view, Path log) {
-        if (pendingUpdate == null || gameRunning || installingShaders
-                || updatePhase != UpdatePhase.IDLE || !window.isDisplayable()) {
+        if (pendingUpdate == null || gameRunning || updatePhase != UpdatePhase.IDLE || !window.isDisplayable()) {
             return;
         }
         var update = pendingUpdate;

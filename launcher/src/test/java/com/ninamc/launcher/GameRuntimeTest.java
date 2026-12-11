@@ -11,6 +11,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -66,12 +67,25 @@ class GameRuntimeTest {
                 """.formatted(LaunchProbe.class.getName()));
         String system = System.getProperty("os.name").startsWith("Windows") ? "windows" : "osx";
         var launch = new GameRuntime(installation, files, system);
+        var statuses = new ArrayList<String>();
         for (int attempt = 0; attempt < 2; attempt++) {
-            Process game = launch.launch("LocalPlayer", message -> {});
+            boolean loadShaders = attempt == 1;
+            if (loadShaders) {
+                Path otherIris = installation.game().resolve("mods/another-iris.jar");
+                try (var jar = new JarOutputStream(Files.newOutputStream(otherIris))) {
+                    jar.putNextEntry(new JarEntry("fabric.mod.json"));
+                    jar.write("{\"id\":\"iris\"}".getBytes(StandardCharsets.UTF_8));
+                    jar.closeEntry();
+                }
+            }
+            Process game = launch.launch("LocalPlayer", loadShaders, statuses::add);
             assertTrue(game.waitFor(10, TimeUnit.SECONDS));
             assertEquals(0, game.exitValue());
-            assertEquals("LocalPlayer:0", Files.readString(installation.root().resolve("last-launch.log")).strip());
+            var result = Files.readString(installation.root().resolve("last-launch.log")).strip();
+            assertEquals("LocalPlayer:0" + (loadShaders ? "" : ":iris,sodium"), result);
         }
+        assertTrue(statuses.stream().anyMatch(status -> status.contains("another-iris.jar")));
+        assertTrue(Files.isRegularFile(installation.game().resolve("mods/another-iris.jar")));
         assertFalse(Files.exists(installation.root().resolve("accounts.json")));
         assertFalse(Files.isSameFile(client, runtime.resolve(versionPath + ".jar")));
         assertEquals(sha1(client), sha1(runtime.resolve(versionPath + ".jar")));
@@ -287,7 +301,8 @@ class GameRuntimeTest {
 
     public static final class LaunchProbe {
         public static void main(String[] arguments) {
-            System.out.println(String.join(":", arguments));
+            String disabled = System.getProperty("fabric.debug.disableModIds");
+            System.out.println(String.join(":", arguments) + (disabled == null ? "" : ":" + disabled));
         }
     }
 }

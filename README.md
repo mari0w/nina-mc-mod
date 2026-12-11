@@ -15,9 +15,11 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 后台检查时，按钮会显示「检查中…」。点它可以查看这次检查的结果。下载和应用更新时，按钮也会显示当前阶段。
 
-### 可选光影
+### 光影
 
-退出游戏后，在 Windows 或 macOS 的 Nina 启动器点「安装光影」。安装会下载并校验 Minecraft 26.3 所用的 Iris、Sodium 和 Complementary Reimagined。首次安装默认用最轻的 `Potato` 档，已有光影偏好会保留。进游戏按 `I` 调整档位，按 `K` 开关光影。光影组件只需安装在客户端。
+Windows 和 macOS 的 Nina 在开始游戏时会自动准备光影。首次启用默认使用最轻的 `Potato` 档，已有档位和开关会保留。进游戏按 `I` 调档，按 `K` 开关光影。需要以原版渲染启动时，可以在启动器取消「加载光影」。
+
+Nina 的默认光影由 [Complementary Development](https://www.complementary.dev/shaders/) 提供，使用 Complementary Reimagined，通过 Modrinth 下载原包。Nina 负责这套光影的集成和使用支持。
 
 ## 单独安装模组
 

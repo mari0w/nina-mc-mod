@@ -19,6 +19,35 @@ class NinaInstallationTest {
     Path temporary;
 
     @Test
+    void persistsWhetherToLoadShadersWithoutChangingTheInGameSettings() throws Exception {
+        var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
+        Path config = installation.game().resolve("config/iris.properties");
+        Files.createDirectories(config.getParent());
+        Files.writeString(config, "enableShaders=false\n");
+        assertTrue(installation.loadShaders());
+
+        installation.saveLoadShaders(false);
+        assertFalse(new NinaInstallation(temporary, installation.versions()).loadShaders());
+        installation.saveLoadShaders(true);
+
+        assertTrue(installation.loadShaders());
+        assertEquals("enableShaders=false\n", Files.readString(config));
+    }
+
+    @Test
+    void distinguishesDefaultGraphicsBackendFromAnExplicitChoice() throws Exception {
+        var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
+        var options = installation.game().resolve("options.txt");
+        Files.createDirectories(options.getParent());
+        Files.writeString(options, "lang:zh_cn\n");
+        assertTrue(installation.usesDefaultGraphicsBackend());
+        Files.writeString(options, "preferredGraphicsBackend:\"default\"\n");
+        assertTrue(installation.usesDefaultGraphicsBackend());
+        Files.writeString(options, "preferredGraphicsBackend:\"opengl\"\n");
+        assertFalse(installation.usesDefaultGraphicsBackend());
+    }
+
+    @Test
     void preparesIsolatedInstanceWithTheBundledGameAndMods() throws Exception {
         var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
         installation.prepare();

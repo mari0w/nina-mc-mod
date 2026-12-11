@@ -29,6 +29,7 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -57,10 +58,10 @@ final class NinaLauncherView extends JPanel {
     final JButton play;
     final JButton saves;
     final JButton updates;
-    final JButton shaders;
+    final JCheckBox shaders;
     private final JProgressBar downloadProgress = new JProgressBar();
 
-    NinaLauncherView(NinaInstallation.Versions versions, String localName) throws IOException {
+    NinaLauncherView(NinaInstallation.Versions versions, String localName, boolean loadShaders) throws IOException {
         try (var file = getClass().getResourceAsStream("/art/valley.jpg")) {
             if (file == null) {
                 throw new IOException("缺少 Nina 启动页背景。");
@@ -91,7 +92,10 @@ final class NinaLauncherView extends JPanel {
         updateStatus.setVisible(false);
         saves = new ActionButton("打开存档目录", Symbol.FOLDER, ui.deriveFont(13f), false);
         updates = new ActionButton("检查更新", null, ui.deriveFont(13f), false);
-        shaders = new ActionButton("安装光影", null, ui.deriveFont(13f), false);
+        shaders = new JCheckBox("加载光影", loadShaders);
+        shaders.setForeground(TEXT);
+        shaders.setOpaque(false);
+        shaders.setFont(ui.deriveFont(13f));
 
         JPanel form = new JPanel();
         form.setOpaque(false);
@@ -167,12 +171,6 @@ final class NinaLauncherView extends JPanel {
         player.setEnabled(!launching);
         shaders.setEnabled(!launching);
         play.setText(launching ? "正在启动…" : "开始游戏");
-    }
-
-    void setInstallingShaders(boolean installing) {
-        play.setEnabled(!installing);
-        shaders.setEnabled(!installing);
-        shaders.setText(installing ? "正在安装光影…" : "安装光影");
     }
 
     void hideDownloadProgress() {
