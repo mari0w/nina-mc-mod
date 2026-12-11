@@ -20,6 +20,7 @@ final class CommercialStreet {
         registerTab("food", "street_bakery_counter", "shop_croissant", "shop_cake_slice", "shop_coffee_cup", "shop_serving_tray");
         registerTab("retail", "street_toy_fixtures", "shop_flower_bouquet", "flower_vase", "small_potted_plant");
         registerTab("services", "street_salon_chair", "hospital_medicine_box", "hospital_medicine_bottle", "hospital_thermometer");
+        registerTab("museum", "museum_antiquity");
     }
 
     private static void registerTab(String category, String icon, String... existing) {

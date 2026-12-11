@@ -1,0 +1,1147 @@
+[
+  {
+    "id": "museum_display_case",
+    "en": "Museum Display Case",
+    "zh": "博物馆展柜",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "GLASS",
+    "solid": true,
+    "behavior": "display",
+    "textures": {
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "glass": "minecraft:block/glass",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "glass",
+        "en": "Glazed Conservation Case",
+        "zh": "玻璃文物柜",
+        "boxes": [
+          [0, 0, 2, 16, 1.4, 14, "steel"],
+          [0, 1.4, 1.45, 16, 8, 14.5, "oak"],
+          [0, 8, 1.45, 16, 8.5, 14.5, "cloth"],
+          [0, 8.5, 1.45, 0.45, 15.55, 1.9, "steel"],
+          [15.55, 8.5, 1.45, 16, 15.55, 1.9, "steel"],
+          [0, 8.5, 14.05, 0.45, 15.55, 14.5, "steel"],
+          [15.55, 8.5, 14.05, 16, 15.55, 14.5, "steel"],
+          [0, 15.55, 1.45, 16, 16, 1.9, "steel"],
+          [0, 15.55, 14.05, 16, 16, 14.5, "steel"],
+          [0, 15.55, 1.9, 0.45, 16, 14.05, "steel"],
+          [15.55, 15.55, 1.9, 16, 16, 14.05, "steel"],
+          [0.45, 8.5, 1.69, 15.55, 15.55, 1.72, "glass", {"faces": ["north", "south"], "uv": [1, 2, 15, 13]}],
+          [0.45, 8.5, 14.25, 15.55, 15.55, 14.28, "glass", {"faces": ["north", "south"], "uv": [1, 2, 15, 13]}],
+          [0.22, 8.5, 1.9, 0.25, 15.55, 14.05, "glass", {"faces": ["east", "west"], "uv": [1, 2, 15, 13]}],
+          [15.75, 8.5, 1.9, 15.78, 15.55, 14.05, "glass", {"faces": ["east", "west"], "uv": [1, 2, 15, 13]}],
+          [0.45, 15.72, 1.9, 15.55, 15.75, 14.05, "glass", {"faces": ["up", "down"], "uv": [1, 2, 15, 13]}],
+          [1.9, 5.15, 1.25, 5.1, 7.3, 1.45, "paper"],
+          [6.4, 5.15, 1.25, 9.6, 7.3, 1.45, "paper"],
+          [10.9, 5.15, 1.25, 14.1, 7.3, 1.45, "paper"]
+        ],
+        "outline": [[0, 0, 1.25, 16, 16, 14.5]],
+        "iconScale": 0.85
+      },
+      {
+        "id": "study",
+        "en": "Open Study Case",
+        "zh": "开放式标本台",
+        "boxes": [
+          [0, 0, 2, 16, 1.4, 14, "steel"],
+          [0, 1.4, 1.45, 16, 8, 14.5, "oak"],
+          [0, 8, 1.45, 16, 8.5, 14.5, "cloth"],
+          [0, 8.5, 13.8, 16, 9.75, 14.5, "oak"],
+          [0, 8.5, 1.45, 0.45, 9.75, 13.8, "oak"],
+          [15.55, 8.5, 1.45, 16, 9.75, 13.8, "oak"],
+          [1.9, 5.15, 1.25, 5.1, 7.3, 1.45, "paper"],
+          [6.4, 5.15, 1.25, 9.6, 7.3, 1.45, "paper"],
+          [10.9, 5.15, 1.25, 14.1, 7.3, 1.45, "paper"]
+        ],
+        "outline": [[0, 0, 1.25, 16, 9.75, 14.5]],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_reception",
+    "en": "Museum Reception Desk",
+    "zh": "博物馆接待台",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "behavior": "plain",
+    "surface": true,
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "fluted",
+        "en": "Fluted Front",
+        "zh": "竖条木前台",
+        "boxes": [
+          [0, 14.5, 1, 16, 16, 15, "oak"],
+          [0, 0, 2, 1, 14.5, 14, "steel"],
+          [15, 0, 2, 16, 14.5, 14, "steel"],
+          [1, 0.8, 1.7, 15, 14.5, 3, "wood"],
+          [1, 1.1, 1.25, 1.47, 14.5, 1.7, "oak"],
+          [2, 1.1, 1.25, 2.4699999999999998, 14.5, 1.7, "oak"],
+          [3, 1.1, 1.25, 3.4699999999999998, 14.5, 1.7, "oak"],
+          [4, 1.1, 1.25, 4.47, 14.5, 1.7, "oak"],
+          [5, 1.1, 1.25, 5.47, 14.5, 1.7, "oak"],
+          [6, 1.1, 1.25, 6.47, 14.5, 1.7, "oak"],
+          [7, 1.1, 1.25, 7.47, 14.5, 1.7, "oak"],
+          [8, 1.1, 1.25, 8.47, 14.5, 1.7, "oak"],
+          [9, 1.1, 1.25, 9.47, 14.5, 1.7, "oak"],
+          [10, 1.1, 1.25, 10.47, 14.5, 1.7, "oak"],
+          [11, 1.1, 1.25, 11.47, 14.5, 1.7, "oak"],
+          [12, 1.1, 1.25, 12.47, 14.5, 1.7, "oak"],
+          [13, 1.1, 1.25, 13.47, 14.5, 1.7, "oak"],
+          [14, 1.1, 1.25, 14.47, 14.5, 1.7, "oak"],
+          [15, 1.1, 1.25, 15.47, 14.5, 1.7, "oak"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "storage",
+        "en": "Drawer Counter",
+        "zh": "带抽屉工作台",
+        "boxes": [
+          [0, 14.5, 1, 16, 16, 15, "oak"],
+          [0, 0, 2, 1, 14.5, 14, "steel"],
+          [15, 0, 2, 16, 14.5, 14, "steel"],
+          [1.3, 1, 3, 14.7, 14.5, 13, "cream"],
+          [1.7, 9.1, 2.55, 14.3, 14, 3, "oak"],
+          [1.7, 1.6, 2.55, 14.3, 8.6, 3, "oak"],
+          [6.2, 7, 2.12, 9.8, 7.5, 2.55, "brass"],
+          [6.2, 12.5, 2.12, 9.8, 13, 2.55, "brass"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_plinth",
+    "en": "Museum Plinth",
+    "zh": "博物馆独立展台",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "behavior": "plain",
+    "surface": true,
+    "textures": {
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "square",
+        "en": "Square Gallery Plinth",
+        "zh": "方柱展台",
+        "boxes": [
+          [1.2, 0, 1.2, 14.8, 1.1, 14.8, "steel"],
+          [1.8, 1.1, 1.8, 14.2, 15.35, 14.2, "cream"],
+          [1.4, 15.35, 1.4, 14.6, 16, 14.6, "cream"],
+          [5.3, 12.2, 1.63, 10.7, 13.4, 1.8, "paper"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "frame",
+        "en": "Open Gallery Stand",
+        "zh": "细框展示台",
+        "boxes": [
+          [1, 14.8, 1, 15, 16, 15, "cream"],
+          [2, 2, 2, 14, 2.55, 14, "cream"],
+          [2, 0, 2, 2.85, 14.8, 2.85, "steel"],
+          [2, 0, 13.15, 2.85, 14.8, 14.0, "steel"],
+          [13.15, 0, 2, 14.0, 14.8, 2.85, "steel"],
+          [13.15, 0, 13.15, 14.0, 14.8, 14.0, "steel"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_gallery_bench",
+    "en": "Gallery Bench",
+    "zh": "博物馆休息长椅",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "behavior": "seat",
+    "seat": [0.52, 0.19],
+    "textures": {
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "linen",
+        "en": "Upholstered Bench",
+        "zh": "软包长椅",
+        "boxes": [
+          [1.6, 0, 3.4, 3.05, 7, 4.55, "steel"],
+          [1.6, 0, 11.45, 3.05, 7, 12.6, "steel"],
+          [12.95, 0, 3.4, 14.399999999999999, 7, 4.55, "steel"],
+          [12.95, 0, 11.45, 14.399999999999999, 7, 12.6, "steel"],
+          [0, 6.6, 2.8, 16, 7.25, 13.2, "oak"],
+          [0.25, 7.25, 3, 15.75, 8.3, 13, "cloth"]
+        ],
+        "outline": [[0, 6.6, 2.8, 16, 8.3, 13.2], [1.6, 0, 3.4, 3.05, 7, 4.55], [1.6, 0, 11.45, 3.05, 7, 12.6], [12.95, 0, 3.4, 14.399999999999999, 7, 4.55], [12.95, 0, 11.45, 14.399999999999999, 7, 12.6]],
+        "iconScale": 0.85
+      },
+      {
+        "id": "backrest",
+        "en": "Bench With Backrest",
+        "zh": "带靠背长椅",
+        "boxes": [
+          [1.6, 0, 3.4, 3.05, 7, 4.55, "steel"],
+          [1.6, 0, 11.45, 3.05, 7, 12.6, "steel"],
+          [12.95, 0, 3.4, 14.399999999999999, 7, 4.55, "steel"],
+          [12.95, 0, 11.45, 14.399999999999999, 7, 12.6, "steel"],
+          [0, 6.6, 2.8, 16, 7.25, 13.2, "oak"],
+          [0.25, 7.25, 3, 15.75, 8.3, 13, "cloth"],
+          [1, 7.5, 12.2, 2, 15, 13.25, "steel"],
+          [14, 7.5, 12.2, 15, 15, 13.25, "steel"],
+          [0.6, 10, 11.9, 15.4, 14.9, 13.2, "oak"],
+          [1, 10.4, 11.55, 15, 14.6, 11.9, "cloth"]
+        ],
+        "outline": [[0, 6.6, 2.8, 16, 8.3, 13.25], [0.6, 8.3, 11.55, 15.4, 15, 13.25], [1.6, 0, 3.4, 3.05, 7, 4.55], [1.6, 0, 11.45, 3.05, 7, 12.6], [12.95, 0, 3.4, 14.399999999999999, 7, 4.55], [12.95, 0, 11.45, 14.399999999999999, 7, 12.6]],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_track_light",
+    "en": "Gallery Track Light",
+    "zh": "展厅轨道射灯",
+    "category": "museum",
+    "mount": "ceiling",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "lamp",
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "light": "nina_mc_mod:block/cinema/warm_diffuser",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "single",
+        "en": "Single Spotlight",
+        "zh": "单头射灯",
+        "boxes": [
+          [0, 15, 6.9, 16, 16, 9.1, "steel"],
+          [7.4, 12.4, 7.4, 8.6, 15, 8.6, "brass"],
+          [6.1, 10.6, 6.5, 9.9, 13, 9.5, "steel"],
+          [6.65, 10.52, 6.85, 9.35, 10.6, 9.15, "light", {"faces": ["down"], "lightEmission": 12}]
+        ],
+        "iconScale": 0.85,
+        "light": 13
+      },
+      {
+        "id": "double",
+        "en": "Twin Spotlights",
+        "zh": "双头射灯",
+        "boxes": [
+          [0, 15, 6.9, 16, 16, 9.1, "steel"],
+          [3.9, 12.4, 7.4, 5.1, 15, 8.6, "brass"],
+          [2.6, 10.6, 6.5, 6.4, 13, 9.5, "steel"],
+          [3.15, 10.52, 6.85, 5.85, 10.6, 9.15, "light", {"faces": ["down"], "lightEmission": 12}],
+          [10.9, 12.4, 7.4, 12.1, 15, 8.6, "brass"],
+          [9.6, 10.6, 6.5, 13.4, 13, 9.5, "steel"],
+          [10.15, 10.52, 6.85, 12.85, 10.6, 9.15, "light", {"faces": ["down"], "lightEmission": 12}]
+        ],
+        "iconScale": 0.85,
+        "light": 14
+      }
+    ]
+  },
+  {
+    "id": "museum_wall_frame",
+    "en": "Framed Bay Archive",
+    "zh": "小布湾档案画框",
+    "category": "museum",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "bay_map": "nina_mc_mod:block/museum/bay_map",
+      "bridge_photo": "nina_mc_mod:block/museum/bridge_photo",
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "dig_section": "nina_mc_mod:block/museum/dig_section",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "bay_map",
+        "en": "Survey Map of the Bay",
+        "zh": "小布湾旧测绘图",
+        "boxes": [
+          [1, 2, 14.1, 15, 14, 15.9, "wood"],
+          [1.55, 2.55, 13.91, 14.45, 13.45, 14.1, "cream"],
+          [2.25, 3.3, 13.87, 13.75, 12.7, 13.91, "bay_map", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "bridge_photo",
+        "en": "Ferry Bridge Photograph",
+        "zh": "渡口桥老照片",
+        "boxes": [
+          [1, 2, 14.1, 15, 14, 15.9, "wood"],
+          [1.55, 2.55, 13.91, 14.45, 13.45, 14.1, "cream"],
+          [2.25, 3.3, 13.87, 13.75, 12.7, 13.91, "bridge_photo", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "dig_section",
+        "en": "Excavation Drawing",
+        "zh": "考古探方图",
+        "boxes": [
+          [1, 2, 14.1, 15, 14, 15.9, "wood"],
+          [1.55, 2.55, 13.91, 14.45, 13.45, 14.1, "cream"],
+          [2.25, 3.3, 13.87, 13.75, 12.7, 13.91, "dig_section", {"faces": ["north"], "uv": [0, 0, 16, 16]}]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_exhibit_label",
+    "en": "Museum Exhibit Label",
+    "zh": "博物馆展签",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "sign",
+    "textures": {
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "desk",
+        "en": "Desktop Exhibit Label",
+        "zh": "台面展签",
+        "boxes": [
+          [2, 0, 10, 14, 0.7, 15, "steel"],
+          [5.9, 0.7, 12.3, 10.1, 4.6, 14, "steel"],
+          [2, 1, 12.3, 14, 5.45, 13.1, "steel"],
+          [2.35, 1.23, 12.27, 13.65, 5.23, 12.3, "paper"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_guide_stand",
+    "en": "Museum Guide Stand",
+    "zh": "博物馆导览牌",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "METAL",
+    "solid": true,
+    "behavior": "sign",
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "interpretation",
+        "en": "Freestanding Guide",
+        "zh": "落地式导览牌",
+        "boxes": [
+          [2.3, 0, 6.7, 13.7, 1.15, 14.75, "steel"],
+          [6.75, 1.15, 11, 9.25, 9.5, 13.25, "steel"],
+          [0.65, 6, 12.25, 15.35, 15.3, 13.45, "steel"],
+          [1.25, 6.6, 12.15, 14.75, 14.75, 12.25, "cream"],
+          [1.25, 6.6, 12.13, 14.75, 7.15, 12.15, "brass"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_archive_crate",
+    "en": "Museum Archive Crate",
+    "zh": "文物档案运输箱",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "behavior": "plain",
+    "textures": {
+      "blue": "minecraft:block/blue_terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "earth": "minecraft:block/brown_terracotta",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "red": "minecraft:block/red_terracotta",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "transit",
+        "en": "Banded Shipping Crate",
+        "zh": "捆带运输木箱",
+        "boxes": [
+          [1.1, 0, 2.1, 14.9, 1.1, 13.9, "wood"],
+          [1, 1.1, 2, 15, 8, 14, "oak"],
+          [2, 1.1, 1.75, 3.25, 8, 2, "wood"],
+          [12.75, 1.1, 1.75, 14, 8, 2, "wood"],
+          [5.35, 2.7, 1.71, 10.65, 5.4, 1.75, "paper"],
+          [5.85, 3.32, 1.68, 10.15, 3.64, 1.71, "earth"],
+          [0.7, 8, 1.8, 15.3, 9.15, 14.2, "oak"],
+          [2, 9.15, 1.8, 3.25, 9.45, 14.2, "steel"],
+          [12.75, 9.15, 1.8, 14, 9.45, 14.2, "steel"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "catalogued",
+        "en": "Open Archive Box",
+        "zh": "开口档案箱",
+        "boxes": [
+          [1.1, 0, 2.1, 14.9, 1.1, 13.9, "wood"],
+          [1, 1.1, 2, 15, 3.7, 14, "oak"],
+          [2, 1.1, 1.75, 3.25, 3.7, 2, "wood"],
+          [12.75, 1.1, 1.75, 14, 3.7, 2, "wood"],
+          [5.35, 2.7, 1.71, 10.65, 5.4, 1.75, "paper"],
+          [5.85, 3.32, 1.68, 10.15, 3.64, 1.71, "earth"],
+          [1, 3.7, 2, 15, 6.25, 2.85, "oak"],
+          [1, 3.7, 13.15, 15, 6.25, 14, "oak"],
+          [1, 3.7, 2.85, 2, 6.25, 13.15, "oak"],
+          [14, 3.7, 2.85, 15, 6.25, 13.15, "oak"],
+          [2, 3.7, 2.85, 14, 4.1, 13.15, "cloth"],
+          [3, 4.1, 3.6, 6.25, 7.25, 12.35, "paper"],
+          [3, 7.25, 3.6, 6.25, 7.7, 12.35, "blue"],
+          [7.1, 4.1, 4.75, 12.8, 5.8, 11.2, "paper"],
+          [7, 5.8, 4.6, 12.9, 6.15, 11.35, "red"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "museum_antiquity",
+    "en": "Bay Antiquity",
+    "zh": "小布湾古代藏品",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "STONE",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "bell_pattern": "nina_mc_mod:block/museum/bell_pattern",
+      "blue": "minecraft:block/blue_terracotta",
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "celadon": "minecraft:block/prismarine_bricks",
+      "ceramic_pattern": "nina_mc_mod:block/museum/ceramic_pattern",
+      "clay": "minecraft:block/terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "dark_jade": "minecraft:block/dark_prismarine",
+      "earth": "minecraft:block/brown_terracotta",
+      "ink": "minecraft:block/black_concrete",
+      "porcelain": "minecraft:block/quartz_block_bottom",
+      "red": "minecraft:block/red_terracotta",
+      "seal_carving": "nina_mc_mod:block/museum/seal_carving",
+      "slip_marks": "nina_mc_mod:block/museum/slip_marks",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "amphora",
+        "en": "Twin-Handled Trade Jar",
+        "zh": "双耳贸易陶壶",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [5.75, 0.78, 5.75, 10.25, 1.7, 10.25, "earth"],
+          [4.65, 1.7, 4.65, 11.35, 2.5, 11.35, "clay"],
+          [3.8, 2.5, 3.8, 12.2, 5.5, 12.2, "clay"],
+          [3.8, 5.5, 3.8, 12.2, 6.4, 12.2, "red"],
+          [4.55, 6.4, 4.55, 11.45, 7.8, 11.45, "clay"],
+          [5.95, 7.8, 5.95, 10.05, 9.4, 10.05, "earth"],
+          [5.45, 9.4, 5.45, 10.55, 10.0, 10.55, "clay"],
+          [2.45, 6, 7.2, 3.9000000000000004, 8.25, 8.8, "red"],
+          [3.9000000000000004, 7.75, 7.2, 5.0, 8.45, 8.8, "red"],
+          [3.9000000000000004, 5.6, 7.2, 5.0, 6.25, 8.8, "red"],
+          [12.1, 6, 7.2, 13.549999999999999, 8.25, 8.8, "red"],
+          [11.0, 7.75, 7.2, 12.1, 8.45, 8.8, "red"],
+          [11.0, 5.6, 7.2, 12.1, 6.25, 8.8, "red"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "porcelain",
+        "en": "Blue-and-White Jar",
+        "zh": "青花瓷罐",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [5.3, 0.78, 5.3, 10.7, 1.25, 10.7, "blue"],
+          [4.35, 1.25, 4.35, 11.65, 2.25, 11.65, "porcelain"],
+          [3.5, 2.25, 3.5, 12.5, 3.1, 12.5, "porcelain"],
+          [3.5, 3.1, 3.5, 12.5, 6.9, 12.5, "ceramic_pattern"],
+          [4.05, 6.9, 4.05, 11.95, 7.8, 11.95, "porcelain"],
+          [5.45, 7.8, 5.45, 10.55, 8.6, 10.55, "blue"],
+          [5.05, 8.6, 5.05, 10.95, 9.15, 10.95, "porcelain"],
+          [6.45, 9.15, 6.45, 9.55, 9.7, 9.55, "blue"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "bell",
+        "en": "Bronze Tide Bell",
+        "zh": "青铜潮钟",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [3.75, 1.45, 3.75, 12.25, 2.3, 12.25, "brass"],
+          [4.0, 2.3, 4.0, 12.0, 4.5, 12.0, "bell_pattern"],
+          [4.35, 4.5, 4.35, 11.65, 6.4, 11.65, "bell_pattern"],
+          [4.55, 6.4, 4.55, 11.45, 7.4, 11.45, "earth"],
+          [5.175, 7.4, 5.175, 10.825, 8.3, 10.825, "brass"],
+          [7.25, 0.78, 7.25, 8.75, 2.0, 8.75, "wood"],
+          [6, 8.3, 7.1, 6.9, 9.9, 8.9, "brass"],
+          [9.1, 8.3, 7.1, 10, 9.9, 8.9, "brass"],
+          [6, 9.9, 7.1, 10, 10.55, 8.9, "brass"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "oil_lamp",
+        "en": "Ferry Oil Lamp",
+        "zh": "渡口陶油灯",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [4.2, 0.78, 5.1, 11.8, 1.55, 11.6, "clay"],
+          [3.3, 1.55, 4.4, 12.7, 3, 12.4, "red"],
+          [4, 3, 5.1, 12, 3.55, 11.7, "clay"],
+          [6.7, 3, 2, 9.3, 3.35, 5.1, "earth"],
+          [7.6, 3.35, 2.55, 8.4, 4.1, 3.35, "ink"],
+          [6.4, 1.9, 12.4, 7, 3.45, 14, "red"],
+          [9, 1.9, 12.4, 9.6, 3.45, 14, "red"],
+          [7, 2.85, 13.4, 9, 3.45, 14, "red"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "clay_seal",
+        "en": "Warehouse Clay Seal",
+        "zh": "港仓陶印",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [5.1, 0.78, 5.1, 10.9, 1.7, 10.9, "earth"],
+          [4.7, 1.7, 4.7, 11.3, 4.8, 11.3, "seal_carving"],
+          [5.1, 4.8, 5.1, 10.9, 5.55, 10.9, "red"],
+          [6.2, 5.55, 6.75, 9.8, 6.65, 9.25, "red"],
+          [7.35, 6.65, 7.05, 8.65, 7.9, 8.95, "earth"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "bamboo_slips",
+        "en": "Harbour Bamboo Register",
+        "zh": "港册竹简",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [4, 0.78, 4.0, 4.73, 1.4, 11.55, "slip_marks"],
+          [4.9, 0.78, 4.0, 5.630000000000001, 1.4, 11.55, "slip_marks"],
+          [5.8, 0.78, 4.0, 6.529999999999999, 1.4, 11.55, "slip_marks"],
+          [6.7, 0.78, 4.0, 7.43, 1.4, 11.55, "slip_marks"],
+          [7.6, 0.78, 4.0, 8.33, 1.4, 11.55, "slip_marks"],
+          [8.5, 0.78, 4.0, 9.23, 1.4, 11.55, "slip_marks"],
+          [9.4, 0.78, 4.0, 10.13, 1.4, 11.55, "slip_marks"],
+          [10.3, 0.78, 4.0, 11.030000000000001, 1.4, 11.55, "slip_marks"],
+          [11.2, 0.78, 4.0, 11.93, 1.4, 11.55, "slip_marks"],
+          [3.9, 1.4, 5.2, 12.03, 1.55, 5.45, "earth"],
+          [3.9, 1.4, 10.25, 12.03, 1.55, 10.5, "earth"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "jade_disc",
+        "en": "Pier Offering Jade Disc",
+        "zh": "码头祭潮玉璧",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [6.7, 0.78, 7.3, 9.3, 2.4, 8.9, "wood"],
+          [6.1, 2.1, 7.22, 9.9, 3.25, 8.25, "celadon"],
+          [4.8, 3.25, 7.22, 11.2, 4.4, 8.25, "celadon"],
+          [4, 4.4, 7.22, 7, 6.6, 8.25, "celadon"],
+          [9, 4.4, 7.22, 12, 6.6, 8.25, "celadon"],
+          [4.8, 6.6, 7.22, 11.2, 7.75, 8.25, "celadon"],
+          [6.1, 7.75, 7.22, 9.9, 8.85, 8.25, "celadon"],
+          [6.1, 2.1, 7.04, 9.9, 2.9, 7.22, "dark_jade"],
+          [6.1, 7.95, 7.04, 9.9, 8.85, 7.22, "dark_jade"]
+        ],
+        "iconScale": 0.98
+      }
+    ]
+  },
+  {
+    "id": "museum_fossil",
+    "en": "Bay Fossil Specimen",
+    "zh": "小布湾化石标本",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "STONE",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "ammonite": "nina_mc_mod:block/museum/ammonite",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "fern": "nina_mc_mod:block/museum/fern",
+      "fish": "nina_mc_mod:block/museum/fish",
+      "rock": "minecraft:block/tuff",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "ammonite",
+        "en": "Ammonite Fossil",
+        "zh": "菊石化石",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [3.25, 0.78, 3.6, 12.75, 1.75, 12.4, "rock"],
+          [4.1, 1.75, 3.9, 11.95, 2.5, 12.1, "rock"],
+          [4.1, 2.46, 3.9, 11.95, 2.51, 12.1, "ammonite", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [3.85, 0.81, 3.32, 5.4, 1.86, 3.6, "rock"],
+          [11.45, 0.81, 8.3, 13.1, 1.9, 10.4, "rock"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "fern",
+        "en": "Fern Imprint",
+        "zh": "蕨叶印痕",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [3.25, 0.78, 3.6, 12.75, 1.75, 12.4, "rock"],
+          [4.1, 1.75, 3.9, 11.95, 2.5, 12.1, "rock"],
+          [4.1, 2.46, 3.9, 11.95, 2.51, 12.1, "fern", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [3.85, 0.81, 3.32, 5.4, 1.86, 3.6, "rock"],
+          [11.45, 0.81, 8.3, 13.1, 1.9, 10.4, "rock"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "fish",
+        "en": "Fossil Fish",
+        "zh": "鱼骨化石",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [3.25, 0.78, 3.6, 12.75, 1.75, 12.4, "rock"],
+          [4.1, 1.75, 3.9, 11.95, 2.5, 12.1, "rock"],
+          [4.1, 2.46, 3.9, 11.95, 2.51, 12.1, "fish", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [3.85, 0.81, 3.32, 5.4, 1.86, 3.6, "rock"],
+          [11.45, 0.81, 8.3, 13.1, 1.9, 10.4, "rock"]
+        ],
+        "iconScale": 0.98
+      }
+    ]
+  },
+  {
+    "id": "museum_harbor_relic",
+    "en": "Bay Harbour Relic",
+    "zh": "小布湾港口旧物",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "METAL",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "compass_dial": "nina_mc_mod:block/museum/compass_dial",
+      "light": "nina_mc_mod:block/cinema/warm_diffuser",
+      "old_ticket": "nina_mc_mod:block/museum/old_ticket",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "watch_lantern",
+        "en": "Bridge Keeper's Lantern",
+        "zh": "守桥人提灯",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [5, 0.78, 5, 11, 1.5, 11, "steel"],
+          [6, 1.5, 6, 10, 6.25, 10, "light"],
+          [5.45, 1.5, 5.45, 6.0, 6.25, 6.0, "steel"],
+          [5.45, 1.5, 10, 6.0, 6.25, 10.55, "steel"],
+          [10, 1.5, 5.45, 10.55, 6.25, 6.0, "steel"],
+          [10, 1.5, 10, 10.55, 6.25, 10.55, "steel"],
+          [5.35, 6.25, 5.35, 10.65, 6.9, 10.65, "brass"],
+          [6, 6.9, 6, 10, 7.5, 10, "steel"],
+          [6, 7.5, 7.45, 6.65, 9.35, 8.55, "steel"],
+          [9.35, 7.5, 7.45, 10, 9.35, 8.55, "steel"],
+          [6, 9.35, 7.45, 10, 10, 8.55, "steel"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "compass",
+        "en": "Surveyor's Pocket Compass",
+        "zh": "测绘员黄铜罗盘",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [4, 0.78, 4, 12, 1.7, 12, "wood"],
+          [4.75, 1.7, 4.75, 11.25, 2.4, 11.25, "brass"],
+          [5, 2.39, 5, 11, 2.42, 11, "compass_dial", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [7.25, 1.3, 2.8, 8.75, 1.95, 4.75, "brass"]
+        ],
+        "iconScale": 0.98
+      },
+      {
+        "id": "pier_ticket",
+        "en": "Last Ferry Ticket",
+        "zh": "末班渡轮票根",
+        "boxes": [
+          [1.5, 0, 2.5, 14.5, 0.55, 13.5, "wood"],
+          [1.8, 0.55, 2.8, 14.2, 0.78, 13.2, "cloth"],
+          [2.5, 0.78, 4.1, 13.6, 1.15, 11.7, "paper"],
+          [2.5, 1.14, 4.1, 13.6, 1.17, 11.7, "old_ticket", {"faces": ["up"], "uv": [0, 0, 16, 16]}]
+        ],
+        "iconScale": 0.98
+      }
+    ]
+  },
+  {
+    "id": "museum_bridge_model",
+    "en": "Bay Bridge Scale Model",
+    "zh": "小布湾桥梁比例模型",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "rock": "minecraft:block/tuff",
+      "water": "minecraft:block/light_blue_terracotta",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "timber_pier",
+        "en": "Early Timber Crossing",
+        "zh": "早期木栈桥",
+        "boxes": [
+          [0.5, 0, 2, 15.5, 0.65, 14, "wood"],
+          [0.9, 0.65, 2.4, 15.1, 0.9, 13.6, "water"],
+          [0.9, 0.9, 2.4, 3, 1.25, 13.6, "cloth"],
+          [13, 0.9, 2.4, 15.1, 1.25, 13.6, "cloth"],
+          [1.6, 3.7, 5.35, 14.4, 4.2, 10.65, "oak"],
+          [2.8, 0.9, 5.6, 3.4499999999999997, 3.7, 6.25, "wood"],
+          [2.8, 0.9, 9.75, 3.4499999999999997, 3.7, 10.4, "wood"],
+          [6.4, 0.9, 5.6, 7.050000000000001, 3.7, 6.25, "wood"],
+          [6.4, 0.9, 9.75, 7.050000000000001, 3.7, 10.4, "wood"],
+          [9.1, 0.9, 5.6, 9.75, 3.7, 6.25, "wood"],
+          [9.1, 0.9, 9.75, 9.75, 3.7, 10.4, "wood"],
+          [12.5, 0.9, 5.6, 13.15, 3.7, 6.25, "wood"],
+          [12.5, 0.9, 9.75, 13.15, 3.7, 10.4, "wood"],
+          [2.1, 4.2, 5.6, 2.52, 5.8, 6.02, "wood"],
+          [2.1, 4.2, 10, 2.52, 5.8, 10.42, "wood"],
+          [5.7, 4.2, 5.6, 6.12, 5.8, 6.02, "wood"],
+          [5.7, 4.2, 10, 6.12, 5.8, 10.42, "wood"],
+          [9.8, 4.2, 5.6, 10.22, 5.8, 6.02, "wood"],
+          [9.8, 4.2, 10, 10.22, 5.8, 10.42, "wood"],
+          [13.5, 4.2, 5.6, 13.92, 5.8, 6.02, "wood"],
+          [13.5, 4.2, 10, 13.92, 5.8, 10.42, "wood"],
+          [1.6, 5.6, 5.55, 14.4, 5.9, 5.95, "oak"],
+          [1.6, 5.6, 9.95, 14.4, 5.9, 10.35, "oak"]
+        ],
+        "iconScale": 0.97
+      },
+      {
+        "id": "stone_span",
+        "en": "Stone Arch Bridge",
+        "zh": "石拱桥",
+        "boxes": [
+          [0.5, 0, 2, 15.5, 0.65, 14, "wood"],
+          [0.9, 0.65, 2.4, 15.1, 0.9, 13.6, "water"],
+          [0.9, 0.9, 2.4, 3, 1.25, 13.6, "cloth"],
+          [13, 0.9, 2.4, 15.1, 1.25, 13.6, "cloth"],
+          [1.6, 6.05, 5.15, 14.4, 6.65, 10.85, "rock"],
+          [1.6, 6.65, 5.15, 14.4, 7.18, 5.61, "cream"],
+          [1.6, 6.65, 10.4, 14.4, 7.18, 10.85, "cream"],
+          [1.6, 0.9, 5.15, 3.25, 6.05, 6.15, "rock"],
+          [1.6, 0.9, 9.85, 3.25, 6.05, 10.85, "rock"],
+          [3.25, 2, 5.15, 4.35, 6.05, 6.15, "rock"],
+          [3.25, 2, 9.85, 4.35, 6.05, 10.85, "rock"],
+          [4.35, 3.4, 5.15, 5.5, 6.05, 6.15, "rock"],
+          [4.35, 3.4, 9.85, 5.5, 6.05, 10.85, "rock"],
+          [5.5, 4.5, 5.15, 6.8, 6.05, 6.15, "rock"],
+          [5.5, 4.5, 9.85, 6.8, 6.05, 10.85, "rock"],
+          [6.8, 5.1, 5.15, 9.2, 6.05, 6.15, "rock"],
+          [6.8, 5.1, 9.85, 9.2, 6.05, 10.85, "rock"],
+          [9.2, 4.5, 5.15, 10.5, 6.05, 6.15, "rock"],
+          [9.2, 4.5, 9.85, 10.5, 6.05, 10.85, "rock"],
+          [10.5, 3.4, 5.15, 11.65, 6.05, 6.15, "rock"],
+          [10.5, 3.4, 9.85, 11.65, 6.05, 10.85, "rock"],
+          [11.65, 2, 5.15, 12.75, 6.05, 6.15, "rock"],
+          [11.65, 2, 9.85, 12.75, 6.05, 10.85, "rock"],
+          [12.75, 0.9, 5.15, 14.4, 6.05, 6.15, "rock"],
+          [12.75, 0.9, 9.85, 14.4, 6.05, 10.85, "rock"]
+        ],
+        "iconScale": 0.97
+      }
+    ]
+  },
+  {
+    "id": "museum_workshop_props",
+    "en": "Museum Workshop Props",
+    "zh": "博物馆工坊摆件",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "blue": "minecraft:block/blue_terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "ink": "minecraft:block/black_concrete",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "passport": "nina_mc_mod:block/museum/passport",
+      "red": "minecraft:block/red_terracotta",
+      "rubbing": "nina_mc_mod:block/museum/rubbing",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "rubbing",
+        "en": "Bamboo Rubbing Board",
+        "zh": "考古拓印木板",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [3, 0.78, 4, 11.7, 1.13, 11.7, "paper"],
+          [3, 1.12, 4, 11.7, 1.15, 11.7, "rubbing", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [12.2, 0.78, 4.35, 12.7, 1.3, 11.65, "ink"],
+          [12.04, 1.3, 4.35, 12.87, 1.7, 5.65, "steel"]
+        ],
+        "iconScale": 0.85
+      },
+      {
+        "id": "passport",
+        "en": "Museum Passport and Stamp",
+        "zh": "参观卡与印章",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [2.5, 0.78, 4.25, 8.5, 1.27, 11.75, "blue"],
+          [2.7, 1.27, 4.42, 8.3, 1.46, 11.58, "paper"],
+          [2.7, 1.46, 4.42, 8.3, 1.5, 11.58, "passport", {"faces": ["up"], "uv": [0, 0, 16, 16]}],
+          [9.5, 0.78, 7, 13, 1.32, 10, "red"],
+          [10.45, 1.32, 7.85, 12.05, 3.2, 9.15, "oak"],
+          [9.92, 3.2, 7.4, 12.58, 4.1, 9.6, "wood"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "field_lesson_board",
+    "en": "Field Lesson Board",
+    "zh": "自然课堂教学牌",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": true,
+    "behavior": "sign",
+    "textures": {
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "steel": "minecraft:block/gray_concrete"
+    },
+    "variants": [
+      {
+        "id": "field_notes",
+        "en": "Outdoor Lesson Board",
+        "zh": "双脚户外讲解板",
+        "boxes": [
+          [1.05, 0, 11.75, 2.35, 15.7, 13.8, "oak"],
+          [13.65, 0, 11.75, 14.95, 15.7, 13.8, "oak"],
+          [0.6, 5.4, 12.2, 15.4, 15.5, 14.05, "oak"],
+          [1.15, 5.95, 12.13, 14.85, 14.95, 12.2, "paper"],
+          [1.1, 5.4, 11.4, 14.9, 5.9, 12.2, "steel"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "field_plant_label",
+    "en": "Field Plant Label",
+    "zh": "自然课堂植物名牌",
+    "category": "museum",
+    "mount": "floor",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "sign",
+    "textures": {
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper"
+    },
+    "variants": [
+      {
+        "id": "stake",
+        "en": "Botanical Stake Label",
+        "zh": "插地式植物名牌",
+        "boxes": [
+          [7.3, 0, 12.3, 8.7, 6.1, 13.45, "oak"],
+          [3.4, 3.02, 12.2, 12.6, 7.4, 13, "oak"],
+          [3.64, 3.27, 12.13, 12.36, 7.15, 12.2, "paper"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  },
+  {
+    "id": "field_observation_kit",
+    "en": "Field Observation Kit",
+    "zh": "自然观察工具",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "clay": "minecraft:block/terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "cream": "nina_mc_mod:block/commercial/interiors/ivory",
+      "dark_jade": "minecraft:block/dark_prismarine",
+      "earth": "minecraft:block/brown_terracotta",
+      "leaf": "minecraft:block/green_terracotta",
+      "lens": "nina_mc_mod:block/museum/lens",
+      "rock": "minecraft:block/tuff",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "magnifier",
+        "en": "Magnifier and Leaf",
+        "zh": "放大镜与叶片",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [4.3, 2, 4.3, 10.2, 2.35, 4.82, "brass"],
+          [4.3, 2, 9.68, 10.2, 2.35, 10.2, "brass"],
+          [4.3, 2, 4.82, 4.82, 2.35, 9.68, "brass"],
+          [9.68, 2, 4.82, 10.2, 2.35, 9.68, "brass"],
+          [4.82, 2.08, 4.82, 9.68, 2.15, 9.68, "lens", {"faces": ["up", "down"], "uv": [0, 0, 16, 16]}],
+          [9.9, 1.39, 9.53, 13.4, 2.2, 10.55, "wood"],
+          [5.25, 0.78, 5.15, 9.38, 1.15, 9.55, "leaf"]
+        ],
+        "iconScale": 0.96
+      },
+      {
+        "id": "sample_tray",
+        "en": "Sorting Tray",
+        "zh": "土石叶分类托盘",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [2.1, 0.78, 2.35, 13.9, 1.05, 13.65, "cream"],
+          [2.1, 1.05, 2.35, 13.9, 1.76, 2.85, "cream"],
+          [2.1, 1.05, 13.15, 13.9, 1.76, 13.65, "cream"],
+          [2.1, 1.05, 2.85, 2.6, 1.76, 13.15, "cream"],
+          [5.87, 1.05, 2.85, 6.37, 1.76, 13.15, "cream"],
+          [9.63, 1.05, 2.85, 10.13, 1.76, 13.15, "cream"],
+          [13.4, 1.05, 2.85, 13.9, 1.76, 13.15, "cream"],
+          [2.85, 1.05, 4.19, 5.6, 2.85, 7.3, "rock"],
+          [3.15, 2.85, 4.7, 5.1, 3.25, 6.9, "cream"],
+          [6.67, 1.05, 5.1, 9.32, 2.15, 9.2, "earth"],
+          [6.89, 2.15, 5.42, 8.85, 2.47, 8.8, "clay"],
+          [10.55, 1.05, 5.7, 13.05, 2.15, 9.55, "leaf"],
+          [11.05, 2.15, 5.95, 12.85, 2.65, 8.62, "dark_jade"]
+        ],
+        "iconScale": 0.96
+      }
+    ]
+  },
+  {
+    "id": "field_cave_model",
+    "en": "Cave Cutaway Model",
+    "zh": "洞穴地层剖面模型",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "STONE",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "cave_section": "nina_mc_mod:block/museum/cave_section",
+      "clay": "minecraft:block/terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "earth": "minecraft:block/brown_terracotta",
+      "leaf": "minecraft:block/green_terracotta",
+      "rock": "minecraft:block/tuff",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "cutaway",
+        "en": "Karst Cave Cutaway",
+        "zh": "石灰岩洞穴剖面",
+        "boxes": [
+          [0.5, 0, 2.0, 15.5, 0.55, 14.0, "wood"],
+          [0.8, 0.55, 2.3, 15.2, 0.78, 13.7, "cloth"],
+          [1.15, 0.78, 3, 14.85, 2.25, 12.75, "earth"],
+          [1.15, 2.25, 3, 14.85, 3.1, 12.75, "clay"],
+          [1.15, 3.1, 3, 14.85, 4.5, 12.75, "earth"],
+          [1.15, 4.5, 3, 14.85, 6.65, 12.75, "rock"],
+          [1.15, 6.65, 3, 14.85, 7.4, 12.75, "leaf"],
+          [1.15, 0.78, 2.98, 14.85, 7.4, 3, "cave_section", {"faces": ["north"], "uv": [0, 0, 16, 16]}],
+          [3.1, 7.4, 5.3, 3.9, 9.1, 6.1, "wood"],
+          [2, 8.95, 4.2, 5, 10.05, 7.2, "leaf"],
+          [10.3, 7.4, 5.25, 10.95, 8.65, 6.1, "wood"],
+          [9.5, 8.5, 4.4, 11.8, 9.65, 6.9, "leaf"]
+        ],
+        "iconScale": 0.94
+      }
+    ]
+  },
+  {
+    "id": "field_garden_props",
+    "en": "Field Garden Props",
+    "zh": "自然课堂园艺摆件",
+    "category": "museum",
+    "mount": "surface",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "blue": "minecraft:block/blue_terracotta",
+      "cloth": "nina_mc_mod:block/commercial/interiors/linen",
+      "earth": "minecraft:block/brown_terracotta",
+      "leaf": "minecraft:block/green_terracotta",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "paper": "nina_mc_mod:block/commercial/interiors/paper",
+      "red": "minecraft:block/red_terracotta",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "water_can",
+        "en": "Watering Can",
+        "zh": "苗圃浇水壶",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [4, 0.78, 5, 11.9, 1.2, 11.6, "steel"],
+          [3.7, 1.2, 4.6, 12.2, 5.75, 12, "blue"],
+          [4.3, 5.75, 5.15, 11.65, 6.3, 11.5, "blue"],
+          [5.2, 6.3, 5.95, 7.25, 7.05, 9.3, "steel"],
+          [4.45, 6.3, 6.05, 5.15, 8.8, 7.1, "blue"],
+          [10.15, 6.3, 9.45, 10.85, 8.8, 10.5, "blue"],
+          [4.45, 8.8, 6.05, 10.85, 9.45, 10.5, "blue"],
+          [12.2, 2.7, 7.1, 13.15, 3.75, 8.3, "blue"],
+          [13.15, 3.65, 7.1, 14.25, 4.75, 8.3, "blue"],
+          [14.2, 4.35, 6.65, 15, 5.65, 8.75, "steel"]
+        ],
+        "iconScale": 0.96
+      },
+      {
+        "id": "seed_crate",
+        "en": "Seed Packet Crate",
+        "zh": "种子纸袋木盒",
+        "boxes": [
+          [1.0, 0, 2.0, 15.0, 0.55, 14.0, "wood"],
+          [1.3, 0.55, 2.3, 14.7, 0.78, 13.7, "cloth"],
+          [2, 0.78, 3.5, 14, 4.42, 11.7, "oak"],
+          [2.45, 4.42, 4, 13.55, 4.85, 11.25, "earth"],
+          [2, 4.42, 3.5, 14, 5.08, 4, "oak"],
+          [2, 4.42, 11.25, 14, 5.08, 11.7, "oak"],
+          [3.55, 4.85, 6.3, 5.8, 7.9, 7.1, "paper"],
+          [3.55, 7.5, 6.12, 5.8, 7.9, 6.3, "red"],
+          [4.1499999999999995, 5.75, 6.14, 5.199999999999999, 6.8, 6.3, "red"],
+          [7, 4.85, 6.3, 9.25, 7.9, 7.1, "paper"],
+          [7, 7.5, 6.12, 9.25, 7.9, 6.3, "leaf"],
+          [7.6, 5.75, 6.14, 8.65, 6.8, 6.3, "leaf"],
+          [10.35, 4.85, 6.3, 12.6, 7.9, 7.1, "paper"],
+          [10.35, 7.5, 6.12, 12.6, 7.9, 6.3, "blue"],
+          [10.95, 5.75, 6.14, 12.0, 6.8, 6.3, "blue"]
+        ],
+        "iconScale": 0.96
+      }
+    ]
+  },
+  {
+    "id": "field_garden_rack",
+    "en": "Field Tool Rail",
+    "zh": "自然课堂园艺工具挂架",
+    "category": "museum",
+    "mount": "wall",
+    "sound": "WOOD",
+    "solid": false,
+    "behavior": "plain",
+    "textures": {
+      "brass": "nina_mc_mod:block/commercial/interiors/brass",
+      "ink": "minecraft:block/black_concrete",
+      "oak": "nina_mc_mod:block/commercial/interiors/oak",
+      "steel": "minecraft:block/gray_concrete",
+      "wood": "nina_mc_mod:block/commercial/interiors/walnut"
+    },
+    "variants": [
+      {
+        "id": "tool_rail",
+        "en": "Trowel and Cultivator Rail",
+        "zh": "小铲与松土工具挂架",
+        "boxes": [
+          [0.8, 8.8, 14.1, 15.2, 11.2, 16, "oak"],
+          [0.8, 3.2, 14.75, 15.2, 4.3, 16, "oak"],
+          [3.2, 9.28, 12.95, 3.8200000000000003, 10.25, 14.1, "steel"],
+          [7.7, 9.28, 12.95, 8.32, 10.25, 14.1, "steel"],
+          [12.2, 9.28, 12.95, 12.819999999999999, 10.25, 14.1, "steel"],
+          [3.14, 4.6, 13.2, 3.86, 12, 13.95, "wood"],
+          [2.9, 8.75, 13.02, 4.1, 12, 14.13, "ink"],
+          [2.225, 2.3, 13.08, 4.775, 4.85, 13.8, "steel"],
+          [7.64, 4.6, 13.2, 8.36, 12, 13.95, "wood"],
+          [7.4, 8.75, 13.02, 8.6, 12, 14.13, "ink"],
+          [6.675, 2.3, 13.08, 9.325, 4.85, 13.8, "brass"],
+          [12.14, 4.6, 13.2, 12.86, 12, 13.95, "wood"],
+          [11.9, 8.75, 13.02, 13.1, 12, 14.13, "ink"],
+          [11.55, 2.3, 13.08, 13.45, 4.85, 13.8, "steel"]
+        ],
+        "iconScale": 0.85
+      }
+    ]
+  }
+]

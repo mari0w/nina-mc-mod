@@ -17,7 +17,7 @@ def commercial = commercialSource.files.findAll { !it.name.endsWith('-lang.json'
 def commercialOrder = publishedCommercialFiles.collect { name -> commercial.find { it.name == name } } +
     commercial.findAll { !publishedCommercialFiles.contains(it.name) }
 commercial = commercialOrder.collectMany { new JsonSlurper().parse(it) }
-assert commercial.every { it.category in ['common', 'food', 'retail', 'services'] }: 'Invalid commercial category'
+assert commercial.every { it.category in ['common', 'food', 'retail', 'services', 'museum'] }: 'Invalid commercial category'
 additions.addAll(commercial)
 def configuredInOptions = definitions.findAll { it.id in ['shop_flower_box', 'shop_hanging_basket'] } + additions
 definitions.addAll(additions)

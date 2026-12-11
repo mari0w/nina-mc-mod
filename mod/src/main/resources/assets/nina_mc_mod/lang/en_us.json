@@ -1,4 +1,7 @@
 {
+  "itemGroup.nina_mc_mod.commercial_museum": "Museum and Field Studies",
+  "nina_mc_mod.museum_display.empty": "This display slot is empty.",
+  "nina_mc_mod.shop_sign.edit_exhibit": "Edit display text",
   "block.nina_mc_mod.wall_closet": "Wall Closet",
   "nina_mc_mod.furniture.wall_closet.flush": "Flush-Panel Closet",
   "nina_mc_mod.furniture.wall_closet.louver": "Louvered Closet",

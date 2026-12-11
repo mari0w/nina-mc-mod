@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,6 +29,7 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
     static final String SHELF = "shop_goods_shelf";
     static final String SHOWCASE = "street_showcase";
     static final String LAYERED_SHELF = "street_layered_shelf";
+    static final String MUSEUM_CASE = "museum_display_case";
     static final int COLUMNS = 3;
     static final int MAX_SLOTS = 9;
     private static final List<Tier> SILL = List.of(new Tier(3.65, 10.55, 2.65, 4.7));
@@ -36,6 +38,7 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
         new Tier(2.85, 7.3, 1.75, 0.91), new Tier(8.1, 8.2, 7.25, 2.26));
     private static final List<Tier> SHELF_TIERS = List.of(
         new Tier(2.1, 7.5, 1.3, 1.88), new Tier(7.0, 7.5, 6.2, 1.88), new Tier(11.55, 7.5, 10.75, 1.88));
+    private static final List<Tier> MUSEUM_TIERS = List.of(new Tier(8.5, 7.6, 6.2, 1.21));
     private static BlockEntityType<ShopDisplayContents> type;
     ShopDisplay(Properties properties, Design design) {
         super(properties, design);
@@ -44,7 +47,7 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
     static void register() {
         type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Platform.id("shop_display_contents"),
             FabricBlockEntityTypeBuilder.create(ShopDisplayContents::new, block(WINDOW), block(CASE), block(SHELF),
-                block(SHOWCASE), block(LAYERED_SHELF)).build());
+                block(SHOWCASE), block(LAYERED_SHELF), block(MUSEUM_CASE)).build());
     }
 
     static BlockEntityType<ShopDisplayContents> contentsType() {
@@ -54,6 +57,15 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
     @Override
     public ShopDisplayContents newBlockEntity(BlockPos pos, BlockState state) {
         return new ShopDisplayContents(pos, state);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (fixtureId().equals(MUSEUM_CASE) && level instanceof ServerLevel
+            && placer instanceof Player player && level.getBlockEntity(pos) instanceof ShopDisplayContents contents) {
+            contents.setCurator(player.getUUID());
+        }
     }
 
     @Override
@@ -67,6 +79,7 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
         return switch (fixtureId()) {
             case WINDOW -> state.getValue(STYLE) == 0 ? SILL : TRANSOM;
             case CASE, SHOWCASE -> CASE_TIERS;
+            case MUSEUM_CASE -> MUSEUM_TIERS;
             default -> SHELF_TIERS;
         };
     }
@@ -114,6 +127,15 @@ final class ShopDisplay extends ShopFixture implements EntityBlock {
         if (level instanceof ServerLevel && level.getBlockEntity(pos) instanceof ShopDisplayContents contents) {
             int slot = selectedSlot(state, pos, hit.getLocation());
             var displayed = contents.item(slot);
+            if (fixtureId().equals(MUSEUM_CASE) && !contents.canCurate(player)) {
+                var label = contents.label(slot);
+                var information = label.isEmpty() ? displayed.getHoverName()
+                    : Component.literal(label).append("  ").append(displayed.getHoverName());
+                player.sendOverlayMessage(displayed.isEmpty()
+                    ? Component.translatable("nina_mc_mod.museum_display.empty")
+                    : information);
+                return InteractionResult.SUCCESS;
+            }
             if (held.is(Items.NAME_TAG)) {
                 var name = held.get(DataComponents.CUSTOM_NAME);
                 contents.setLabel(slot, name == null ? "" : name.getString());

@@ -59,6 +59,10 @@ final class ShopSign extends ShopFixture implements EntityBlock {
     static final String CARTOUCHE = "street_cartouche_sign";
     static final String MENU_STAND = "street_menu_stand";
     static final String PRICE_CARD = "street_price_card";
+    static final String EXHIBIT_LABEL = "museum_exhibit_label";
+    static final String MUSEUM_GUIDE = "museum_guide_stand";
+    static final String FIELD_BOARD = "field_lesson_board";
+    static final String PLANT_LABEL = "field_plant_label";
     static final String UI = "nina_mc_mod.shop_sign.";
     static final int MAX_LINE_LENGTH = 36;
     private static final AttachmentType<Editing> EDITING = AttachmentRegistry.create(Platform.id("shop_sign_editing"));
@@ -79,9 +83,11 @@ final class ShopSign extends ShopFixture implements EntityBlock {
                 ShopFixture.block(PROJECTING), ShopFixture.block(CHALKBOARD), ShopFixture.block(HANGING),
                 ShopFixture.block(FASCIA), ShopFixture.block(CARTOUCHE), ShopFixture.block(MENU_STAND),
                 ShopFixture.block(PRICE_CARD), ShopFixture.block(ESTATE_SIGN), ShopFixture.block(IDENTITY_SIGN),
-                ShopFixture.block(SCHOOL_BOARD)).build());
+                ShopFixture.block(SCHOOL_BOARD), ShopFixture.block(EXHIBIT_LABEL), ShopFixture.block(MUSEUM_GUIDE),
+                ShopFixture.block(FIELD_BOARD), ShopFixture.block(PLANT_LABEL)).build());
         Platform.clientboundPlay().register(Open.TYPE, Open.CODEC);
         Platform.clientboundPlay().register(SchoolOpen.TYPE, SchoolOpen.CODEC);
+        Platform.clientboundPlay().register(ExhibitOpen.TYPE, ExhibitOpen.CODEC);
         Platform.serverboundPlay().register(Apply.TYPE, Apply.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Apply.TYPE, (request, context) -> apply(context.player(), request));
     }
@@ -104,8 +110,13 @@ final class ShopSign extends ShopFixture implements EntityBlock {
             return InteractionResult.PASS;
         }
         boolean school = state.is(ShopFixture.block(SCHOOL_BOARD));
+        boolean exhibit = switch (fixtureId()) {
+            case EXHIBIT_LABEL, MUSEUM_GUIDE, FIELD_BOARD, PLANT_LABEL -> true;
+            default -> false;
+        };
         if (player instanceof ServerPlayer viewer && level instanceof ServerLevel world
-            && canEdit(viewer, world, pos) && ServerPlayNetworking.canSend(viewer, school ? SchoolOpen.TYPE : Open.TYPE)) {
+            && canEdit(viewer, world, pos)
+            && ServerPlayNetworking.canSend(viewer, school ? SchoolOpen.TYPE : exhibit ? ExhibitOpen.TYPE : Open.TYPE)) {
             var owner = schoolBoardOwner(world, pos, state);
             if (!canEdit(viewer, world, owner) || !(world.getBlockEntity(owner) instanceof Text sign)) {
                 return InteractionResult.SUCCESS;
@@ -116,7 +127,7 @@ final class ShopSign extends ShopFixture implements EntityBlock {
             boolean filtered = viewer.isTextFilteringEnabled();
             var editor = new Open(token, content.first(filtered), content.second(filtered),
                 state.is(ShopFixture.block(CHALKBOARD)), content.open(), !hospitalStyle(state).isEmpty());
-            ServerPlayNetworking.send(viewer, school ? new SchoolOpen(editor) : editor);
+            ServerPlayNetworking.send(viewer, school ? new SchoolOpen(editor) : exhibit ? new ExhibitOpen(editor) : editor);
         }
         return InteractionResult.SUCCESS;
     }
@@ -314,6 +325,17 @@ final class ShopSign extends ShopFixture implements EntityBlock {
 
         @Override
         public Type<SchoolOpen> type() {
+            return TYPE;
+        }
+    }
+
+    record ExhibitOpen(Open editor) implements CustomPacketPayload {
+        static final Type<ExhibitOpen> TYPE = new Type<>(Platform.id("exhibit_label_open"));
+        static final StreamCodec<RegistryFriendlyByteBuf, ExhibitOpen> CODEC =
+            Open.CODEC.map(ExhibitOpen::new, ExhibitOpen::editor);
+
+        @Override
+        public Type<ExhibitOpen> type() {
             return TYPE;
         }
     }

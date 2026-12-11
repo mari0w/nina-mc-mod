@@ -1,6 +1,8 @@
 package com.ninamc;
 
 import java.util.Arrays;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -9,6 +11,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,6 +22,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 final class ShopDisplayContents extends BlockEntity {
     private final NonNullList<ItemStack> items = NonNullList.withSize(ShopDisplay.MAX_SLOTS, ItemStack.EMPTY);
     private final String[] labels = new String[ShopDisplay.MAX_SLOTS];
+    private UUID curator;
 
     ShopDisplayContents(BlockPos pos, BlockState state) {
         super(ShopDisplay.contentsType(), pos, state);
@@ -31,6 +35,15 @@ final class ShopDisplayContents extends BlockEntity {
 
     String label(int slot) {
         return labels[slot];
+    }
+
+    void setCurator(UUID playerId) {
+        curator = playerId;
+        setChanged();
+    }
+
+    boolean canCurate(Player player) {
+        return player.isCreative() || player.getUUID().equals(curator);
     }
 
     void setItem(int slot, ItemStack stack) {
@@ -63,6 +76,7 @@ final class ShopDisplayContents extends BlockEntity {
         super.loadAdditional(input);
         items.clear();
         ContainerHelper.loadAllItems(input, items);
+        curator = input.read("Curator", UUIDUtil.CODEC).orElse(null);
         for (int slot = 0; slot < labels.length; slot++) {
             labels[slot] = normalizedLabel(input.getStringOr("Price" + slot, ""));
         }
@@ -72,6 +86,7 @@ final class ShopDisplayContents extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         ContainerHelper.saveAllItems(output, items);
+        output.storeNullable("Curator", UUIDUtil.CODEC, curator);
         for (int slot = 0; slot < labels.length; slot++) {
             if (!labels[slot].isEmpty()) {
                 output.putString("Price" + slot, labels[slot]);

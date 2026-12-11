@@ -29,6 +29,7 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
     private static final float ITEM_SIZE = 0.22F;
     private static final float TEXT_SCALE = 0.008F;
     private static final int MAX_LABEL_WIDTH = 22;
+    private static final float MUSEUM_LABEL_WIDTH = 0.182F;
     private static final int ITEM_DISTANCE = 24;
     private static final int LABEL_DISTANCE = 8;
     private static final int MODEL_REFRESH_TICKS = 20;
@@ -60,8 +61,10 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
                                    ModelFeatureRenderer.CrumblingOverlay breakProgress) {
         BlockEntityRenderState.extractBase(contents, state, breakProgress);
         var blockState = contents.getBlockState();
+        var display = (ShopDisplay) blockState.getBlock();
         state.facing = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);
-        state.tiers = ((ShopDisplay) blockState.getBlock()).tiers(blockState);
+        state.tiers = display.tiers(blockState);
+        boolean museum = display.fixtureId().equals(ShopDisplay.MUSEUM_CASE);
         boolean showLabels = cameraPos.distanceToSqr(Vec3.atCenterOf(contents.getBlockPos())) <= LABEL_DISTANCE * LABEL_DISTANCE;
         var cached = cache.computeIfAbsent(contents, ignored -> new CachedDisplay());
         var level = contents.getLevel();
@@ -85,7 +88,7 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
                 cached.items[slot] = model.isAnimated() || stack.is(Items.CLOCK) || stack.is(Items.COMPASS)
                     || stack.is(Items.RECOVERY_COMPASS) ? null : new CachedItem(stack.copy(), visual, time);
             }
-            state.labels[slot] = showLabels ? label(cached, slot, contents.label(slot)) : null;
+            state.labels[slot] = showLabels ? label(cached, slot, contents.label(slot), museum) : null;
         }
     }
 
@@ -101,15 +104,17 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
         return new ItemVisual(model, bounds.getCenter(), bounds.minY, (float) (ITEM_SIZE / size));
     }
 
-    private Label label(CachedDisplay cached, int slot, String text) {
+    private Label label(CachedDisplay cached, int slot, String text, boolean museum) {
         var previous = cached.labels[slot];
         if (text.isEmpty()) {
             cached.labels[slot] = null;
             return null;
         }
         if (previous == null || !previous.text.equals(text)) {
-            var visible = font.plainSubstrByWidth(text, MAX_LABEL_WIDTH);
-            previous = new Label(text, Component.literal(visible).getVisualOrderText(), -font.width(visible) / 2.0F);
+            var visible = museum ? text : font.plainSubstrByWidth(text, MAX_LABEL_WIDTH);
+            int width = font.width(visible);
+            float scale = museum ? Math.min(TEXT_SCALE, MUSEUM_LABEL_WIDTH / Math.max(width, 1)) : TEXT_SCALE;
+            previous = new Label(text, Component.literal(visible).getVisualOrderText(), -width / 2.0F, scale);
             cached.labels[slot] = previous;
         }
         return previous;
@@ -152,7 +157,7 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
                                     SubmitNodeCollector collector) {
         poses.pushPose();
         poses.translate(x, tier.labelCenter() / 16, tier.labelDepth() / 16);
-        poses.scale(-TEXT_SCALE, -TEXT_SCALE, TEXT_SCALE);
+        poses.scale(-label.scale, -label.scale, label.scale);
         collector.submitText(poses, label.x, -4, label.visual,
             false, Font.DisplayMode.NORMAL, state.lightCoords, 0xFF392B20, 0, 0);
         poses.popPose();
@@ -172,5 +177,5 @@ final class ShopDisplayClient implements BlockEntityRenderer<ShopDisplayContents
 
     private record ItemVisual(ItemStackRenderState model, Vec3 center, double minY, float scale) {}
     private record CachedItem(ItemStack stack, ItemVisual visual, long builtAt) {}
-    private record Label(String text, FormattedCharSequence visual, float x) {}
+    private record Label(String text, FormattedCharSequence visual, float x, float scale) {}
 }

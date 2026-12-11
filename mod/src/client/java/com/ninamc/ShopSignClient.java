@@ -31,9 +31,11 @@ final class ShopSignClient {
     static void register() {
         BlockEntityRendererRegistry.register(ShopSign.TYPE, Renderer::new);
         ClientPlayNetworking.registerGlobalReceiver(ShopSign.Open.TYPE, (message, context) ->
-            ClientPlatform.setScreen(context.client(), new EditScreen(message, false)));
+            ClientPlatform.setScreen(context.client(), new EditScreen(message, "edit_sign")));
         ClientPlayNetworking.registerGlobalReceiver(ShopSign.SchoolOpen.TYPE, (message, context) ->
-            ClientPlatform.setScreen(context.client(), new EditScreen(message.editor(), true)));
+            ClientPlatform.setScreen(context.client(), new EditScreen(message.editor(), "edit_school_board")));
+        ClientPlayNetworking.registerGlobalReceiver(ShopSign.ExhibitOpen.TYPE, (message, context) ->
+            ClientPlatform.setScreen(context.client(), new EditScreen(message.editor(), "edit_exhibit")));
     }
 
     private static Component text(String key) {
@@ -43,17 +45,16 @@ final class ShopSignClient {
     private static final class EditScreen extends Screen {
         private static final int MAX_WIDTH = 236;
         private final ShopSign.Open session;
-        private final boolean school;
+        private final boolean genericLines;
         private String first;
         private String second;
         private boolean open;
         private int top;
 
-        EditScreen(ShopSign.Open session, boolean school) {
-            super(text(school ? "edit_school_board"
-                : session.hospital() ? "edit_hospital" : session.chalkboard() ? "edit_board" : "edit_sign"));
+        EditScreen(ShopSign.Open session, String label) {
+            super(text(session.hospital() ? "edit_hospital" : session.chalkboard() ? "edit_board" : label));
             this.session = session;
-            this.school = school;
+            genericLines = !label.equals("edit_sign");
             first = session.first();
             second = session.second();
             open = session.open();
@@ -65,7 +66,7 @@ final class ShopSignClient {
             int left = (width - fieldWidth) / 2;
             top = (height - (hasStoreStatus() ? 138 : 112)) / 2;
 
-            Component firstLabel = text(school ? "first_line"
+            Component firstLabel = text(genericLines ? "first_line"
                 : session.hospital() ? "department" : session.chalkboard() ? "menu_name" : "store_name");
             var firstLine = new EditBox(font, left, top + 25, fieldWidth, 20, firstLabel);
             firstLine.setMaxLength(ShopSign.MAX_LINE_LENGTH);
@@ -135,7 +136,20 @@ final class ShopSignClient {
     }
 
     private enum Face {
-        WALL, PROJECTING, CHALKBOARD, SCHOOL_BOARD, HANGING, FASCIA, PRICE_CARD, ESTATE, IDENTITY
+        WALL, PROJECTING, CHALKBOARD, SCHOOL_BOARD, HANGING, FASCIA, PRICE_CARD, ESTATE, IDENTITY,
+        EXHIBIT_LABEL, MUSEUM_GUIDE, FIELD_BOARD, PLANT_LABEL
+    }
+
+    private record MuseumText(float depth, float singleY, float titleY, float detailY, float width, float height) {
+        static MuseumText forFace(Face face) {
+            return switch (face) {
+                case EXHIBIT_LABEL -> new MuseumText(12.24f, 3.25f, 4.17f, 2.25f, 10.4f, 1.35f);
+                case MUSEUM_GUIDE -> new MuseumText(12.12f, 10.8f, 12.55f, 9.15f, 12.1f, 2.35f);
+                case FIELD_BOARD -> new MuseumText(12.1f, 10.5f, 12.6f, 8.2f, 12.4f, 2.7f);
+                case PLANT_LABEL -> new MuseumText(12.1f, 5.18f, 6.12f, 4.18f, 7.9f, 1.26f);
+                default -> null;
+            };
+        }
     }
 
     private static final class Renderer implements BlockEntityRenderer<ShopSign.Text, RenderState> {
@@ -169,6 +183,10 @@ final class ShopSignClient {
                 case ShopSign.ESTATE_SIGN -> Face.ESTATE;
                 case ShopSign.IDENTITY_SIGN -> Face.IDENTITY;
                 case ShopSign.PRICE_CARD -> Face.PRICE_CARD;
+                case ShopSign.EXHIBIT_LABEL -> Face.EXHIBIT_LABEL;
+                case ShopSign.MUSEUM_GUIDE -> Face.MUSEUM_GUIDE;
+                case ShopSign.FIELD_BOARD -> Face.FIELD_BOARD;
+                case ShopSign.PLANT_LABEL -> Face.PLANT_LABEL;
                 default -> Face.WALL;
             };
             target.fasciaPanels = 1;
@@ -239,7 +257,18 @@ final class ShopSignClient {
             pose.rotateDegrees(Axis.YP, 180f - state.facing.toYRot());
             pose.translate(-0.5f, 0, -0.5f);
             int packedLight = state.lit ? LightCoordsUtil.FULL_BRIGHT : state.lightCoords;
-            if (state.face == Face.SCHOOL_BOARD) {
+            var museum = MuseumText.forFace(state.face);
+            if (museum != null) {
+                if (state.first.isEmpty() || state.second.isEmpty()) {
+                    draw(pose, collector, Component.literal(state.first.isEmpty() ? state.second : state.first),
+                        8, museum.singleY, museum.depth, 180, museum.width, museum.height * 1.5f, SIGN_PAINT, packedLight);
+                } else {
+                    draw(pose, collector, Component.literal(state.first), 8, museum.titleY, museum.depth,
+                        180, museum.width, museum.height, SIGN_PAINT, packedLight);
+                    draw(pose, collector, Component.literal(state.second), 8, museum.detailY, museum.depth,
+                        180, museum.width, museum.height * .84f, SIGN_PAINT, packedLight);
+                }
+            } else if (state.face == Face.SCHOOL_BOARD) {
                 float width = state.fasciaPanels * 16f - 1.8f;
                 if (state.first.isEmpty() || state.second.isEmpty()) {
                     draw(pose, collector, Component.literal(state.first.isEmpty() ? state.second : state.first),
