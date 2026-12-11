@@ -17,13 +17,7 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 ### 可选光影
 
-退出游戏后，在 Windows 或 macOS 的终端进入 `Nina.jar` 所在目录，然后运行下面的命令。
-
-```sh
-java -jar Nina.jar --install-shaders
-```
-
-安装会下载并校验 Minecraft 26.3 所用的 Iris、Sodium 和 Complementary Reimagined。第一次安装默认从最轻的 `Potato` 档开始，已有光影偏好会保留。重新进入游戏后按 `I` 调整档位，按 `K` 开关光影。光影组件只需安装在客户端。
+退出游戏后，在 Windows 或 macOS 的 Nina 启动器点「安装光影」。安装会下载并校验 Minecraft 26.3 所用的 Iris、Sodium 和 Complementary Reimagined。首次安装默认用最轻的 `Potato` 档，已有光影偏好会保留。进游戏按 `I` 调整档位，按 `K` 开关光影。光影组件只需安装在客户端。
 
 ## 单独安装模组
 

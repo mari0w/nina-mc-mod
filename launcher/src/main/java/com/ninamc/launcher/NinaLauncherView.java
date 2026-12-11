@@ -57,6 +57,7 @@ final class NinaLauncherView extends JPanel {
     final JButton play;
     final JButton saves;
     final JButton updates;
+    final JButton shaders;
     private final JProgressBar downloadProgress = new JProgressBar();
 
     NinaLauncherView(NinaInstallation.Versions versions, String localName) throws IOException {
@@ -90,6 +91,7 @@ final class NinaLauncherView extends JPanel {
         updateStatus.setVisible(false);
         saves = new ActionButton("打开存档目录", Symbol.FOLDER, ui.deriveFont(13f), false);
         updates = new ActionButton("检查更新", null, ui.deriveFont(13f), false);
+        shaders = new ActionButton("安装光影", null, ui.deriveFont(13f), false);
 
         JPanel form = new JPanel();
         form.setOpaque(false);
@@ -145,6 +147,8 @@ final class NinaLauncherView extends JPanel {
         var actions = Box.createHorizontalBox();
         actions.add(updates);
         actions.add(Box.createHorizontalStrut(6));
+        actions.add(shaders);
+        actions.add(Box.createHorizontalStrut(6));
         actions.add(saves);
         footer.add(actions, BorderLayout.LINE_END);
         add(footer, BorderLayout.SOUTH);
@@ -161,7 +165,14 @@ final class NinaLauncherView extends JPanel {
     void setLaunching(boolean launching) {
         play.setEnabled(!launching);
         player.setEnabled(!launching);
+        shaders.setEnabled(!launching);
         play.setText(launching ? "正在启动…" : "开始游戏");
+    }
+
+    void setInstallingShaders(boolean installing) {
+        play.setEnabled(!installing);
+        shaders.setEnabled(!installing);
+        shaders.setText(installing ? "正在安装光影…" : "安装光影");
     }
 
     void hideDownloadProgress() {

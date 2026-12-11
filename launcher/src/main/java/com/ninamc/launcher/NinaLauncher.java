@@ -25,6 +25,7 @@ public final class NinaLauncher {
     private UpdatePhase updatePhase = UpdatePhase.IDLE;
     private boolean showCheckResult;
     private boolean gameRunning;
+    private boolean installingShaders;
     private PendingUpdate pendingUpdate;
 
     NinaLauncher(NinaUpdates updates) {
@@ -71,6 +72,7 @@ public final class NinaLauncher {
         var updateTimer = new Timer(UPDATE_INTERVAL_MILLIS,
                 event -> checkUpdate(window, view, currentVersion, updateLog, false));
         view.updates.addActionListener(event -> checkUpdate(window, view, currentVersion, updateLog, true));
+        view.shaders.addActionListener(event -> installShaders(window, view, installation, updateLog));
         view.saves.addActionListener(event -> {
             try {
                 Files.createDirectories(installation.saves());
@@ -155,6 +157,41 @@ public final class NinaLauncher {
             updateTimer.start();
             checkUpdate(window, view, currentVersion, updateLog, false);
         }
+    }
+
+    private void installShaders(JFrame window, NinaLauncherView view, NinaInstallation installation, Path updateLog) {
+        if (gameRunning || installingShaders || updatePhase == UpdatePhase.APPLYING) {
+            return;
+        }
+        installingShaders = true;
+        view.setInstallingShaders(true);
+        view.status.setText("正在下载并校验光影组件…");
+        new SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws IOException, InterruptedException {
+                NinaShaders.install(installation);
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    get();
+                    view.status.setText("光影已安装。进游戏按 I 调档，按 K 开关。");
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    view.status.setText("光影安装已中断，可以重试。");
+                } catch (ExecutionException failed) {
+                    view.status.setText("光影安装未完成，可以重试。");
+                    JOptionPane.showMessageDialog(window, failed.getCause().getMessage(),
+                            "无法安装光影", JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    installingShaders = false;
+                    view.setInstallingShaders(false);
+                }
+                applyPendingUpdate(window, view, updateLog);
+            }
+        }.execute();
     }
 
     private void checkUpdate(JFrame window, NinaLauncherView view, String installedVersion, Path log, boolean interactive) {
@@ -251,6 +288,8 @@ public final class NinaLauncher {
         setUpdatePhase(view, UpdatePhase.IDLE);
         if (pendingUpdate != null && gameRunning) {
             view.showUpdateStatus("v" + pendingUpdate.release().version() + " 更新已就绪，退出游戏后会自动应用。");
+        } else if (pendingUpdate != null && installingShaders) {
+            view.showUpdateStatus("v" + pendingUpdate.release().version() + " 更新已就绪，光影安装结束后会自动应用。");
         } else if (status != null) {
             view.showUpdateStatus(status);
         }
@@ -258,13 +297,15 @@ public final class NinaLauncher {
     }
 
     private void applyPendingUpdate(JFrame window, NinaLauncherView view, Path log) {
-        if (pendingUpdate == null || gameRunning || updatePhase != UpdatePhase.IDLE || !window.isDisplayable()) {
+        if (pendingUpdate == null || gameRunning || installingShaders
+                || updatePhase != UpdatePhase.IDLE || !window.isDisplayable()) {
             return;
         }
         var update = pendingUpdate;
         pendingUpdate = null;
         setUpdatePhase(view, UpdatePhase.APPLYING);
         view.play.setEnabled(false);
+        view.shaders.setEnabled(false);
         view.showUpdateStatus("正在应用更新，Nina 会自动重启…");
         new SwingWorker<Void, Void>() {
             @Override
@@ -283,9 +324,11 @@ public final class NinaLauncher {
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     view.play.setEnabled(true);
+                    view.shaders.setEnabled(true);
                     showUpdateError(window, view, log, "应用更新已中断，可以重试。", interrupted);
                 } catch (ExecutionException failed) {
                     view.play.setEnabled(true);
+                    view.shaders.setEnabled(true);
                     showUpdateError(window, view, log, "无法启动更新程序，可以重试。", failed.getCause());
                 }
             }
