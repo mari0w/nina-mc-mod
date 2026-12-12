@@ -25,6 +25,11 @@ final class HospitalBeds {
     private HospitalBeds() {
     }
 
+    static void register() {
+        // Initialize LOCATIONS before Fabric reads the overworld's saved attachments.
+        HospitalBed.register();
+    }
+
     static void record(ServerLevel level, BlockPos head) {
         var storage = storage(level);
         var locations = storage.getAttachedOrElse(LOCATIONS, List.of());
