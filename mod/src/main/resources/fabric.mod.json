@@ -6,7 +6,7 @@
   "description": "Inventory sorting, chest carrying, double doors, crop harvesting, hotbar refilling, item stacking, chain mining, and a minimap for Minecraft: Java Edition.",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.ninamc.NinaMod"],
+    "main": ["com.ninamc.NinaMod", "com.ninamc.LanWorldResources"],
     "client": ["com.ninamc.NinaClient"]
   },
   "mixins": [

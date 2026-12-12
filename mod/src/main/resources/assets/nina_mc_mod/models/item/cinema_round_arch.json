@@ -1,8 +1,8 @@
 {
   "gui_light": "front",
   "textures": {
-    "face": "nina_mc_mod:item/cinema_round_arch",
-    "stone": "minecraft:block/smooth_sandstone",
+    "face": "nina_mc_mod:block/cinema_round_arch",
+    "stone": "minecraft:block/sandstone_top",
     "particle": "#face"
   },
   "elements": [
