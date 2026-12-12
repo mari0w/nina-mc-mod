@@ -67,7 +67,7 @@ public final class HospitalRecovery {
     }
 
     static void register() {
-        HospitalBed.register();
+        HospitalBeds.register();
         HospitalDoctor.register();
         HospitalVisit.register();
         Registry.register(BuiltInRegistries.SOUND_EVENT, CELEBRATION.location(), CELEBRATION);
