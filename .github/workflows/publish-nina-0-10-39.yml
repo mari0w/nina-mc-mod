@@ -1,0 +1,168 @@
+name: Publish Nina v0.10.39 from main
+
+on:
+  push:
+    branches: ['codex/publish-nina-0-10-39']
+    paths: ['.github/workflows/publish-nina-0-10-39.yml']
+
+concurrency:
+  group: publish-nina-v0.10.39
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'mari0w/nina-mc-mod' && github.event.repository.default_branch == 'main'
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: v0.10.39
+      RELEASE_SHA: 1f65420e898fc052c9b82c838c572c25ded64b44
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source
+        shell: bash
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$DEFAULT_BRANCH")"
+      - name: Record the main branch merge
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq .object.sha)
+          test "$main_sha" = "$RELEASE_SHA"
+          merge_time=$(git show -s --format=%ct HEAD)
+          tag="merge-$(date -u -d "@$merge_time" +%Y%m%dT%H%M%SZ)-${RELEASE_SHA:0:12}"
+          message="Merge Nina 0.10.39 to main"
+          if ! tag_object=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object | select(.type == "tag") | .sha' 2>/dev/null); then
+            tag_object=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$tag" -f message="$message" -f object="$RELEASE_SHA" -f type=commit --jq .sha)
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$tag_object" --silent
+          fi
+          test -n "$tag_object"
+          tag_target=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" --jq '.object | select(.type == "commit") | .sha')
+          test "$tag_target" = "$RELEASE_SHA"
+          echo "$tag -> $RELEASE_SHA"
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build and test
+        run: .\gradlew.bat --no-daemon build
+      - name: Package Windows installer
+        run: .\launcher\windows\package.ps1 -ExpectedVersion ($env:RELEASE_TAG.Substring(1))
+      - name: Verify Windows installation and double-click entry point
+        run: |
+          $installer = (Resolve-Path 'build/launcher/NinaSetup.exe').Path
+          $target = Join-Path $env:RUNNER_TEMP 'Nina Install Test'
+          $log = Join-Path $env:RUNNER_TEMP 'nina-install.log'
+          $setup = Start-Process $installer -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"", "/LOG=`"$log`""
+          ) -PassThru
+          if (-not $setup.WaitForExit(120000) -or $setup.ExitCode -ne 0) {
+            if (Test-Path $log) { Get-Content $log -Tail 60 }
+            throw 'NinaSetup.exe did not install successfully.'
+          }
+          $standalone = (Get-FileHash 'build/launcher/Nina.jar').Hash
+          $bundled = (Get-FileHash (Join-Path $target 'app/Nina.jar')).Hash
+          if ($standalone -ne $bundled) { throw 'The installer JAR differs from the standalone JAR.' }
+          if (Test-Path (Join-Path $target 'runtime')) { throw 'The installer unexpectedly includes a Java runtime.' }
+          $expectedJavaHome = (Resolve-Path $env:JAVA_HOME).Path
+          $classes = New-Item -Path (Join-Path $env:RUNNER_TEMP 'nina-probe-classes') -ItemType Directory
+          $manifest = Join-Path $env:RUNNER_TEMP 'nina-probe.mf'
+          $agent = Join-Path $env:RUNNER_TEMP 'nina-probe.jar'
+          $result = Join-Path $env:RUNNER_TEMP 'nina-window.txt'
+          javac -d $classes.FullName 'launcher/windows/LaunchProbe.java'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not compile the window probe.' }
+          Set-Content $manifest 'Premain-Class: LaunchProbe' -Encoding ascii
+          jar --create --file $agent --manifest $manifest -C $classes.FullName .
+          if ($LASTEXITCODE -ne 0) { throw 'Could not package the window probe.' }
+          $env:JAVA_TOOL_OPTIONS = "-javaagent:`"$agent`""
+          $env:NINA_LAUNCH_PROBE_RESULT = $result
+          $nina = Start-Process (Join-Path $target 'Nina.exe') -Environment @{ JAVA_HOME = $null } -PassThru
+          $launchedPid = $null
+          try {
+            if (-not $nina.WaitForExit(10000) -or $nina.ExitCode -ne 0) {
+              throw 'Nina.exe failed to launch the Java installation on PATH.'
+            }
+            for ($attempt = 0; $attempt -lt 60; $attempt++) {
+              if (Test-Path $result) {
+                $opened = @(Get-Content $result)
+                if ($opened[0] -like 'Dialog:*' -or $opened[0] -like 'Frame:*') {
+                  throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                }
+                if ($opened.Count -eq 3 -and $opened[2] -match '^\d+$') {
+                  $launchedPid = [int] $opened[2]
+                  if ($opened[0] -ne 'Nina' -or $opened[1] -ne $expectedJavaHome) {
+                    throw "Unexpected launcher window or Java runtime: $($opened -join ' | ')"
+                  }
+                  Write-Output 'Nina.exe opened the launcher using Java 25 found on the system PATH.'
+                  exit 0
+                }
+              }
+              Start-Sleep -Milliseconds 500
+            }
+            throw 'Nina.exe did not report opening the launcher window.'
+          } finally {
+            if (-not $nina.HasExited) { Stop-Process -Id $nina.Id }
+            if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
+          }
+      - name: Build update patch from the previous release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $previous = gh release list --repo $env:GITHUB_REPOSITORY --limit 1 --order desc `
+            --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // empty'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not find the previous Nina release.' }
+          if (-not $previous) { return }
+          if ([version]($previous.Substring(1)) -ge [version]($env:RELEASE_TAG.Substring(1))) {
+            throw 'The Nina release tag must be newer than the previous release.'
+          }
+
+          $base = Join-Path $env:RUNNER_TEMP 'nina-previous-release'
+          gh release download $previous --repo $env:GITHUB_REPOSITORY --pattern Nina.jar --dir $base
+          if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'The previous release package is unavailable. Publish the full update.'
+            exit 0
+          }
+          $launcher = (Resolve-Path 'build/launcher/Nina.jar').Path
+          java -cp $launcher com.ninamc.launcher.NinaPatch (Join-Path $base 'Nina.jar') $launcher 'build/launcher/delta'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not build a verified Nina update patch.' }
+      - name: Create and verify the annotated version tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq .object.sha)
+          test "$main_sha" = "$RELEASE_SHA"
+          tag="$RELEASE_TAG"
+          message="Nina $RELEASE_TAG"
+          if ! tag_object=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object | select(.type == "tag") | .sha' 2>/dev/null); then
+            tag_object=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/tags" -f tag="$tag" -f message="$message" -f object="$RELEASE_SHA" -f type=commit --jq .sha)
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$tag_object" --silent
+          fi
+          test -n "$tag_object"
+          tag_target=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" --jq '.object | select(.type == "commit") | .sha')
+          test "$tag_target" = "$RELEASE_SHA"
+          echo "$tag -> $RELEASE_SHA"
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = @('build/launcher/NinaSetup.exe', 'build/launcher/Nina.jar')
+          if (Test-Path 'build/launcher/delta') {
+            $assets += @(Get-ChildItem 'build/launcher/delta' -Filter 'Nina-from-*.patch.gz' -File |
+              ForEach-Object { $_.FullName })
+          }
+          gh release create $env:RELEASE_TAG @assets `
+            --repo $env:GITHUB_REPOSITORY --verify-tag --generate-notes --title "Nina $env:RELEASE_TAG" --latest `
+            --notes 'Windows 64 位下载并双击 NinaSetup.exe。Nina 使用电脑上已安装的 Java 25，缺少时会提示打开官方下载页。macOS 可以用 Java 25 打开 Nina.jar。启动器打开期间会每分钟检查一次更新，发现新版后后台下载。开始游戏时会自动准备默认光影，由 [Complementary Development](https://www.complementary.dev/shaders/) 提供。光影通过 Modrinth 下载，Nina 负责集成和使用支持。'
