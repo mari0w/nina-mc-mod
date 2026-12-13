@@ -32,16 +32,17 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         throw new IOException("Nina 支持 Windows 和 macOS。");
     }
 
-    Process launch(String playerName, boolean loadShaders, Consumer<String> status) throws IOException, InterruptedException {
+    Process launch(String playerName, GraphicsMode mode, Consumer<String> status) throws IOException, InterruptedException {
         Path java = installation.gameJava(system);
         installation.prepare();
         String shaderWarning = "";
-        if (loadShaders) {
-            status.accept("正在检查光影组件…");
+        if (mode != GraphicsMode.COMPATIBLE) {
+            status.accept(mode == GraphicsMode.SODIUM ? "正在检查 Sodium…" : "正在检查光影组件…");
             try {
-                NinaShaders.install(installation);
+                NinaShaders.install(installation, mode);
             } catch (IOException failure) {
-                shaderWarning = "光影准备未完成。";
+                shaderWarning = "画面组件未就绪，改用兼容模式。";
+                mode = GraphicsMode.COMPATIBLE;
                 status.accept(shaderWarning + failure.getMessage());
             }
         }
@@ -81,18 +82,27 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         Files.createDirectories(natives);
         Map<String, String> values = launchValues(installation, files.root(), natives, assetId, classpath, playerName);
         var arguments = launchArguments(vanilla, fabric, system, values);
-        if (!loadShaders) {
+        configureGraphics(arguments, mode, system, System.getProperty("os.arch"), installation);
+        status.accept(shaderWarning + "正在打开 Minecraft，进入「单人游戏」后选择世界。");
+        return installation.start(java, arguments);
+    }
+
+    static void configureGraphics(List<String> arguments, GraphicsMode mode, String system,
+                                  String architecture, NinaInstallation installation) throws IOException {
+        if (mode == GraphicsMode.COMPATIBLE) {
             arguments.addFirst("-Dfabric.debug.disableModIds=iris,sodium");
             if (system.equals("osx")) {
                 arguments.addAll(List.of("--graphicsBackend", "opengl"));
             }
-        } else if (shaderWarning.isEmpty() && system.equals("osx")
-                && List.of("arm64", "aarch64").contains(System.getProperty("os.arch"))
+            return;
+        }
+        if (mode == GraphicsMode.SODIUM) {
+            arguments.addFirst("-Dfabric.debug.disableModIds=iris");
+        }
+        if (system.equals("osx") && List.of("arm64", "aarch64").contains(architecture)
                 && installation.usesDefaultGraphicsBackend()) {
             arguments.addAll(List.of("--graphicsBackend", "vulkan"));
         }
-        status.accept(shaderWarning + "正在打开 Minecraft，进入「单人游戏」后选择世界。");
-        return installation.start(java, arguments);
     }
 
     static JsonObject findVersion(JsonObject manifest, String version) throws IOException {

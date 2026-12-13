@@ -25,6 +25,7 @@ public final class NinaLauncher {
     private final NinaUpdates updates;
     private UpdatePhase updatePhase = UpdatePhase.IDLE;
     private boolean showCheckResult;
+    private GraphicsMode savedMode;
     private boolean gameRunning;
     private Process runningGame;
     private boolean stoppingGame;
@@ -38,7 +39,7 @@ public final class NinaLauncher {
         System.setProperty("java.net.useSystemProxies", System.getProperty("java.net.useSystemProxies", "true"));
         if (List.of(args).equals(List.of("--install-shaders"))) {
             try {
-                NinaShaders.install(NinaInstallation.current());
+                NinaShaders.install(NinaInstallation.current(), GraphicsMode.SHADERS);
                 System.out.println("光影已安装。首次使用默认 Potato，进游戏后按 I 调整。");
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
@@ -68,20 +69,26 @@ public final class NinaLauncher {
         JFrame window = new JFrame("Nina");
         window.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         window.setMinimumSize(new Dimension(760, 490));
+        savedMode = installation.graphicsMode();
         var view = new NinaLauncherView(installation.versions(),
-                installation.localName(System.getProperty("user.name")), installation.loadShaders());
+                installation.localName(System.getProperty("user.name")), savedMode);
         String currentVersion = installation.versions().nina();
         Path updateLog = installation.root().resolve("last-update.log");
         var updateTimer = new Timer(UPDATE_INTERVAL_MILLIS,
                 event -> checkUpdate(window, view, currentVersion, updateLog, false));
         view.updates.addActionListener(event -> checkUpdate(window, view, currentVersion, updateLog, true));
         view.stopGame.addActionListener(event -> stopGame(window, view));
-        view.shaders.addActionListener(event -> {
+        view.graphicsMode.addActionListener(event -> {
+            var selected = (GraphicsMode) view.graphicsMode.getSelectedItem();
+            if (selected == savedMode) {
+                return;
+            }
             try {
-                installation.saveLoadShaders(view.shaders.isSelected());
+                installation.saveGraphicsMode(selected);
+                savedMode = selected;
             } catch (IOException failure) {
-                view.shaders.setSelected(installation.loadShaders());
-                JOptionPane.showMessageDialog(window, failure.getMessage(), "无法保存光影设置", JOptionPane.ERROR_MESSAGE);
+                view.graphicsMode.setSelectedItem(savedMode);
+                JOptionPane.showMessageDialog(window, failure.getMessage(), "无法保存画面模式", JOptionPane.ERROR_MESSAGE);
             }
         });
         view.saves.addActionListener(event -> {
@@ -120,14 +127,14 @@ public final class NinaLauncher {
                 return;
             }
             gameRunning = true;
-            boolean loadShaders = view.shaders.isSelected();
+            var mode = (GraphicsMode) view.graphicsMode.getSelectedItem();
             view.setLaunching(true);
             view.status.setText("正在准备游戏…");
 
             new SwingWorker<Integer, String>() {
                 @Override
                 protected Integer doInBackground() throws Exception {
-                    Process process = runtime.launch(playerName, loadShaders, this::publish);
+                    Process process = runtime.launch(playerName, mode, this::publish);
                     SwingUtilities.invokeLater(() -> {
                         runningGame = process;
                         view.stopGame.setVisible(process.isAlive());
@@ -150,7 +157,7 @@ public final class NinaLauncher {
                     try {
                         int exitCode = get();
                         if (stoppingGame) {
-                            view.status.setText("游戏已结束。黑屏时可取消「加载光影」后重试。");
+                            view.status.setText("游戏已结束。黑屏时请选择「兼容 · 原版渲染」重试。");
                         } else {
                             view.status.setText(exitCode == 0 ? "游戏已退出。" : "游戏未能启动。详情见 last-launch.log。");
                         }
@@ -314,7 +321,7 @@ public final class NinaLauncher {
         pendingUpdate = null;
         setUpdatePhase(view, UpdatePhase.APPLYING);
         view.play.setEnabled(false);
-        view.shaders.setEnabled(false);
+        view.graphicsMode.setEnabled(false);
         view.showUpdateStatus("正在应用更新，Nina 会自动重启…");
         new SwingWorker<Void, Void>() {
             @Override
@@ -333,11 +340,11 @@ public final class NinaLauncher {
                 } catch (InterruptedException interrupted) {
                     Thread.currentThread().interrupt();
                     view.play.setEnabled(true);
-                    view.shaders.setEnabled(true);
+                    view.graphicsMode.setEnabled(true);
                     showUpdateError(window, view, log, "应用更新已中断，可以重试。", interrupted);
                 } catch (ExecutionException failed) {
                     view.play.setEnabled(true);
-                    view.shaders.setEnabled(true);
+                    view.graphicsMode.setEnabled(true);
                     showUpdateError(window, view, log, "无法启动更新程序，可以重试。", failed.getCause());
                 }
             }

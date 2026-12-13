@@ -11,6 +11,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
@@ -21,58 +22,69 @@ final class NinaShaders {
     private static final String PACK = "ComplementaryReimagined_r5.9.3.zip";
     private static final String IRIS = "mods/iris-fabric-1.12.3+mc26.3.jar";
     private static final String SODIUM = "mods/sodium-fabric-0.9.3+mc26.3.jar";
+    private static final GameFiles.Download SODIUM_FILE = new GameFiles.Download(SODIUM,
+            "https://cdn.modrinth.com/data/AANobbMI/versions/tFcTKXDx/sodium-fabric-0.9.3%2Bmc26.3.jar",
+            "818009279d57d8c8c4fa814e685e7c9122f7677f");
     private static final List<GameFiles.Download> FILES = List.of(
             new GameFiles.Download(IRIS,
                     "https://cdn.modrinth.com/data/YL57xq9U/versions/fvZhQOqk/iris-fabric-1.12.3%2Bmc26.3.jar",
                     "49a06bbc38247351712248fcca0609e3e408a7aa"),
-            new GameFiles.Download(SODIUM,
-                    "https://cdn.modrinth.com/data/AANobbMI/versions/tFcTKXDx/sodium-fabric-0.9.3%2Bmc26.3.jar",
-                    "818009279d57d8c8c4fa814e685e7c9122f7677f"),
+            SODIUM_FILE,
             new GameFiles.Download("shaderpacks/" + PACK,
                     "https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/" + PACK,
                     "838139b54cddb56b2e83cd260d8efd960ac536d6"));
 
-    static void install(NinaInstallation installation) throws IOException, InterruptedException {
+    static void install(NinaInstallation installation, GraphicsMode mode) throws IOException, InterruptedException {
         if (!installation.versions().minecraft().equals("26.3")) {
             throw new IOException("这套光影安装配置适用于 Minecraft 26.3。");
         }
-        install(installation.game(), FILES);
+        if (mode != GraphicsMode.COMPATIBLE) {
+            install(installation.game(), mode, mode == GraphicsMode.SODIUM ? List.of(SODIUM_FILE) : FILES);
+        }
     }
 
-    static void install(Path game, List<GameFiles.Download> files) throws IOException, InterruptedException {
+    static void install(Path game, GraphicsMode mode, List<GameFiles.Download> files)
+            throws IOException, InterruptedException {
         Files.createDirectories(game.resolve("mods"));
-        Files.createDirectories(game.resolve("shaderpacks"));
-        checkInstalledMods(game);
+        boolean shaders = mode == GraphicsMode.SHADERS;
+        if (shaders) {
+            Files.createDirectories(game.resolve("shaderpacks"));
+        }
+        checkInstalledMods(game, shaders);
+        var missing = new ArrayList<GameFiles.Download>();
         for (var file : files) {
             Path target = game.resolve(file.path());
-            if (Files.exists(target) && !GameFiles.matches(target, file.sha1())) {
+            if (Files.notExists(target)) {
+                missing.add(file);
+            } else if (!GameFiles.matches(target, file.sha1())) {
                 throw new IOException("现有文件与所需版本不同，请先检查：" + target.getFileName());
             }
         }
 
+        if (!missing.isEmpty()) {
+            download(game, missing);
+        }
+        if (shaders) {
+            configure(game);
+        }
+    }
+
+    private static void download(Path game, List<GameFiles.Download> files) throws IOException, InterruptedException {
         Path staging = Files.createTempDirectory(game, ".nina-shaders-");
         try {
             for (var file : files) {
-                Path target = game.resolve(file.path());
-                if (Files.notExists(target)) {
-                    URI source = URI.create(file.url());
-                    Path temporary = staging.resolve(target.getFileName());
-                    System.out.println("正在下载 " + target.getFileName() + "…");
-                    try {
-                        GameFiles.download(source, temporary, file, 20_000);
-                    } catch (IOException failure) {
-                        throw new IOException("光影下载未完成：" + target.getFileName() + "。请检查网络后重试。", failure);
-                    }
+                Path name = Path.of(file.path()).getFileName();
+                System.out.println("正在下载 " + name + "…");
+                try {
+                    GameFiles.download(URI.create(file.url()), staging.resolve(name), file, 20_000);
+                } catch (IOException failure) {
+                    throw new IOException("画面组件下载未完成：" + name + "。请检查网络后重试。", failure);
                 }
             }
             for (var file : files) {
                 Path target = game.resolve(file.path());
-                Path temporary = staging.resolve(target.getFileName());
-                if (Files.exists(temporary)) {
-                    Files.move(temporary, target);
-                }
+                Files.move(staging.resolve(target.getFileName()), target);
             }
-            configure(game);
         } finally {
             for (var file : files) {
                 Files.deleteIfExists(staging.resolve(Path.of(file.path()).getFileName()));
@@ -81,8 +93,9 @@ final class NinaShaders {
         }
     }
 
-    static void checkInstalledMods(Path game) throws IOException {
+    static void checkInstalledMods(Path game, boolean shaders) throws IOException {
         var expected = Set.of(game.resolve(IRIS), game.resolve(SODIUM));
+        var active = shaders ? Set.of("iris", "sodium") : Set.of("sodium");
         try (var mods = Files.list(game.resolve("mods"))) {
             for (Path mod : mods.filter(Files::isRegularFile).filter(path -> !expected.contains(path)).toList()) {
                 if (!mod.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")) {
@@ -96,7 +109,7 @@ final class NinaShaders {
                     try (var reader = new BufferedReader(new InputStreamReader(
                             archive.getInputStream(metadata), StandardCharsets.UTF_8))) {
                         var id = JsonParser.parseReader(reader).getAsJsonObject().get("id");
-                        if (id != null && Set.of("sodium", "iris").contains(id.getAsString())) {
+                        if (id != null && active.contains(id.getAsString())) {
                             throw new IOException("已安装其他 Iris 或 Sodium 版本，请先检查：" + mod.getFileName());
                         }
                     } catch (JsonParseException | IllegalStateException invalid) {

@@ -29,13 +29,15 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.Icon;
 import javax.swing.JButton;
-import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.JTextField;
+import javax.swing.UIManager;
 import javax.swing.plaf.basic.BasicButtonUI;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.plaf.basic.BasicGraphicsUtils;
 import javax.swing.plaf.basic.BasicProgressBarUI;
 import javax.swing.plaf.basic.BasicTextFieldUI;
@@ -59,10 +61,10 @@ final class NinaLauncherView extends JPanel {
     final JButton saves;
     final JButton updates;
     final JButton stopGame;
-    final JCheckBox shaders;
+    final JComboBox<GraphicsMode> graphicsMode;
     private final JProgressBar downloadProgress = new JProgressBar();
 
-    NinaLauncherView(NinaInstallation.Versions versions, String localName, boolean loadShaders) throws IOException {
+    NinaLauncherView(NinaInstallation.Versions versions, String localName, GraphicsMode mode) throws IOException {
         try (var file = getClass().getResourceAsStream("/art/valley.jpg")) {
             if (file == null) {
                 throw new IOException("缺少 Nina 启动页背景。");
@@ -95,10 +97,29 @@ final class NinaLauncherView extends JPanel {
         updates = new ActionButton("检查更新", null, ui.deriveFont(13f), false);
         stopGame = new ActionButton("结束游戏", null, ui.deriveFont(13f), false);
         stopGame.setVisible(false);
-        shaders = new JCheckBox("加载光影", loadShaders);
-        shaders.setForeground(TEXT);
-        shaders.setOpaque(false);
-        shaders.setFont(ui.deriveFont(13f));
+        UIManager.put("ComboBox.disabledBackground", FOOTER);
+        UIManager.put("ComboBox.disabledForeground", SECONDARY);
+        graphicsMode = new JComboBox<>(GraphicsMode.values());
+        graphicsMode.setUI(new BasicComboBoxUI() {
+            @Override
+            protected JButton createArrowButton() {
+                var arrow = new ActionButton("▾", null, ui.deriveFont(15f), false);
+                squareButton = false;
+                arrow.setPreferredSize(new Dimension(27, 24));
+                arrow.setBorder(BorderFactory.createEmptyBorder());
+                arrow.setFocusable(false);
+                return arrow;
+            }
+        });
+        graphicsMode.setSelectedItem(mode);
+        graphicsMode.setBackground(FOOTER);
+        graphicsMode.setForeground(TEXT);
+        graphicsMode.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(OUTLINE), BorderFactory.createEmptyBorder(0, 8, 0, 0)));
+        graphicsMode.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        graphicsMode.setFont(ui.deriveFont(13f));
+        graphicsMode.getAccessibleContext().setAccessibleName("画面模式");
+        graphicsMode.setToolTipText("流畅模式保留 Sodium 并关闭光影，遇到黑屏可选兼容模式");
 
         JPanel form = new JPanel();
         form.setOpaque(false);
@@ -154,7 +175,7 @@ final class NinaLauncherView extends JPanel {
         var actions = Box.createHorizontalBox();
         actions.add(updates);
         actions.add(Box.createHorizontalStrut(6));
-        actions.add(shaders);
+        actions.add(graphicsMode);
         actions.add(Box.createHorizontalStrut(6));
         actions.add(saves);
         actions.add(Box.createHorizontalStrut(6));
@@ -174,7 +195,7 @@ final class NinaLauncherView extends JPanel {
     void setLaunching(boolean launching) {
         play.setEnabled(!launching);
         player.setEnabled(!launching);
-        shaders.setEnabled(!launching);
+        graphicsMode.setEnabled(!launching);
         play.setText(launching ? "正在启动…" : "开始游戏");
     }
 

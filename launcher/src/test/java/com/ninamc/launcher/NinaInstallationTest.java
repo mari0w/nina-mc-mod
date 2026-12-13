@@ -19,18 +19,23 @@ class NinaInstallationTest {
     Path temporary;
 
     @Test
-    void persistsWhetherToLoadShadersWithoutChangingTheInGameSettings() throws Exception {
+    void keepsTheLegacyCompatibilityChoiceAndPersistsSodiumWithoutEditingShaderSettings() throws Exception {
         var installation = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
         Path config = installation.game().resolve("config/iris.properties");
         Files.createDirectories(config.getParent());
         Files.writeString(config, "enableShaders=false\n");
-        assertTrue(installation.loadShaders());
+        assertEquals(GraphicsMode.SHADERS, installation.graphicsMode());
 
-        installation.saveLoadShaders(false);
-        assertFalse(new NinaInstallation(temporary, installation.versions()).loadShaders());
-        installation.saveLoadShaders(true);
-
-        assertTrue(installation.loadShaders());
+        Path preference = temporary.resolve("disable-shader-mods");
+        Files.createFile(preference);
+        assertEquals(GraphicsMode.COMPATIBLE, installation.graphicsMode());
+        installation.saveGraphicsMode(GraphicsMode.SODIUM);
+        assertEquals(GraphicsMode.SODIUM, new NinaInstallation(temporary, installation.versions()).graphicsMode());
+        installation.saveGraphicsMode(GraphicsMode.COMPATIBLE);
+        assertEquals("", Files.readString(preference));
+        installation.saveGraphicsMode(GraphicsMode.SHADERS);
+        assertFalse(Files.exists(preference));
+        assertEquals(GraphicsMode.SHADERS, installation.graphicsMode());
         assertEquals("enableShaders=false\n", Files.readString(config));
     }
 
