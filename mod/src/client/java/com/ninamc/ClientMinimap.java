@@ -2,6 +2,7 @@ package com.ninamc;
 
 import com.ninamc.core.MinimapGrid;
 import com.ninamc.core.MinimapIcon;
+import com.ninamc.core.MinimapOverlap;
 import com.ninamc.core.MinimapPalette;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -43,6 +44,8 @@ final class ClientMinimap {
 
     private final int[] terrainColors = new int[TERRAIN_MASK.length];
     private final byte[] terrainMaterials = new byte[TERRAIN_MASK.length];
+    private int[] lastPixels = new int[TERRAIN_MASK.length];
+    private int[] nextPixels = new int[TERRAIN_MASK.length];
     private MinimapTerrainTexture texture;
     private View view;
     private int terrainTicks;
@@ -131,6 +134,8 @@ final class ClientMinimap {
         int eastChunk = (grid.west() + MinimapGrid.WORLD_WIDTH - 1) >> 4;
         int southChunk = (grid.north() + MinimapGrid.WORLD_WIDTH - 1) >> 4;
         boolean ceiling = level.dimensionType().hasCeiling();
+        MinimapOverlap overlap = !terrainDirty && !ceiling && view != null && view.level() == level
+            ? new MinimapOverlap(view.grid(), grid) : null;
         LevelChunk[][] loadedChunks = new LevelChunk[southChunk - northChunk + 1][eastChunk - westChunk + 1];
         for (int z = northChunk; z <= southChunk; z++) {
             for (int x = westChunk; x <= eastChunk; x++) {
@@ -151,6 +156,9 @@ final class ClientMinimap {
                 int index = row * MinimapGrid.SAMPLES + column;
                 if (TERRAIN_MASK[index] != TERRAIN_INTERIOR) {
                     previousHeights[column] = Integer.MIN_VALUE;
+                    continue;
+                }
+                if (overlap != null && overlap.skipSample(column, row)) {
                     continue;
                 }
                 int x = grid.sampleX(column);
@@ -187,13 +195,21 @@ final class ClientMinimap {
         var pixels = texture.getPixels();
         for (int row = 0; row < MinimapGrid.SAMPLES; row++) {
             for (int column = 0; column < MinimapGrid.SAMPLES; column++) {
-                int mask = TERRAIN_MASK[row * MinimapGrid.SAMPLES + column];
-                int color = mask == TERRAIN_INTERIOR
-                    ? MinimapPalette.smooth(terrainColors, terrainMaterials, MinimapGrid.SAMPLES, column, row) : mask;
+                int index = row * MinimapGrid.SAMPLES + column;
+                int color = TERRAIN_MASK[index];
+                if (color == TERRAIN_INTERIOR) {
+                    int old = overlap == null ? -1 : overlap.previousPixel(column, row);
+                    color = old >= 0 ? lastPixels[old]
+                        : MinimapPalette.smooth(terrainColors, terrainMaterials, MinimapGrid.SAMPLES, column, row);
+                }
+                nextPixels[index] = color;
                 pixels.setPixel(column, row, color);
             }
         }
         texture.upload();
+        int[] swap = lastPixels;
+        lastPixels = nextPixels;
+        nextPixels = swap;
     }
 
     private static byte terrainMaterial(MapColor color) {

@@ -68,34 +68,61 @@ class GameRuntimeTest {
         String system = System.getProperty("os.name").startsWith("Windows") ? "windows" : "osx";
         var launch = new GameRuntime(installation, files, system);
         var statuses = new ArrayList<String>();
-        for (int attempt = 0; attempt < 2; attempt++) {
-            boolean loadShaders = attempt == 1;
-            if (loadShaders) {
-                Path otherIris = installation.game().resolve("mods/another-iris.jar");
-                try (var jar = new JarOutputStream(Files.newOutputStream(otherIris))) {
+        for (var mode : List.of(GraphicsMode.COMPATIBLE, GraphicsMode.SHADERS, GraphicsMode.SODIUM)) {
+            if (mode != GraphicsMode.COMPATIBLE) {
+                String id = mode == GraphicsMode.SHADERS ? "iris" : "sodium";
+                Path other = installation.game().resolve("mods/another-" + id + ".jar");
+                try (var jar = new JarOutputStream(Files.newOutputStream(other))) {
                     jar.putNextEntry(new JarEntry("fabric.mod.json"));
-                    jar.write("{\"id\":\"iris\"}".getBytes(StandardCharsets.UTF_8));
+                    jar.write("{\"id\":\"%s\"}".formatted(id).getBytes(StandardCharsets.UTF_8));
                     jar.closeEntry();
                 }
             }
-            Process game = launch.launch("LocalPlayer", loadShaders, statuses::add);
+            Process game = launch.launch("LocalPlayer", mode, statuses::add);
             assertTrue(game.waitFor(10, TimeUnit.SECONDS));
             assertEquals(0, game.exitValue());
             var result = Files.readString(installation.root().resolve("last-launch.log")).strip();
             String expected = "LocalPlayer:0";
-            if (!loadShaders) {
-                if (system.equals("osx")) {
-                    expected += ":--graphicsBackend:opengl";
-                }
-                expected += ":iris,sodium";
+            if (system.equals("osx")) {
+                expected += ":--graphicsBackend:opengl";
             }
-            assertEquals(expected, result);
+            assertEquals(expected + ":iris,sodium", result);
         }
         assertTrue(statuses.stream().anyMatch(status -> status.contains("another-iris.jar")));
+        assertTrue(statuses.stream().anyMatch(status -> status.contains("another-sodium.jar")));
         assertTrue(Files.isRegularFile(installation.game().resolve("mods/another-iris.jar")));
+        assertTrue(Files.isRegularFile(installation.game().resolve("mods/another-sodium.jar")));
         assertFalse(Files.exists(installation.root().resolve("accounts.json")));
         assertFalse(Files.isSameFile(client, runtime.resolve(versionPath + ".jar")));
         assertEquals(sha1(client), sha1(runtime.resolve(versionPath + ".jar")));
+    }
+
+    @Test
+    void graphicsModesRespectTheBackendAndLoadOnlyRequestedMods() throws Exception {
+        var site = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
+        Path options = site.game().resolve("options.txt");
+        Files.createDirectories(options.getParent());
+        Files.writeString(options, "lang:zh_cn\n");
+        String iris = "-Dfabric.debug.disableModIds=iris";
+        assertEquals(List.of(iris, "--graphicsBackend", "vulkan"),
+                graphics(site, GraphicsMode.SODIUM, "osx", "aarch64"));
+        assertEquals(List.of("--graphicsBackend", "vulkan"),
+                graphics(site, GraphicsMode.SHADERS, "osx", "arm64"));
+        assertEquals(List.of(iris), graphics(site, GraphicsMode.SODIUM, "windows", "amd64"));
+        assertEquals(List.of(), graphics(site, GraphicsMode.SHADERS, "osx", "x86_64"));
+        assertEquals(List.of(iris + ",sodium"), graphics(site, GraphicsMode.COMPATIBLE, "windows", "amd64"));
+        assertEquals(List.of(iris + ",sodium", "--graphicsBackend", "opengl"),
+                graphics(site, GraphicsMode.COMPATIBLE, "osx", "arm64"));
+        Files.writeString(options, "preferredGraphicsBackend:\"opengl\"\n");
+        assertEquals(List.of(iris), graphics(site, GraphicsMode.SODIUM, "osx", "arm64"));
+        assertEquals(List.of(), graphics(site, GraphicsMode.SHADERS, "osx", "aarch64"));
+    }
+
+    private List<String> graphics(NinaInstallation site, GraphicsMode mode, String system, String arch)
+            throws IOException {
+        var args = new ArrayList<String>();
+        GameRuntime.configureGraphics(args, mode, system, arch, site);
+        return args;
     }
 
     @Test

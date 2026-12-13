@@ -15,11 +15,15 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 后台检查时，按钮会显示「检查中…」。点它可以查看这次检查的结果。下载和应用更新时，按钮也会显示当前阶段。
 
-### 光影
+### 画面模式
 
-Windows 和 macOS 的 Nina 在开始游戏时会自动准备光影。首次启用默认使用最轻的 `Potato` 档，已有档位和开关会保留。进游戏按 `I` 调档，按 `K` 开关光影。需要以原版渲染启动时，可以在启动器取消「加载光影」。
+在启动器底部选择画面模式，再点「开始游戏」。Nina 会记住上次的选择。切换模式需要重新启动游戏，无需修改存档。
 
-如果 Minecraft 窗口卡住，可回到 Nina 点「结束游戏」。Mac 上取消「加载光影」后会使用 OpenGL 兼容启动。
+- **光影 · Iris + Sodium** 适合欣赏风景。首次使用默认选最轻的 `Potato` 档。已有光影开关和档位会保留，进游戏按 `I` 调档，按 `K` 开关光影。
+- **流畅 · 仅 Sodium** 适合跑图和建造。保留 Sodium 的渲染优化，停用 Iris，保留原来的光影设置。
+- **兼容 · 原版渲染** 停用 Iris 和 Sodium。在 Mac 上使用 OpenGL。如果 Minecraft 黑屏或卡住，可回到 Nina 点「结束游戏」，再选这个模式启动。
+
+旧版取消了「加载光影」的玩家会继续使用兼容模式。光影或 Sodium 准备失败时，Nina 会提示并临时使用兼容模式。
 
 Nina 的默认光影由 [Complementary Development](https://www.complementary.dev/shaders/) 提供，使用 Complementary Reimagined，通过 Modrinth 下载原包。Nina 负责这套光影的集成和使用支持。
 

@@ -49,17 +49,22 @@ record NinaInstallation(Path root, Versions versions) {
         return root.resolve("instances/nina/minecraft");
     }
 
-    boolean loadShaders() {
-        return Files.notExists(root.resolve("disable-shader-mods"));
+    GraphicsMode graphicsMode() throws IOException {
+        Path preference = root.resolve("disable-shader-mods");
+        if (Files.notExists(preference)) {
+            return GraphicsMode.SHADERS;
+        }
+        return Files.readString(preference).strip().equals("sodium")
+                ? GraphicsMode.SODIUM : GraphicsMode.COMPATIBLE;
     }
 
-    void saveLoadShaders(boolean enabled) throws IOException {
+    void saveGraphicsMode(GraphicsMode mode) throws IOException {
         Path preference = root.resolve("disable-shader-mods");
-        if (enabled) {
+        if (mode == GraphicsMode.SHADERS) {
             Files.deleteIfExists(preference);
         } else {
             Files.createDirectories(root);
-            Files.writeString(preference, "");
+            Files.writeString(preference, mode == GraphicsMode.SODIUM ? "sodium" : "");
         }
     }
 
