@@ -53,6 +53,7 @@ public final class NinaMod implements ModInitializer {
         ShopFixture.register();
         FoodTruckMenu.register();
         CampusBall.register();
+        VenuePanel.register();
         CommercialStreet.register();
         ShopSign.register();
         ShopDisplay.register();

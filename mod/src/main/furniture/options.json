@@ -42,6 +42,8 @@
     "cinema_lobby_glass": {"styles": ["clear", "safety_band"], "tintMaterials": ["glass"]},
     "cinema_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
     "cinema_tier_seat": {"styles": ["upholstered"], "tintMaterials": ["cloth"]},
+    "stadium_seat": {"styles": ["molded", "armrest"], "tintMaterials": ["shell"]},
+    "stadium_riser_seat": {"styles": ["molded", "armrest"], "tintMaterials": ["shell"]},
     "cinema_screen_panel": {"styles": ["matte"], "tintMaterials": ["edge"]},
     "cinema_popcorn_warmer": {"styles": ["countertop"], "tintMaterials": ["case"]},
     "cinema_aisle_light": {"styles": ["shielded"], "tintMaterials": ["frame"]},
