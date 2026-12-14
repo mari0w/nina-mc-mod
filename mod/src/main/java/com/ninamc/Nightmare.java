@@ -211,7 +211,6 @@ final class Nightmare {
         ((NightmareConnection) player.connection).nina$awaitDreamTerrain();
         teleport(player, arena, position, 180, 0);
         player.inventoryMenu.sendAllDataToRemote();
-        player.connection.send(new ClientboundStopSoundPacket(null, SOUND));
     }
 
     private static void wake(ServerPlayer player) {

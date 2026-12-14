@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.mojang.blaze3d.audio.ListenerTransform;
+import com.ninamc.CustomMusic;
 import com.ninamc.JukeboxMusicControl;
 import java.util.Collection;
 import java.util.Map;
@@ -28,7 +29,9 @@ abstract class NinaJukeboxSoundEngineMixin implements JukeboxMusicControl {
     @Override
     public boolean nina$updateJukeboxMusic(Collection<SoundInstance> records, SoundInstance backgroundMusic) {
         var listener = getListenerTransform().position();
-        boolean pauseMusic = records.stream().anyMatch(record -> nina$isAudible(record, listener));
+        boolean pauseMusic = records.stream().anyMatch(record -> nina$isAudible(record, listener))
+            || instanceToChannel.keySet().stream().anyMatch(sound -> sound != backgroundMusic
+                && CustomMusic.isMusic(sound.getIdentifier(), sound.getSource()) && nina$isAudible(sound, listener));
         var nextPausedMusic = pauseMusic ? instanceToChannel.get(backgroundMusic) : null;
         if (nextPausedMusic != nina$pausedMusic) {
             if (nina$pausedMusic != null) {
