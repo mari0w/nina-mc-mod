@@ -4,6 +4,10 @@ on:
   push:
     tags:
       - 'v[0-9]*'
+    branches:
+      - main
+    paths:
+      - 'mod/build.gradle'
 
 jobs:
   publish:
@@ -20,19 +24,49 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release source
+        id: release
         shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
+          version="$(sed -nE "s/^version = '([^']+)'$/\1/p" mod/build.gradle)"
+          if [[ "$REF_TYPE" == branch ]]; then
+            old_version="$(git show "$BEFORE:mod/build.gradle" | sed -nE "s/^version = '([^']+)'$/\1/p")"
+            if [[ "$version" == "$old_version" ]]; then
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            RELEASE_TAG="v$version"
+          fi
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
+          test "$RELEASE_TAG" = "v$version"
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/remotes/origin/$DEFAULT_BRANCH")"
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
+        if: steps.release.outputs.publish == 'true'
         with:
           distribution: temurin
           java-version: '25'
       - name: Build and test
+        if: steps.release.outputs.publish == 'true'
         run: .\gradlew.bat --no-daemon build
+      - name: Verify bundled school race
+        if: steps.release.outputs.publish == 'true'
+        run: |
+          $mod = Get-ChildItem 'build/26.3/libs' -Filter "nina-mc26.3-$($env:RELEASE_TAG.Substring(1)).jar" -File
+          if ($mod.Count -ne 1) { throw 'Could not find the release mod JAR.' }
+          $entries = @(jar tf $mod.FullName)
+          foreach ($source in Get-ChildItem 'mod/src/main/school-race/data' -Recurse -File) {
+            $entry = [IO.Path]::GetRelativePath((Resolve-Path 'mod/src/main/school-race').Path, $source.FullName).Replace('\','/')
+            if ($entry -notin $entries) { throw "Missing school race resource: $entry" }
+          }
       - name: Package Windows installer
+        if: steps.release.outputs.publish == 'true'
         run: .\launcher\windows\package.ps1 -ExpectedVersion ($env:RELEASE_TAG.Substring(1))
       - name: Verify Windows installation and double-click entry point
+        if: steps.release.outputs.publish == 'true'
         run: |
           $installer = (Resolve-Path 'build/launcher/NinaSetup.exe').Path
           $target = Join-Path $env:RUNNER_TEMP 'Nina Install Test'
@@ -89,6 +123,7 @@ jobs:
             if ($launchedPid) { Stop-Process -Id $launchedPid -ErrorAction SilentlyContinue }
           }
       - name: Build update patch from the previous release
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -109,7 +144,22 @@ jobs:
           $launcher = (Resolve-Path 'build/launcher/Nina.jar').Path
           java -cp $launcher com.ninamc.launcher.NinaPatch (Join-Path $base 'Nina.jar') $launcher 'build/launcher/delta'
           if ($LASTEXITCODE -ne 0) { throw 'Could not build a verified Nina update patch.' }
+      - name: Create tag for verified main release
+        if: steps.release.outputs.publish == 'true' && github.ref_type == 'branch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
+          test "$current" = "$GITHUB_SHA"
+          existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha' 2>/dev/null || true)"
+          if [[ -n "$existing" ]]; then
+            test "$existing" = "$GITHUB_SHA"
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
+          fi
       - name: Publish release
+        if: steps.release.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

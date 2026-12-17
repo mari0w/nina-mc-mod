@@ -1,0 +1,5 @@
+particle minecraft:end_rod 5245.5 74.18 4801.0 0 0 0 0 1 normal @a[x=5239,y=70,z=4784,dx=34,dy=10,dz=32]
+particle minecraft:end_rod 5246.5 74.18 4801.0 0 0 0 0 1 normal @a[x=5239,y=70,z=4784,dx=34,dy=10,dz=32]
+particle minecraft:end_rod 5247.5 74.18 4801.0 0 0 0 0 1 normal @a[x=5239,y=70,z=4784,dx=34,dy=10,dz=32]
+particle minecraft:end_rod 5248.5 74.18 4801.0 0 0 0 0 1 normal @a[x=5239,y=70,z=4784,dx=34,dy=10,dz=32]
+particle minecraft:happy_villager 5247.0 74.35 4799.5 0.2 0 0.2 0 1 normal @a[x=5239,y=70,z=4784,dx=34,dy=10,dz=32]

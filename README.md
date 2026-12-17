@@ -76,6 +76,8 @@ Minecraft 26.3 使用 Fabric Loader 0.20.1 或以上。把 Nina 和对应的 Fab
 
 ## 小布湾街区生活
 
+从 v0.10.42 起，已完成现代跑道的小布湾小学支持两圈多人赛跑。两名以上玩家在西侧起跑线后集合，面向北方，长按潜行约一秒发起。倒计时结束后顺时针跑两圈，冠军获得零食大礼包。联机只需房主世界已完成学校跑道，并且房主及其他设备更新到同一版 Nina。新版不会覆盖任何设备的存档。
+
 Nina 在 Danny MC 的商业街和医院识别已有的地标。玩家靠近后，商业街会有看橱窗、进店和在广场休息的市民。奶茶店、咖啡店和玩具店的店员各有制服，右键店员可交易。医院接待员提供候诊指引，护士会在大厅内的工作点走动。医院继续使用 Nina 已有的救护车、轮椅和担架。
 
 商业街最多有六名活动市民，医院最多有两名活动角色。岗位人员另计。角色随附近玩家启用。管理员可以用 `/nina_town status` 查看人数，用 `/nina_town disable` 关闭，再用 `/nina_town enable` 恢复。调整门口、柜台或走道后，可在相关区块加载时运行 `/nina_town audit` 检查通行路线。
@@ -140,7 +142,7 @@ friendlyFireEnabled=false
 
 开发、构建和验收统一使用 Minecraft 26.3 和 JDK 25。默认构建生成可以直接分享的 `build/launcher/Nina.jar`。
 
-发布时在主分支更新模组版本，提交后给该主分支提交推送同版本的 `v主版本.次版本.修订号` 标签。GitHub Actions 在 Windows 上构建并验证安装包和启动入口，再将 `NinaSetup.exe` 和 `Nina.jar` 上传到 Releases。
+发布时在主分支更新模组版本。主分支版本号变更会触发发布流程，构建与安装验证通过后为该提交创建同版本标签并发布。仍支持手动推送与主分支版本一致的 `v主版本.次版本.修订号` 标签。GitHub Actions 在 Windows 上构建并验证安装包和启动入口，再将 `NinaSetup.exe` 和 `Nina.jar` 上传到 Releases。
 
 在 Windows 本机构建后，可在装有 MinGW-w64 和 Inno Setup 6 的 PowerShell 7 中运行 `./launcher/windows/package.ps1`。让 MinGW-w64 的 `bin` 目录位于 PATH，安装包生成在 `build/launcher/NinaSetup.exe`。
 

@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.41'
+version = '0.10.42'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -448,6 +448,10 @@ tasks.named('processResources') {
     inputs.properties(modMetadata)
     filesMatching(['fabric.mod.json', 'nina.mixins.json', 'nina.client.mixins.json']) { expand(modMetadata) }
     def modernDataFormat = minecraftVersion == '26.3'
+    // Keep school gameplay in the release package, without copying or replacing saves.
+    if (modernDataFormat) {
+        from('src/main/school-race')
+    }
     def copyFurnitureAppearance = { String name ->
         def field = modernDataFormat ? 'modifier' : 'functions'
         def operation = modernDataFormat ? 'type' : 'function'
