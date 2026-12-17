@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - 'mod/build.gradle'
+      - '.github/workflows/release.yml'
 
 jobs:
   publish:
@@ -27,17 +28,16 @@ jobs:
         id: release
         shell: bash
         env:
-          BEFORE: ${{ github.event.before }}
           REF_TYPE: ${{ github.ref_type }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           version="$(sed -nE "s/^version = '([^']+)'$/\1/p" mod/build.gradle)"
           if [[ "$REF_TYPE" == branch ]]; then
-            old_version="$(git show "$BEFORE:mod/build.gradle" | sed -nE "s/^version = '([^']+)'$/\1/p")"
-            if [[ "$version" == "$old_version" ]]; then
+            RELEASE_TAG="v$version"
+            if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json tagName >/dev/null 2>&1; then
               echo "publish=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            RELEASE_TAG="v$version"
           fi
           [[ "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$ ]]
           test "$RELEASE_TAG" = "v$version"
@@ -146,18 +146,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not build a verified Nina update patch.' }
       - name: Create tag for verified main release
         if: steps.release.outputs.publish == 'true' && github.ref_type == 'branch'
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$DEFAULT_BRANCH" --jq '.object.sha')"
-          test "$current" = "$GITHUB_SHA"
-          existing="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_TAG" --jq '.object.sha' 2>/dev/null || true)"
-          if [[ -n "$existing" ]]; then
-            test "$existing" = "$GITHUB_SHA"
-          else
-            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$RELEASE_TAG" -f "sha=$GITHUB_SHA"
-          fi
+          $current = gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/$env:DEFAULT_BRANCH" --jq '.object.sha'
+          if ($LASTEXITCODE -ne 0) { throw 'Could not verify the main branch.' }
+          if (($current | Out-String).Trim() -ne $env:GITHUB_SHA) {
+            throw "Main moved while building. Expected $env:GITHUB_SHA, got $current."
+          }
+          $refs = gh api "repos/$env:GITHUB_REPOSITORY/git/matching-refs/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the release tag.' }
+          $existing = @($refs | ConvertFrom-Json | Where-Object { $_.ref -eq "refs/tags/$env:RELEASE_TAG" })
+          if ($existing.Count -gt 0) {
+            if ($existing[0].object.sha -ne $env:GITHUB_SHA) {
+              throw 'The release tag points to another commit.'
+            }
+          } else {
+            gh api --method POST "repos/$env:GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$env:RELEASE_TAG" -f "sha=$env:GITHUB_SHA"
+            if ($LASTEXITCODE -ne 0) { throw 'Could not create the release tag.' }
+          }
       - name: Publish release
         if: steps.release.outputs.publish == 'true'
         env:
