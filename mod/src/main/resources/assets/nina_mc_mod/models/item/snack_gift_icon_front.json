@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "nina_mc_mod:item/snack_gift_icon_front"
+  }
+}
