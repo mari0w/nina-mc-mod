@@ -49,6 +49,8 @@ public final class NinaClient implements ClientModInitializer {
     private Settings settings;
     private int sortKey;
     private int chainKey;
+    private int expressionKey;
+    private boolean expressionDown;
 
     @Override
     public void onInitializeClient() {
@@ -168,8 +170,15 @@ public final class NinaClient implements ClientModInitializer {
             settings = current;
             sortKey = ClientPlatform.keyboardKey(current.sortKey(), Settings.DEFAULT_SORT_KEY).getValue();
             chainKey = ClientPlatform.keyboardKey(current.chainKey(), Settings.DEFAULT_CHAIN_KEY).getValue();
+            expressionKey = ClientPlatform.keyboardKey(current.expressionKey(), Settings.DEFAULT_EXPRESSION_KEY).getValue();
         }
         screen = ClientPlatform.screen(client);
+
+        boolean expressionHeld = ClientPlatform.isKeyDown(client, expressionKey);
+        if (expressionHeld && !expressionDown && focused && screen == null && client.player != null) {
+            cycleExpression();
+        }
+        expressionDown = expressionHeld;
 
         if (!ClientPlayNetworking.canSend(NinaMod.ChainHeldPayload.TYPE)) {
             input.update(false, false, null, false);
@@ -215,6 +224,12 @@ public final class NinaClient implements ClientModInitializer {
                 && creative.getMenu().getCarried().isEmpty() -> client.player.inventoryMenu.containerId;
             case null, default -> null;
         };
+    }
+
+    static void cycleExpression() {
+        if (ClientPlayNetworking.canSend(PlayerExpressions.Cycle.TYPE)) {
+            ClientPlayNetworking.send(new PlayerExpressions.Cycle());
+        }
     }
 
     public static boolean controllerHeld(KeyMapping mapping) {

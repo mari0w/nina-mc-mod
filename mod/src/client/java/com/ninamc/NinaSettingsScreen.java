@@ -25,6 +25,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private final Screen parent;
     private InputConstants.Key sortKey;
     private InputConstants.Key chainKey;
+    private InputConstants.Key expressionKey;
     private String sortGamepad;
     private String chainGamepad;
     private String limit;
@@ -34,6 +35,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     private boolean furnitureOutlineEnabled;
     private Button sortKeyButton;
     private Button chainKeyButton;
+    private Button expressionKeyButton;
     private Button capturing;
     private EditBox sortGamepadBox;
     private EditBox chainGamepadBox;
@@ -57,7 +59,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
     @Override
     protected void init() {
         int left = (width - PANEL_WIDTH) / 2;
-        int top = Math.max(23, (height - 173) / 2);
+        int top = Math.max(23, (height - 193) / 2);
         int inputX = left + PANEL_WIDTH - INPUT_WIDTH;
         capturing = null;
 
@@ -102,7 +104,11 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         limitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.limit_help")));
         treeLimitBox.setTooltip(Tooltip.create(Component.translatable("nina_mc_mod.settings.tree_limit_help")));
 
-        int statusRow = top + ROW_HEIGHT * 8;
+        int expressionRow = top + ROW_HEIGHT * 8;
+        addLabel("expression_key", left, expressionRow);
+        expressionKeyButton = addKeyButton(expressionKey, inputX, expressionRow, INPUT_WIDTH);
+
+        int statusRow = top + ROW_HEIGHT * 9;
         status = addRenderableWidget(new StringWidget(left, statusRow, PANEL_WIDTH, 14, CommonComponents.EMPTY, font));
         int footer = statusRow + 16;
         addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), button -> resetDraft())
@@ -157,6 +163,8 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
             }
             if (capturing == sortKeyButton) {
                 sortKey = key;
+            } else if (capturing == expressionKeyButton) {
+                expressionKey = key;
             } else {
                 chainKey = key;
             }
@@ -170,11 +178,13 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         Component prompt = Component.translatable("nina_mc_mod.settings.press_key");
         sortKeyButton.setMessage(capturing == sortKeyButton ? prompt : sortKey.getDisplayName());
         chainKeyButton.setMessage(capturing == chainKeyButton ? prompt : chainKey.getDisplayName());
+        expressionKeyButton.setMessage(capturing == expressionKeyButton ? prompt : expressionKey.getDisplayName());
     }
 
     private void setDraft(Settings settings) {
         sortKey = ClientPlatform.keyboardKey(settings.sortKey(), Settings.DEFAULT_SORT_KEY);
         chainKey = ClientPlatform.keyboardKey(settings.chainKey(), Settings.DEFAULT_CHAIN_KEY);
+        expressionKey = ClientPlatform.keyboardKey(settings.expressionKey(), Settings.DEFAULT_EXPRESSION_KEY);
         sortGamepad = settings.sortGamepad().propertyValue();
         chainGamepad = settings.chainGamepad().propertyValue();
         limit = Integer.toString(settings.chainLimit());
@@ -213,7 +223,7 @@ public final class NinaSettingsScreen extends KeyboardBindingScreen {
         try {
             updated = new Settings(chainLimit, treeChainLimit, sortKey.getName(), chainKey.getName(),
                 GamepadBinding.parse(sortGamepad), GamepadBinding.parse(chainGamepad),
-                minimapEnabled, NinaMod.settings().gamepadControls(), friendlyFireEnabled, furnitureOutlineEnabled);
+                minimapEnabled, NinaMod.settings().gamepadControls(), friendlyFireEnabled, furnitureOutlineEnabled, expressionKey.getName());
         } catch (IllegalArgumentException invalidGamepad) {
             showError("invalid_gamepad");
             return;

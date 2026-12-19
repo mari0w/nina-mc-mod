@@ -1,5 +1,7 @@
 package com.ninamc;
 
+import com.ninamc.core.FacialExpression;
+import com.ninamc.core.FacialExpression.Gaze;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +41,19 @@ public final class WardrobeClientSkin {
         return ${wardrobeCreateSkin};
     }
 
+    public static PlayerSkin express(PlayerSkin original, FacialExpression expression, Gaze gaze) {
+        String id = wardrobeId(original);
+        if (Wardrobe.ORIGINAL.equals(id)) {
+            return original;
+        }
+        String variant = id + "__face_" + expression.ordinal() + "_" + gaze.ordinal();
+        var texture = Platform.id("entity/wardrobe/" + variant);
+        if (!WardrobeSkinTextures.prepare(id, variant, Platform.id("textures/" + texture.getPath() + ".png"), expression, gaze)) {
+            return original;
+        }
+        return ${wardrobeCreateSkin};
+    }
+
     public static boolean isBaby(PlayerSkin skin) {
         return WardrobeLook.Baby.find(wardrobeId(skin)) != null;
     }
@@ -48,7 +63,9 @@ public final class WardrobeClientSkin {
         String path = texture.getPath();
         String directory = "textures/entity/wardrobe/";
         if (texture.getNamespace().equals(NinaMod.MOD_ID) && path.startsWith(directory) && path.endsWith(".png")) {
-            return path.substring(directory.length(), path.length() - 4);
+            String id = path.substring(directory.length(), path.length() - 4);
+            int variant = id.indexOf("__face_");
+            return variant == -1 ? id : id.substring(0, variant);
         }
         return Wardrobe.ORIGINAL;
     }
