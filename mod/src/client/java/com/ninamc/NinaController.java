@@ -35,6 +35,7 @@ final class NinaController {
     private Screen previousScreen;
     private LocalPlayer previousPlayer;
     private boolean sneaking;
+    private boolean expressionChordConsumed;
     private boolean storageShouldersConsumed;
     private int storageDirection;
     private int storageDirectionTicks;
@@ -61,6 +62,7 @@ final class NinaController {
             previousScreen = screen;
             previousButtons = input.buttons();
             previousActions = Set.of();
+            expressionChordConsumed = controls.binding(Action.CYCLE_EXPRESSION).matches(input.buttons()::contains);
             menuDirection = 0;
             scrollDirection = 0;
             previousSlot.reset();
@@ -129,6 +131,20 @@ final class NinaController {
             if (controls.down(action, sample.buttons())) {
                 actions.add(action);
             }
+        }
+
+        var expressionBinding = controls.binding(Action.CYCLE_EXPRESSION);
+        if (Collections.disjoint(expressionBinding.buttons(), sample.buttons())) {
+            expressionChordConsumed = false;
+        }
+        if (actions.contains(Action.CYCLE_EXPRESSION) && !expressionChordConsumed) {
+            NinaClient.cycleExpression();
+            expressionChordConsumed = true;
+        }
+        if (expressionChordConsumed) {
+            // Do not fire a shorter binding when the player releases one key of the chord.
+            actions.removeIf(action -> action != Action.CYCLE_EXPRESSION
+                && expressionBinding.buttons().containsAll(controls.binding(action).buttons()));
         }
 
         if (actions.contains(Action.CUSTOMIZE_FURNITURE) && !previousActions.contains(Action.CUSTOMIZE_FURNITURE)) {

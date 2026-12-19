@@ -1,6 +1,8 @@
 package com.ninamc;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.ninamc.core.FacialExpression;
+import com.ninamc.core.FacialExpression.Gaze;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import net.minecraft.client.Minecraft;
@@ -24,46 +26,86 @@ final class WardrobeSkinTextures {
     }
 
     static boolean prepare(String id, ${identifier} location) {
-        if (REGISTERED.get(id) != null) {
+        return prepare(id, id, location, null, Gaze.CENTER);
+    }
+
+    static boolean prepare(String id, String variant, ${identifier} location, FacialExpression expression, Gaze gaze) {
+        if (REGISTERED.get(variant) != null) {
             return true;
         }
         WardrobeLook look = WardrobeLook.decode(id);
-        if (look == null) {
+        if (look == null && WardrobeLook.Baby.find(id) == null) {
             return false;
         }
         var client = Minecraft.getInstance();
         NativeImage composed = new NativeImage(SIZE, SIZE, false);
-        try (var outfit = read(client, look.outfitId()); var faces = read(client, "features_faces");
-             var hair = read(client, "features_hair")) {
-            if (outfit.getWidth() != SIZE || outfit.getHeight() != SIZE
-                || faces.getWidth() != SIZE * 4 || faces.getHeight() != HEAD_HEIGHT * 8
-                || hair.getWidth() != SIZE * 4 || hair.getHeight() != HEAD_HEIGHT * WardrobeLook.Field.HAIR.size()) {
-                throw new IOException("Unexpected wardrobe atlas dimensions");
-            }
-            composed.copyFrom(outfit);
-            int faceX = look.skinTone() * SIZE;
-            int faceY = (look.body() * 4 + look.face()) * HEAD_HEIGHT;
-            int hairX = look.hairColor() * SIZE;
-            int hairY = look.hair() * HEAD_HEIGHT;
-            for (int y = 0; y < HEAD_HEIGHT; y++) {
-                for (int x = 0; x < SIZE; x++) {
-                    int strand = hair.getPixel(hairX + x, hairY + y);
-                    composed.setPixel(x, y, (strand >>> 24) == 0 ? faces.getPixel(faceX + x, faceY + y) : strand);
+        try {
+            if (!WardrobeLook.isCustom(id)) {
+                try (var source = read(client, id)) {
+                    if (source.getWidth() != SIZE || source.getHeight() != SIZE) {
+                        throw new IOException("Unexpected wardrobe texture dimensions");
+                    }
+                    composed.copyFrom(source);
+                }
+                paint(composed, id, expression, gaze);
+            } else {
+                try (var outfit = read(client, look.outfitId()); var faces = read(client, "features_faces");
+                     var hair = read(client, "features_hair")) {
+                    if (outfit.getWidth() != SIZE || outfit.getHeight() != SIZE
+                        || faces.getWidth() != SIZE * 4 || faces.getHeight() != HEAD_HEIGHT * 8
+                        || hair.getWidth() != SIZE * 4 || hair.getHeight() != HEAD_HEIGHT * WardrobeLook.Field.HAIR.size()) {
+                        throw new IOException("Unexpected wardrobe atlas dimensions");
+                    }
+                    composed.copyFrom(outfit);
+                    int faceX = look.skinTone() * SIZE;
+                    int faceY = (look.body() * 4 + look.face()) * HEAD_HEIGHT;
+                    int hairX = look.hairColor() * SIZE;
+                    int hairY = look.hair() * HEAD_HEIGHT;
+                    for (int y = 0; y < HEAD_HEIGHT; y++) {
+                        for (int x = 0; x < SIZE; x++) {
+                            composed.setPixel(x, y, faces.getPixel(faceX + x, faceY + y));
+                        }
+                    }
+                    paint(composed, id, expression, gaze);
+                    // Preserve strands over the animated eyes, just as with the original face.
+                    for (int y = 0; y < HEAD_HEIGHT; y++) {
+                        for (int x = 0; x < SIZE; x++) {
+                            int strand = hair.getPixel(hairX + x, hairY + y);
+                            if ((strand >>> 24) != 0) {
+                                composed.setPixel(x, y, strand);
+                            }
+                        }
+                    }
+                    shadeHands(composed, look.skinTone());
                 }
             }
-            shadeHands(composed, look.skinTone());
         } catch (IOException failure) {
             composed.close();
-            NinaMod.LOGGER.warn("Could not compose wardrobe skin {}", id, failure);
+            NinaMod.LOGGER.warn("Could not compose wardrobe skin {}", variant, failure);
             return false;
         }
         var manager = client.getTextureManager();
-        manager.register(location, new DynamicTexture(() -> "Nina wardrobe " + id, composed));
-        REGISTERED.put(id, location);
+        manager.register(location, new DynamicTexture(() -> "Nina wardrobe " + variant, composed));
+        REGISTERED.put(variant, location);
         if (REGISTERED.size() > CACHE_SIZE) {
             manager.release(REGISTERED.pollFirstEntry().getValue());
         }
         return true;
+    }
+
+    private static void paint(NativeImage texture, String id, FacialExpression expression, Gaze gaze) {
+        if (expression == null) {
+            return;
+        }
+        WardrobeFace.paint(new WardrobeFace.Pixels() {
+            public int get(int x, int y) {
+                return texture.getPixel(32 + x, 32 + y);
+            }
+
+            public void set(int x, int y, int color) {
+                texture.setPixel(32 + x, 32 + y, color);
+            }
+        }, id, expression, gaze);
     }
 
     static void clear() {
