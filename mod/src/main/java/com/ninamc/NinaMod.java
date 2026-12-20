@@ -44,6 +44,7 @@ public final class NinaMod implements ModInitializer {
         Waystones.register();
         Wardrobe.register();
         PlayerExpressions.register();
+        PlayerHandHolding.register();
         StorageHub.register();
         DecorationCabinet.register();
         InventoryTrash.register();

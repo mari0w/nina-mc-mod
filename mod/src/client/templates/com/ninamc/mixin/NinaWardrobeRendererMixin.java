@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.ninamc.HandHoldingPose;
 import com.ninamc.HospitalBandageLayer;
 import com.ninamc.HospitalClient;
 import com.ninamc.PlayerExpressions;
@@ -41,6 +42,7 @@ abstract class NinaWardrobeRendererMixin extends LivingEntityRenderer<LivingEnti
         WardrobeBabyModel.extractSeat(entity, state);
         NurseryPlayerPose.extract(entity, state, partialTick);
         HospitalClient.hideEquipment(entity, state);
+        HandHoldingPose.extract(entity, state, partialTick);
         var expression = state.deathTime > 0 || state.hasRedOverlay || HospitalClient.bandaged(state)
             ? FacialExpression.SAD : PlayerExpressions.visible(entity);
         var gaze = state.deathTime > 0 ? FacialExpression.Gaze.CENTER : FacialExpression.Gaze.fromHeadYaw(state.yRot);

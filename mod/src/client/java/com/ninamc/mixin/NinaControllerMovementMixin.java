@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.ninamc.NinaClient;
+import com.ninamc.HandHoldingClient;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.KeyboardInput;
 import net.minecraft.world.entity.player.Input;
@@ -21,6 +22,12 @@ abstract class NinaControllerMovementMixin extends ClientInput {
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void nina$includeStick(CallbackInfo callback) {
+        var follow = HandHoldingClient.follow(keyPresses);
+        if (follow != null) {
+            moveVector = follow.movement();
+            keyPresses = follow.input();
+            return;
+        }
         var stick = NinaClient.controllerMovement();
         if (stick.x() == 0 && stick.y() == 0) {
             return;
