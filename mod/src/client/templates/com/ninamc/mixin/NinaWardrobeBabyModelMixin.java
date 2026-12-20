@@ -1,6 +1,7 @@
 package com.ninamc.mixin;
 
 import com.ninamc.HospitalClient;
+import com.ninamc.HandHoldingPose;
 import com.ninamc.StrollerPlayerPose;
 import ${wardrobePlayerModelPackage}.PlayerModel;
 import net.minecraft.client.renderer.entity.state.${wardrobeAvatarState};
@@ -15,6 +16,7 @@ abstract class NinaWardrobeBabyModelMixin {
     private void ninaFurnitureAndHospitalPose(${wardrobeAvatarState} state, CallbackInfo info) {
         var model = (PlayerModel) (Object) this;
         StrollerPlayerPose.positionHands(model, state);
+        HandHoldingPose.apply(model, state);
         HospitalClient.hideClothes(model, HospitalClient.bandaged(state));
     }
 }
