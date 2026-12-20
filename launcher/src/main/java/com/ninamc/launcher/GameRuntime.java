@@ -32,9 +32,23 @@ record GameRuntime(NinaInstallation installation, GameFiles files, String system
         throw new IOException("Nina 支持 Windows 和 macOS。");
     }
 
+    @FunctionalInterface
+    interface MaterialInstaller {
+        void install(NinaInstallation installation) throws IOException, InterruptedException;
+    }
+
     Process launch(String playerName, GraphicsMode mode, Consumer<String> status) throws IOException, InterruptedException {
+        return launch(playerName, mode, status, NinaAvaritia::install);
+    }
+
+    Process launch(String playerName, GraphicsMode mode, Consumer<String> status, MaterialInstaller materials)
+            throws IOException, InterruptedException {
         Path java = installation.gameJava(system);
         installation.prepare();
+        status.accept("正在检查无尽贪婪材料模组…");
+        // Unlike optional shaders, the material mod is part of the world's item registry.
+        // Stop on error rather than silently loading the world without it.
+        materials.install(installation);
         String shaderWarning = "";
         if (mode != GraphicsMode.COMPATIBLE) {
             status.accept(mode == GraphicsMode.SODIUM ? "正在检查 Sodium…" : "正在检查光影组件…");
