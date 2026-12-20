@@ -68,6 +68,12 @@ class GameRuntimeTest {
         String system = System.getProperty("os.name").startsWith("Windows") ? "windows" : "osx";
         var launch = new GameRuntime(installation, files, system);
         var statuses = new ArrayList<String>();
+        var materialChecks = new AtomicInteger();
+        GameRuntime.MaterialInstaller materials = site -> {
+            assertTrue(Files.isRegularFile(site.game().resolve("mods/Nina.jar")));
+            assertTrue(Files.isRegularFile(site.game().resolve("mods/Fabric-API.jar")));
+            materialChecks.incrementAndGet();
+        };
         for (var mode : List.of(GraphicsMode.COMPATIBLE, GraphicsMode.SHADERS, GraphicsMode.SODIUM)) {
             if (mode != GraphicsMode.COMPATIBLE) {
                 String id = mode == GraphicsMode.SHADERS ? "iris" : "sodium";
@@ -78,7 +84,7 @@ class GameRuntimeTest {
                     jar.closeEntry();
                 }
             }
-            Process game = launch.launch("LocalPlayer", mode, statuses::add);
+            Process game = launch.launch("LocalPlayer", mode, statuses::add, materials);
             assertTrue(game.waitFor(10, TimeUnit.SECONDS));
             assertEquals(0, game.exitValue());
             var result = Files.readString(installation.root().resolve("last-launch.log")).strip();
@@ -88,6 +94,8 @@ class GameRuntimeTest {
             }
             assertEquals(expected + ":iris,sodium", result);
         }
+        assertEquals(3, materialChecks.get());
+        assertTrue(statuses.stream().anyMatch(status -> status.contains("无尽贪婪")));
         assertTrue(statuses.stream().anyMatch(status -> status.contains("another-iris.jar")));
         assertTrue(statuses.stream().anyMatch(status -> status.contains("another-sodium.jar")));
         assertTrue(Files.isRegularFile(installation.game().resolve("mods/another-iris.jar")));
@@ -95,6 +103,17 @@ class GameRuntimeTest {
         assertFalse(Files.exists(installation.root().resolve("accounts.json")));
         assertFalse(Files.isSameFile(client, runtime.resolve(versionPath + ".jar")));
         assertEquals(sha1(client), sha1(runtime.resolve(versionPath + ".jar")));
+    }
+
+    @Test
+    void failsClosedWhenMaterialsAreUnavailable() throws Exception {
+        var site = new NinaInstallation(temporary, NinaInstallation.Versions.bundled());
+        var runtime = new GameRuntime(site, new GameFiles(temporary.resolve("runtime"), List.of()),
+                System.getProperty("os.name").startsWith("Windows") ? "windows" : "osx");
+        var error = assertThrows(IOException.class, () -> runtime.launch("LocalPlayer",
+                GraphicsMode.COMPATIBLE, status -> {}, ignored -> { throw new IOException("materials unavailable"); }));
+        assertEquals("materials unavailable", error.getMessage());
+        assertFalse(Files.exists(site.root().resolve("last-launch.log")));
     }
 
     @Test

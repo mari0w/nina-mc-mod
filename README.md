@@ -27,9 +27,17 @@ Nina 会在打开启动器时检查 GitHub Releases，打开期间每分钟检�
 
 Nina 的默认光影由 [Complementary Development](https://www.complementary.dev/shaders/) 提供，使用 Complementary Reimagined，通过 Modrinth 下载原包。Nina 负责这套光影的集成和使用支持。
 
+## 无尽贪婪材料
+
+从 v0.10.45 起，Nina 在开始游戏时自动从 [Modrinth](https://modrinth.com/mod/re-avaritia/version/Rkl6MLaO) 下载并校验 Nova-Committee 的 Re:Avaritia 1.4.5（Minecraft 26.3 / Fabric）原版发行包。首次需要联网；以后复用已校验的文件，不修改或分发其贴图。三个画面模式都加载此材料模组。下载或版本冲突时停止启动，不在缺少材料的情况下打开存档。
+
+进入创造模式后搜索「无尽之锭」，或在允许命令的世界执行 `/give @s avaritia:infinity_ingot 64`。无尽之锭使用原模组的动态纹理；九个锭可合成无尽之块。生存模式按 Re:Avaritia 的原配方获取，Nina 不添加额外的矿脉或改变合成难度。随材料安装的是完整 Re:Avaritia，因此它的其他合成、工具及装备也会出现。
+
+已有世界无需重新下载或替换。新模组的注册只能在游戏启动时加载，第一次更新后需要退出游戏，再由 Nina 启动（`/reload` 无法加载新 JAR）。家庭联机时所有客户端和房主都更新 Nina；之后仍使用原来的世界。
+
 ## 单独安装模组
 
-Minecraft 26.3 使用 Fabric Loader 0.20.1 或以上。把 Nina 和对应的 Fabric API 放进 `mods`。升级时用新版 JAR 替换旧版。单人游戏装在客户端即可。联机前，客户端和服务器都要更新到同一个最新发布版 Nina。
+Minecraft 26.3 使用 Fabric Loader 0.20.1 或以上。把 Nina 和对应的 Fabric API 放进 `mods`。升级时用新版 JAR 替换旧版。单人游戏装在客户端即可。联机前，客户端和服务器都要更新到同一个最新发布版 Nina。使用独立 Fabric 客户端或专用服务端时，还需将 [Re:Avaritia 1.4.5 Fabric 26.3](https://modrinth.com/mod/re-avaritia/version/Rkl6MLaO) 官方 JAR 放进各自的 `mods` 目录（SHA-1：`e3ddc4e31ea3a667f2a25f3697fd523375aa2c84`）。不要同时放入其他 Re:Avaritia 版本。
 
 | 功能 | 键盘默认键 | 手柄默认键 |
 | --- | --- | --- |
