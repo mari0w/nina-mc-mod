@@ -14,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.phys.Vec3;
 
 public final class Wardrobe {
@@ -58,6 +59,8 @@ public final class Wardrobe {
             || !player.level().getBlockState(request.position()).is(WardrobeBlock.BLOCK)) {
             return;
         }
+        WardrobeClothes.dropOnGrowth(skin(player), request.skin(), player.getInventory(),
+            stack -> player.drop(stack, false, Prediction.SERVER_ONLY));
         var data = (AttachmentTarget) player;
         if (ORIGINAL.equals(request.skin())) {
             data.removeAttached(WORN);
