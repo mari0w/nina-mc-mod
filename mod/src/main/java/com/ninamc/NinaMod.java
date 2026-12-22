@@ -88,6 +88,7 @@ public final class NinaMod implements ModInitializer {
         WashingMachine.register();
         KitchenCabinet.register();
         KitchenAppliance.register();
+        KitchenItems.register();
         ModernSofa.register();
         VillaRailing.register();
         Fireplace.register();
