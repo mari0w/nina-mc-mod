@@ -1,0 +1,254 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+// Kitchen content is generated from stable IDs. The textures are original Java pixel art.
+def catalogFile = file('src/main/kitchen/catalog.json')
+def artFile = file('src/main/kitchen/KitchenArt.java')
+def kitchenData = new JsonSlurper().parse(catalogFile)
+def kitchenResources = layout.buildDirectory.dir('generated/kitchen_resources')
+def kitchenTextures = layout.buildDirectory.dir('generated/kitchen_textures')
+
+def generateKitchenArt = tasks.register('generateKitchenArt', Exec) {
+    inputs.file(artFile)
+    outputs.dir(kitchenTextures)
+    def suffix = System.getProperty('os.name').startsWith('Windows') ? '.exe' : ''
+    commandLine new File(System.getProperty('java.home'), "bin/java${suffix}").absolutePath,
+        artFile.absolutePath, kitchenTextures.get().asFile.absolutePath
+}
+
+def generateKitchenResources = tasks.register('generateKitchenResources') {
+    inputs.file(catalogFile)
+    inputs.file(file('kitchen.gradle'))
+    outputs.dir(kitchenResources)
+    doLast {
+        def root = kitchenResources.get().asFile
+        delete(root)
+        def write = { String path, Object value ->
+            File target = new File(root, path + '.json')
+            target.parentFile.mkdirs()
+            target.text = JsonOutput.toJson(value) + '\n'
+        }
+        def id = { String key -> "nina_mc_mod:kitchen_${key}".toString() }
+        def asset = { String path, Object value -> write("assets/nina_mc_mod/${path}", value) }
+        def data = { String path, Object value -> write("data/nina_mc_mod/${path}", value) }
+        def itemModel = { String key ->
+            asset("items/kitchen_${key}", [model:[type:'minecraft:model',model:"nina_mc_mod:item/kitchen_${key}"]])
+            asset("models/item/kitchen_${key}", [parent:'minecraft:item/generated',
+                textures:[layer0:"nina_mc_mod:item/kitchen_${key}"]])
+        }
+        (kitchenData.crops + kitchenData.items + kitchenData.dishes).each { itemModel(it.key) }
+        kitchenData.crops.each { itemModel(it.key + '_seeds') }
+        data('kitchen/catalog', kitchenData)
+
+        def materials = ['dark_iron','steel','steel_rim','wood','bamboo','bamboo_band','board','board_edge',
+            'leaf','stem','raw_food','hot_food','finished_food','broth']
+        materials += kitchenData.crops.collect { it.key + '_produce' }
+        def textureMap = materials.collectEntries { [(it):"nina_mc_mod:block/kitchen/${it}"] }
+        def faces = ['north','south','west','east','up','down']
+        def cube = { List from, List to, String texture ->
+            [from:from,to:to,faces:faces.collectEntries { [(it):[texture:'#'+texture,uv:[0,0,16,16]]] }]
+        }
+        def box = { List target, List from, List to, String texture -> target.add(cube(from,to,texture)) }
+        def ring = { List target, lo, hi, bottom, top, thickness, String material ->
+            // An octagonal rim. The straight sections and short corner sections make a rounded outline.
+            double inset = 1.8
+            box(target,[lo+inset,bottom,lo],[hi-inset,top,lo+thickness],material)
+            box(target,[lo+inset,bottom,hi-thickness],[hi-inset,top,hi],material)
+            box(target,[lo,bottom,lo+inset],[lo+thickness,top,hi-inset],material)
+            box(target,[hi-thickness,bottom,lo+inset],[hi,top,hi-inset],material)
+            [[lo+0.8,lo+0.8],[hi-1.8,lo+0.8],[lo+0.8,hi-1.8],[hi-1.8,hi-1.8]].each { corner ->
+                box(target,[corner[0],bottom,corner[1]],[corner[0]+1.0,top,corner[1]+1.0],material)
+            }
+        }
+        def base = { List target, lo, hi, bottom, top, String material ->
+            box(target,[lo+1.5,bottom,lo],[hi-1.5,top,hi],material)
+            box(target,[lo,bottom,lo+1.5],[lo+1.5,top,hi-1.5],material)
+            box(target,[hi-1.5,bottom,lo+1.5],[hi,top,hi-1.5],material)
+        }
+        def fill = { List target, lo, hi, y, int stage, String main ->
+            String tex = stage == 1 ? 'raw_food' : stage == 2 ? 'hot_food' : 'finished_food'
+            box(target,[lo,y,lo],[hi,y+0.42,hi],main ?: tex)
+            [[lo+0.6,lo+1.2],[hi-2.3,lo+0.8],[lo+1.6,hi-2.3],[hi-2.5,hi-2.3]].eachWithIndex { p, n ->
+                box(target,[p[0],y+0.4,p[1]],[p[0]+1.1,y+0.8,p[1]+1.0],n==1?'leaf':tex)
+            }
+        }
+        def vesselElements = { String kind, int stage ->
+            List elements=[]
+            if (kind == 'PAN') {
+                base(elements,2,13.5,0,0.65,'dark_iron')
+                ring(elements,2,13.5,0.6,2.2,0.7,'dark_iron')
+                ring(elements,2,13.5,2.1,2.45,0.75,'steel_rim')
+                box(elements,[13,1.1,6.7],[15,1.8,9.4],'steel')
+                box(elements,[14.2,0.9,6.4],[16,2.0,9.7],'wood')
+                if(stage>0) fill(elements,3.8,11.7,0.85,stage,null)
+            } else if (kind == 'WOK') {
+                base(elements,4.7,11.3,0,0.65,'dark_iron')
+                ring(elements,4,12,0.6,1.6,1.1,'dark_iron')
+                ring(elements,3,13,1.5,2.8,1.1,'dark_iron')
+                ring(elements,2,14,2.7,4.5,0.8,'dark_iron')
+                ring(elements,2,14,4.4,4.9,0.8,'steel_rim')
+                box(elements,[13.6,3.2,6.7],[15,4.0,9.3],'steel')
+                box(elements,[14.5,2.9,6.4],[16,4.3,9.6],'wood')
+                box(elements,[1.2,3.4,6.5],[2.4,4.3,9.5],'steel_rim')
+                if(stage>0) fill(elements,3.5,12.5,2.8,stage,null)
+            } else if (kind == 'STEAMER') {
+                base(elements,2,14,0,0.7,'bamboo_band')
+                ring(elements,2,14,0.6,3.4,0.85,'bamboo')
+                ring(elements,1.9,14.1,3.3,3.8,0.9,'bamboo_band')
+                ring(elements,2,14,3.8,6.7,0.85,'bamboo')
+                ring(elements,1.9,14.1,6.6,7.0,0.9,'bamboo_band')
+                [3,5,7,9,11].each { z -> box(elements,[3.4,3.7,z],[12.6,4.1,z+0.7],'bamboo') }
+                if(stage in [0,2]) {
+                    base(elements,2.1,13.9,7,7.5,'bamboo')
+                    box(elements,[4,7.5,4],[12,7.8,12],'bamboo')
+                    box(elements,[6.2,7.8,6.2],[9.8,8.0,9.8],'bamboo_band')
+                } else {
+                    fill(elements,3.8,12.2,4.8,stage,null)
+                }
+            } else {
+                base(elements,2,14,0,0.8,'steel_rim')
+                ring(elements,2,14,0.7,7,0.85,'steel')
+                ring(elements,1.9,14.1,6.8,7.2,0.9,'steel_rim')
+                [[0,2.8],[13.2,16]].each { x ->
+                    box(elements,[x[0],4.5,5.0],[x[1],5.1,6.0],'steel_rim')
+                    box(elements,[x[0],4.5,10.0],[x[1],5.1,11.0],'steel_rim')
+                    box(elements,[x[0],4.5,6.0],[x[0]+0.8,5.1,10],'dark_iron')
+                    box(elements,[x[1]-0.8,4.5,6.0],[x[1],5.1,10],'dark_iron')
+                }
+                if(stage==2) {
+                    base(elements,2.1,13.9,7.2,7.55,'steel')
+                    box(elements,[6.0,7.55,7],[10,8,9],'dark_iron')
+                } else if(stage>0) fill(elements,3.5,12.5,5.5,stage,'broth')
+            }
+            elements
+        }
+        def display = [
+            gui:[rotation:[27,145,0],translation:[0,2.5,0],scale:[0.90,0.90,0.90]],
+            ground:[translation:[0,2,0],scale:[0.55,0.55,0.55]],
+            firstperson_righthand:[rotation:[0,45,0],translation:[0,1,0],scale:[0.55,0.55,0.55]],
+            firstperson_lefthand:[rotation:[0,225,0],translation:[0,1,0],scale:[0.55,0.55,0.55]],
+            thirdperson_righthand:[rotation:[60,35,0],translation:[0,1,0],scale:[0.45,0.45,0.45]],
+            thirdperson_lefthand:[rotation:[60,225,0],translation:[0,1,0],scale:[0.45,0.45,0.45]]
+        ]
+        def blockModel = { String key, List elements, String particle ->
+            def used = elements.collectMany { element -> element.faces.values().collect { it.texture.substring(1) } }.toSet()
+            def textures = textureMap.findAll { entry -> used.contains(entry.key) }
+            textures.particle = textureMap[particle]
+            asset("models/block/kitchen/${key}",[textures:textures,elements:elements])
+        }
+        def blockItem = { String key, String model ->
+            asset("models/item/kitchen_${key}", [parent:"nina_mc_mod:block/kitchen/${model}",display:display])
+            asset("items/kitchen_${key}", [model:[type:'minecraft:model',model:"nina_mc_mod:item/kitchen_${key}"]])
+        }
+        def loot = { String key ->
+            data("loot_table/blocks/kitchen_${key}",[type:'minecraft:block',pools:[[rolls:1,
+                entries:[[type:'minecraft:item',name:id(key)]],condition:[type:'minecraft:survives_explosion']]]])
+        }
+        kitchenData.vessels.each { vessel ->
+            def variants=[:]
+            (0..3).each { stage ->
+                String model = "${vessel.key}_${stage}"
+                blockModel(model,vesselElements(vessel.kind,stage),vessel.kind=='STEAMER'?'bamboo':'steel')
+                ['north','east','south','west'].eachWithIndex { direction, rotation ->
+                    variants["facing=${direction},stage=${stage}"] = [model:"nina_mc_mod:block/kitchen/${model}",y:rotation*90]
+                }
+            }
+            asset("blockstates/kitchen_${vessel.key}",[variants:variants])
+            blockItem(vessel.key,vessel.key+'_0')
+            loot(vessel.key)
+        }
+        List board = []
+        box(board,[1,0,2],[15,0.35,14],'board_edge')
+        box(board,[1.2,0.35,2.2],[14.8,0.95,13.8],'board')
+        box(board,[10.8,0.95,3],[12.0,1.4,8.5],'steel')
+        box(board,[11.0,0.95,8.5],[12.0,1.7,12.5],'wood')
+        blockModel('prep_board',board,'board')
+        asset('blockstates/kitchen_prep_board',[variants:['':[model:'nina_mc_mod:block/kitchen/prep_board']]])
+        blockItem('prep_board','prep_board')
+        loot('prep_board')
+
+        kitchenData.crops.each { crop ->
+            def variants=[:]
+            (0..3).each { age ->
+                List geometry=[]
+                double h=2+age*3
+                // Individual voxel stems, alternating leaves and distinct ripe produce.
+                if (crop.key in ['scallion','rice']) {
+                    [[5,5],[9,6],[7,10],[11,10]].each { point ->
+                        box(geometry,[point[0],0,point[1]],[point[0]+0.9,h,point[1]+0.9],'stem')
+                        if(age>0) box(geometry,[point[0]-1,h-2,point[1]],[point[0]+2,h-1,point[1]+1],'leaf')
+                        if(age==3) box(geometry,[point[0]-0.3,h-1.3,point[1]-0.3],[point[0]+1.2,h+0.5,point[1]+1.2],crop.key+'_produce')
+                    }
+                } else if(crop.key in ['white_radish','garlic','ginger','napa_cabbage']) {
+                    box(geometry,[7,0,7],[9,h*0.5,9],'stem')
+                    double width=2.0+age
+                    double y=1+age*0.6
+                    box(geometry,[8-width,y,7],[8+width,y+1,9],'leaf')
+                    box(geometry,[7,y+0.5,8-width],[9,y+1.5,8+width],'leaf')
+                    if(age==3){
+                        box(geometry,[5,0,5],[11,3.4,11],crop.key+'_produce')
+                        if(crop.key=='napa_cabbage') box(geometry,[4,2,4],[12,5,12],'leaf')
+                    }
+                } else {
+                    box(geometry,[7.3,0,7.3],[8.7,h,8.7],'stem')
+                    if(age>0) {
+                        box(geometry,[3,h*0.45,6.5],[8,h*0.45+1,9],'leaf')
+                        box(geometry,[8,h*0.65,7],[13,h*0.65+1,9.5],'leaf')
+                        box(geometry,[7,h*0.82,4],[9,h*0.82+1,10],'leaf')
+                    }
+                    if(age==3) {
+                        box(geometry,[4,h*0.45-1,5],[7,h*0.45+2,8],crop.key+'_produce')
+                        box(geometry,[9,h*0.65-1,8],[12,h*0.65+2,11],crop.key+'_produce')
+                    }
+                }
+                String model = "${crop.key}_crop_${age}"
+                blockModel(model,geometry,'leaf')
+                variants["age=${age}"]=[model:"nina_mc_mod:block/kitchen/${model}"]
+            }
+            asset("blockstates/kitchen_${crop.key}_crop",[variants:variants])
+            data("loot_table/blocks/kitchen_${crop.key}_crop",[type:'minecraft:block',pools:[
+                [rolls:1,entries:[[type:'minecraft:item',name:id(crop.key+'_seeds')]],condition:[type:'minecraft:survives_explosion']],
+                [rolls:2,entries:[[type:'minecraft:item',name:id(crop.key)]],
+                    condition:[type:'minecraft:match_block',blocks:id(crop.key+'_crop'),state:[age:'3']]]
+            ]])
+        }
+        def defined = [:]
+        def shaped = { String key, List pattern, Map ingredients, int count=1 ->
+            defined[key] = [type:'minecraft:crafting_shaped',category:'misc',pattern:pattern,key:ingredients,result:[id:id(key),count:count]]
+        }
+        def shapeless = { String key, List ingredients, int count=1 ->
+            defined[key] = [type:'minecraft:crafting_shapeless',category:'misc',ingredients:ingredients,result:[id:id(key),count:count]]
+        }
+        shaped('frying_pan',['I I','INI','  S'],[I:'minecraft:iron_ingot',N:'minecraft:iron_nugget',S:'minecraft:stick'])
+        shaped('wok',['N N','III',' S '],[I:'minecraft:iron_ingot',N:'minecraft:iron_nugget',S:'minecraft:stick'])
+        shaped('steamer',['BWB','B B','BBB'],[B:'minecraft:bamboo',W:'#minecraft:planks'])
+        shaped('soup_pot',['I I','IBI','III'],[I:'minecraft:iron_ingot',B:'minecraft:bowl'])
+        shaped('prep_board',['PNP','PPP'],[P:'#minecraft:planks',N:'minecraft:iron_nugget'])
+        shaped('knife',['  I',' I ','S  '],[I:'minecraft:iron_ingot',S:'minecraft:stick'])
+        shaped('spatula',[' I ','NIN',' S '],[I:'minecraft:iron_ingot',N:'minecraft:iron_nugget',S:'minecraft:stick'])
+        shaped('ladle',[' IN',' NI','S  '],[I:'minecraft:iron_ingot',N:'minecraft:iron_nugget',S:'minecraft:stick'])
+        shapeless('bean_paste',[id('soybean'),id('green_pepper'),id('salt')],2)
+        shapeless('plate',['minecraft:white_terracotta','minecraft:quartz'],2)
+        shapeless('flour',['minecraft:wheat','minecraft:wheat'],2)
+        shapeless('oil',[id('soybean'),'minecraft:glass_bottle'],2)
+        shapeless('salt',['minecraft:kelp','minecraft:water_bucket'],3)
+        shapeless('soy_sauce',[id('soybean'),id('salt'),'minecraft:wheat'],2)
+        shapeless('vinegar',[id('rice'),'minecraft:sugar','minecraft:glass_bottle'],2)
+        shapeless('cooking_wine',[id('rice'),'minecraft:sugar','minecraft:glass_bottle','minecraft:wheat'],2)
+        shapeless('starch',['minecraft:potato','minecraft:wheat'],2)
+        shapeless('tofu',[id('soybean'),id('soybean'),'minecraft:water_bucket',id('salt')],2)
+        shapeless('cookbook',['minecraft:book',id('salt'),id('oil')])
+        kitchenData.crops.each { crop ->
+            shaped(crop.key+'_seeds',['ES'],[E:'minecraft:emerald',S:crop.starter],3)
+        }
+        defined.each { key,value -> data("recipe/kitchen_${key}",value) }
+        data('advancement/recipes/kitchen/unlock',[parent:'minecraft:recipes/root',
+            criteria:[has_table:[trigger:'minecraft:inventory_changed',conditions:[items:[[items:'minecraft:crafting_table']]]]],
+            requirements:[['has_table']],rewards:[recipes:defined.keySet().collect{id(it)}]])
+    }
+}
+
+tasks.named('processResources') {
+    from(generateKitchenResources)
+    from(generateKitchenArt)
+}

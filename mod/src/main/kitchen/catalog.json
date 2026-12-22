@@ -1,0 +1,669 @@
+{
+  "crops": [
+    {
+      "key": "tomato",
+      "en": "Tomato",
+      "zh": "西红柿",
+      "shape": "fruit",
+      "base": "#d64d38",
+      "accent": "#f38d56",
+      "starter": "minecraft:beetroot_seeds",
+      "nutrition": 2
+    },
+    {
+      "key": "green_pepper",
+      "en": "Green Pepper",
+      "zh": "青椒",
+      "shape": "pepper",
+      "base": "#387d36",
+      "accent": "#91b84a",
+      "starter": "minecraft:melon_seeds",
+      "nutrition": 2
+    },
+    {
+      "key": "white_radish",
+      "en": "White Radish",
+      "zh": "白萝卜",
+      "shape": "root",
+      "base": "#e5e7d0",
+      "accent": "#81a44e",
+      "starter": "minecraft:carrot",
+      "nutrition": 2
+    },
+    {
+      "key": "scallion",
+      "en": "Scallion",
+      "zh": "小葱",
+      "shape": "scallion",
+      "base": "#3f8a47",
+      "accent": "#d9e7af",
+      "starter": "minecraft:wheat_seeds",
+      "nutrition": 1
+    },
+    {
+      "key": "garlic",
+      "en": "Garlic",
+      "zh": "大蒜",
+      "shape": "bulb",
+      "base": "#dfd2b4",
+      "accent": "#aaa18e",
+      "starter": "minecraft:potato",
+      "nutrition": 1
+    },
+    {
+      "key": "ginger",
+      "en": "Ginger",
+      "zh": "生姜",
+      "shape": "ginger",
+      "base": "#ba894b",
+      "accent": "#e3bc75",
+      "starter": "minecraft:sugar_cane",
+      "nutrition": 0
+    },
+    {
+      "key": "napa_cabbage",
+      "en": "Napa Cabbage",
+      "zh": "大白菜",
+      "shape": "cabbage",
+      "base": "#6e9b4f",
+      "accent": "#dcebb1",
+      "starter": "minecraft:pumpkin_seeds",
+      "nutrition": 2
+    },
+    {
+      "key": "rice",
+      "en": "Rice Grain",
+      "zh": "大米",
+      "shape": "grain",
+      "base": "#ebdfb6",
+      "accent": "#b49b73",
+      "starter": "minecraft:wheat",
+      "nutrition": 0
+    },
+    {
+      "key": "soybean",
+      "en": "Soybeans",
+      "zh": "黄豆",
+      "shape": "beans",
+      "base": "#dcb560",
+      "accent": "#a97c38",
+      "starter": "minecraft:dried_kelp",
+      "nutrition": 0
+    }
+  ],
+  "items": [
+    {
+      "key": "tomato_pieces",
+      "en": "Tomato Pieces",
+      "zh": "番茄块",
+      "shape": "pieces",
+      "base": "#d64d38",
+      "accent": "#f7bc73",
+      "nutrition": 2
+    },
+    {
+      "key": "pepper_strips",
+      "en": "Pepper Strips",
+      "zh": "青椒丝",
+      "shape": "pieces",
+      "base": "#3c963d",
+      "accent": "#a7c867",
+      "nutrition": 2
+    },
+    {
+      "key": "pork_slices",
+      "en": "Pork Slices",
+      "zh": "猪肉片",
+      "shape": "pieces",
+      "base": "#b44a4b",
+      "accent": "#efb8a0",
+      "nutrition": 0
+    },
+    {
+      "key": "potato_strips",
+      "en": "Potato Strips",
+      "zh": "土豆丝",
+      "shape": "strips",
+      "base": "#e8ce80",
+      "accent": "#ab7a38",
+      "nutrition": 0
+    },
+    {
+      "key": "tofu",
+      "en": "Tofu",
+      "zh": "豆腐",
+      "shape": "tofu",
+      "base": "#e8dfbf",
+      "accent": "#c9bb94",
+      "nutrition": 2
+    },
+    {
+      "key": "flour",
+      "en": "Flour",
+      "zh": "面粉",
+      "shape": "sack",
+      "base": "#eadbb8",
+      "accent": "#b18a52",
+      "nutrition": 0
+    },
+    {
+      "key": "oil",
+      "en": "Cooking Oil",
+      "zh": "食用油",
+      "shape": "bottle",
+      "base": "#d9a22f",
+      "accent": "#f2d976",
+      "nutrition": 0
+    },
+    {
+      "key": "salt",
+      "en": "Salt",
+      "zh": "食盐",
+      "shape": "shaker",
+      "base": "#d5e0ea",
+      "accent": "#f7f5e9",
+      "nutrition": 0
+    },
+    {
+      "key": "soy_sauce",
+      "en": "Soy Sauce",
+      "zh": "生抽酱油",
+      "shape": "bottle",
+      "base": "#633426",
+      "accent": "#a64237",
+      "nutrition": 0
+    },
+    {
+      "key": "vinegar",
+      "en": "Rice Vinegar",
+      "zh": "米醋",
+      "shape": "bottle",
+      "base": "#ae783b",
+      "accent": "#e7ddad",
+      "nutrition": 0
+    },
+    {
+      "key": "cooking_wine",
+      "en": "Cooking Wine",
+      "zh": "料酒",
+      "shape": "bottle",
+      "base": "#e0b86f",
+      "accent": "#bf583d",
+      "nutrition": 0
+    },
+    {
+      "key": "starch",
+      "en": "Starch",
+      "zh": "淀粉",
+      "shape": "sack",
+      "base": "#e9e7dd",
+      "accent": "#bdc4cb",
+      "nutrition": 0
+    },
+    {
+      "key": "bean_paste",
+      "en": "Chili Bean Paste",
+      "zh": "豆瓣酱",
+      "shape": "bottle",
+      "base": "#91432d",
+      "accent": "#b76635",
+      "nutrition": 0
+    },
+    {
+      "key": "plate",
+      "en": "Porcelain Plate",
+      "zh": "白瓷盘",
+      "shape": "plate",
+      "base": "#e5eff1",
+      "accent": "#81a9bc",
+      "nutrition": 0
+    },
+    {
+      "key": "spatula",
+      "en": "Spatula",
+      "zh": "锅铲",
+      "shape": "spatula",
+      "base": "#98a4a9",
+      "accent": "#84593b",
+      "nutrition": 0
+    },
+    {
+      "key": "ladle",
+      "en": "Soup Ladle",
+      "zh": "汤勺",
+      "shape": "ladle",
+      "base": "#b8c7c8",
+      "accent": "#735138",
+      "nutrition": 0
+    },
+    {
+      "key": "knife",
+      "en": "Kitchen Knife",
+      "zh": "厨房切刀",
+      "shape": "knife",
+      "base": "#c8d0cc",
+      "accent": "#674830",
+      "nutrition": 0
+    },
+    {
+      "key": "cookbook",
+      "en": "Home Cooking Book",
+      "zh": "家常菜谱",
+      "shape": "book",
+      "base": "#973e35",
+      "accent": "#f0c47c",
+      "nutrition": 0
+    }
+  ],
+  "vessels": [
+    {
+      "key": "frying_pan",
+      "en": "Frying Pan",
+      "zh": "平底煎锅",
+      "kind": "PAN"
+    },
+    {
+      "key": "wok",
+      "en": "Wok",
+      "zh": "炒菜锅",
+      "kind": "WOK"
+    },
+    {
+      "key": "steamer",
+      "en": "Bamboo Steamer",
+      "zh": "蒸锅",
+      "kind": "STEAMER"
+    },
+    {
+      "key": "soup_pot",
+      "en": "Soup Pot",
+      "zh": "煲汤锅",
+      "kind": "SOUP"
+    }
+  ],
+  "dishes": [
+    {
+      "key": "tomato_eggs",
+      "en": "Tomato and Eggs",
+      "zh": "西红柿炒鸡蛋",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 7,
+      "nutrition": 7,
+      "base": "#d95035",
+      "accent": "#ffd65a",
+      "garnish": "#6bac49",
+      "ingredients": {
+        "tomato_pieces": 1,
+        "egg": 2,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "pepper_pork",
+      "en": "Pepper and Pork",
+      "zh": "青椒炒肉",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 8,
+      "nutrition": 8,
+      "base": "#449c37",
+      "accent": "#a55c43",
+      "garnish": "#c6b47c",
+      "ingredients": {
+        "pepper_strips": 1,
+        "pork_slices": 1,
+        "soy_sauce": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "braised_pork",
+      "en": "Red-braised Pork",
+      "zh": "红烧肉",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 14,
+      "nutrition": 10,
+      "base": "#7e3c29",
+      "accent": "#be7847",
+      "garnish": "#e8ac67",
+      "ingredients": {
+        "pork_slices": 2,
+        "soy_sauce": 1,
+        "sugar": 1,
+        "cooking_wine": 1,
+        "ginger": 1,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "garlic_cabbage",
+      "en": "Garlic Cabbage",
+      "zh": "蒜蓉白菜",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 6,
+      "nutrition": 6,
+      "base": "#88b852",
+      "accent": "#e8e9a4",
+      "garnish": "#D7B96C",
+      "ingredients": {
+        "napa_cabbage": 1,
+        "garlic": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "vinegar_potato",
+      "en": "Vinegar Potato Strips",
+      "zh": "醋溜土豆丝",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 7,
+      "nutrition": 6,
+      "base": "#e4cd79",
+      "accent": "#66a23f",
+      "garnish": "#ae8241",
+      "ingredients": {
+        "potato_strips": 1,
+        "pepper_strips": 1,
+        "vinegar": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "egg_fried_rice",
+      "en": "Egg Fried Rice",
+      "zh": "蛋炒饭",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 8,
+      "nutrition": 9,
+      "base": "#e6cd79",
+      "accent": "#e7a449",
+      "garnish": "#55a84d",
+      "ingredients": {
+        "steamed_rice": 1,
+        "egg": 1,
+        "carrot": 1,
+        "scallion": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "mapo_tofu",
+      "en": "Mapo Tofu",
+      "zh": "家常麻婆豆腐",
+      "vessel": "WOK",
+      "serving": "PLATE",
+      "seconds": 8,
+      "nutrition": 8,
+      "base": "#c74b32",
+      "accent": "#f0d09a",
+      "garnish": "#67a047",
+      "ingredients": {
+        "tofu": 1,
+        "pork_slices": 1,
+        "bean_paste": 1,
+        "oil": 1,
+        "salt": 1,
+        "starch": 1
+      }
+    },
+    {
+      "key": "fried_egg",
+      "en": "Fried Egg",
+      "zh": "煎鸡蛋",
+      "vessel": "PAN",
+      "serving": "PLATE",
+      "seconds": 5,
+      "nutrition": 4,
+      "base": "#f6eee1",
+      "accent": "#f3b521",
+      "garnish": "#cba15c",
+      "ingredients": {
+        "egg": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "pan_salmon",
+      "en": "Pan-fried Salmon",
+      "zh": "香煎三文鱼",
+      "vessel": "PAN",
+      "serving": "PLATE",
+      "seconds": 7,
+      "nutrition": 8,
+      "base": "#e18969",
+      "accent": "#bb664b",
+      "garnish": "#7ca442",
+      "ingredients": {
+        "salmon": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "pan_steak",
+      "en": "Pan-seared Steak",
+      "zh": "香煎牛排",
+      "vessel": "PAN",
+      "serving": "PLATE",
+      "seconds": 8,
+      "nutrition": 9,
+      "base": "#8b4b34",
+      "accent": "#c07851",
+      "garnish": "#529446",
+      "ingredients": {
+        "beef": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "garlic_chicken",
+      "en": "Garlic Chicken",
+      "zh": "蒜香鸡肉",
+      "vessel": "PAN",
+      "serving": "PLATE",
+      "seconds": 8,
+      "nutrition": 8,
+      "base": "#c79752",
+      "accent": "#efd08c",
+      "garnish": "#95ab52",
+      "ingredients": {
+        "chicken": 1,
+        "garlic": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "scallion_pancake",
+      "en": "Scallion Pancake",
+      "zh": "葱油饼",
+      "vessel": "PAN",
+      "serving": "PLATE",
+      "seconds": 7,
+      "nutrition": 7,
+      "base": "#d6a853",
+      "accent": "#f3d78b",
+      "garnish": "#5e9b47",
+      "ingredients": {
+        "flour": 1,
+        "scallion": 1,
+        "oil": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "steamed_egg",
+      "en": "Steamed Egg Custard",
+      "zh": "蒸水蛋",
+      "vessel": "STEAMER",
+      "serving": "BOWL",
+      "seconds": 9,
+      "nutrition": 7,
+      "base": "#eccc63",
+      "accent": "#f6e5a2",
+      "garnish": "#6b9a42",
+      "ingredients": {
+        "egg": 2,
+        "water_bucket": 1,
+        "salt": 1,
+        "scallion": 1
+      }
+    },
+    {
+      "key": "steamed_fish",
+      "en": "Steamed Fish",
+      "zh": "清蒸鱼",
+      "vessel": "STEAMER",
+      "serving": "PLATE",
+      "seconds": 10,
+      "nutrition": 9,
+      "base": "#adc4bf",
+      "accent": "#f1dfb5",
+      "garnish": "#408b54",
+      "ingredients": {
+        "cod": 1,
+        "ginger": 1,
+        "scallion": 1,
+        "soy_sauce": 1,
+        "cooking_wine": 1,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "steamed_rice",
+      "en": "Steamed Rice",
+      "zh": "米饭",
+      "vessel": "STEAMER",
+      "serving": "BOWL",
+      "seconds": 9,
+      "nutrition": 5,
+      "base": "#f1e6ce",
+      "accent": "#dfd0b0",
+      "garnish": "#c9c0a5",
+      "ingredients": {
+        "rice": 2,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "steamed_buns",
+      "en": "Steamed Buns",
+      "zh": "蒸馒头",
+      "vessel": "STEAMER",
+      "serving": "PLATE",
+      "seconds": 9,
+      "nutrition": 6,
+      "base": "#f2e8cf",
+      "accent": "#cfb98e",
+      "garnish": "#e4d4aa",
+      "ingredients": {
+        "flour": 2,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "radish_pork_soup",
+      "en": "Radish and Pork Soup",
+      "zh": "白萝卜猪肉汤",
+      "vessel": "SOUP",
+      "serving": "BOWL",
+      "seconds": 13,
+      "nutrition": 9,
+      "base": "#e1c997",
+      "accent": "#f2eaca",
+      "garnish": "#bc8561",
+      "ingredients": {
+        "white_radish": 1,
+        "pork_slices": 1,
+        "ginger": 1,
+        "salt": 1,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "tomato_egg_soup",
+      "en": "Tomato Egg Soup",
+      "zh": "番茄蛋花汤",
+      "vessel": "SOUP",
+      "serving": "BOWL",
+      "seconds": 9,
+      "nutrition": 7,
+      "base": "#d66c3c",
+      "accent": "#e9c66c",
+      "garnish": "#63a649",
+      "ingredients": {
+        "tomato_pieces": 1,
+        "egg": 1,
+        "water_bucket": 1,
+        "salt": 1,
+        "scallion": 1
+      }
+    },
+    {
+      "key": "chicken_mushroom_soup",
+      "en": "Chicken Mushroom Soup",
+      "zh": "香菇鸡汤",
+      "vessel": "SOUP",
+      "serving": "BOWL",
+      "seconds": 13,
+      "nutrition": 10,
+      "base": "#cfa96a",
+      "accent": "#a67d5c",
+      "garnish": "#f2d6a0",
+      "ingredients": {
+        "chicken": 1,
+        "brown_mushroom": 1,
+        "ginger": 1,
+        "water_bucket": 1,
+        "salt": 1
+      }
+    },
+    {
+      "key": "cabbage_tofu_soup",
+      "en": "Cabbage Tofu Soup",
+      "zh": "白菜豆腐汤",
+      "vessel": "SOUP",
+      "serving": "BOWL",
+      "seconds": 11,
+      "nutrition": 7,
+      "base": "#b8c087",
+      "accent": "#f1dfb5",
+      "garnish": "#6a9c4e",
+      "ingredients": {
+        "napa_cabbage": 1,
+        "tofu": 1,
+        "salt": 1,
+        "water_bucket": 1
+      }
+    },
+    {
+      "key": "rice_porridge",
+      "en": "Rice Porridge",
+      "zh": "白粥",
+      "vessel": "SOUP",
+      "serving": "BOWL",
+      "seconds": 10,
+      "nutrition": 5,
+      "base": "#f1e7d2",
+      "accent": "#d6c9a7",
+      "garnish": "#e3dbc1",
+      "ingredients": {
+        "rice": 1,
+        "water_bucket": 1,
+        "salt": 1
+      }
+    }
+  ]
+}
