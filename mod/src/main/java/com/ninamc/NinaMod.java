@@ -75,6 +75,9 @@ public final class NinaMod implements ModInitializer {
         SlidingDoor.register();
         Nightstand.register();
         HospitalRecovery.register();
+        if (!FabricLoader.getInstance().isModLoaded("nina_wood_edit")) {
+            new WoodEdit().register();
+        }
         HospitalTransport.register();
         TownLife.register();
         HospitalKiosk.register();

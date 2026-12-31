@@ -698,5 +698,9 @@
   "nina_mc_mod.kitchen.guide": "Recipes for %s",
   "nina_mc_mod.kitchen.recipe": "%s: %s · %s sec · Serve with %s",
   "nina_mc_mod.kitchen.guide_end": "Add each ingredient, turn on heat, start cooking, and collect with the indicated dish. Sneak and use an empty hand to return ingredients.",
-  "item.nina_mc_mod.kitchen_bean_paste": "Chili Bean Paste"
+  "item.nina_mc_mod.kitchen_bean_paste": "Chili Bean Paste",
+  "nina_mc_mod.wood_edit.first_corner": "First corner selected (%s)",
+  "nina_mc_mod.wood_edit.second_corner": "Second corner selected (%s)",
+  "nina_mc_mod.wood_edit.missing_selection": "Left-click and right-click two blocks with a wooden axe in this dimension.",
+  "nina_mc_mod.wood_edit.hold_block": "Hold the block you want to fill with in your main hand. Use //set 0 to clear the selected blocks."
 }

@@ -698,5 +698,9 @@
   "nina_mc_mod.kitchen.guide": "%s 菜谱",
   "nina_mc_mod.kitchen.recipe": "%s：%s · %s 秒 · 用 %s 盛出",
   "nina_mc_mod.kitchen.guide_end": "逐份放食材，打开灶台，空手开始烹饪，按菜谱用餐具盛出。潜行空手右键可取回食材。",
-  "item.nina_mc_mod.kitchen_bean_paste": "豆瓣酱"
+  "item.nina_mc_mod.kitchen_bean_paste": "豆瓣酱",
+  "nina_mc_mod.wood_edit.first_corner": "已选中第一个角（%s）",
+  "nina_mc_mod.wood_edit.second_corner": "已选中第二个角（%s）",
+  "nina_mc_mod.wood_edit.missing_selection": "请在当前维度拿木斧左键、右键各选一个方块。",
+  "nina_mc_mod.wood_edit.hold_block": "请在主手拿着要填充的方块。清空选区用 //set 0。"
 }
