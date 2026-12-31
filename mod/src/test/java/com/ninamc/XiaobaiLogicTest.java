@@ -12,14 +12,14 @@ import org.junit.jupiter.api.Test;
 
 final class XiaobaiLogicTest {
     @Test
-    void prefersToArriveOnTheSameLevelAwayFromTheAttacker() {
-        var offsets = XiaobaiLanding.rescueOffsets(new Vec3(5, 0, 0), new Vec3(1, 0, 0));
+    void prefersToArriveBehindThePlayerOnTheSameLevel() {
+        var offsets = XiaobaiLanding.arrivalOffsets(new Vec3(1, 0, 0));
         assertEquals(new BlockPos(-2, 0, 0), offsets.getFirst());
     }
 
     @Test
-    void prefersToArriveBehindThePlayerIfTheThreatIsOverhead() {
-        var offsets = XiaobaiLanding.rescueOffsets(new Vec3(0, 6, 0), new Vec3(0, 0, -1));
+    void considersUniqueNearbySpotsBehindAnotherFacing() {
+        var offsets = XiaobaiLanding.arrivalOffsets(new Vec3(0, 0, -1));
         assertEquals(new BlockPos(0, 0, 2), offsets.getFirst());
         assertEquals(offsets.size(), new HashSet<>(offsets).size());
         assertTrue(offsets.stream().allMatch(offset -> {
@@ -29,12 +29,12 @@ final class XiaobaiLogicTest {
     }
 
     @Test
-    void restoresTheSameCompanionAndHomeCoordinatesFromSavedData() {
-        var home = new XiaobaiCompanion.Home(
+    void readsTheOriginalCompanionIdentityFromOlderSaves() {
+        var home = new XiaobaiCompanion.LegacyHome(
             UUID.fromString("48323aaa-4cde-438d-9dd7-1d96d1b466e0"), new BlockPos(-35, 67, 180), 1.0F);
-        var saved = XiaobaiCompanion.Home.CODEC.encodeStart(JsonOps.INSTANCE, home).getOrThrow();
-        assertEquals(home, XiaobaiCompanion.Home.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
+        var saved = XiaobaiCompanion.LegacyHome.CODEC.encodeStart(JsonOps.INSTANCE, home).getOrThrow();
+        assertEquals(home, XiaobaiCompanion.LegacyHome.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow());
         saved.getAsJsonObject().remove("health");
-        assertEquals(20.0F, XiaobaiCompanion.Home.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().health());
+        assertEquals(20.0F, XiaobaiCompanion.LegacyHome.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow().health());
     }
 }

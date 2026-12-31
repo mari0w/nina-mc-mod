@@ -18,29 +18,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 final class XiaobaiLanding {
-    private static final List<BlockPos> HOME_OFFSETS = offsets(0, 3);
-    private static final List<BlockPos> GUARD_OFFSETS = offsets(2, 4);
+    private static final List<BlockPos> FOLLOW_OFFSETS = offsets(0, 3);
+    private static final List<BlockPos> ARRIVAL_OFFSETS = offsets(2, 4);
 
     private XiaobaiLanding() {
     }
 
-    static BlockPos nearHome(ServerLevel level, BlockPos home, XiaobaiDog dog) {
-        for (BlockPos offset : HOME_OFFSETS) {
-            BlockPos position = home.offset(offset);
-            if (isSafe(level, position, dog)) {
-                return position;
-            }
-        }
-        return null;
-    }
-
-    static BlockPos nearPlayer(ServerLevel level, ServerPlayer player, Vec3 threatPosition, XiaobaiDog dog) {
-        Vec3 towardThreat = threatPosition.subtract(player.position());
+    static BlockPos nearPlayer(ServerLevel level, ServerPlayer player, XiaobaiDog dog) {
         Vec3 playerCenter = player.position().add(0, 0.65, 0);
-        for (BlockPos offset : rescueOffsets(towardThreat, player.getLookAngle())) {
+        for (BlockPos offset : arrivalOffsets(player.getLookAngle())) {
             BlockPos position = player.blockPosition().offset(offset);
             Vec3 feet = Vec3.atBottomCenterOf(position);
-            if (feet.distanceToSqr(threatPosition) >= 4.0 && isSafe(level, position, dog)
+            if (isSafe(level, position, dog)
                 && level.clip(new ClipContext(feet.add(0, 0.55, 0), playerCenter,
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS) {
                 return position;
@@ -49,14 +38,13 @@ final class XiaobaiLanding {
         return null;
     }
 
-    static List<BlockPos> greetingSpots(ServerLevel level, ServerPlayer player, XiaobaiDog dog, BlockPos home, int range) {
+    static List<BlockPos> followSpots(ServerLevel level, ServerPlayer player, XiaobaiDog dog) {
         List<BlockPos> spots = new ArrayList<>();
-        for (BlockPos offset : HOME_OFFSETS) {
+        for (BlockPos offset : FOLLOW_OFFSETS) {
             BlockPos position = player.blockPosition().offset(offset);
             Vec3 feet = Vec3.atBottomCenterOf(position);
             double toPlayer = player.distanceToSqr(feet);
-            if (toPlayer >= 1.0 && toPlayer <= 3.24 && position.distSqr(home) <= range * range
-                && isSafe(level, position, dog)) {
+            if (toPlayer >= 1.0 && toPlayer <= 3.24 && isSafe(level, position, dog)) {
                 spots.add(position);
             }
         }
@@ -64,10 +52,9 @@ final class XiaobaiLanding {
         return spots;
     }
 
-    static List<BlockPos> rescueOffsets(Vec3 towardThreat, Vec3 look) {
-        Vec3 away = new Vec3(-towardThreat.x, 0, -towardThreat.z).normalize();
-        List<BlockPos> offsets = new ArrayList<>(GUARD_OFFSETS);
-        offsets.sort(Comparator.comparingDouble(offset -> arrivalScore(offset, away, look)));
+    static List<BlockPos> arrivalOffsets(Vec3 look) {
+        List<BlockPos> offsets = new ArrayList<>(ARRIVAL_OFFSETS);
+        offsets.sort(Comparator.comparingDouble(offset -> arrivalScore(offset, look)));
         return offsets;
     }
 
@@ -83,14 +70,14 @@ final class XiaobaiLanding {
                 }
             }
         }
-        offsets.sort(Comparator.comparingDouble(offset -> arrivalScore(offset, Vec3.ZERO, Vec3.ZERO)));
+        offsets.sort(Comparator.comparingDouble(offset -> arrivalScore(offset, Vec3.ZERO)));
         return List.copyOf(offsets);
     }
 
-    private static double arrivalScore(BlockPos offset, Vec3 away, Vec3 look) {
+    private static double arrivalScore(BlockPos offset, Vec3 look) {
         Vec3 horizontal = new Vec3(offset.getX(), 0, offset.getZ());
         Vec3 direction = horizontal.normalize();
-        return horizontal.length() + 2.0 * Math.abs(offset.getY()) - direction.dot(away) + 0.6 * direction.dot(look);
+        return horizontal.length() + 2.0 * Math.abs(offset.getY()) + 0.6 * direction.dot(look);
     }
 
     static boolean isSafe(ServerLevel level, BlockPos position, XiaobaiDog dog) {
@@ -114,15 +101,6 @@ final class XiaobaiLanding {
         return footing.isFaceSturdy(level, floor, Direction.UP) && !hazard(footing)
             && !hazard(level.getBlockState(position)) && !hazard(level.getBlockState(position.above()))
             && hasRoom(level, box, dog);
-    }
-
-    static boolean cushionIsSafe(ServerLevel level, BlockPos pos, XiaobaiDog dog) {
-        if (!level.isPositionEntityTicking(pos) || !level.getBlockState(pos).is(XiaobaiBed.BLOCK)) {
-            return false;
-        }
-        var box = XiaobaiDog.TYPE.getDimensions().makeBoundingBox(XiaobaiBed.cushion(pos));
-        return !hazard(level.getBlockState(pos.above()))
-            && level.getWorldBorder().isWithinBounds(box) && hasRoom(level, box, dog);
     }
 
     private static boolean hasRoom(ServerLevel level, AABB box, XiaobaiDog dog) {

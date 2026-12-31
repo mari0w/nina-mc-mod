@@ -112,7 +112,7 @@ public final class XiaobaiBall extends ItemEntity {
     @Override
     public void tick() {
         if (carrier != null) {
-            if (carrier.isRemoved() || carrier.level() != level() || carrier.getHealth() <= XiaobaiDog.MIN_HEALTH) {
+            if (carrier.isRemoved() || carrier.level() != level()) {
                 release();
             } else {
                 followCarrier();

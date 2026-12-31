@@ -15,6 +15,7 @@ final class XiaobaiFetch {
     private static final double RETURN_DISTANCE_SQUARED = 2.25;
     private XiaobaiBall ball;
     private ServerPlayer thrower;
+    private BlockPos origin;
     private BlockPos pathGoal;
     private long deadline;
     private boolean started;
@@ -27,18 +28,19 @@ final class XiaobaiFetch {
         if (ball == null) {
             ball = thrown;
             thrower = player;
+            origin = player.blockPosition();
             deadline = now + MAX_DURATION;
         }
     }
 
-    boolean tick(ServerLevel level, BlockPos home, XiaobaiDog dog, long now) {
+    boolean tick(ServerLevel level, XiaobaiDog dog, long now) {
         if (ball == null) {
             return false;
         }
-        if (now >= deadline || dog == null || dog.getTarget() != null || ball.isRemoved() || ball.isInLava()
-            || !thrower.isAlive() || thrower.isRemoved() || thrower.isSpectator() || thrower.level() != level
-            || !withinRange(home, thrower.blockPosition()) || !level.isPositionEntityTicking(ball.blockPosition())
-            || ball.onGround() && !withinRange(home, ball.blockPosition())) {
+        if (now >= deadline || dog == null || ball.isRemoved() || ball.isInLava()
+            || !XiaobaiCompanion.canStayWith(thrower) || thrower.level() != level
+            || !withinRange(origin, thrower.blockPosition()) || !level.isPositionEntityTicking(ball.blockPosition())
+            || ball.onGround() && !withinRange(origin, ball.blockPosition())) {
             cancel(dog);
             return false;
         }
@@ -84,14 +86,15 @@ final class XiaobaiFetch {
         }
         ball = null;
         thrower = null;
+        origin = null;
         pathGoal = null;
         started = false;
     }
 
-    private static boolean withinRange(BlockPos home, BlockPos pos) {
-        int dx = pos.getX() - home.getX();
-        int dz = pos.getZ() - home.getZ();
-        return Math.abs(pos.getY() - home.getY()) <= 6 && (long) dx * dx + (long) dz * dz <= FETCH_RANGE * FETCH_RANGE;
+    private static boolean withinRange(BlockPos origin, BlockPos pos) {
+        int dx = pos.getX() - origin.getX();
+        int dz = pos.getZ() - origin.getZ();
+        return Math.abs(pos.getY() - origin.getY()) <= 6 && (long) dx * dx + (long) dz * dz <= FETCH_RANGE * FETCH_RANGE;
     }
 
     private void walkTo(ServerLevel level, XiaobaiDog dog, Entity goal, double reachSquared, double speed, long now) {
@@ -103,7 +106,6 @@ final class XiaobaiFetch {
         var path = navigation.createPath(target, 0);
         if (path == null || !path.canReach()
             || !canReachFrom(level, dog, path.getEndNode().asBlockPos(), goal, reachSquared)) {
-            // A ball beside a fence can share the fence's block position.
             var nearby = BlockPos.betweenClosedStream(target.offset(-1, -1, -1), target.offset(1, 1, 1))
                 .filter(pos -> canReachFrom(level, dog, pos, goal, reachSquared)
                     && XiaobaiLanding.isSafe(level, pos, dog))

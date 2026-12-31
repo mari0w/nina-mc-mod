@@ -22,12 +22,12 @@ final class XiaobaiMeals {
         return bowl != null;
     }
 
-    boolean tick(ServerLevel level, BlockPos home, XiaobaiDog dog, long now) {
+    boolean tick(ServerLevel level, BlockPos around, XiaobaiDog dog, long now) {
         if (bowl == null) {
             if (now < nextVisit || dog.isSniffing() || !dog.getNavigation().isDone()) {
                 return false;
             }
-            if (!findBowl(level, home, dog, now)) {
+            if (!findBowl(level, around, dog, now)) {
                 nextVisit = now + 300;
                 return false;
             }
@@ -60,10 +60,10 @@ final class XiaobaiMeals {
         return true;
     }
 
-    private boolean findBowl(ServerLevel level, BlockPos home, XiaobaiDog dog, long now) {
+    private boolean findBowl(ServerLevel level, BlockPos around, XiaobaiDog dog, long now) {
         var bowls = new ArrayList<BlockPos>();
-        for (var pos : BlockPos.betweenClosed(home.offset(-RANGE, -2, -RANGE), home.offset(RANGE, 2, RANGE))) {
-            if (pos.distSqr(home) <= RANGE * RANGE && level.isLoaded(pos) && level.getBlockState(pos).is(XiaobaiBowls.BLOCK)) {
+        for (var pos : BlockPos.betweenClosed(around.offset(-RANGE, -2, -RANGE), around.offset(RANGE, 2, RANGE))) {
+            if (pos.distSqr(around) <= RANGE * RANGE && level.isLoaded(pos) && level.getBlockState(pos).is(XiaobaiBowls.BLOCK)) {
                 bowls.add(pos.immutable());
             }
         }

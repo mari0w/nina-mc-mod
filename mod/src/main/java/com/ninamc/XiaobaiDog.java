@@ -20,18 +20,15 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class XiaobaiDog extends PathfinderMob {
-    static final float MIN_HEALTH = 1.0F;
     static final float FULL_HEALTH = 20.0F;
     private static final EntityDataAccessor<Boolean> RESTING =
         SynchedEntityData.defineId(XiaobaiDog.class, EntityDataSerializers.BOOLEAN);
@@ -51,9 +48,6 @@ public final class XiaobaiDog extends PathfinderMob {
     private int nextHop;
     private int nextGreeting;
     private int nextPet;
-    private int nextBreath;
-    private int napUntil;
-    private int sniffUntil;
     private ServerPlayer attention;
     private int attentionUntil;
     private boolean petted;
@@ -65,9 +59,7 @@ public final class XiaobaiDog extends PathfinderMob {
         FabricDefaultAttributeRegistry.register(TYPE, createMobAttributes()
             .add(Attributes.MAX_HEALTH, FULL_HEALTH)
             .add(Attributes.MOVEMENT_SPEED, 0.30)
-            .add(Attributes.FOLLOW_RANGE, 24.0)
-            .add(Attributes.ATTACK_DAMAGE, 3.0)
-            .add(Attributes.ATTACK_KNOCKBACK, 1.0));
+            .add(Attributes.FOLLOW_RANGE, 24.0));
     }
 
     XiaobaiDog(EntityType<? extends PathfinderMob> type, Level level) {
@@ -80,7 +72,6 @@ public final class XiaobaiDog extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.18, true));
     }
 
     @Override
@@ -97,55 +88,8 @@ public final class XiaobaiDog extends PathfinderMob {
         return entityData.get(RESTING);
     }
 
-    void setResting(boolean resting) {
-        if (!resting) {
-            napUntil = 0;
-        }
-        if (isResting() == resting) {
-            return;
-        }
-        entityData.set(RESTING, resting);
-        if (resting) {
-            stopAttention();
-            stopSniffing();
-            entityData.set(WAGGING, false);
-            nextBreath = tickCount + 68;
-            voice(XiaobaiSounds.SETTLE, 0.22F);
-        } else {
-            voice(XiaobaiSounds.WAKE, 0.36F);
-        }
-    }
-
-    boolean isNapping() {
-        return napUntil != 0;
-    }
-
-    void napHere() {
-        getNavigation().stop();
-        napUntil = tickCount + 100 + random.nextInt(101);
-        setResting(true);
-    }
-
-    void restToHeal() {
-        napUntil = 0;
-        setResting(true);
-    }
-
     public boolean isSniffing() {
         return entityData.get(SNIFFING);
-    }
-
-    void sniffGround() {
-        getNavigation().stop();
-        sniffUntil = tickCount + 25;
-        entityData.set(SNIFFING, true);
-        voice(XiaobaiSounds.SNIFF, 0.31F);
-    }
-
-    private void stopSniffing() {
-        if (isSniffing()) {
-            entityData.set(SNIFFING, false);
-        }
     }
 
     public boolean isWagging() {
@@ -153,16 +97,11 @@ public final class XiaobaiDog extends PathfinderMob {
     }
 
     boolean canGreet() {
-        return tickCount >= nextGreeting && getTarget() == null && !isResting() && !isEating();
-    }
-
-    void greet(ServerPlayer player) {
-        greet(player, false);
+        return tickCount >= nextGreeting && !isEating();
     }
 
     void greet(ServerPlayer player, boolean reunion) {
         nextGreeting = tickCount + 260;
-        setResting(false);
         payAttention(player, false);
         if (reunion) {
             excitedUntil = tickCount + 155;
@@ -192,7 +131,6 @@ public final class XiaobaiDog extends PathfinderMob {
     }
 
     private void payAttention(ServerPlayer player, boolean petting) {
-        stopSniffing();
         waitingForBall = false;
         if (attention != player || petting != petted) {
             getNavigation().stop();
@@ -230,7 +168,6 @@ public final class XiaobaiDog extends PathfinderMob {
 
     void waitForThrowFrom(ServerPlayer player) {
         if (waitingForThrowFrom() != player) {
-            setResting(false);
             stopAttention();
             payAttention(player, false);
             waitingForBall = true;
@@ -253,28 +190,16 @@ public final class XiaobaiDog extends PathfinderMob {
             watchPlayer();
         }
         super.tick();
-        if (level() instanceof ServerLevel) {
-            if (isExcited() && tickCount >= nextHop && onGround() && !isInWater()
-                && distanceToSqr(attention) <= 12.25) {
-                jumpFromGround();
-                nextHop = tickCount + 18 + random.nextInt(7);
-            }
-            if (isNapping() && tickCount >= napUntil) {
-                setResting(false);
-            }
-            if (isSniffing() && tickCount >= sniffUntil) {
-                stopSniffing();
-            }
-            if (isResting() && tickCount >= nextBreath) {
-                nextBreath = tickCount + 88;
-                voice(XiaobaiSounds.BREATH, 0.16F);
-            }
+        if (level() instanceof ServerLevel && isExcited() && tickCount >= nextHop && onGround() && !isInWater()
+            && distanceToSqr(attention) <= 12.25) {
+            jumpFromGround();
+            nextHop = tickCount + 18 + random.nextInt(7);
         }
     }
 
     private void watchPlayer() {
         ServerPlayer player = attention;
-        if (!player.isAlive() || player.isSpectator() || player.level() != level()
+        if (!XiaobaiCompanion.canStayWith(player) || player.level() != level()
             || !waitingForBall && distanceToSqr(player) > 81.0) {
             stopAttention();
             return;
@@ -296,9 +221,7 @@ public final class XiaobaiDog extends PathfinderMob {
 
     void beginFetch() {
         fetching = true;
-        setResting(false);
         stopAttention();
-        stopSniffing();
         getNavigation().stop();
         entityData.set(WAGGING, true);
     }
@@ -317,25 +240,13 @@ public final class XiaobaiDog extends PathfinderMob {
         entityData.set(WAGGING, false);
     }
 
-    void callToGuard(Mob attacker) {
-        setResting(false);
-        stopAttention();
-        stopSniffing();
-        entityData.set(WAGGING, false);
-        getNavigation().stop();
-        setTarget(attacker);
-        voice(XiaobaiSounds.GUARD, 0.63F);
-    }
-
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!player.getItemInHand(hand).isEmpty()) {
             return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer resident && level() instanceof ServerLevel level
-            && !resident.isSpectator() && !fetching && getTarget() == null && getHealth() > MIN_HEALTH
-            && (!isResting() || isNapping())) {
-            setResting(false);
+            && XiaobaiCompanion.canStayWith(resident) && resident.onGround() && !fetching) {
             payAttention(resident, true);
             if (tickCount >= nextPet) {
                 nextPet = tickCount + 26;
@@ -353,24 +264,12 @@ public final class XiaobaiDog extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (source.getEntity() instanceof Player || getHealth() <= MIN_HEALTH
-            || !super.hurtServer(level, source, amount)) {
-            return false;
-        }
-        if (isNapping() && getHealth() > MIN_HEALTH) {
-            setResting(false);
-        }
-        return true;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return XiaobaiSounds.HURT;
+        return false;
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return !isResting() && !isSniffing() && !isWagging() && !isEating() && getTarget() == null ? XiaobaiSounds.SNIFF : null;
+        return !isWagging() && !isEating() ? XiaobaiSounds.SNIFF : null;
     }
 
     @Override
@@ -378,36 +277,16 @@ public final class XiaobaiDog extends PathfinderMob {
         return 480;
     }
 
-    @Override
-    public boolean doHurtTarget(ServerLevel level, Entity victim) {
-        if (!super.doHurtTarget(level, victim)) {
-            return false;
-        }
-        voice(XiaobaiSounds.BITE, 0.36F);
-        return true;
-    }
-
     private void voice(SoundEvent event, float volume) {
         playSound(event, volume, 0.96F + random.nextFloat() * 0.08F);
     }
 
     @Override
-    public void setHealth(float health) {
-        float previous = getHealth();
-        super.setHealth(Math.max(MIN_HEALTH, health));
-        if (previous != getHealth() && level() instanceof ServerLevel level) {
-            XiaobaiCompanion.saveHealth(level, getUUID(), getHealth());
-        }
-    }
-
-    @Override
     public void kill(ServerLevel level) {
-        setHealth(MIN_HEALTH);
     }
 
     @Override
     public void die(DamageSource source) {
-        setHealth(MIN_HEALTH);
     }
 
     @Override
