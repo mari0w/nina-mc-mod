@@ -154,7 +154,9 @@ final class Nightmare {
     }
 
     private static boolean canDream(ServerPlayer player) {
+        var world = NinaWorlds.current(player.level());
         return player.isAlive() && NightmareEscrow.get(player) == null && !HospitalRecovery.isPatient(player)
+            && (world == null || !world.isolated())
             && !player.level().dimension().equals(LEVEL) && !player.isCreative() && !player.isSpectator();
     }
 
@@ -164,7 +166,10 @@ final class Nightmare {
         if (arena == null || !sleeper.isSleeping() || !canDream(sleeper) || ENCOUNTERS.containsKey(server)) {
             return false;
         }
-        List<ServerPlayer> party = server.getPlayerList().getPlayers().stream().filter(Nightmare::canDream).toList();
+        var world = NinaWorlds.current(sleeper.level());
+        List<ServerPlayer> party = server.getPlayerList().getPlayers().stream().filter(Nightmare::canDream)
+            .filter(player -> world == null ? player.level() == sleeper.level() : world.contains(player.level().dimension().identifier()))
+            .toList();
         NightmareArena.build(arena, ARENA_CENTER);
         Encounter encounter = new Encounter(arena, party.size());
         if (!encounter.spawnGuards(party.size())) {

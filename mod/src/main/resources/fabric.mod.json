@@ -5,6 +5,7 @@
   "name": "Nina",
   "description": "Inventory sorting, chest carrying, double doors, crop harvesting, hotbar refilling, item stacking, chain mining, and a minimap for Minecraft: Java Edition.",
   "environment": "*",
+  "jars": [{"file": "META-INF/jars/worlds-2.3.0.1+26.3.jar"}],
   "entrypoints": {
     "main": ["com.ninamc.NinaMod", "com.ninamc.LanWorldResources"],
     "client": ["com.ninamc.NinaClient"]
@@ -14,6 +15,7 @@
     { "config": "nina.client.mixins.json", "environment": "client" }
   ],
   "depends": {
+    "mc-worlds": "=2.3.0.1+26.3",
     "fabricloader": ">=${loaderVersion}",
     "fabric-api": ">=${fabricApiVersion}",
     "minecraft": "=${minecraftVersion}",

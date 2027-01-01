@@ -2,6 +2,7 @@ package com.ninamc.mixin;
 
 import com.ninamc.NinaGamepadScreen;
 import com.ninamc.NinaSettingsScreen;
+import com.ninamc.WorldsScreen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -25,13 +26,19 @@ abstract class NinaOptionsScreenMixin extends Screen {
             return footer;
         }
         int gap = 6;
-        int width = (done.getWidth() + 30 - gap * 2) / 3;
+        boolean worlds = WorldsScreen.available(minecraft);
+        int columns = worlds ? 4 : 3;
+        int width = (done.getWidth() + 30 - gap * (columns - 1)) / columns;
         done.setWidth(width);
         var row = LinearLayout.horizontal().spacing(gap);
         row.addChild(Button.builder(NinaSettingsScreen.TITLE,
             button -> NinaSettingsScreen.open(minecraft, this)).width(width).build());
         row.addChild(Button.builder(NinaGamepadScreen.TITLE,
             button -> NinaGamepadScreen.open(minecraft, this)).width(width).build());
+        if (worlds) {
+            row.addChild(Button.builder(WorldsScreen.TITLE,
+                button -> WorldsScreen.open(minecraft)).width(width).build());
+        }
         row.addChild(done);
         return row;
     }

@@ -31,7 +31,7 @@ ext.launchVersions = [
 ]
 apply plugin: remapped ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
-version = '0.10.49'
+version = '0.10.50'
 base.archivesName = "nina-mc${minecraftVersion}"
 layout.buildDirectory = rootProject.layout.projectDirectory.dir("build/${minecraftVersion}")
 
@@ -417,7 +417,25 @@ def platformSources = tasks.register('generatePlatformSources', Sync) {
 }
 sourceSets.client.java.srcDir(sdlInput ? 'src/clientSdl/java' : 'src/clientGlfw/java')
 
+def worldsJar = layout.buildDirectory.file('dependencies/worlds-2.3.0.1+26.3.jar')
+def worldsChecksum = '42fce2c0d6f90ae3170f32822ebdaff7d2f0d63694b7258340da21057861a023f17cba13f7d22e102e608aa97201f77882ef76a13e4247033330bdbb62fa155c'
+def prepareWorlds = tasks.register('prepareWorlds') {
+    inputs.property('sha512', worldsChecksum)
+    outputs.file(worldsJar)
+    doLast {
+        def file = worldsJar.get().asFile
+        def url = URI.create('https://cdn.modrinth.com/data/rDdf0tz6/versions/fR2DyE8A/worlds-2.3.0.1%2B26.3.jar').toURL()
+        def bytes = url.getBytes(connectTimeout: 15000, readTimeout: 60000)
+        if (java.security.MessageDigest.getInstance('SHA-512').digest(bytes).encodeHex().toString() != worldsChecksum) {
+            throw new GradleException('Invalid Worlds 2.3.0.1+26.3 checksum')
+        }
+        file.parentFile.mkdirs()
+        file.bytes = bytes
+    }
+}
+
 dependencies {
+    implementation files(prepareWorlds)
     minecraft "com.mojang:minecraft:${minecraftVersion}"
     def fabricDependency = remapped ? 'modImplementation' : 'implementation'
     add(fabricDependency, "net.fabricmc:fabric-loader:${loaderVersion}")
@@ -427,6 +445,7 @@ dependencies {
         add(fabricDependency, fabricApi.module(module, fabricApiVersion))
     }
     if (sdlInput) {
+        add(fabricDependency, fabricApi.module('fabric-key-mapping-api-v1', fabricApiVersion))
         add(fabricDependency, fabricApi.module('fabric-model-loading-api-v1', fabricApiVersion))
     }
     if (remapped) {
@@ -507,6 +526,9 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('jar') {
     from(project(':core').sourceSets.main.output)
+    from(prepareWorlds) {
+        into 'META-INF/jars'
+    }
 }
 tasks.named('check') {
     dependsOn(':core:check')

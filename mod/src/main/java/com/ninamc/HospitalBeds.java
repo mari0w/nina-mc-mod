@@ -52,7 +52,9 @@ final class HospitalBeds {
 
     static Location nearest(ServerLevel reference, ResourceKey<Level> deathDimension, Vec3 deathPosition) {
         var locations = storage(reference).getAttachedOrElse(LOCATIONS, List.of());
+        var world = NinaWorlds.current(reference);
         var ordered = locations.stream()
+            .filter(bed -> world == null ? bed.dimension().equals(deathDimension) : world.contains(bed.dimension().identifier()))
             .sorted(Comparator.comparing((Location bed) -> !bed.dimension().equals(deathDimension))
                 .thenComparingDouble(bed -> deathPosition.distanceToSqr(Vec3.atCenterOf(bed.head()))))
             .toList();

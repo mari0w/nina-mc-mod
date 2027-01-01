@@ -47,6 +47,7 @@ public final class NinaClient implements ClientModInitializer {
     private final InputState input = new InputState();
     private ClientPacketListener harvestConnection;
     private Settings settings;
+    private KeyMapping worldsKey;
     private int sortKey;
     private int chainKey;
     private int expressionKey;
@@ -54,6 +55,7 @@ public final class NinaClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        worldsKey = WorldsScreen.register();
         LevelExtractionEvents.AFTER_BLOCK_OUTLINE_EXTRACTION.register((context, hit) -> {
             var renderState = context.levelState();
             var outline = renderState.blockOutlineRenderState;
@@ -174,6 +176,11 @@ public final class NinaClient implements ClientModInitializer {
         }
         screen = ClientPlatform.screen(client);
 
+        while (worldsKey.consumeClick()) {
+            if (focused && screen == null) {
+                WorldsScreen.open(client);
+            }
+        }
         boolean expressionHeld = ClientPlatform.isKeyDown(client, expressionKey);
         if (expressionHeld && !expressionDown && focused && screen == null && client.player != null) {
             cycleExpression();

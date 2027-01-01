@@ -217,6 +217,7 @@ final class Waystones {
         }
         var post = sourceLevel == targetLevel ? TeleportTransition.DO_NOTHING : TeleportTransition.PLACE_PORTAL_TICKET;
         var transition = new TeleportTransition(targetLevel, landing, Vec3.ZERO, player.getYRot(), player.getXRot(), post);
+        NinaWorlds.remember(player, targetLevel);
         if (player.teleport(transition) != null) {
             player.resetFallDistance();
             var visits = new HashMap<UUID, Integer>();

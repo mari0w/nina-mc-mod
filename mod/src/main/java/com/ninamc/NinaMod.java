@@ -42,6 +42,7 @@ public final class NinaMod implements ModInitializer {
         ChestCarrying.register();
         CropHarvesting.register();
         Waystones.register();
+        NinaWorlds.register();
         Wardrobe.register();
         PlayerExpressions.register();
         PlayerHandHolding.register();
