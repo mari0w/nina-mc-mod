@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.WorldOptions;
@@ -230,13 +231,27 @@ public final class NinaWorlds {
         if (safe(level, spawn.position(), player)) {
             return spawn;
         }
-        var origin = BlockPos.containing(spawn.position());
+        var pos = surfaceNear(level, BlockPos.containing(spawn.position()), player);
+        return pos == null ? null : new TeleportTransition(level, pos, Vec3.ZERO, spawn.yRot(), spawn.xRot(),
+            TeleportTransition.PLACE_PORTAL_TICKET);
+    }
+
+    public static Vec3 bedLanding(ServerLevel level, BlockPos bed, ServerPlayer player) {
+        for (var candidate : BlockPos.withinManhattan(bed, 8)) {
+            var pos = DismountHelper.findSafeDismountLocation(player.getType(), level, candidate, true);
+            if (pos != null && safe(level, pos, player)) {
+                return pos;
+            }
+        }
+        return surfaceNear(level, bed, player);
+    }
+
+    private static Vec3 surfaceNear(ServerLevel level, BlockPos origin, ServerPlayer player) {
         for (var column : BlockPos.spiralAround(origin, 12, Direction.EAST, Direction.SOUTH)) {
             var feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
             var pos = Vec3.atBottomCenterOf(feet);
             if (safe(level, pos, player)) {
-                return new TeleportTransition(level, pos, Vec3.ZERO, spawn.yRot(), spawn.xRot(),
-                    TeleportTransition.PLACE_PORTAL_TICKET);
+                return pos;
             }
         }
         return null;
